@@ -1,0 +1,54 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { borderRadius, spacing, typography } from '../theme';
+import { useAppTheme, useThemeStyles } from './AppThemeProvider';
+import { initializeWebContentStudyData } from '../lib/web-content-study-data';
+
+type GateScope = 'lexical' | 'word-knowledge';
+
+export function WebContentDataGate({ children, scope = 'word-knowledge' }: { children: ReactNode; scope?: GateScope }) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{ attempt: number; scope: GateScope; error: string | null } | null>(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let active = true;
+    void initializeWebContentStudyData(scope).then(() => {
+      if (active) setResult({ attempt, scope, error: null });
+    }).catch((error: unknown) => {
+      if (active) setResult({ attempt, scope, error: error instanceof Error ? error.message : String(error) });
+    });
+    return () => { active = false; };
+  }, [attempt, scope]);
+
+  const currentResult = result?.attempt === attempt && result.scope === scope ? result : null;
+  if (Platform.OS !== 'web' || currentResult?.error === null) return children;
+  const error = currentResult?.error;
+  const message = error
+    ? `内容准备失败：${error}`
+    : scope === 'lexical'
+      ? '正在准备任务释义和词组数据…'
+      : '正在准备词典、例句和学习资料…';
+  return <View accessibilityLiveRegion="polite" style={styles.container}>
+    <View style={styles.card}>
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : <>
+        <ActivityIndicator color={colors.primary} />
+        <Text style={styles.title}>{message}</Text>
+      </>}
+      {error ? <TouchableOpacity accessibilityRole="button" style={styles.retryButton} onPress={() => setAttempt((value) => value + 1)}>
+        <Text style={styles.retryText}>重试内容加载</Text>
+      </TouchableOpacity> : null}
+    </View>
+  </View>;
+}
+
+const createStyles = (colors: ReturnType<typeof useAppTheme>['colors']) => StyleSheet.create({
+  container: { flex: 1, minHeight: '100%', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, padding: spacing.xl },
+  card: { width: '100%', maxWidth: 440, alignItems: 'center', gap: spacing.md, padding: spacing.xl, borderRadius: borderRadius.xl, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  title: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold, textAlign: 'center', lineHeight: 24 },
+  error: { color: colors.error, fontSize: typography.sizes.sm, textAlign: 'center', lineHeight: 22 },
+  retryButton: { borderRadius: borderRadius.full, backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  retryText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+});

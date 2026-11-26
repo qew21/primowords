@@ -1,0 +1,1355 @@
+import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useUpdateManager } from '../../components/UpdateProvider';
+import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, getOxfordDefinitionsEnabled, setAnswerMode, setDifficultyMode, setExampleAudioAutoplay, setFilterNonGenshinExamples, setOxfordDefinitionsEnabled, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
+import { readAutoplaySleepTimer, resetAutoplaySleepTimerSession, setAutoplaySleepDuration, subscribeAutoplaySleepTimer, type AutoplaySleepTimerSnapshot } from '../../lib/autoplay-sleep-timer';
+import { AppBottomNav } from '../../components/AppBottomNav';
+import { useTabletLayout } from '../../hooks/useTabletLayout';
+import { useTabBack } from '../../hooks/useTabBack';
+import { FeedbackModal } from '../../components/FeedbackModal';
+import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
+import { WebContentDataGate } from '../../components/WebContentDataGate';
+import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
+import { publicClientConfig } from '../../lib/public-client-config';
+import {
+  clearToken,
+  changePassword,
+  deleteAccount,
+  fetchNotificationSummary,
+  fetchStudyPreferences,
+  getStoredUser,
+  saveStudyPreferences,
+  updateProfileName,
+  type MobileUser,
+  type StudyPreferences,
+} from '../../lib/api';
+import { readNotificationSummaryCache, writeNotificationSummaryCache } from '../../lib/notification-cache';
+import { beginStudyPreferencesCacheUpdate, isStudyPreferencesCacheFresh, readStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
+import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
+import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
+import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
+import type { NotificationSummary } from '../../types/notifications';
+import { spacing, borderRadius, createSegmentedControlStyles, layoutSpacing, shadows, surfaceRadius, typography, type ThemePalette } from '../../theme';
+import {
+  DEFAULT_APP_LOCALE,
+  DEFAULT_WORD_LEVELS,
+  PHRASE_LEVEL_ONE,
+  PHRASE_LEVEL_TWO,
+  STUDY_LEVELS,
+  STUDY_LEVEL_LABELS,
+  WORD_LEVEL_LABELS,
+  type AppLocale,
+  type StudyLevel,
+  normalizeStudyLevels,
+  wordLevelsFromStudyLevels,
+} from '../../../shared/preferences';
+import { wordLevelCounts } from '../../../shared/word-levels';
+import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
+import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
+
+function SettingRow({
+  title,
+  detail,
+  onPress,
+  destructive = false,
+  last = false,
+}: {
+  title: string;
+  detail?: string;
+  onPress?: () => void;
+  destructive?: boolean;
+  last?: boolean;
+}) {
+  const styles = useThemeStyles(createStyles);
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={!onPress}
+      activeOpacity={0.72}
+      style={[styles.settingRow, last && styles.settingRowLast]}
+    >
+      <Text style={[styles.settingTitle, destructive && styles.destructiveText]}>{title}</Text>
+      <View style={styles.settingValueWrap}>
+        {!!detail && <Text style={styles.settingDetail}>{detail}</Text>}
+        {!!onPress && <Text style={[styles.chevron, destructive && styles.destructiveText]}>›</Text>}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+export default function SettingsScreen() {
+  return <WebContentDataGate><SettingsContent /></WebContentDataGate>;
+}
+
+function SettingsContent() {
+  const styles = useThemeStyles(createStyles);
+  const tabletLayout = useTabletLayout();
+  const { colors } = useAppTheme();
+
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const isLocalWebDemo = Platform.OS === 'web' && publicClientConfig.localMode;
+  const studyPreferencesRef = useRef<StudyPreferences | null>(null);
+  const { appearance, setAppearance } = useAppTheme();
+  const {
+    versionInfo,
+    release,
+    checking,
+    storeUpdate,
+    checkForUpdates,
+    openStore,
+  } = useUpdateManager();
+  const [user, setUser] = useState<MobileUser | null>(null);
+  const [locale, setLocale] = useState<AppLocale>(DEFAULT_APP_LOCALE);
+  const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
+  const [questReaderFontSize, setQuestReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
+  const [questStudyWordHighlights, setQuestStudyWordHighlights] = useState(DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS);
+  const [questStudyWordHighlightsReady, setQuestStudyWordHighlightsReady] = useState(false);
+  const [questStudyWordHighlightsError, setQuestStudyWordHighlightsError] = useState<string | null>(null);
+  const [savingQuestStudyWordHighlights, setSavingQuestStudyWordHighlights] = useState(false);
+  const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
+  const [levelDraft, setLevelDraft] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
+  const [dailyNewCards, setDailyNewCards] = useState('20');
+  const [memoryNotesEnabled, setMemoryNotesEnabled] = useState(false);
+  const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState(false);
+  const [savingOxfordDefinitions, setSavingOxfordDefinitions] = useState(false);
+  const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode>('four');
+  const [answerMode, setAnswerModeState] = useState<AnswerMode>('after-answer');
+  const [exampleAudioAutoplay, setExampleAudioAutoplayState] = useState(false);
+  const [autoplaySleepTimer, setAutoplaySleepTimer] = useState<AutoplaySleepTimerSnapshot>({ durationMinutes: 0, endsAt: null, expired: false });
+  const [autoplaySleepTimerOpen, setAutoplaySleepTimerOpen] = useState(false);
+  const [customSleepMinutes, setCustomSleepMinutes] = useState('90');
+  const [autoplaySleepTimerError, setAutoplaySleepTimerError] = useState<string | null>(null);
+  const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState(false);
+  const [schedulerVersion, setSchedulerVersion] = useState<'legacy' | 'fsrs'>('legacy');
+  const [saving, setSaving] = useState(false);
+  const [levelOpen, setLevelOpen] = useState(false);
+  const [fontSizeOpen, setFontSizeOpen] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameSaving, setNameSaving] = useState(false);
+  const [favoritesAccess, setFavoritesAccess] = useState(false);
+  const questStudyWordHighlightsRevisionRef = useRef(0);
+  const [announcementState, setAnnouncementState] = useState<NotificationSummary>({ total: 0, unreadCount: 0, latestPublishedAt: null });
+  useTabBack(undefined, locale);
+
+  useEffect(() => {
+    const unsubscribe = subscribeAutoplaySleepTimer(setAutoplaySleepTimer);
+    void readAutoplaySleepTimer().then((value) => {
+      setAutoplaySleepTimer(value);
+      setAutoplaySleepTimerError(null);
+    }).catch((caught) => {
+      setAutoplaySleepTimerError(caught instanceof Error ? caught.message : '读取自动播放定时设置失败，请重试。');
+    });
+    return () => { unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const revisionAtRead = questStudyWordHighlightsRevisionRef.current;
+    const unsubscribe = subscribeQuestStudyWordHighlights((enabled) => {
+      questStudyWordHighlightsRevisionRef.current += 1;
+      setQuestStudyWordHighlights(enabled);
+      setQuestStudyWordHighlightsReady(true);
+      setQuestStudyWordHighlightsError(null);
+    });
+    void readQuestStudyWordHighlights().then((enabled) => {
+      if (!active || questStudyWordHighlightsRevisionRef.current !== revisionAtRead) return;
+      setQuestStudyWordHighlights(enabled);
+      setQuestStudyWordHighlightsReady(true);
+      setQuestStudyWordHighlightsError(null);
+    }).catch((caught: unknown) => {
+      if (!active || questStudyWordHighlightsRevisionRef.current !== revisionAtRead) return;
+      const message = caught instanceof Error ? caught.message : '剧情词汇标记设置读取失败，请重试。';
+      setQuestStudyWordHighlightsReady(false);
+      setQuestStudyWordHighlightsError(message);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const chooseAutoplaySleepDuration = async (minutes: number) => {
+    try {
+      await setAutoplaySleepDuration(minutes);
+      setAutoplaySleepTimerError(null);
+      setAutoplaySleepTimerOpen(false);
+    } catch (caught) {
+      setAutoplaySleepTimerError(caught instanceof Error ? caught.message : '保存自动播放定时设置失败，请重试。');
+    }
+  };
+
+  const updateExampleAudioAutoplay = async (enabled: boolean) => {
+    try {
+      if (enabled) await resetAutoplaySleepTimerSession();
+      await setExampleAudioAutoplay(enabled);
+      setExampleAudioAutoplayState(enabled);
+    } catch (caught) {
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', caught instanceof Error ? caught.message : (locale === 'zh' ? '自动播放设置保存失败，请重试。' : 'Could not save autoplay settings. Please try again.'));
+    }
+  };
+
+  const updateOxfordDefinitions = async (enabled: boolean) => {
+    setSavingOxfordDefinitions(true);
+    try {
+      await setOxfordDefinitionsEnabled(enabled);
+      setOxfordDefinitionsEnabledState(enabled);
+    } catch (caught) {
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', caught instanceof Error ? caught.message : (locale === 'zh' ? '牛津释义设置保存失败，请重试。' : 'Could not save Oxford definition settings. Please try again.'));
+    } finally {
+      setSavingOxfordDefinitions(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    const applyPreferences = (preferences: Awaited<ReturnType<typeof fetchStudyPreferences>>) => {
+      studyPreferencesRef.current = preferences;
+      setLocale(preferences.locale);
+      setStudyLevels(normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel));
+      setDailyNewCards(String(preferences.dailyNewCards));
+      setMemoryNotesEnabled(preferences.memoryNotesEnabled === true);
+      setFavoritesAccess(preferences.capabilities.favorites);
+      setSchedulerVersion(preferences.schedulerVersion);
+    };
+    void (async () => {
+      const [storedUser, storedVoiceLanguage, storedQuestReaderFontSize, storedDifficultyMode, storedAnswerMode, storedExampleAudioAutoplay, storedFilterNonGenshinExamples, storedOxfordDefinitionsEnabled] = await Promise.all([
+        getStoredUser(),
+        getVoiceLanguagePreference(),
+        getQuestReaderFontSize(),
+        getDifficultyMode(),
+        getAnswerMode(),
+        getExampleAudioAutoplay(),
+        getFilterNonGenshinExamples(),
+        getOxfordDefinitionsEnabled(),
+      ]);
+      if (!active) return;
+      setUser(storedUser);
+      setVoiceLanguage(storedVoiceLanguage);
+      setQuestReaderFontSize(storedQuestReaderFontSize);
+      setDifficultyModeState(storedDifficultyMode);
+      setAnswerModeState(storedAnswerMode);
+      setExampleAudioAutoplayState(storedExampleAudioAutoplay);
+      setFilterNonGenshinExamplesState(storedFilterNonGenshinExamples);
+      setOxfordDefinitionsEnabledState(storedOxfordDefinitionsEnabled);
+
+      const cached = storedUser ? await readStudyPreferencesCache(storedUser.id) : null;
+      if (!active) return;
+      if (cached) applyPreferences(cached.value);
+      if (cached && isStudyPreferencesCacheFresh(cached.cachedAt)) return;
+
+      const preferences = await fetchStudyPreferences();
+      if (!active) return;
+      applyPreferences(preferences);
+      if (storedUser) {
+        await writeStudyPreferencesCache(storedUser.id, preferences);
+      }
+    })().catch((caught: unknown) => {
+      if (active) Alert.alert('学习设置读取失败', caught instanceof Error ? caught.message : '请稍后重新进入设置重试。');
+    });
+    return () => { active = false; };
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    if (!user?.id || isLocalWebDemo) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+      const cached = await readNotificationSummaryCache(user.id);
+      if (cancelled) return;
+      if (cached) setAnnouncementState(cached.data);
+        const summary = await fetchNotificationSummary();
+        if (cancelled) return;
+        setAnnouncementState(summary);
+        await writeNotificationSummaryCache(user.id, summary);
+      } catch (caught) {
+        if (!cancelled) console.warn('[notifications] summary not updated; previous state retained', caught);
+        // Keep the last rendered snapshot. Opening notifications reports the
+        // actionable read error without a modal on every visit to My.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isLocalWebDemo, user?.id]));
+
+  const updatePreferences = async (next: {
+    locale?: AppLocale;
+    studyLevels?: readonly StudyLevel[];
+    sourceCode?: string;
+    dailyNewCards?: number;
+    schedulerVersion?: 'legacy' | 'fsrs';
+    memoryNotesEnabled?: boolean;
+  }) => {
+    const cacheRevision = beginStudyPreferencesCacheUpdate();
+    setSaving(true);
+    try {
+      await saveStudyPreferences(next);
+      if (next.locale) setLocale(next.locale);
+      if (next.studyLevels) setStudyLevels([...next.studyLevels]);
+      if (next.dailyNewCards) setDailyNewCards(String(next.dailyNewCards));
+      if (next.schedulerVersion) setSchedulerVersion(next.schedulerVersion);
+      if (next.memoryNotesEnabled !== undefined) setMemoryNotesEnabled(next.memoryNotesEnabled);
+      let cachedPreferences = studyPreferencesRef.current;
+      if (cachedPreferences) {
+        cachedPreferences = { ...cachedPreferences };
+        if (next.studyLevels) {
+          const levels = normalizeStudyLevels(next.studyLevels);
+          const selectedWordLevels = wordLevelsFromStudyLevels(levels);
+          cachedPreferences.studyLevels = levels;
+          cachedPreferences.wordLevels = selectedWordLevels.length ? selectedWordLevels : [...DEFAULT_WORD_LEVELS];
+          cachedPreferences.wordLevel = cachedPreferences.wordLevels[cachedPreferences.wordLevels.length - 1];
+        }
+        if (next.dailyNewCards !== undefined) cachedPreferences.dailyNewCards = next.dailyNewCards;
+        if (next.locale) cachedPreferences.locale = next.locale;
+        if (next.schedulerVersion) cachedPreferences.schedulerVersion = next.schedulerVersion;
+        if (next.memoryNotesEnabled !== undefined) cachedPreferences.memoryNotesEnabled = next.memoryNotesEnabled;
+        if (next.sourceCode) cachedPreferences.preferredSourceCode = next.sourceCode;
+        studyPreferencesRef.current = cachedPreferences;
+      }
+      // The settings screen normally has a preference snapshot already. Patch
+      // that local snapshot after POST instead of adding a second backend read.
+      if (user?.id && cachedPreferences) {
+        await writeStudyPreferencesCache(user.id, cachedPreferences, cacheRevision);
+      } else if (user?.id) {
+        // Only the rare save-before-initial-load path needs a read-back.
+        try {
+          const refreshed = await fetchStudyPreferences({ forceRefresh: true });
+          studyPreferencesRef.current = refreshed;
+          await writeStudyPreferencesCache(user.id, refreshed, cacheRevision);
+        } catch (cacheError) {
+          console.warn('[settings] could not refresh preferences cache after save', cacheError);
+        }
+      }
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      const noteSettingsError = message.includes('private note setting')
+        ? (locale === 'zh' ? '服务端尚不支持单词笔记设置，请先更新服务端。' : message)
+        : null;
+      Alert.alert(
+        locale === 'zh' ? '保存失败' : 'Could not save',
+        noteSettingsError || (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.')),
+      );
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const openLevelPicker = () => {
+    setLevelDraft([...studyLevels]);
+    setLevelOpen(true);
+  };
+
+  const closeLevelPicker = () => {
+    if (saving) return;
+    setLevelDraft([...studyLevels]);
+    setLevelOpen(false);
+  };
+
+  const confirmLevelPicker = async () => {
+    if (saving) return;
+    const unchanged = levelDraft.length === studyLevels.length
+      && levelDraft.every((level) => studyLevels.includes(level));
+    if (unchanged) {
+      setLevelOpen(false);
+      return;
+    }
+    if (await updatePreferences({ studyLevels: levelDraft })) setLevelOpen(false);
+  };
+
+  const saveDailyNewCards = () => {
+    const normalized = Math.max(1, Math.min(200, Number.parseInt(dailyNewCards, 10) || 20));
+    void updatePreferences({ dailyNewCards: normalized });
+  };
+
+  const updateVoiceLanguage = async (next: VoiceLanguagePreference) => {
+    setVoiceLanguage(next);
+    await saveVoiceLanguagePreference(next).catch(() => Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', locale === 'zh' ? '语音设置保存失败。' : 'Could not save voice preference.'));
+  };
+
+  const updateGenshinExampleFilter = (value: boolean) => {
+    const previous = filterNonGenshinExamples;
+    setFilterNonGenshinExamplesState(value);
+    void setFilterNonGenshinExamples(value).catch(() => {
+      setFilterNonGenshinExamplesState(previous);
+      Alert.alert(
+        locale === 'zh' ? '保存失败' : 'Could not save',
+        locale === 'zh' ? '例句筛选设置保存失败。' : 'Could not save the example filter.',
+      );
+    });
+  };
+
+  const updateQuestStudyWordHighlights = async (enabled: boolean) => {
+    setSavingQuestStudyWordHighlights(true);
+    try {
+      await saveQuestStudyWordHighlights(enabled);
+      setQuestStudyWordHighlights(enabled);
+      setQuestStudyWordHighlightsReady(true);
+      setQuestStudyWordHighlightsError(null);
+    } catch (caught) {
+      Alert.alert(
+        locale === 'zh' ? '保存失败' : 'Could not save',
+        caught instanceof Error ? caught.message : (locale === 'zh' ? '剧情词汇标记设置保存失败，请重试。' : 'Could not save the story vocabulary highlight setting.'),
+      );
+    } finally {
+      setSavingQuestStudyWordHighlights(false);
+    }
+  };
+
+  const restoreQuestStudyWordHighlights = async () => {
+    setSavingQuestStudyWordHighlights(true);
+    try {
+      await resetQuestStudyWordHighlights();
+      setQuestStudyWordHighlights(DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS);
+      setQuestStudyWordHighlightsReady(true);
+      setQuestStudyWordHighlightsError(null);
+    } catch (caught) {
+      Alert.alert(
+        locale === 'zh' ? '恢复失败' : 'Could not restore',
+        caught instanceof Error ? caught.message : (locale === 'zh' ? '剧情词汇标记设置恢复失败，请重试。' : 'Could not restore the story vocabulary highlight setting.'),
+      );
+    } finally {
+      setSavingQuestStudyWordHighlights(false);
+    }
+  };
+
+  const performSignOut = async () => {
+    setAccountOpen(false);
+    await clearToken();
+    router.replace('/login');
+  };
+
+  const signOut = () => {
+    if (Platform.OS === 'web') {
+      void performSignOut();
+      return;
+    }
+    Alert.alert(
+      locale === 'zh' ? '退出登录？' : 'Sign out?',
+      locale === 'zh' ? '本机登录状态会被清除，学习记录仍保留在账户中。' : 'Your session on this device will be cleared.',
+      [
+        { text: locale === 'zh' ? '取消' : 'Cancel', style: 'cancel' },
+        {
+          text: locale === 'zh' ? '退出登录' : 'Sign out',
+          style: 'destructive',
+          onPress: () => void performSignOut(),
+        },
+      ]
+    );
+  };
+
+  const openNameEditor = () => {
+    setAccountOpen(false);
+    setNameDraft(user?.name || '');
+    setEditingName(true);
+  };
+
+  const openNotifications = () => {
+    setAccountOpen(false);
+    router.push({ pathname: '/notifications', params: { locale } });
+  };
+
+  const beginAccountDeletion = () => {
+    setAccountOpen(false);
+    setDeletePassword('');
+    setDeleteDialogOpen(true);
+  };
+
+  const beginPasswordChange = () => {
+    setAccountOpen(false);
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setPasswordDialogOpen(true);
+  };
+
+  const performPasswordChange = async () => {
+    setChangingPassword(true);
+    try {
+      await changePassword(currentPassword, newPassword);
+      setPasswordDialogOpen(false);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      Alert.alert(locale === 'zh' ? '修改成功' : 'Password changed', locale === 'zh' ? '你的密码已更新。' : 'Your password has been updated.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      const friendlyMessage = message === 'Invalid current password'
+        ? (locale === 'zh' ? '当前密码不正确，请重新输入。' : 'The current password is incorrect. Please try again.')
+        : message === 'New password must be different from current password'
+          ? (locale === 'zh' ? '新密码不能与当前密码相同。' : 'Choose a password different from your current one.')
+          : message === 'New password must be 8–128 characters'
+            ? (locale === 'zh' ? '新密码需要 8–128 位。' : 'The new password must be 8–128 characters.')
+            : (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.'));
+      Alert.alert(locale === 'zh' ? '修改失败' : 'Could not change password', friendlyMessage);
+    } finally {
+      setChangingPassword(false);
+    }
+  };
+
+  const submitPasswordChange = () => {
+    if (!currentPassword) {
+      Alert.alert(locale === 'zh' ? '请输入当前密码' : 'Enter your current password');
+      return;
+    }
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      Alert.alert(locale === 'zh' ? '新密码需要 8–128 位' : 'The new password must be 8–128 characters');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      Alert.alert(locale === 'zh' ? '两次输入的新密码不一致' : 'The new passwords do not match');
+      return;
+    }
+    void performPasswordChange();
+  };
+
+  const performAccountDeletion = async () => {
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(deletePassword);
+      setDeleteDialogOpen(false);
+      setUser(null);
+      router.replace('/login');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      const invalidPassword = message === 'Invalid password' || message === 'Password is required';
+      Alert.alert(
+        locale === 'zh' ? '删除失败' : 'Could not delete account',
+        invalidPassword
+          ? (locale === 'zh' ? '密码不正确，请重新输入。' : 'The password is incorrect. Please try again.')
+          : (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.')),
+      );
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
+  const confirmAccountDeletion = () => {
+    if (!deletePassword) {
+      Alert.alert(locale === 'zh' ? '请输入密码' : 'Enter your password');
+      return;
+    }
+    const title = locale === 'zh' ? '最后确认' : 'Final confirmation';
+    const message = locale === 'zh'
+      ? '账号和全部云端学习数据将被永久删除，此操作无法撤销。'
+      : 'Your account and all cloud learning data will be permanently deleted. This cannot be undone.';
+    if (Platform.OS === 'web') {
+      const confirmed = (globalThis as typeof globalThis & { confirm?: (text: string) => boolean }).confirm?.(`${title}\n\n${message}`) ?? false;
+      if (confirmed) void performAccountDeletion();
+      return;
+    }
+    Alert.alert(title, message, [
+      { text: locale === 'zh' ? '取消' : 'Cancel', style: 'cancel' },
+      {
+        text: locale === 'zh' ? '永久删除' : 'Delete permanently',
+        style: 'destructive',
+        onPress: () => void performAccountDeletion(),
+      },
+    ]);
+  };
+
+  const saveName = async () => {
+    const name = nameDraft.trim();
+    if (!name) {
+      Alert.alert(locale === 'zh' ? '请输入昵称' : 'Enter a nickname');
+      return;
+    }
+    setNameSaving(true);
+    try {
+      setUser(await updateProfileName(name));
+      setEditingName(false);
+    } catch (error) {
+      Alert.alert(
+        locale === 'zh' ? '保存失败' : 'Could not save',
+        error instanceof Error ? error.message : (locale === 'zh' ? '请稍后重试。' : 'Please try again later.'),
+      );
+    } finally {
+      setNameSaving(false);
+    }
+  };
+
+  const versionAction = storeUpdate.available && release?.storeUrl
+    ? () => void openStore()
+    : () => void checkForUpdates({ manual: true });
+  const installedVersionDetail = `v${versionInfo.appVersion} (build ${versionInfo.buildNumber || '—'})${PERF_DEBUG_ENABLED ? ' Debug' : ''}`;
+  const updateStatus = storeUpdate.available
+    ? (locale === 'zh' ? `可更新至 v${release?.version}` : `Update to v${release?.version}`)
+    : '';
+  const updateDetail = [installedVersionDetail, updateStatus].filter(Boolean).join(' · ');
+  const visibleWordLevelCounts = filterNonGenshinExamples ? getGenshinExampleWordLevelCounts() : wordLevelCounts;
+  const wordLevels = wordLevelsFromStudyLevels(studyLevels);
+  const selectedWordLevelNames = wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]);
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
+      <ScrollView contentContainerStyle={[styles.content, tabletLayout && styles.contentTablet]} showsVerticalScrollIndicator={false}>
+        <View style={styles.pageHeading}>
+          <Text style={styles.pageTitle}>{locale === 'zh' ? '我的' : 'My account'}</Text>
+          <Text style={styles.pageSubtitle}>{locale === 'zh' ? '管理学习偏好与账户设置' : 'Manage your study preferences and account'}</Text>
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={locale === 'zh' ? '账户管理' : 'Account management'}
+          activeOpacity={0.82}
+          onPress={() => setAccountOpen(true)}
+          style={styles.profileCard}
+        >
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{(user?.name || user?.email || 'A').slice(0, 1).toUpperCase()}</Text>
+          </View>
+          <View style={styles.profileText}>
+            <Text numberOfLines={1} style={styles.profileName}>{user?.name || (locale === 'zh' ? '学习者' : 'Learner')}</Text>
+            <Text numberOfLines={1} style={styles.profileEmail}>{user?.phone || user?.email || (locale === 'zh' ? '已登录账户' : 'Signed-in account')}</Text>
+          </View>
+          <View style={styles.profileCardAction}>
+            {announcementState.unreadCount > 0 && <View style={styles.notificationDot} />}
+            <View style={styles.profileManage}>
+              <Text style={styles.profileManageText}>{locale === 'zh' ? '账户管理' : 'Manage'}</Text>
+              <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+            </View>
+          </View>
+        </TouchableOpacity>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{locale === 'zh' ? '学习偏好' : 'Learning preferences'}</Text>
+          </View>
+          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '学习范围' : 'STUDY SCOPE'}</Text>
+          <View style={styles.group}>
+          <SettingRow
+            title={locale === 'zh' ? '学习范围' : 'Study levels'}
+            detail={locale === 'zh' ? `已选 ${studyLevels.length} 个级别` : `${studyLevels.length} levels selected`}
+            onPress={openLevelPicker}
+          />
+          <View style={styles.settingRow}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '过滤非原神例句' : 'Filter non-Genshin examples'}</Text>
+            </View>
+            <View style={styles.segment}>
+              {[false, true].map((value) => (
+                <TouchableOpacity
+                  key={String(value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: filterNonGenshinExamples === value }}
+                  onPress={() => updateGenshinExampleFilter(value)}
+                  style={[styles.segmentButton, filterNonGenshinExamples === value && styles.segmentButtonActive]}
+                >
+                  <Text style={[styles.segmentText, filterNonGenshinExamples === value && styles.segmentTextActive]}>
+                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+            <SettingRow
+              title={locale === 'zh' ? '浏览词库' : 'Browse vocabulary'}
+              detail={selectedWordLevelNames.slice(0, 2).join(locale === 'zh' ? '、' : ' · ') + (selectedWordLevelNames.length > 2 ? '…' : '')}
+              onPress={() => router.push('/vocabulary?scope=selected')}
+            />
+          {favoritesAccess ? <>
+              <SettingRow
+                title={locale === 'zh' ? '收藏词库' : 'Favorite vocabulary'}
+                onPress={() => router.push('/vocabulary?scope=favorites')}
+              />
+              <SettingRow
+                title={locale === 'zh' ? '收藏句子' : 'Saved sentences'}
+                onPress={() => router.push('/saved-sentences')}
+              />
+          </> : null}
+          <View style={styles.settingRow}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '单词笔记' : 'Word notes'}</Text>
+              <Text style={styles.optionCaption}>
+                {locale === 'zh' ? '仅自己可见' : 'Notes stay private'}
+              </Text>
+            </View>
+            <View style={styles.segment}>
+              {[false, true].map((value) => (
+                <TouchableOpacity
+                  key={String(value)}
+                  disabled={saving}
+                  onPress={() => { if (memoryNotesEnabled !== value) void updatePreferences({ memoryNotesEnabled: value }); }}
+                  style={[styles.segmentButton, memoryNotesEnabled === value && styles.segmentButtonActive]}
+                >
+                  <Text style={[styles.segmentText, memoryNotesEnabled === value && styles.segmentTextActive]}>
+                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <View style={styles.settingRow}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '牛津释义' : 'Oxford definitions'}</Text>
+              <Text style={styles.optionCaption}>{locale === 'zh' ? '替换学习卡主释义' : 'Replaces the study card definition'}</Text>
+            </View>
+            <View style={styles.segment}>
+              {[false, true].map((value) => (
+                <TouchableOpacity
+                  key={String(value)}
+                  disabled={savingOxfordDefinitions}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: oxfordDefinitionsEnabled === value }}
+                  onPress={() => { if (oxfordDefinitionsEnabled !== value) void updateOxfordDefinitions(value); }}
+                  style={[styles.segmentButton, oxfordDefinitionsEnabled === value && styles.segmentButtonActive]}
+                >
+                  <Text style={[styles.segmentText, oxfordDefinitionsEnabled === value && styles.segmentTextActive]}>
+                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <View style={[styles.settingRow, styles.settingRowLast]}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '每日新学' : 'Daily new items'}</Text>
+              <Text style={styles.optionCaption}>{locale === 'zh' ? '范围 1–200' : '1–200'}</Text>
+            </View>
+            <View style={styles.dailyControls}>
+              <TextInput
+                value={dailyNewCards}
+                onChangeText={(value) => setDailyNewCards(value.replace(/[^\d]/g, '').slice(0, 3))}
+                keyboardType="number-pad"
+                style={styles.numberInput}
+              />
+              <TouchableOpacity disabled={saving} onPress={saveDailyNewCards} style={styles.saveButton}>
+                <Text style={styles.saveButtonText}>{saving ? '…' : (locale === 'zh' ? '保存' : 'Save')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          </View>
+          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '复习方式' : 'REVIEW'}</Text>
+          <View style={styles.group}>
+          <View style={[styles.settingRow, styles.settingRowLast]}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '评分前显示答案' : 'Show answer before rating'}</Text>
+            </View>
+            <View style={styles.segment}>
+              {(['after-answer', 'skip-answer'] as const).map((value) => (
+                <TouchableOpacity key={value} onPress={() => { setAnswerModeState(value); void setAnswerMode(value); }} style={[styles.segmentButton, answerMode === value && styles.segmentButtonActive]}>
+                  <Text style={[styles.segmentText, answerMode === value && styles.segmentTextActive]}>{value === 'after-answer' ? (locale === 'zh' ? '先看答案' : 'Show') : (locale === 'zh' ? '跳过答案' : 'Skip')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <View style={[styles.settingRow, styles.settingRowLast]}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '评分按钮' : 'Rating buttons'}</Text>
+            </View>
+            <View style={styles.segment}>
+              {(['four', 'two'] as const).map((value) => (
+                <TouchableOpacity key={value} onPress={() => { setDifficultyModeState(value); void setDifficultyMode(value); }} style={[styles.segmentButton, difficultyMode === value && styles.segmentButtonActive]}>
+                  <Text style={[styles.segmentText, difficultyMode === value && styles.segmentTextActive]}>{value === 'four' ? (locale === 'zh' ? '四档' : '4') : (locale === 'zh' ? '二档' : '2')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          <View style={[styles.settingRow, styles.settingRowLast]}>
+            <View style={styles.dailyCopy}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? 'FSRS 智能排程' : 'FSRS scheduler'}</Text>
+            </View>
+            <View style={styles.segment}>
+              {(['legacy', 'fsrs'] as const).map((value) => (
+                <TouchableOpacity
+                  key={value}
+                  disabled={saving}
+                  onPress={() => void updatePreferences({ schedulerVersion: value })}
+                  style={[styles.segmentButton, schedulerVersion === value && styles.segmentButtonActive]}
+                >
+                  <Text style={[styles.segmentText, schedulerVersion === value && styles.segmentTextActive]}>{value === 'fsrs' ? 'FSRS' : (locale === 'zh' ? '现有' : 'Classic')}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{locale === 'zh' ? '通用' : 'General'}</Text>
+          </View>
+          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '显示与阅读' : 'DISPLAY & READING'}</Text>
+          <View style={styles.group}>
+            <View style={styles.settingRow}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '外观' : 'Appearance'}</Text>
+              <View style={styles.segment}>
+                {(['system', 'light', 'dark'] as const).map((item) => (
+                  <TouchableOpacity key={item} onPress={() => void setAppearance(item)} style={[styles.segmentButton, appearance === item && styles.segmentButtonActive]}>
+                    <Text style={[styles.segmentText, appearance === item && styles.segmentTextActive]}>{item === 'system' ? (locale === 'zh' ? '系统' : 'System') : item === 'light' ? (locale === 'zh' ? '浅色' : 'Light') : (locale === 'zh' ? '深色' : 'Dark')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <OneHandedModeSetting locale={locale} />
+            <View style={styles.settingRow}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情语音' : 'Dialogue voice'}</Text>
+              <View style={styles.segment}>
+                {(['en-US', 'ja-JP'] as const).map((item) => (
+                  <TouchableOpacity
+                    key={item}
+                    disabled={saving}
+                    onPress={() => void updateVoiceLanguage(item)}
+                    style={[styles.segmentButton, voiceLanguage === item && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{item === 'ja-JP' ? '日本語' : 'English'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '例句自动播放' : 'Autoplay examples'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map((value) => (
+                  <TouchableOpacity key={String(value)} onPress={() => void updateExampleAudioAutoplay(value)} style={[styles.segmentButton, exampleAudioAutoplay === value && styles.segmentButtonActive]}>
+                    <Text style={[styles.segmentText, exampleAudioAutoplay === value && styles.segmentTextActive]}>{value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <SettingRow
+              title={locale === 'zh' ? '自动播放定时关闭' : 'Autoplay sleep timer'}
+              detail={autoplaySleepTimer.expired
+                ? (locale === 'zh' ? '本轮已结束' : 'Ended for this session')
+                : autoplaySleepTimer.endsAt !== null
+                ? `${locale === 'zh' ? '计时中 · ' : 'Active · '}${Math.max(0, Math.ceil((autoplaySleepTimer.endsAt - Date.now()) / 60_000))}${locale === 'zh' ? ' 分钟' : ' min left'}`
+                : autoplaySleepTimer.durationMinutes === 0
+                  ? (locale === 'zh' ? '关闭' : 'Off')
+                  : `${autoplaySleepTimer.durationMinutes}${locale === 'zh' ? ' 分钟' : ' min'}`}
+              onPress={() => {
+                if (!autoplaySleepTimerOpen && autoplaySleepTimer.durationMinutes > 0) setCustomSleepMinutes(String(autoplaySleepTimer.durationMinutes));
+                setAutoplaySleepTimerOpen(!autoplaySleepTimerOpen);
+              }}
+            />
+            {autoplaySleepTimerOpen && <View style={styles.optionList}>
+              <View style={styles.sleepTimerOptions}>
+                {[0, 15, 30, 45, 60].map((minutes) => {
+                  const active = autoplaySleepTimer.durationMinutes === minutes;
+                  return <TouchableOpacity
+                    key={minutes}
+                    onPress={() => void chooseAutoplaySleepDuration(minutes)}
+                    style={[styles.sleepTimerOption, active && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.optionText, active && styles.optionTextActive]}>{minutes === 0 ? (locale === 'zh' ? '关闭' : 'Off') : `${minutes}${locale === 'zh' ? ' 分钟' : ' min'}`}</Text>
+                  </TouchableOpacity>;
+                })}
+              </View>
+              <View style={styles.sleepTimerCustomRow}>
+                <TextInput
+                  value={customSleepMinutes}
+                  onChangeText={setCustomSleepMinutes}
+                  keyboardType="number-pad"
+                  maxLength={3}
+                  placeholder={locale === 'zh' ? '自定义分钟' : 'Custom minutes'}
+                  placeholderTextColor={colors.mutedForeground}
+                  style={styles.sleepTimerInput}
+                />
+                <TouchableOpacity onPress={() => {
+                  if (!/^[1-9]\d*$/.test(customSleepMinutes) || Number(customSleepMinutes) > 180) {
+                    setAutoplaySleepTimerError(locale === 'zh' ? '请输入 1 到 180 之间的整数分钟。' : 'Enter a whole number from 1 to 180 minutes.');
+                    return;
+                  }
+                  void chooseAutoplaySleepDuration(Number(customSleepMinutes));
+                }} style={styles.sleepTimerCustomButton}>
+                  <Text style={styles.sleepTimerCustomButtonText}>{locale === 'zh' ? '设置' : 'Set'}</Text>
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.sleepTimerHint}>{locale === 'zh' ? '1–180 分钟；自动播放开始后计时，后台和锁屏时继续。' : '1–180 minutes; starts with autoplay and continues in the background.'}</Text>
+              {!!autoplaySleepTimerError && <Text style={styles.sleepTimerError}>{autoplaySleepTimerError}</Text>}
+            </View>}
+            <SettingRow
+              title={locale === 'zh' ? '剧情字体' : 'Dialogue text size'}
+              detail={questReaderFontSize === DEFAULT_QUEST_READER_FONT_SIZE
+                ? (locale === 'zh' ? '标准' : 'Default')
+                : `${questReaderFontSize}px`}
+              onPress={() => setFontSizeOpen((value) => !value)}
+            />
+            {fontSizeOpen && <View style={styles.optionList}>
+              {QUEST_READER_FONT_SIZES.map((fontSize) => {
+                const active = questReaderFontSize === fontSize;
+                const sizeLabel = fontSize === DEFAULT_QUEST_READER_FONT_SIZE
+                  ? (locale === 'zh' ? '标准（当前大小）' : 'Default')
+                  : fontSize < DEFAULT_QUEST_READER_FONT_SIZE
+                    ? (locale === 'zh' ? '小一号' : 'One step smaller')
+                    : (locale === 'zh' ? `大${fontSize - DEFAULT_QUEST_READER_FONT_SIZE}号` : `${fontSize - DEFAULT_QUEST_READER_FONT_SIZE} step${fontSize - DEFAULT_QUEST_READER_FONT_SIZE > 1 ? 's' : ''} larger`);
+                return <TouchableOpacity
+                  key={fontSize}
+                  onPress={() => {
+                    setQuestReaderFontSize(fontSize);
+                    void saveQuestReaderFontSize(fontSize);
+                    setFontSizeOpen(false);
+                  }}
+                  style={styles.optionRow}
+                >
+                  <View style={styles.optionTextWrap}>
+                    <Text style={[styles.optionText, active && styles.optionTextActive]}>{sizeLabel}</Text>
+                    <Text style={[styles.optionCaption, { fontSize }]}>{locale === 'zh' ? '剧情正文示例文字' : 'Dialogue text preview'}</Text>
+                  </View>
+                  {active && <Text style={styles.check}>✓</Text>}
+                </TouchableOpacity>;
+              })}
+            </View>}
+            <View style={styles.settingRow}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情中标记可学词' : 'Mark learnable words in quests'}</Text>
+              <View style={styles.segment}>
+                {[false, true].map((enabled) => (
+                  <TouchableOpacity
+                    key={String(enabled)}
+                    disabled={!questStudyWordHighlightsReady || savingQuestStudyWordHighlights}
+                    onPress={() => void updateQuestStudyWordHighlights(enabled)}
+                    style={[styles.segmentButton, questStudyWordHighlights === enabled && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, questStudyWordHighlights === enabled && styles.segmentTextActive]}>
+                      {enabled ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            {questStudyWordHighlightsError ? <View style={styles.studyWordHighlightRecovery}>
+              <Text style={styles.settingErrorText}>{locale === 'zh' ? questStudyWordHighlightsError : 'Could not read the saved setting. Restore the default to continue.'}</Text>
+              <TouchableOpacity disabled={savingQuestStudyWordHighlights} onPress={() => void restoreQuestStudyWordHighlights()} style={styles.studyWordHighlightRecoveryButton}>
+                <Text style={styles.studyWordHighlightRecoveryText}>{locale === 'zh' ? '恢复默认并开启' : 'Restore default and enable'}</Text>
+              </TouchableOpacity>
+            </View> : null}
+          </View>
+          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '帮助与记录' : 'HELP & HISTORY'}</Text>
+          <View style={styles.group}>
+            <SettingRow
+              title={locale === 'zh' ? '使用帮助' : 'Help'}
+              onPress={() => router.push({ pathname: '/help', params: { locale } })}
+            />
+            <SettingRow
+              title={locale === 'zh' ? '播放历史' : 'Playback history'}
+              onPress={() => router.push({ pathname: '/history', params: { locale } })}
+              last
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{locale === 'zh' ? '关于' : 'About'}</Text>
+          </View>
+          <View style={styles.group}>
+            <SettingRow
+              title={locale === 'zh' ? '用户协议' : 'User Agreement'}
+              onPress={() => router.push({ pathname: '/legal', params: { document: 'terms', locale } })}
+            />
+            <SettingRow
+              title={locale === 'zh' ? '隐私政策' : 'Privacy Policy'}
+              onPress={() => router.push({ pathname: '/legal', params: { document: 'privacy', locale } })}
+            />
+            {!isLocalWebDemo && <SettingRow
+              title={locale === 'zh' ? '交流反馈' : 'Community & feedback'}
+              detail={locale === 'zh' ? 'QQ群 1107201195' : 'QQ group 1107201195'}
+              onPress={() => setShowFeedback(true)}
+            />}
+            <SettingRow
+              title={checking ? (locale === 'zh' ? '正在检查更新…' : 'Checking…') : (locale === 'zh' ? '检查更新' : 'Check for updates')}
+              detail={updateDetail}
+              onPress={versionAction}
+              last
+            />
+          </View>
+        </View>
+
+        <Text style={styles.copyrightNotice}>
+          {locale === 'zh'
+            ? '《原神》及相关角色、素材、文本等知识产权归米哈游及相关权利人所有。本应用为玩家制作的非官方学习工具，与米哈游 / HoYoverse 无关联。'
+            : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
+        </Text>
+
+      </ScrollView>
+      <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
+        <View style={styles.levelPickerBackdrop}>
+          <View style={[styles.levelPickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.levelPickerHeader}>
+              <View style={styles.levelPickerHeadingCopy}>
+                <Text style={styles.levelPickerEyebrow}>{locale === 'zh' ? '学习计划' : 'YOUR STUDY PLAN'}</Text>
+                <Text style={styles.levelPickerTitle}>{locale === 'zh' ? '选择学习范围' : 'Choose study levels'}</Text>
+                <Text style={styles.levelPickerSubtitle}>
+                  {locale === 'zh' ? '单词和原神词组会进入同一学习队列；词组新学数量单独计算' : 'Words and Genshin phrases share one queue; phrase new cards have a separate quota'}
+                </Text>
+              </View>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={locale === 'zh' ? '关闭学习范围选择' : 'Close study level selection'}
+                disabled={saving}
+                onPress={closeLevelPicker}
+                style={styles.levelPickerClose}
+              >
+                <Ionicons name="close" size={21} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.levelSummaryCard}>
+              <View style={styles.levelSummaryIcon}>
+                <Ionicons name="library-outline" size={21} color={colors.primary} />
+              </View>
+              <View style={styles.levelSummaryCopy}>
+                <Text style={styles.levelSummaryTitle}>
+                  {locale === 'zh' ? `已选择 ${levelDraft.length} 个级别` : `${levelDraft.length} levels selected`}
+                </Text>
+                <Text numberOfLines={1} style={styles.levelSummaryLabels}>
+                  {levelDraft.map((level) => STUDY_LEVEL_LABELS[level][locale]).slice(0, 3).join(' · ')}{levelDraft.length > 3 ? ` +${levelDraft.length - 3}` : ''}
+                </Text>
+              </View>
+              <View style={styles.levelSummaryCount}>
+                <Text style={styles.levelSummaryNumber}>{(
+                  wordLevelsFromStudyLevels(levelDraft).reduce((total, level) => total + (visibleWordLevelCounts[level] ?? 0), 0)
+                  + (levelDraft.includes(PHRASE_LEVEL_ONE) ? PHRASE_ONE_COUNT : 0)
+                  + (levelDraft.includes(PHRASE_LEVEL_TWO) ? PHRASE_TWO_COUNT : 0)
+                ).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')}</Text>
+                <Text style={styles.levelSummaryCountLabel}>{locale === 'zh' ? '个学习条目' : 'items'}</Text>
+              </View>
+            </View>
+
+            <ScrollView style={styles.levelPickerScroll} contentContainerStyle={styles.levelPickerContent} showsVerticalScrollIndicator={false}>
+              <Text style={styles.levelGridTitle}>{locale === 'zh' ? '可选级别' : 'AVAILABLE LEVELS'}</Text>
+              <View style={styles.levelGrid}>
+                {STUDY_LEVELS.map((level) => {
+                  const selected = levelDraft.includes(level);
+                  return (
+                    <TouchableOpacity
+                      key={level}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected, disabled: saving }}
+                      disabled={saving}
+                      onPress={() => {
+                        const next = selected
+                          ? levelDraft.filter((item) => item !== level)
+                          : [...levelDraft, level];
+                        if (!next.length) return;
+                        setLevelDraft(next);
+                      }}
+                      style={[styles.levelTile, selected && styles.levelTileSelected, saving && styles.levelTileDisabled]}
+                    >
+                      <View style={styles.levelTileTop}>
+                        <Text numberOfLines={1} style={[styles.levelTileName, selected && styles.levelTileNameSelected]}>
+                          {STUDY_LEVEL_LABELS[level][locale]}
+                        </Text>
+                        <View style={[styles.levelCheck, selected && styles.levelCheckSelected]}>
+                          {selected ? <Ionicons name="checkmark" size={14} color={colors.primaryForeground} /> : null}
+                        </View>
+                      </View>
+                      <Text style={[styles.levelTileCount, selected && styles.levelTileCountSelected]}>
+                        {level === PHRASE_LEVEL_ONE
+                          ? `${PHRASE_ONE_COUNT.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
+                          : level === PHRASE_LEVEL_TWO
+                            ? `${PHRASE_TWO_COUNT.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
+                            : `${(visibleWordLevelCounts[level] ?? 0).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词条' : 'words'}`}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+            </ScrollView>
+
+            <View style={styles.levelPickerFooter}>
+              <Text style={styles.levelPickerFootnote}>{locale === 'zh' ? '点完成后统一保存；关闭则放弃本次修改' : 'Tap Done to save; closing discards these changes'}</Text>
+              <TouchableOpacity disabled={saving} onPress={() => void confirmLevelPicker()} style={[styles.levelPickerDone, saving && styles.levelTileDisabled]}>
+                <Text style={styles.levelPickerDoneText}>{saving ? (locale === 'zh' ? '保存中…' : 'Saving…') : (locale === 'zh' ? '完成' : 'Done')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={accountOpen} transparent animationType="fade" onRequestClose={() => setAccountOpen(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.accountDialog}>
+            <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '账户管理' : 'Account'}</Text>
+            <Text numberOfLines={1} style={styles.accountEmail}>{user?.phone || user?.email || ''}</Text>
+            <View style={styles.accountActions}>
+              <View style={styles.group}>
+                <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
+                {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '修改密码' : 'Change password'} onPress={beginPasswordChange} />}
+                {!isLocalWebDemo && <SettingRow
+                  title={locale === 'zh' ? '通知与公告' : 'Notifications'}
+                  detail={announcementState.unreadCount > 0 ? String(announcementState.unreadCount) : undefined}
+                  onPress={openNotifications}
+                  last
+                />}
+              </View>
+              <View style={styles.group}>
+                <SettingRow title={locale === 'zh' ? '退出登录' : 'Sign out'} onPress={signOut} destructive={!isLocalWebDemo} last={isLocalWebDemo} />
+                {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '删除账号' : 'Delete account'} onPress={beginAccountDeletion} destructive last />}
+              </View>
+            </View>
+            <TouchableOpacity onPress={() => setAccountOpen(false)} style={styles.accountCloseButton}>
+              <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+      <Modal visible={editingName} transparent animationType="fade" onRequestClose={() => setEditingName(false)}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.nameDialog}>
+            <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '修改昵称' : 'Edit nickname'}</Text>
+            <TextInput
+              autoFocus
+              value={nameDraft}
+              onChangeText={(value) => setNameDraft(value.slice(0, 40))}
+              maxLength={40}
+              placeholder={locale === 'zh' ? '请输入昵称' : 'Enter a nickname'}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="done"
+              onSubmitEditing={() => void saveName()}
+              style={styles.nameInput}
+            />
+            <View style={styles.nameDialogActions}>
+              <TouchableOpacity disabled={nameSaving} onPress={() => setEditingName(false)} style={styles.nameCancelButton}>
+                <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity disabled={nameSaving} onPress={() => void saveName()} style={styles.nameSaveButton}>
+                <Text style={styles.nameSaveText}>{nameSaving ? '…' : (locale === 'zh' ? '保存' : 'Save')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={passwordDialogOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => { if (!changingPassword) setPasswordDialogOpen(false); }}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.nameDialog}>
+            <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '修改密码' : 'Change password'}</Text>
+            <TextInput
+              autoFocus
+              value={currentPassword}
+              editable={!changingPassword}
+              onChangeText={setCurrentPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              maxLength={128}
+              placeholder={locale === 'zh' ? '当前密码' : 'Current password'}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="next"
+              style={styles.nameInput}
+            />
+            <TextInput
+              value={newPassword}
+              editable={!changingPassword}
+              onChangeText={setNewPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              maxLength={128}
+              placeholder={locale === 'zh' ? '新密码（8–128 位）' : 'New password (8–128 characters)'}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="next"
+              style={styles.nameInput}
+            />
+            <TextInput
+              value={confirmNewPassword}
+              editable={!changingPassword}
+              onChangeText={setConfirmNewPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              maxLength={128}
+              placeholder={locale === 'zh' ? '确认新密码' : 'Confirm new password'}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="done"
+              onSubmitEditing={submitPasswordChange}
+              style={styles.nameInput}
+            />
+            <View style={styles.nameDialogActions}>
+              <TouchableOpacity disabled={changingPassword} onPress={() => setPasswordDialogOpen(false)} style={styles.nameCancelButton}>
+                <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                disabled={changingPassword}
+                onPress={submitPasswordChange}
+                style={[styles.nameSaveButton, changingPassword && styles.buttonDisabled]}
+              >
+                <Text style={styles.nameSaveText}>{changingPassword ? '…' : (locale === 'zh' ? '更新密码' : 'Update password')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <Modal
+        visible={deleteDialogOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => { if (!deletingAccount) setDeleteDialogOpen(false); }}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.nameDialog}>
+            <Text style={styles.deleteDialogTitle}>{locale === 'zh' ? '删除账号？' : 'Delete account?'}</Text>
+            <Text style={styles.deleteWarning}>
+              {locale === 'zh'
+                ? '这是第一次确认。删除后，账号及云端学习记录将无法恢复。请输入当前密码继续。'
+                : 'This is the first confirmation. Your account and cloud learning records cannot be recovered. Enter your current password to continue.'}
+            </Text>
+            <TextInput
+              autoFocus
+              value={deletePassword}
+              editable={!deletingAccount}
+              onChangeText={setDeletePassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={128}
+              placeholder={locale === 'zh' ? '当前密码' : 'Current password'}
+              placeholderTextColor={colors.mutedForeground}
+              returnKeyType="done"
+              onSubmitEditing={confirmAccountDeletion}
+              style={styles.nameInput}
+            />
+            <View style={styles.nameDialogActions}>
+              <TouchableOpacity disabled={deletingAccount} onPress={() => setDeleteDialogOpen(false)} style={styles.nameCancelButton}>
+                <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                disabled={deletingAccount || !deletePassword}
+                onPress={confirmAccountDeletion}
+                style={[styles.deleteButton, (deletingAccount || !deletePassword) && styles.buttonDisabled]}
+              >
+                <Text style={styles.deleteButtonText}>{deletingAccount ? (locale === 'zh' ? '正在删除…' : 'Deleting…') : (locale === 'zh' ? '继续删除' : 'Continue')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <FeedbackModal visible={showFeedback} locale={locale} onClose={() => setShowFeedback(false)} />
+      <AppBottomNav active="settings" />
+    </View>
+  );
+}
+
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.lg, paddingBottom: spacing['2xl'], gap: layoutSpacing.section },
+  contentTablet: { width: '100%', maxWidth: 900, alignSelf: 'center', paddingHorizontal: spacing['3xl'], paddingTop: spacing.xl },
+  copyrightNotice: { marginTop: spacing.xs, paddingHorizontal: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18, textAlign: 'left' },
+  section: { gap: layoutSpacing.group },
+  pageHeading: { gap: spacing.xs, paddingTop: spacing.sm },
+  pageTitle: { color: colors.foreground, fontSize: typography.sizes['3xl'], lineHeight: 36, fontWeight: typography.weights.bold, letterSpacing: -0.5 },
+  pageSubtitle: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  profileCard: { minHeight: 104, flexDirection: 'row', alignItems: 'center', padding: spacing.lg, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
+  avatar: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft },
+  avatarText: { color: colors.primary, fontSize: typography.sizes['2xl'], fontWeight: typography.weights.bold },
+  profileText: { flex: 1, marginLeft: spacing.md },
+  profileName: { minWidth: 0, flexShrink: 1, color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  profileEmail: { minWidth: 0, flexShrink: 1, marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  profileCardAction: { marginLeft: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  profileManage: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft },
+  profileManageText: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  notificationDot: { width: 7, height: 7, borderRadius: borderRadius.full, backgroundColor: colors.error },
+  sectionHeading: { gap: 3, marginBottom: spacing.xs },
+  sectionTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  subsectionLabel: { marginLeft: spacing.xs, marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
+  group: { overflow: 'hidden', borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
+  settingRow: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border },
+  settingRowLast: { borderBottomWidth: 0 },
+  settingTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
+  studyWordHighlightRecovery: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
+  settingErrorText: { color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
+  studyWordHighlightRecoveryButton: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
+  studyWordHighlightRecoveryText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  settingValueWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  settingDetail: { maxWidth: 160, flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  chevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },
+  destructiveText: { color: colors.error },
+  optionList: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  optionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  optionText: { color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  optionTextActive: { color: colors.primary, fontWeight: typography.weights.semibold },
+  sleepTimerOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  sleepTimerOption: { minHeight: 38, paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  sleepTimerCustomRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  sleepTimerInput: { flex: 1, minHeight: 42, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, color: colors.foreground, fontSize: typography.sizes.sm },
+  sleepTimerCustomButton: { minWidth: 68, minHeight: 42, borderRadius: borderRadius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  sleepTimerCustomButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  sleepTimerHint: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  sleepTimerError: { marginTop: spacing.xs, color: colors.error, fontSize: typography.sizes.xs },
+  optionTextWrap: { flex: 1 },
+  optionCaption: { marginTop: 2, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  check: { color: colors.primary, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  dailyCopy: { flex: 1, paddingRight: spacing.sm },
+  dailyControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  numberInput: { width: 58, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, paddingHorizontal: spacing.sm, paddingVertical: 7, color: colors.foreground, textAlign: 'center' },
+  saveButton: { minWidth: 50, alignItems: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary, paddingHorizontal: spacing.sm, paddingVertical: 8 },
+  saveButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  ...createSegmentedControlStyles(colors),
+  levelPickerBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 23, 42, 0.48)' },
+  levelPickerSheet: { width: '100%', maxWidth: 560, maxHeight: '92%', alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface, ...shadows.lg },
+  sheetHandle: { width: 38, height: 4, alignSelf: 'center', marginBottom: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.border },
+  levelPickerHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
+  levelPickerHeadingCopy: { flex: 1 },
+  levelPickerEyebrow: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold, letterSpacing: 1 },
+  levelPickerTitle: { marginTop: spacing.xs, color: colors.foreground, fontSize: typography.sizes['2xl'], lineHeight: 30, fontWeight: typography.weights.bold },
+  levelPickerSubtitle: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  levelPickerClose: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
+  levelSummaryCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
+  levelSummaryIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
+  levelSummaryCopy: { flex: 1, minWidth: 0 },
+  levelSummaryTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  levelSummaryLabels: { marginTop: 3, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  levelSummaryCount: { alignItems: 'flex-end' },
+  levelSummaryNumber: { color: colors.primary, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  levelSummaryCountLabel: { marginTop: 1, color: colors.mutedForeground, fontSize: 10 },
+  levelPickerScroll: { flexShrink: 1, marginTop: spacing.lg },
+  levelPickerContent: { paddingBottom: spacing.md, gap: spacing.md },
+  levelGridTitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
+  levelGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
+  levelTile: { width: '48.5%', minHeight: 84, justifyContent: 'space-between', padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.lg, backgroundColor: colors.background },
+  levelTileSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  levelTileDisabled: { opacity: 0.65 },
+  levelTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  levelTileName: { flex: 1, color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
+  levelTileNameSelected: { color: colors.primary },
+  levelCheck: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, backgroundColor: colors.surface },
+  levelCheckSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  levelTileCount: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  levelTileCountSelected: { color: colors.primary },
+  levelPickerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
+  levelPickerFootnote: { flex: 1, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  levelPickerDone: { minWidth: 112, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary },
+  levelPickerDoneText: { color: colors.primaryForeground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
+  modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
+  nameDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.surface, ...shadows.lg },
+  accountDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.background, ...shadows.lg },
+  accountEmail: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  accountActions: { marginTop: spacing.lg, gap: spacing.md },
+  accountCloseButton: { marginTop: spacing.md, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  nameDialogTitle: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
+  nameInput: { marginTop: spacing.lg, height: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, color: colors.foreground, fontSize: typography.sizes.base },
+  nameDialogActions: { marginTop: spacing.lg, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
+  nameCancelButton: { minWidth: 72, alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  nameCancelText: { color: colors.mutedForeground, fontWeight: typography.weights.semibold },
+  nameSaveButton: { minWidth: 72, alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primary },
+  nameSaveText: { color: colors.primaryForeground, fontWeight: typography.weights.semibold },
+  deleteDialogTitle: { color: colors.error, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
+  deleteWarning: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
+  deleteButton: { minWidth: 96, alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.error },
+  deleteButtonText: { color: '#fff', fontWeight: typography.weights.semibold },
+  buttonDisabled: { opacity: 0.45 },
+});

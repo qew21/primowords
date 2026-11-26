@@ -1,0 +1,355 @@
+import { useThemeStyles, useAppTheme } from './AppThemeProvider';
+import { WebContentDataGate } from './WebContentDataGate';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Clipboard from 'expo-clipboard';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { updateQuestWordStudy, updateSavedSentence } from '../lib/api';
+import { useWordPronunciation } from '../hooks/useWordPronunciation';
+import { lookupSentencePhrase, lookupSentenceWord, MAX_SELECTED_WORDS, saveSelectedWords, selectedSentencePhrase, sentenceCopyText, sentenceParts } from '../lib/sentence-tools';
+import { borderRadius, spacing, surfaceRadius, type ThemePalette } from '../theme';
+import { useFavorites } from '../hooks/useFavorites';
+import { favoriteValue } from '../lib/favorite-state';
+import { WordKnowledge } from './WordKnowledge';
+import { lookupWordKnowledge } from '../lib/word-knowledge';
+import { canonicalKnowledgeWord } from '../../shared/ghosun-knowledge';
+import type { SavedSentenceSource } from '../../shared/saved-sentences';
+import { savedSentenceSourceKey } from '../../shared/saved-sentences';
+import { useSavedSentences } from '../hooks/useSavedSentences';
+import { DialoguePlaybackButton } from './DialoguePlaybackButton';
+import { FavoriteIcon } from './FavoriteIcon';
+import { readOneHandedMode } from '../lib/one-handed-mode';
+import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
+import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
+
+export type SentenceContext = {
+  en: string;
+  zh: string;
+  quest?: { questId: number; version: string; questTitle: string; section: 'dialogue' | 'steps'; itemId: string } | null;
+  savedSource?: SavedSentenceSource | null;
+  studyCard?: { id: string; word: string };
+  initialWordOffset?: number;
+};
+
+export function SentenceWordPanel({ sentence, title = '例句选词', favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
+  sentence: SentenceContext;
+  title?: string;
+  favorites?: Record<string, boolean>;
+  definitions?: Record<string, string | null | undefined>;
+  onFavoriteChange?: (word: string, favorite: boolean) => void;
+  onClose: () => void;
+}) {
+  return <WebContentDataGate><SentenceWordPanelContent sentence={sentence} title={title} favorites={favorites} definitions={definitions} onFavoriteChange={onFavoriteChange} onClose={onClose} /></WebContentDataGate>;
+}
+
+function SentenceWordPanelContent({ sentence, title = '例句选词', favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
+  sentence: SentenceContext;
+  title?: string;
+  favorites?: Record<string, boolean>;
+  definitions?: Record<string, string | null | undefined>;
+  onFavoriteChange?: (word: string, favorite: boolean) => void;
+  onClose: () => void;
+}) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
+  const insets = useSafeAreaInsets();
+  const favoriteSnapshot = useFavorites();
+  const savedSentenceSnapshot = useSavedSentences();
+  const parts = useMemo(() => sentenceParts(sentence.en), [sentence.en]);
+  const initialWordPartIndex = useMemo(() => {
+    const offset = sentence.initialWordOffset;
+    if (offset === undefined || !Number.isSafeInteger(offset) || offset < 0) return -1;
+    let cursor = 0;
+    for (let index = 0; index < parts.length; index += 1) {
+      const part = parts[index];
+      const end = cursor + part.text.length;
+      if (offset >= cursor && offset < end && part.word) return index;
+      cursor = end;
+    }
+    return -1;
+  }, [parts, sentence.initialWordOffset]);
+  const [selected, setSelected] = useState<number[]>(() => initialWordPartIndex >= 0 ? [initialWordPartIndex] : []);
+  const [word, setWord] = useState<string | null>(() => initialWordPartIndex >= 0 ? parts[initialWordPartIndex]?.word ?? null : null);
+  const [changes, setChanges] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [contentHeight, setContentHeight] = useState(0);
+  const [oneHanded, setOneHanded] = useState<boolean | null>(null);
+  const [layoutError, setLayoutError] = useState('');
+  const [layoutLoading, setLayoutLoading] = useState(true);
+  const [layoutReadAttempt, setLayoutReadAttempt] = useState(0);
+  const [genshinTerm, setGenshinTerm] = useState<LocalGenshinTerm | null>(null);
+  const [genshinTermLoading, setGenshinTermLoading] = useState(false);
+  const [genshinTermError, setGenshinTermError] = useState('');
+  const messageTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    let active = true;
+    setLayoutLoading(true);
+    setLayoutError('');
+    void readOneHandedMode().then((enabled) => {
+      if (active) setOneHanded(enabled);
+    }).catch((caught) => {
+      if (active) setLayoutError(`${caught instanceof Error ? caught.message : '读取单手模式设置失败'}。请重试，或到“我的”重新设置。`);
+    }).finally(() => { if (active) setLayoutLoading(false); });
+    return () => { active = false; };
+  }, [layoutReadAttempt]);
+  useEffect(() => {
+    return () => {
+      if (messageTimer.current) clearTimeout(messageTimer.current);
+    };
+  }, []);
+
+  const feedback = (text: string) => {
+    setMessage(text);
+    if (messageTimer.current) clearTimeout(messageTimer.current);
+    messageTimer.current = setTimeout(() => setMessage(''), 1400);
+  };
+  const copy = async (text: string) => {
+    try { await Clipboard.setStringAsync(text); feedback('已复制'); }
+    catch { setError('复制失败，请重试'); }
+  };
+  const selectedWords = selected.flatMap((index) => parts[index]?.word ? [parts[index].word!] : []);
+  const savedSentenceSource = sentence.savedSource ?? (sentence.quest ? {
+    kind: 'quest' as const,
+    questId: sentence.quest.questId,
+    version: sentence.quest.version,
+    section: sentence.quest.section,
+    itemId: sentence.quest.itemId,
+  } : null);
+  const savedSentenceKey = savedSentenceSource ? savedSentenceSourceKey(savedSentenceSource) : null;
+  const savedContentNoun = savedSentenceSource?.kind === 'gameText' ? '片段' : '句子';
+  const isSentenceSaved = savedSentenceKey ? Boolean(savedSentenceSnapshot.sentences[savedSentenceKey]) : false;
+  const phrase = selectedSentencePhrase(parts, selected);
+  const phraseEntry = phrase ? lookupSentencePhrase(phrase) : null;
+  const canonicalWord = word ? canonicalKnowledgeWord(word) : null;
+  const termLookupQuery = phrase && !phraseEntry ? phrase : canonicalWord;
+  const pronunciationText = phraseEntry?.phrase || canonicalWord;
+  const allowBrowserSpeech = Boolean(selectedWords.length === 1 && canonicalWord && !phraseEntry
+    && !isStandardVocabularyWord(canonicalWord)
+    && /^[a-z]+(?:[-'][a-z]+)*$/i.test(canonicalWord));
+  const pronunciation = useWordPronunciation(pronunciationText, setError, { allowBrowserSpeech });
+  const selectWord = (partIndex: number, nextWord: string) => {
+    if (busyRef.current) return;
+    pronunciation.stop();
+    setWord(nextWord);
+    setGenshinTerm(null);
+    setGenshinTermError('');
+    setGenshinTermLoading(false);
+    setError('');
+    setSelected((current) => current.includes(partIndex)
+      ? current.filter((item) => item !== partIndex)
+      : current.length < MAX_SELECTED_WORDS ? [...current, partIndex] : current);
+  };
+  const favoriteFor = (target: string) => {
+    const canonical = canonicalKnowledgeWord(target);
+    return favoriteValue(favoriteSnapshot, canonical, changes[canonical] ?? favorites[canonical] ?? false);
+  };
+  const collectableSelectedWords = [...new Set(selectedWords.map(canonicalKnowledgeWord))].filter((item) =>
+    isStandardVocabularyWord(item) && !(genshinTerm && item === canonicalWord));
+  const pendingSelectedWords = collectableSelectedWords.filter((item) => !favoriteFor(item));
+  const save = async (target: string, favorite: boolean) => {
+    const canonical = canonicalKnowledgeWord(target);
+    const context = { word: canonical, contextEn: sentence.en, contextZh: sentence.zh };
+    await updateQuestWordStudy(!favorite ? { action: 'remove', word: canonical }
+      : sentence.studyCard && canonicalKnowledgeWord(sentence.studyCard.word) === canonical
+        ? { action: 'add', word: canonical, studyCardId: sentence.studyCard.id }
+        : sentence.quest ? { action: 'add', ...context, ...sentence.quest, questVersion: sentence.quest.version }
+          : { action: 'add', source: 'sentence', ...context });
+    setChanges((current) => ({ ...current, [canonical]: favorite }));
+    onFavoriteChange?.(canonical, favorite);
+  };
+  const toggleFavorite = async () => {
+    if (!word || genshinTerm || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const favorite = !favoriteFor(word);
+      await save(word, favorite);
+      feedback(favorite ? '已收藏' : '已取消收藏');
+    } catch (caught) { setError(caught instanceof Error ? caught.message : '收藏失败，请重试'); }
+    finally { busyRef.current = false; setBusy(false); }
+  };
+  const favoriteSelected = async () => {
+    if (busyRef.current || !selectedWords.length) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    const failed = await saveSelectedWords(pendingSelectedWords, (item) => save(item, true));
+    setSelected((current) => current.filter((index) => {
+      const word = canonicalKnowledgeWord(parts[index]?.word || '');
+      return !isStandardVocabularyWord(word) || failed.includes(word);
+    }));
+    if (failed.length) {
+      setWord(failed[0]);
+      setError(`${failed.length} 个词收藏失败，保留选中以便重试`);
+    }
+    else feedback(`已收藏 ${pendingSelectedWords.length} 个标准词`);
+    busyRef.current = false;
+    setBusy(false);
+  };
+  const toggleSavedSentence = async () => {
+    if (!savedSentenceSource || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await updateSavedSentence(isSentenceSaved ? 'remove' : 'add', savedSentenceSource);
+      feedback(isSentenceSaved ? `已取消收藏${savedContentNoun}` : `已收藏${savedContentNoun}`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : `收藏${savedContentNoun}失败，请重试`);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
+  const entry = canonicalWord ? lookupSentenceWord(canonicalWord) : null;
+  const localKnowledge = canonicalWord ? lookupWordKnowledge(canonicalWord) : null;
+  const definition = localKnowledge?.definition || entry?.definition || (canonicalWord ? definitions[canonicalWord] : null);
+  const termDisplay = phraseEntry?.phrase || (genshinTerm ? termLookupQuery : null) || canonicalWord;
+  useEffect(() => {
+    setGenshinTerm(null);
+    setGenshinTermError('');
+    if (!termLookupQuery || (definition?.trim() && termLookupQuery === canonicalWord)) {
+      setGenshinTermLoading(false);
+      return;
+    }
+    let active = true;
+    setGenshinTermLoading(true);
+    void lookupLocalGenshinTerm(termLookupQuery).then((term) => {
+      if (active) setGenshinTerm(term);
+    }).catch((caught) => {
+      if (active) setGenshinTermError(caught instanceof Error ? caught.message : '专有名词词典读取失败，请更新内容后重试。');
+    }).finally(() => {
+      if (active) setGenshinTermLoading(false);
+    });
+    return () => { active = false; };
+  }, [canonicalWord, definition, termLookupQuery]);
+  const bilingualText = sentenceCopyText(sentence.en, sentence.zh, 'both');
+  const close = () => { if (!busyRef.current) { pronunciation.stop(); onClose(); } };
+
+  const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, oneHanded && styles.reachableSentence, contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
+    <ScrollView style={styles.sentenceTextScroll} contentContainerStyle={styles.sentenceTextContent} nestedScrollEnabled>
+      {!!sentence.en && <Text style={styles.sentence}>{parts.map((part, index) => <Text key={index}
+        onPress={part.word ? () => selectWord(index, part.word!) : undefined}
+        style={part.word
+          ? [styles.word, selected.includes(index) && styles.selected, part.word === word && styles.current]
+          : styles.punctuation}
+      >{part.text}</Text>)}</Text>}
+      {!!sentence.zh && <Text style={styles.translation}>{sentence.zh}</Text>}
+    </ScrollView>
+  </View>;
+  const wordDetail = word ? <View key="definition" testID="sentence-panel-definition" style={styles.wordCard}>
+    <View style={styles.wordHeader}>
+      <View style={styles.wordHeading}>
+        <Text selectable style={styles.title}>{termDisplay}</Text>
+        {phraseEntry ? <Text style={styles.phraseBadge}>短语</Text> : null}
+      </View>
+      <View style={styles.actions}>
+        {pronunciation.available && <DialoguePlaybackButton source={pronunciation.source} isPlaying={pronunciation.playing} loading={pronunciation.loading} accessibilityLabel={`${pronunciation.playing ? '停止' : '播放'} ${pronunciationText} 的${pronunciation.source === 'speech' ? '系统发音' : '发音'}`} onPress={() => void pronunciation.toggle()} />}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`复制${phraseEntry || (genshinTerm && termLookupQuery !== canonicalWord) ? '短语' : '单词'} ${termDisplay}`} onPress={() => void copy(termDisplay || '')} style={styles.iconButton}><Ionicons name="copy-outline" size={20} color={colors.primary} /></TouchableOpacity>
+        {!phraseEntry && !genshinTerm && canonicalWord && isStandardVocabularyWord(canonicalWord) ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${favoriteFor(word) ? '取消收藏' : '收藏'} ${canonicalWord}`} accessibilityState={{ selected: favoriteFor(word), disabled: busy }} disabled={busy} onPress={() => void toggleFavorite()} style={[styles.iconButton, busy && styles.disabled]}><FavoriteIcon selected={favoriteFor(word)} /></TouchableOpacity> : null}
+      </View>
+    </View>
+    <ScrollView key={phraseEntry?.phrase || canonicalWord} style={styles.definitionScroll} contentContainerStyle={styles.definitionContent} nestedScrollEnabled keyboardShouldPersistTaps="handled">
+      <WordKnowledge
+        compact
+        showMissingPhonetic={!phraseEntry && !genshinTerm}
+        phonetic={phraseEntry?.phonetic || localKnowledge?.phonetic || entry?.phonetic}
+        partOfSpeech={phraseEntry?.partOfSpeech || localKnowledge?.partOfSpeech || entry?.partOfSpeech}
+        definition={phraseEntry?.definition || (genshinTerm && termLookupQuery !== canonicalWord ? genshinTerm.zh : null) || definition || genshinTerm?.zh || (genshinTermLoading ? '正在查询原神专有名词…' : pronunciation.available ? '本地词典暂未收录，仍可发音和复制' : '本地词典暂未收录')}
+        learningNotes={phraseEntry ? [] : localKnowledge?.learningNotes}
+        frequency={phraseEntry ? undefined : localKnowledge?.frequency}
+      />
+      {genshinTerm ? <View style={styles.genshinTermAttribution}><Text style={styles.genshinTermBadge}>原神专有名词</Text><Text style={styles.hint}>此术语仅供查阅，不支持收藏和学习</Text>{genshinTerm.notesZh ? <Text style={styles.hint}>{genshinTerm.notesZh}</Text> : null}</View> : null}
+      {!!genshinTermError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{genshinTermError}</Text> : null}
+      {!phraseEntry && !genshinTerm && canonicalWord && !isStandardVocabularyWord(canonicalWord) ? <Text style={styles.hint}>扩展词仅供查词，不支持收藏和学习</Text> : null}
+    </ScrollView>
+  </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
+
+  return <Modal visible transparent animationType="none" onRequestClose={close}>
+    <View style={styles.backdrop}>
+      <Pressable accessibilityLabel="关闭选词面板" style={StyleSheet.absoluteFill} onPress={close} />
+      <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        <View style={styles.row}>
+          <Text style={styles.title}>{title}</Text>
+          <View style={styles.actions}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={sentence.en && sentence.zh ? '复制双语句子' : sentence.en ? '复制英文原文' : '复制中文原文'} disabled={!bilingualText} onPress={() => void copy(bilingualText)} style={[styles.iconButton, !bilingualText && styles.disabled]}>
+              <Ionicons name="copy-outline" size={20} color={colors.primary} />
+            </TouchableOpacity>
+            {savedSentenceSource ? <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={isSentenceSaved ? `取消收藏${savedContentNoun}` : `收藏${savedContentNoun}`}
+              accessibilityState={{ selected: isSentenceSaved, disabled: busy }}
+              disabled={busy}
+              onPress={() => void toggleSavedSentence()}
+              style={[styles.iconButton, busy && styles.disabled]}
+            ><FavoriteIcon selected={isSentenceSaved} /></TouchableOpacity> : null}
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
+          </View>
+        </View>
+        <Text style={styles.hint}>{oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text>
+        <View style={styles.content} onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
+          {layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel="正在读取单手模式设置" /></View>
+            : oneHanded !== null ? (oneHanded ? [wordDetail, sentenceView] : [sentenceView, wordDetail]) : null}
+        </View>
+        {!!error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
+        {!!layoutError && <View style={styles.layoutError}>
+          <Text accessibilityLiveRegion="polite" style={[styles.error, { flex: 1 }]}>{layoutError}</Text>
+          <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>重试</Text></TouchableOpacity>
+        </View>}
+        <View style={styles.footer}>
+          {!genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
+            <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
+            {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}
+          </TouchableOpacity>}
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>
+        </View>
+        {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
+      </View>
+    </View>
+  </Modal>;
+}
+
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  backdrop: { flex: 1, backgroundColor: '#0006', justifyContent: 'flex-end' },
+  sheet: { height: '94%', backgroundColor: colors.surface, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { fontSize: 20, fontWeight: '600', color: colors.foreground },
+  hint: { fontSize: 13, color: colors.mutedForeground },
+  content: { flex: 1, minHeight: 0, gap: spacing.md },
+  sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
+  sentenceArea: { flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
+  sentenceTextScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
+  sentenceTextContent: { gap: spacing.sm },
+  punctuation: { color: colors.foreground, fontWeight: '400' },
+  word: { textDecorationLine: 'underline', textDecorationColor: colors.border },
+  selected: { backgroundColor: colors.primarySoft, color: colors.foreground },
+  current: { color: colors.foreground, fontWeight: '700' },
+  translation: { fontSize: 15, lineHeight: 23, color: colors.mutedForeground },
+  actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  wordCard: { flex: 1, minHeight: 0, borderRadius: surfaceRadius.card, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
+  wordHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
+  wordHeading: { flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'flex-start', gap: spacing.xs },
+  definitionScroll: { flex: 1, minHeight: 0 },
+  definitionContent: { paddingBottom: spacing.sm },
+  emptyDetail: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  phraseBadge: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', color: colors.primaryDark, backgroundColor: colors.primarySoft, fontSize: 11, fontWeight: '600' },
+  genshinTermBadge: { alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: 999, overflow: 'hidden', color: colors.primaryDark, backgroundColor: colors.primarySoft, fontSize: 11, fontWeight: '600' },
+  genshinTermAttribution: { gap: spacing.xs, paddingTop: spacing.xs },
+  batchSave: { minWidth: 64, height: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
+  saveText: { color: colors.primary, fontWeight: '600' },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  doneButton: { marginLeft: 'auto', minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.lg },
+  layoutError: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  disabled: { opacity: 0.45 },
+  feedbackToast: { position: 'absolute', alignSelf: 'center', maxWidth: '90%', borderRadius: borderRadius.full, backgroundColor: colors.foreground, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  feedback: { color: colors.background, textAlign: 'center', fontSize: 13 },
+  error: { color: colors.error, fontSize: 13 },
+});

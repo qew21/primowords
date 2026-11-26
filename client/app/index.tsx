@@ -1,0 +1,235 @@
+import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
+import { useEffect, useState } from 'react';
+import { View, ActivityIndicator, StyleSheet, Animated, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getToken } from '../lib/api';
+import { getQuestOfflineStatus } from '../lib/quest-content-store';
+import { initializeBundledWordAudio } from '../lib/bundled-word-audio.generated';
+import { initializeQuestAudioAvailability } from '../lib/quest-audio-availability';
+import { initializePlaybackAudioMode } from '../lib/playback-audio-mode';
+import { INITIAL_STARTUP_PROGRESS, STARTUP_STEPS, questStartupProgress, type StartupProgress } from '../lib/startup-progress';
+import { yieldToStartupUi } from '../lib/startup-yield';
+import { STUDY_TIPS } from '../lib/study-tips';
+import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
+import siteConfig from '../../shared/public-site-config.json';
+
+export default function Index() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const [tip] = useState(() => STUDY_TIPS[Math.floor(Math.random() * STUDY_TIPS.length)]);
+  const [fadeAnim] = useState(() => new Animated.Value(0));
+  const [scaleAnim] = useState(() => new Animated.Value(0.8));
+  const [progress, setProgress] = useState<StartupProgress>(INITIAL_STARTUP_PROGRESS);
+  const [startupError, setStartupError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (startupError) return;
+    const startedAt = Date.now();
+    const timer = setInterval(() => setElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [attempt, startupError]);
+
+  useEffect(() => {
+    // Entry animation
+    Animated.parallel([
+      Animated.timing(fadeAnim, {
+        toValue: 1,
+        duration: animations.normal,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scaleAnim, {
+        toValue: 1,
+        friction: 8,
+        tension: 40,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    let cancelled = false;
+    const prepare = async () => {
+      const startedAt = performance.now();
+      let questMs = 0;
+      let wordAudioMs = 0;
+      // Paint the startup screen before any local preparation begins.
+      await yieldToStartupUi();
+      const token = await getToken();
+      if (cancelled) return;
+      if (Platform.OS !== 'web') {
+        const questStartedAt = performance.now();
+        setProgress((current) => ({ ...current, step: 1, message: '正在检查本地任务内容…' }));
+        const offline = await getQuestOfflineStatus((state) => {
+          if (!cancelled) setProgress((current) => questStartupProgress(current, state));
+        });
+        if (!offline.complete) throw new Error('本地任务内容校验未通过，请重试');
+        questMs = performance.now() - questStartedAt;
+        if (cancelled) return;
+        // Word audio is required before entry, but has no separate startup stage.
+        const wordAudioStartedAt = performance.now();
+        await initializeBundledWordAudio();
+        wordAudioMs = performance.now() - wordAudioStartedAt;
+        if (cancelled) return;
+        setProgress((current) => ({ step: 2, operation: current.operation, message: '正在完成启动检查…' }));
+        await yieldToStartupUi();
+        await initializeQuestAudioAvailability();
+        await initializePlaybackAudioMode();
+      }
+      if (cancelled) return;
+      setProgress((current) => ({ step: 2, operation: current.operation, message: '准备完成，正在进入应用…' }));
+      await yieldToStartupUi();
+      console.info(`[startup] ${JSON.stringify({ elapsedMs: performance.now() - startedAt, questMs, wordAudioMs })}`);
+      if (!cancelled) router.replace(token ? '/main' : '/login');
+    };
+    void prepare().catch((error: unknown) => {
+      if (!cancelled) setStartupError(error instanceof Error ? error.message : '本地内容准备失败，请重试');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [router, fadeAnim, scaleAnim, attempt]);
+
+  return (
+    <View style={styles.container}>
+      <View pointerEvents="none" style={styles.bgDecoration} />
+      <ScrollView contentContainerStyle={[styles.scrollContent, {
+        paddingTop: insets.top + spacing.xl,
+        paddingBottom: insets.bottom + spacing.xl,
+      }]}>
+        <Animated.View
+          style={[
+            styles.content,
+            {
+              opacity: fadeAnim,
+              transform: [{ scale: scaleAnim }],
+            },
+          ]}
+        >
+          {/* Brand Name */}
+          <Text style={styles.brandName}>{siteConfig.productNameZh}</Text>
+          <Text style={styles.tagline}>让每个单词都有来处</Text>
+
+          <View style={styles.progressCard}>
+            <View style={styles.progressHeading}>
+              <Text style={styles.progressLabel}>{startupError ? '启动未完成' : progress.operation === 'first-install' ? '首次准备本地内容' : progress.operation === 'data-update' ? '正在更新本地内容' : '启动检查'}</Text>
+              <Text style={styles.progressMeta}>步骤 {progress.step + 1} / {STARTUP_STEPS.length}</Text>
+            </View>
+            <Text accessibilityLiveRegion="polite" style={styles.progressMessage}>{startupError ? `未完成：${progress.message.replace(/^正在/, '').replace(/…$/, '')}` : progress.message}</Text>
+            {startupError ? <Text accessibilityLiveRegion="assertive" style={styles.errorText}>{startupError}</Text> : <>
+              {progress.detail ? <Text style={styles.progressDetail}>{progress.detail}</Text> : null}
+              {progress.fraction !== undefined ? <>
+                <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.floor(progress.fraction * 100) }} style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${progress.fraction * 100}%` }]} />
+                </View>
+                <View style={styles.progressHeading}><Text style={styles.progressDetail}>处理进度 {Math.floor(progress.fraction * 100)}%</Text><Text style={styles.progressDetail}>已等待 {elapsedSeconds} 秒</Text></View>
+              </> : <View style={styles.workingRow}><ActivityIndicator size="small" color={colors.primary} /><Text style={styles.progressDetail}>{elapsedSeconds >= 2 ? `正在处理 · 已等待 ${elapsedSeconds} 秒` : '正在处理…'}</Text></View>}
+            </>}
+            <View style={styles.stepsRow}>{STARTUP_STEPS.map((label, index) => <View key={label} style={styles.step}>
+              <View style={[styles.stepLine, index <= progress.step && styles.stepLineActive]} />
+              <Text style={[styles.stepLabel, index === progress.step && styles.stepLabelActive]}>{index < progress.step ? `✓ ${label}` : label}</Text>
+            </View>)}</View>
+            {startupError ? <TouchableOpacity accessibilityRole="button" onPress={() => { setStartupError(null); setElapsedSeconds(0); setProgress(INITIAL_STARTUP_PROGRESS); setAttempt((value) => value + 1); }} style={styles.retryButton}>
+              <Text style={styles.retryText}>重试</Text>
+            </TouchableOpacity> : <Text style={styles.preparationHint}>{progress.operation === 'startup' ? '正在检查本地内容，完成后自动进入应用。' : '首次安装或内容更新需要准备本地数据，请保持应用打开。完成后可离线查看任务文本。'}</Text>}
+          </View>
+        </Animated.View>
+
+        <View style={styles.tipCard}>
+          <Text style={styles.tipLabel}>学习小技巧 · TIPS</Text>
+          <Text style={styles.tipTitle}>{tip.title}</Text>
+          <Text style={styles.tipText}>{tip.text}</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+  content: {
+    alignItems: 'center',
+    width: '100%',
+    maxWidth: 420,
+  },
+  brandName: {
+    fontSize: typography.sizes['3xl'],
+    fontWeight: typography.weights.bold,
+    color: colors.foreground,
+    marginBottom: spacing.xs,
+  },
+  tagline: {
+    fontSize: typography.sizes.base,
+    color: colors.mutedForeground,
+    marginBottom: spacing.xl,
+  },
+  progressCard: { width: '100%', marginTop: spacing.md, padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface, borderRadius: borderRadius.xl, borderWidth: 1, borderColor: colors.border },
+  progressHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  progressLabel: { flexShrink: 1, color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  progressMeta: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  progressMessage: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold, lineHeight: 25 },
+  progressDetail: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  progressTrack: { height: 6, borderRadius: borderRadius.full, backgroundColor: colors.muted, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: borderRadius.full },
+  workingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stepsRow: { flexDirection: 'row', gap: spacing.sm },
+  step: { flex: 1, minWidth: 0, gap: spacing.xs },
+  stepLine: { height: 3, borderRadius: borderRadius.full, backgroundColor: colors.muted },
+  stepLineActive: { backgroundColor: colors.primary },
+  stepLabel: { color: colors.mutedForeground, fontSize: 10, textAlign: 'center' },
+  stepLabelActive: { color: colors.primaryDark, fontWeight: typography.weights.semibold },
+  preparationHint: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 19 },
+  errorText: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 23 },
+  retryButton: { alignSelf: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.primary, borderRadius: borderRadius.full },
+  retryText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  tipCard: {
+    width: '100%',
+    maxWidth: 420,
+    marginTop: spacing.xl,
+    padding: spacing.xl,
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  tipLabel: {
+    fontSize: typography.sizes.xs,
+    fontWeight: typography.weights.semibold,
+    color: colors.primary,
+    marginBottom: spacing.md,
+  },
+  tipTitle: {
+    fontSize: typography.sizes.base,
+    fontWeight: typography.weights.semibold,
+    color: colors.foreground,
+    lineHeight: 24,
+    marginBottom: spacing.sm,
+  },
+  tipText: {
+    fontSize: typography.sizes.sm,
+    lineHeight: 24,
+    color: colors.mutedForeground,
+  },
+  bgDecoration: {
+    position: 'absolute',
+    width: 300,
+    height: 300,
+    borderRadius: 150,
+    backgroundColor: colors.primary,
+    opacity: 0.03,
+    top: -100,
+    right: -100,
+  },
+});

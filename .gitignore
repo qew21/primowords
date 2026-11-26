@@ -1,0 +1,9 @@
+node_modules/
+web/node_modules/
+web/.expo/
+web/dist/
+web/public/local-content/
+web/.local-content-staging-*/
+web/.env*
+!web/.env.example
+dist/
