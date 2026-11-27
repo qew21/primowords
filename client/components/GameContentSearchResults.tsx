@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { ActivityIndicator, FlatList, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchGameContent } from '../lib/game-content-search-results';
@@ -98,17 +98,19 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       });
       if (id !== request.current.generation) return;
       const merged: SearchResult[] = [];
-      // Balance sources in each page, then place voiced mainline/story quests first.
-      for (let i = 0; i < Math.max(quests.quests.length, settings.entries.length, voices.items.length); i++) {
-        if (quests.quests[i]) merged.push({ kind: 'quest', value: quests.quests[i] });
+      // Both data sources rank quests before paging. Give the first three
+      // voiced story quests room at the top, then alternate sources.
+      const featured = nextPage === 1
+        ? quests.quests.slice(0, 3).filter((quest) => quest.hasAudio && (quest.type === 'AQ' || quest.type === 'LQ'))
+        : [];
+      for (const quest of featured) merged.push({ kind: 'quest', value: quest });
+      const remainingQuests = quests.quests.slice(featured.length);
+      for (let i = 0; i < Math.max(remainingQuests.length, settings.entries.length, voices.items.length); i++) {
         if (settings.entries[i]) merged.push({ kind: 'setting', value: settings.entries[i] });
         if (voices.items[i]) merged.push({ kind: 'voice', value: voices.items[i] });
+        if (remainingQuests[i]) merged.push({ kind: 'quest', value: remainingQuests[i] });
       }
-      const ordered = Platform.OS === 'web' ? merged : merged
-        .map((item, index) => ({ item, index, priority: item.kind === 'quest' && ['AQ', 'LQ'].includes(item.value.type) && item.value.hasAudio ? 0 : 1 }))
-        .sort((left, right) => left.priority - right.priority || left.index - right.index)
-        .map(({ item }) => item);
-      const nextResults = nextPage === 1 ? ordered : [...resultsRef.current, ...ordered];
+      const nextResults = nextPage === 1 ? merged : [...resultsRef.current, ...merged];
       const nextCounts = { quests: quests.pagination.total, settings: settings.pagination.total + voices.total };
       const nextFacets = facetCounts ?? {};
       const nextHasMore = nextPage < Math.max(quests.pagination.totalPages, settings.pagination.totalPages, voices.totalPages);
@@ -158,12 +160,12 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     keyExtractor={(item) => item.kind === 'voice' ? `voice:${item.value.voiceKind}:${item.value.characterId}:${item.value.lineId}` : `${item.kind}:${item.value.id}`}
     contentContainerStyle={styles.content}
     ListHeaderComponent={<>{header}<View style={styles.heading}>
-      <View style={styles.headingCopy}><Text style={styles.title}>全部搜索结果</Text><Text style={styles.count}>{loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
-      {Platform.OS !== 'web' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="筛选搜索结果" accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => setFilterOpen(true)} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
+      <View style={styles.headingCopy}><Text style={styles.title}>{activeFilterCount ? '筛选结果' : '全部搜索结果'}</Text><Text style={styles.count}>{loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="筛选搜索结果" accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => { Keyboard.dismiss(); setFilterOpen(true); }} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
         <Feather name="sliders" size={17} color={activeFilterCount > 0 ? colors.primaryDark : colors.mutedForeground} />
         <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>筛选</Text>
         {activeFilterCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{activeFilterCount}</Text></View> : null}
-      </TouchableOpacity> : null}
+      </TouchableOpacity>
     </View></>}
     renderItem={({ item }) => {
       const quest = item.kind === 'quest' ? item.value : null;
@@ -194,7 +196,12 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       facets={facets}
       filters={filters}
       audioOnly={audioOnly}
-      onApply={(nextFilters, nextAudioOnly) => { onApplyFilters(nextFilters, nextAudioOnly); setFilterOpen(false); }}
+      onApply={(nextFilters, nextAudioOnly) => {
+        if (nextAudioOnly !== audioOnly || nextFilters.length !== filters.length || nextFilters.some((key) => !filters.includes(key))) {
+          onApplyFilters(nextFilters, nextAudioOnly);
+        }
+        setFilterOpen(false);
+      }}
       onDismiss={() => setFilterOpen(false)}
     />
   </Modal> : null}

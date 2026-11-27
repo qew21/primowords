@@ -1,4 +1,4 @@
-const VALID_TYPES = new Set(['AQ', 'LQ', 'WQ', 'EQ', 'IQ', 'Unknown']);
+export const QUEST_TYPES = new Set(['AQ', 'LQ', 'WQ', 'EQ', 'IQ', 'Unknown']);
 
 export function normalizeSearch(value) {
   return value.toLocaleLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
@@ -92,7 +92,7 @@ function validateReadingFilter(readingFilter) {
   return { mode: readingFilter.mode, ids: new Set(readingFilter.ids) };
 }
 
-export async function searchQuestCatalog({ request, payload, catalog, searchIndex, audioQuestIds, loadDetail }) {
+export async function searchQuestCatalog({ request, payload, catalog, searchIndex, audioQuestIds, loadDetail, combined }) {
   if (typeof payload.query !== 'string' || Array.from(payload.query).length > 100) {
     throw new Error('搜索词最多支持 100 个字符。');
   }
@@ -104,7 +104,7 @@ export async function searchQuestCatalog({ request, payload, catalog, searchInde
   const page = Number.isSafeInteger(payload.page) ? Math.max(1, Math.min(10_000, payload.page)) : 1;
   const pageSize = Number.isSafeInteger(payload.pageSize) ? Math.max(1, Math.min(100, payload.pageSize)) : 30;
   const requestedType = payload.taskType || 'all';
-  if (requestedType !== 'all' && !VALID_TYPES.has(requestedType)) throw new Error('任务类型筛选无效。');
+  if (requestedType !== 'all' && !QUEST_TYPES.has(requestedType)) throw new Error('任务类型筛选无效。');
   const seriesKeys = payload.seriesKeys ?? [];
   if (!Array.isArray(seriesKeys) || seriesKeys.length > 100
     || seriesKeys.some((key) => typeof key !== 'string' || key.length > 128)) {
@@ -125,7 +125,7 @@ export async function searchQuestCatalog({ request, payload, catalog, searchInde
   const typeCounts = new Map();
   const seriesFilters = new Map();
   for (const quest of quests) {
-    const type = VALID_TYPES.has(quest.type) ? quest.type : 'Unknown';
+    const type = QUEST_TYPES.has(quest.type) ? quest.type : 'Unknown';
     typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1);
     if (!quest.seriesKey || !quest.seriesTitle) continue;
     const current = seriesFilters.get(quest.seriesKey);
@@ -142,6 +142,19 @@ export async function searchQuestCatalog({ request, payload, catalog, searchInde
   if (requestedType !== 'all') quests = quests.filter((quest) => quest.type === requestedType);
   const selectedSeries = new Set(seriesKeys);
   if (selectedSeries.size) quests = quests.filter((quest) => Boolean(quest.seriesKey && selectedSeries.has(quest.seriesKey)));
+  if (combined) {
+    for (const [type, count] of typeCounts) combined.facetCounts[`quest:${type}`] = count;
+    const priority = [];
+    const remaining = [];
+    for (const quest of quests) {
+      const type = QUEST_TYPES.has(quest.type) ? quest.type : 'Unknown';
+      const hasAudio = audioQuestIds.has(quest.id);
+      if (!combined.includes('quest', type) || (combined.audioOnly && !hasAudio)) continue;
+      const bucket = hasAudio && (type === 'AQ' || type === 'LQ') ? priority : remaining;
+      bucket.push(quest);
+    }
+    quests = priority.concat(remaining);
+  }
 
   const versionCounts = new Map();
   for (const quest of catalog.quests) versionCounts.set(quest.version, (versionCounts.get(quest.version) ?? 0) + 1);

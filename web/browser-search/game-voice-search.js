@@ -2,6 +2,7 @@ import { readJsonAsset } from './quest-data.js';
 import { normalizeSearch } from './quest-search.js';
 import { searchSnippet } from './search-snippet.js';
 
+export const VOICE_KINDS = new Set(['character', 'battle']);
 let voiceSearchPromise = null;
 
 function loadVoiceSearchIndex(request) {
@@ -25,7 +26,7 @@ function loadVoiceSearchIndex(request) {
         throw new Error(`static content voice search shard is invalid: ${shardName}`);
       }
       for (const entry of shard.entries) {
-        if (!entry || !['character', 'battle'].includes(entry.voiceKind)
+        if (!entry || !VOICE_KINDS.has(entry.voiceKind)
           || typeof entry.characterId !== 'string' || typeof entry.lineId !== 'string'
           || !entry.name || typeof entry.section !== 'string'
           || typeof entry.en !== 'string' || typeof entry.zh !== 'string'
@@ -48,7 +49,7 @@ function loadVoiceSearchIndex(request) {
   return pending;
 }
 
-export async function searchGameVoices(request, payload) {
+export async function searchGameVoices(request, payload, combined) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)
     || typeof payload.query !== 'string' || !payload.query.trim() || Array.from(payload.query).length > 100) {
     throw new Error('语音搜索需要有效的中文或英文文本（最多 100 个字符）。');
@@ -64,6 +65,11 @@ export async function searchGameVoices(request, payload) {
   const items = [];
   for (const entry of voiceEntries) {
     if (!entry.searchText.includes(query)) continue;
+    if (combined) {
+      const key = `voice:${entry.voiceKind}`;
+      combined.facetCounts[key] = (combined.facetCounts[key] ?? 0) + 1;
+      if (!combined.includes('voice', entry.voiceKind)) continue;
+    }
     if (total >= start && items.length < pageSize) items.push({
       voiceKind: entry.voiceKind,
       characterId: entry.characterId,
