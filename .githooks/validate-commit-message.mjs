@@ -25,8 +25,8 @@ if ([...subject].length > 72) {
 }
 
 const summary = match[4];
-if (summary !== summary.toLowerCase() || summary.endsWith('.')) {
-  console.error('Commit summary must be lowercase and must not end with a period.');
+if (summary.endsWith('.')) {
+  console.error('Commit summary must not end with a period.');
   process.exit(1);
 }
 

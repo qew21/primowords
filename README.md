@@ -1,25 +1,27 @@
-# 原语单词
+# PrimoWords
 
-本仓库提供客户端源码和可直接运行的本地内容包。无需配置后端即可体验学习卡片、任务目录与任务阅读。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-## 页面预览
+> A local-first English-learning app for vocabulary, example sentences, and Genshin Impact quest dialogue.
 
-客户端沿用应用现有的页面结构与流程，底部有四个主入口：
+This repository contains the client source and a self-contained local web preview. The preview runs with bundled content and does not need the production backend or external content services.
 
-- **学习**：单词复习、例句和发音。
-- **游戏**：任务目录、搜索、正文阅读和角色语音。
-- **数据**：学习统计和进度。
-- **我的**：账户、收藏和个人设置。
+## Explore the app
 
-![学习页面](docs/screenshots/local-study.jpg)
+- **Study** — review vocabulary, read example sentences, and listen to pronunciations.
+- **Game** — browse and search quests, read dialogue, and explore character voice lines.
+- **Data** — view learning statistics and progress.
+- **Me** — manage favorites and preferences.
 
-![任务目录](docs/screenshots/local-quests.jpg)
+![Study screen](docs/screenshots/local-study.jpg)
 
-![任务阅读](docs/screenshots/local-reading.jpg)
+![Quest catalog](docs/screenshots/local-quests.jpg)
 
-## 本地运行
+![Quest reading screen](docs/screenshots/local-reading.jpg)
 
-安装 Node.js 和 npm 后，在仓库根目录执行：
+## Run the local web preview
+
+Install Node.js and npm, then run these commands from the repository root:
 
 ```sh
 cd web
@@ -28,10 +30,16 @@ npm run export
 npm run preview
 ```
 
-浏览器打开 `http://127.0.0.1:4173`。导出前会从仓库内的 `data/local-content-1.4.0.zip` 准备本地内容，并创建默认的 `web/.env.local`；不需要配置外部 API、内容源或本机绝对路径。
+Open <http://127.0.0.1:4173> in your browser. The export prepares local content from `data/local-content-1.4.0.zip` and creates a default `web/.env.local`; no API key, external content source, or machine-specific path is required.
 
-本地模式使用同源本地 API 和仓库内的数据。内容包包含 445 条 `≤1.4.0` 任务，以及本地页面需要的词典、搜索索引、词汇等级、单词音频、角色资料和游戏设定。登录页的「开始学习」直接进入；收藏、学习记录和设置只保存在本地 API 进程内，重启预览服务后会重置。
+## What is included
 
-本地模式不会请求生产后端或外部内容服务。随包的单词和例句音频可以直接播放；没有录音的任务台词使用浏览器语音合成。
+The local content bundle includes 445 quests through version 1.4.0, along with the dictionary, search indexes, vocabulary levels, word audio, character data, and game settings used by the preview. Bundled word and example audio can be played directly. Quest lines without recordings use browser speech synthesis.
 
-本地预览只模拟学习体验需要的数据接口；注册、密码、通知、反馈和版本更新等服务端功能不会伪装成成功。未实现的本地 API 会明确返回 501。
+The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Favorites, study records, and settings are kept in the preview process's memory and reset when the preview server restarts.
+
+The local preview does not implement registration, password management, notifications, feedback, or release updates. Unsupported local API routes return `501 Not Implemented` instead of reporting false success.
+
+## License
+
+See [LICENSE](LICENSE) for the repository's license terms.
