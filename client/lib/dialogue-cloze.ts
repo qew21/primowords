@@ -25,14 +25,15 @@ export function cleanClozeText(value: string | null | undefined): string {
 export function createDialogueClozeQuestion(card: ClozeStudyCard, example: SelectedExample): DialogueClozeQuestion | null {
   if (example.sourceCode !== 'genshin') return null;
   const word = normalizeClozeAnswer(cleanClozeText(card.fields?.[0] || card.front));
-  if (!/^[a-z]+(?:['’][a-z]+)?$/.test(word)) return null;
+  if (!/^[a-z]+(?:['-][a-z]+)*$/.test(word)) return null;
   const en = cleanClozeText(example.exampleEn);
   const zh = cleanClozeText(example.exampleZh);
   // The translation is the normal exercise prompt, so untranslated lines
   // cannot produce a usable question.
   if (!zh) return null;
   const forms = clozeWordForms(word);
-  const parts = en.split(/([A-Za-z]+(?:['’][A-Za-z]+)?)/g).filter(Boolean).map(text => ({ text, blank: forms.has(normalizeClozeAnswer(text)) }));
+  const parts = en.split(/([A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*)/g)
+    .filter(Boolean).map(text => ({ text, blank: forms.has(normalizeClozeAnswer(text)) }));
   const answers = new Set(parts.filter(part => part.blank).map(part => normalizeClozeAnswer(part.text)));
   // A single input cannot represent two distinct inflections in the same line.
   // Reject those lines rather than leak one of the other forms as a hint.
