@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
-import { AppState, InteractionManager, Platform } from 'react-native';
+import { ActivityIndicator, AppState, InteractionManager, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UpdateProvider } from '../components/UpdateProvider';
 import { PrivacyGate } from '../components/PrivacyGate';
 import { AppThemeProvider } from '../components/AppThemeProvider';
 import { installAppLogger } from '../lib/app-logger';
 import { pruneKnownAudioCachesInBackground } from '../lib/audio-cache-eviction';
-import { subscribeToAuthExpired, subscribeToAuthState } from '../lib/api';
+import { restoreAuthentication, subscribeToAuthExpired, subscribeToAuthState, usesWebCookieSession, WEB_AUTH_CHANGE_KEY } from '../lib/api';
 import { getWebAuthTokenStorageKey, hasStoredWebAuthToken } from '../lib/secure-store.web';
 import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
@@ -48,6 +48,9 @@ function AppNavigation() {
   const pathname = usePathname();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
+  const [webSessionReady, setWebSessionReady] = useState(!usesWebCookieSession);
+  const [webSessionError, setWebSessionError] = useState<string | null>(null);
+  const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
 
   useEffect(() => subscribeToAuthExpired(() => {
@@ -56,18 +59,36 @@ function AppNavigation() {
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
+    let active = true;
     const unsubscribe = subscribeToAuthState(setWebAuthenticated);
+    const check = () => {
+      void restoreAuthentication().then(authenticated => {
+        if (!active) return;
+        setWebSessionError(null);
+        setWebAuthenticated(authenticated);
+        setWebSessionReady(true);
+      }).catch((error: unknown) => {
+        if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
+      });
+    };
+    if (usesWebCookieSession) check();
     const onStorage = (event: StorageEvent) => {
+      if (usesWebCookieSession) {
+        // Recreate the page and study stores when another tab changes the account.
+        if (event.key === WEB_AUTH_CHANGE_KEY || event.key === getWebAuthTokenStorageKey() || event.key === null) window.location.reload();
+        return;
+      }
       if (event.key === getWebAuthTokenStorageKey() || event.key === null) {
         setWebAuthenticated(Boolean(event.newValue));
       }
     };
     window.addEventListener('storage', onStorage);
     return () => {
+      active = false;
       unsubscribe();
       window.removeEventListener('storage', onStorage);
     };
-  }, []);
+  }, [webSessionAttempt]);
 
   useEffect(() => {
     void clearLegacyVoicedOnlyPreference().catch((error) => {
@@ -94,6 +115,18 @@ function AppNavigation() {
       subscription.remove();
     };
   }, [startupFinished]);
+
+  if (!webSessionReady) return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+      {webSessionError ? <>
+        <Text accessibilityRole="alert">{webSessionError}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={() => {
+          setWebSessionError(null);
+          setWebSessionAttempt(attempt => attempt + 1);
+        }}><Text>重试</Text></TouchableOpacity>
+      </> : <ActivityIndicator accessibilityLabel="正在检查登录状态" />}
+    </View>
+  );
 
   return (
     <>

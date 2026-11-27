@@ -4,7 +4,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard, Keyboard
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appIcon from '../assets/icon.png';
-import { login, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setStoredUser, setToken } from '../lib/api';
+import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setStoredUser, setToken } from '../lib/api';
 import { getTranslation, defaultLocale } from '../lib/i18n';
 import { publicClientConfig } from '../lib/public-client-config';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
@@ -204,14 +204,10 @@ export default function Login() {
         setNotice('密码已重置，请使用新密码登录');
       } else if (isSignUp) {
         await register(accountType === 'phone' ? '' : normalizedEmail, password, verificationCode, name || undefined, acceptedTerms, accountType === 'phone' ? 'sms' : verificationChannel, accountType === 'phone' ? normalizedAccountPhone : normalizedPhone || undefined, accountType);
-        const data = await login(normalizedEmail, password);
-        await setToken(data.token, data.user.id);
-        await setStoredUser(data.user);
+        await signIn(normalizedEmail, password);
         navigateAfterAuthentication();
       } else {
-        const data = await login(normalizedEmail, password);
-        await setToken(data.token, data.user.id);
-        await setStoredUser(data.user);
+        await signIn(normalizedEmail, password);
         navigateAfterAuthentication();
       }
     } catch (error: unknown) {

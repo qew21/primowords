@@ -109,6 +109,8 @@ export type MobileUser = {
 };
 
 const API_URL = publicClientConfig.apiOrigin;
+export const usesWebCookieSession = Platform.OS === 'web' && !publicClientConfig.localMode;
+export const WEB_AUTH_CHANGE_KEY = 'primowords:web-auth-change';
 const SecureStore = Platform.OS === 'web' ? WebSecureStore : NativeSecureStore;
 const CLIENT_INSTALLATION_ID_KEY = 'mobileClientInstallationId';
 const CLIENT_PRESENCE_SENT_PREFIX = 'mobileClientPresenceSentAt:';
@@ -179,6 +181,9 @@ async function reportMobileClientPresence(userId?: string) {
   return clientPresenceReport;
 }
 let tokenCache: string | null | undefined;
+let webSessionUserId: string | null = null;
+let webAuthInitialized = false;
+let webAuthRestore: Promise<boolean> | null = null;
 let tokenRead: Promise<string | null> | null = null;
 let tokenRevision = 0;
 let authChange: Promise<void> | null = null;
@@ -308,6 +313,110 @@ export async function getToken(): Promise<string | null> {
   return tokenRead;
 }
 
+async function hydrateAccount(userId: string) {
+  setStudyCacheAccount(userId, true);
+  setReadingProgressAccount(userId);
+  await setStudySyncAccount(userId, true);
+  await setStudyActivityAccount(userId, true);
+  setFavoriteAccount(userId);
+  setSavedSentenceAccount(userId);
+}
+
+async function requestWebSession(method: 'GET' | 'POST' | 'DELETE', credentials?: { email: string; password: string }) {
+  const response = await fetchWithDebug(getApiUrl('/api/auth/web-session'), {
+    method,
+    credentials: 'include',
+    cache: 'no-store',
+    headers: {
+      ...(method !== 'GET' ? { 'X-Primo-Web-Session': '1' } : {}),
+      ...(method === 'DELETE' && webSessionUserId ? { 'X-Primo-Web-Account': webSessionUserId } : {}),
+      ...(credentials ? { 'Content-Type': 'application/json' } : {}),
+    },
+    ...(credentials ? { body: JSON.stringify(credentials) } : {}),
+  }, 10_000);
+  const data = await readApiResponse<{ user?: MobileUser | null; cookiePresent?: boolean; success?: boolean; error?: string }>(response);
+  if (!response.ok) throw new Error(data.error || '无法确认 Web 登录状态，请重试。');
+  return data;
+}
+
+export async function restoreAuthentication(refresh = false): Promise<boolean> {
+  if (!usesWebCookieSession) return Boolean(await getToken());
+  if (webAuthRestore && !refresh) return webAuthRestore;
+  if (!refresh && webAuthInitialized) return Boolean(webSessionUserId || tokenCache);
+
+  let authenticated = false;
+  const restore = changeAuth(async () => {
+    const hadCookieSession = webSessionUserId !== null;
+    const data = await requestWebSession('GET');
+    if (typeof data.cookiePresent !== 'boolean' || !Object.hasOwn(data, 'user')
+      || (data.user !== null && (!data.user || typeof data.user.id !== 'string' || !data.user.id || typeof data.user.email !== 'string'))) {
+      throw new Error('Web 会话响应无效，请刷新后重试。');
+    }
+    tokenRevision += 1;
+    if (data.user) {
+      if (!data.cookiePresent) {
+        throw new Error('Web 会话账号资料无效，请刷新后重试。');
+      }
+      await SecureStore.deleteItemAsync('authToken');
+      await setStoredUser(data.user);
+      await hydrateAccount(data.user.id);
+      tokenCache = null;
+      webSessionUserId = data.user.id;
+      authExpiredPending = false;
+      authenticated = true;
+    } else {
+      webSessionUserId = null;
+      if (hadCookieSession || data.cookiePresent) await SecureStore.deleteItemAsync('authToken');
+      tokenCache = await SecureStore.getItemAsync('authToken');
+      if (tokenCache) {
+        const user = await getStoredUser();
+        if (user) await hydrateAccount(user.id);
+        authenticated = true;
+      } else {
+        if (hadCookieSession || await SecureStore.getItemAsync('authUser')) await resetLocalAuthentication();
+      }
+    }
+    webAuthInitialized = true;
+    publishAuthState(authenticated);
+  }).then(() => authenticated);
+  webAuthRestore = restore;
+  void restore.finally(() => { if (webAuthRestore === restore) webAuthRestore = null; }).catch(() => undefined);
+  return restore;
+}
+
+function notifyOtherWebTabs() {
+  if (usesWebCookieSession && typeof window !== 'undefined') {
+    window.localStorage.setItem(WEB_AUTH_CHANGE_KEY, String(Date.now()));
+  }
+}
+
+export async function signIn(email: string, password: string): Promise<void> {
+  if (!usesWebCookieSession) {
+    const data = await login(email, password);
+    await setToken(data.token, data.user.id);
+    await setStoredUser(data.user);
+    return;
+  }
+  const result = await requestWebSession('POST', { email, password });
+  if (!result.user?.id) throw new Error('服务器未确认 Web 登录，请重试。');
+  if (!await restoreAuthentication(true) || !webSessionUserId) throw new Error('浏览器未保存登录会话，请检查站点 Cookie 设置后重试。');
+  notifyOtherWebTabs();
+  if (webSessionUserId !== result.user.id) throw new Error('账号已在其他页面切换，请重试。');
+}
+
+export async function signOutSession(): Promise<void> {
+  if (usesWebCookieSession) {
+    await changeAuth(async () => {
+      const result = await requestWebSession('DELETE');
+      if (result.success !== true) throw new Error('服务器未确认退出，请重试。');
+      await resetLocalAuthentication();
+    });
+    notifyOtherWebTabs();
+    return;
+  }
+  await clearToken();
+}
+
 export function setToken(token: string, userId?: string): Promise<void> {
   return changeAuth(async () => {
     tokenRevision += 1;
@@ -331,29 +440,34 @@ export function setToken(token: string, userId?: string): Promise<void> {
   });
 }
 
+async function resetLocalAuthentication(): Promise<void> {
+  tokenRevision += 1;
+  tokenCache = null;
+  webSessionUserId = null;
+  publishAuthState(false);
+  await Promise.all([
+    SecureStore.deleteItemAsync('authToken'),
+    SecureStore.deleteItemAsync('authUser'),
+  ]);
+  await clearStudyWidgetCard();
+  await clearStudyCache();
+  setStudyCacheAccount(null);
+  setReadingProgressAccount(null);
+  await setStudySyncAccount(null);
+  await setStudyActivityAccount(null);
+  invalidateStudyPreferencesCache();
+  favoriteMutations.clear();
+  setFavoriteAccount(null);
+  setSavedSentenceAccount(null);
+  await Promise.all([
+    clearNotificationCaches().catch(() => undefined),
+    resetFavorites(),
+    resetSavedSentences(),
+  ]);
+}
+
 export function clearToken(): Promise<void> {
-  return changeAuth(async () => {
-    tokenRevision += 1;
-    tokenCache = null;
-    publishAuthState(false);
-    await clearStudyWidgetCard();
-    await clearStudyCache();
-    setStudyCacheAccount(null);
-    setReadingProgressAccount(null);
-    await setStudySyncAccount(null);
-    await setStudyActivityAccount(null);
-    invalidateStudyPreferencesCache();
-    favoriteMutations.clear();
-    setFavoriteAccount(null);
-    setSavedSentenceAccount(null);
-    await Promise.all([
-      SecureStore.deleteItemAsync('authToken'),
-      SecureStore.deleteItemAsync('authUser'),
-      clearNotificationCaches().catch(() => undefined),
-      resetFavorites(),
-      resetSavedSentences(),
-    ]);
-  });
+  return changeAuth(resetLocalAuthentication);
 }
 
 async function expireSessionForRevision(requestRevision: number): Promise<void> {
@@ -503,18 +617,21 @@ export async function apiFetch(
     ...((rest.headers as Record<string, string>) || {}),
   };
   let requestAuthRevision: number | null = null;
+  let requestWebUserId: string | null = null;
 
   if (rest.body && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
   if (!skipAuth) {
+    if (usesWebCookieSession) await restoreAuthentication();
     const revision = tokenRevision;
     const token = await getToken();
     if (revision !== tokenRevision) throw new Error('账号已切换，请重试；本机记录已保留。');
-    if (token) {
+    if (token || webSessionUserId) {
       requestAuthRevision = tokenRevision;
-      headers.Authorization = `Bearer ${token}`;
+      requestWebUserId = webSessionUserId;
+      if (token) headers.Authorization = `Bearer ${token}`;
     }
     const client = await getMobileClientMetadata();
     headers['X-Mobile-Installation-Id'] = client.installationId;
@@ -526,8 +643,16 @@ export async function apiFetch(
     headers['X-Mobile-Vocabulary-Revision'] = client.vocabularyContentRevision;
   }
 
-  const response = await fetchWithDebug(url, { ...rest, headers }, timeoutMs);
-  if (response.status === 401 && !skipAuth && requestAuthRevision !== null) {
+  if (usesWebCookieSession) {
+    headers['X-Primo-Web-Session'] = '1';
+    if (requestWebUserId) headers['X-Primo-Web-Account'] = requestWebUserId;
+    if (requestAuthRevision !== null && requestAuthRevision !== tokenRevision) {
+      throw new Error('账号已切换，请重试；本机记录已保留。');
+    }
+  }
+  const response = await fetchWithDebug(url, { ...rest, headers, ...(usesWebCookieSession ? { credentials: 'include' } : {}) }, timeoutMs);
+  if (response.status === 401 && !skipAuth && requestAuthRevision !== null
+    && (!usesWebCookieSession || !['/api/auth/password', '/api/auth/account'].includes(path))) {
     await expireSessionForRevision(requestAuthRevision);
   }
   return response;

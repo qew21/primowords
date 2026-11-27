@@ -34,7 +34,7 @@ import {
   getCharacterVoiceAudioUrl,
   saveMemoryNote,
   getStoredUser,
-  getToken,
+  restoreAuthentication,
   updateQuestWordStudy,
   updatePhraseFavorite,
   fetchPhraseFavorites,
@@ -1287,7 +1287,7 @@ function MainContent() {
         [cachedDecks, storedDeckId] = await timing.measure('cacheRead', async () => {
           // Restoring the local login configures the account-scoped cache keys.
           // A cold process must finish this before looking for today's queue.
-          if (!await getToken() || !hasStudyCacheAccount()) throw new Error('请重新登录后准备今日学习内容。');
+          if (!await restoreAuthentication() || !hasStudyCacheAccount()) throw new Error('请重新登录后准备今日学习内容。');
           return Promise.all([
             readDecksCache().then((value) => value ?? []),
             AsyncStorage.getItem(SELECTED_DECK_KEY),

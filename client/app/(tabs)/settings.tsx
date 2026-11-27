@@ -16,7 +16,7 @@ import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
 import {
-  clearToken,
+  signOutSession,
   changePassword,
   deleteAccount,
   fetchNotificationSummary,
@@ -134,6 +134,8 @@ function SettingsContent() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
@@ -431,9 +433,18 @@ function SettingsContent() {
   };
 
   const performSignOut = async () => {
-    setAccountOpen(false);
-    await clearToken();
-    router.replace('/login');
+    if (signingOut) return;
+    setSignOutError(null);
+    setSigningOut(true);
+    try {
+      await signOutSession();
+      setAccountOpen(false);
+      router.replace('/login');
+    } catch (error) {
+      setSignOutError(error instanceof Error ? error.message : locale === 'zh' ? '退出登录失败，请重试。' : 'Could not sign out. Try again.');
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   const signOut = () => {
@@ -1094,10 +1105,12 @@ function SettingsContent() {
                 />}
               </View>
               <View style={styles.group}>
-                <SettingRow title={locale === 'zh' ? '退出登录' : 'Sign out'} onPress={signOut} destructive={!isLocalWebDemo} last={isLocalWebDemo} />
+                <SettingRow title={signingOut ? (locale === 'zh' ? '正在退出…' : 'Signing out…') : (locale === 'zh' ? '退出登录' : 'Sign out')}
+                  onPress={signingOut ? undefined : signOut} destructive={!isLocalWebDemo} last={isLocalWebDemo} />
                 {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '删除账号' : 'Delete account'} onPress={beginAccountDeletion} destructive last />}
               </View>
             </View>
+            {signOutError && <Text accessibilityRole="alert" style={styles.settingErrorText}>{signOutError}</Text>}
             <TouchableOpacity onPress={() => setAccountOpen(false)} style={styles.accountCloseButton}>
               <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
             </TouchableOpacity>

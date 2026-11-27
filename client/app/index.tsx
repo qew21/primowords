@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Animated, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getToken } from '../lib/api';
+import { restoreAuthentication } from '../lib/api';
 import { getQuestOfflineStatus } from '../lib/quest-content-store';
 import { initializeBundledWordAudio } from '../lib/bundled-word-audio.generated';
 import { initializeQuestAudioAvailability } from '../lib/quest-audio-availability';
@@ -58,7 +58,7 @@ export default function Index() {
       let wordAudioMs = 0;
       // Paint the startup screen before any local preparation begins.
       await yieldToStartupUi();
-      const token = await getToken();
+      const authenticated = await restoreAuthentication();
       if (cancelled) return;
       if (Platform.OS !== 'web') {
         const questStartedAt = performance.now();
@@ -83,7 +83,7 @@ export default function Index() {
       setProgress((current) => ({ step: 2, operation: current.operation, message: '准备完成，正在进入应用…' }));
       await yieldToStartupUi();
       console.info(`[startup] ${JSON.stringify({ elapsedMs: performance.now() - startedAt, questMs, wordAudioMs })}`);
-      if (!cancelled) router.replace(token ? '/main' : '/login');
+      if (!cancelled) router.replace(authenticated ? '/main' : '/login');
     };
     void prepare().catch((error: unknown) => {
       if (!cancelled) setStartupError(error instanceof Error ? error.message : '本地内容准备失败，请重试');
