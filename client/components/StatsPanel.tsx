@@ -270,7 +270,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   bars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: 3, paddingHorizontal: 2 },
   barSlot: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' },
   bar: { width: '100%', maxWidth: 22, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
-  chartEmpty: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
+  chartEmpty: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   xAxis: { flexDirection: 'row', justifyContent: 'space-between', marginLeft: 38, marginTop: spacing.sm },
   chartNote: { color: colors.mutedForeground, fontSize: 10, lineHeight: 16, marginTop: spacing.md },
   monthHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },

@@ -10,8 +10,10 @@ import {
   FlatList,
   Modal,
   type NativeScrollEvent,
-  type CellRendererProps,
   type NativeSyntheticEvent,
+  type FlatListInstance,
+  type ViewInstance,
+  type ViewProps,
   Platform,
   Pressable,
   ScrollView,
@@ -25,7 +27,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
+import type { CellRendererProps } from '@react-native/virtualized-lists';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { fetchQuestCatalog, fetchQuestDetail, fetchStudyPreferences, getStoredUser, updateQuestWordStudy, type StudyPreferences } from '../../lib/api';
@@ -471,11 +474,11 @@ function QuestsContent() {
   const routeParams = useLocalSearchParams<{ questId?: string; questVersion?: string; section?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
   const gameSettingsBackRef = useRef<(() => boolean) | null>(null);
   const router = useRouter();
-  const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
   const requestId = useRef(0);
   const catalogSession = useRef(new CatalogSession());
-  const catalogListRef = useRef<FlatList<QuestSummary>>(null);
+  const catalogListRef = useRef<FlatListInstance | null>(null);
   const catalogOffsetRef = useRef(0);
   const handledRouteTarget = useRef<string | null>(null);
   const handledCharacterRoute = useRef<string | null>(null);
@@ -485,12 +488,12 @@ function QuestsContent() {
   const detailCache = useRef(new Map<number, QuestDetail>());
   const versionQueueRequestRef = useRef(0);
   const [openDetailError, setOpenDetailError] = useState<string | null>(null);
-  const readerListRef = useRef<FlatList<ReaderItem>>(null);
+  const readerListRef = useRef<FlatListInstance | null>(null);
   const readerIndexFailureRef = useRef<((highestMeasuredFrameIndex: number) => void) | null>(null);
   const [readerFailedTarget, setReaderFailedTarget] = useState<number | null>(null);
   const versionPlaybackRef = useRef(false);
-  const readerViewportRef = useRef<View>(null);
-  const readerCellsRef = useRef(new Map<number, View>());
+  const readerViewportRef = useRef<ViewInstance | null>(null);
+  const readerCellsRef = useRef(new Map<number, ViewInstance>());
   const readerScrollOffsetRef = useRef(0);
   const readerAnchorRef = useRef<{ questId: number; itemId: string } | null>(null);
   const readerGeometryRef = useRef('');
@@ -659,7 +662,12 @@ function QuestsContent() {
   const [audioAvailabilityQuestId, setAudioAvailabilityQuestId] = useState<number | null>(null);
   const [playbackStartDialogueIndex, setPlaybackStartDialogueIndex] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
-  const [appState, setAppState] = useState<AppStateStatus>(AppState.currentState);
+  const [appState, setAppState] = useState<AppStateStatus>(() => {
+    const current = AppState.currentState;
+    return current === 'active' || current === 'background' || current === 'inactive' || current === 'extension'
+      ? current
+      : 'unknown';
+  });
   const finishHandledRef = useRef(false);
   const versionAutoplayPendingRef = useRef(false);
   const versionResumeCheckpointRef = useRef<VersionPlaybackCheckpoint | null>(null);
@@ -838,7 +846,7 @@ function QuestsContent() {
   }, []);
   const readerLayout = useMemo(() => ({
     key: readerGeometry,
-    cells: new Map<number, View>(),
+    cells: new Map<number, ViewInstance>(),
     measured: new Set<number>(),
     revision: 0,
     changedAt: Date.now(),
@@ -871,15 +879,16 @@ function QuestsContent() {
     }
   }, [cancelScrollCorrection, detail, readerGeometry, readerLayout, readerTargetOpacity]);
   const ReaderCell = useMemo(() => function ReaderCell(props: CellRendererProps<ReaderItem>) {
-    const setCell = useCallback((node: View | null) => {
+    const setCell = useCallback((node: ViewInstance | null) => {
       if (node) readerLayout.cells.set(props.index, node);
       else { readerLayout.cells.delete(props.index); readerLayout.measured.delete(props.index); }
     }, [props.index]);
+    const onFocusCapture = props.onFocusCapture as unknown as ViewProps['onFocusCapture'];
     return <View
       ref={setCell}
       collapsable={false}
       style={[props.style, { paddingBottom: layoutSpacing.group }]}
-      {...{ onFocusCapture: props.onFocusCapture }}
+      onFocusCapture={onFocusCapture}
       onLayout={(event) => {
         readerLayout.measured.add(props.index);
         readerLayout.revision += 1;
@@ -1225,13 +1234,11 @@ function QuestsContent() {
     }).start();
   }, [readerPresented, readerTransition]);
 
-  useFocusEffect(useCallback(() => navigation.addListener('beforeRemove', (event) => {
+  usePreventRemove(isFocused && routeParams.returnToHistory !== '1', ({ data, repeat }) => {
     // A history detail is a pushed route; its edge swipe should pop directly
     // to history. Internal catalog views delegate to the same handler as Back.
-    if (routeParams.returnToHistory === '1') return;
-    if (!shouldCloseQuestDetailBeforeNavigation(true, event.data.action.type)) return;
-    if (handleBack()) event.preventDefault();
-  }), [handleBack, navigation, routeParams.returnToHistory]));
+    if (!shouldCloseQuestDetailBeforeNavigation(true, data.action.type) || !handleBack()) repeat();
+  });
 
   const closeTrackedSegment = useCallback((now: number) => {
     const startedAt = trackedSegmentStartedAtRef.current;
@@ -2940,8 +2947,8 @@ function QuestsContent() {
           playableDialogue={playableDialogue} readerFontSize={readerFontSize} handleDialogueLongPress={handleDialogueLongPress} handleStudyWordPress={handleStudyWordPress}
           onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
         />}
-        onScroll={(event) => { if (readerLayoutRef.current === readerLayout) handleReaderScroll(event); }}
-        onContentSizeChange={(_width, height) => {
+        onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => { if (readerLayoutRef.current === readerLayout) handleReaderScroll(event); }}
+        onContentSizeChange={(_width: number, height: number) => {
           if (readerLayout.contentHeight !== height) {
             readerLayout.contentHeight = height;
             readerLayout.revision += 1;
@@ -2959,7 +2966,7 @@ function QuestsContent() {
         onScrollEndDrag={finishReaderUserScroll}
         onMomentumScrollEnd={finishReaderMomentum}
         onViewableItemsChanged={handleReaderViewability}
-        onScrollToIndexFailed={({ highestMeasuredFrameIndex }) => {
+        onScrollToIndexFailed={({ highestMeasuredFrameIndex }: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
           if (readerLayoutRef.current === readerLayout) readerIndexFailureRef.current?.(highestMeasuredFrameIndex);
         }}
         scrollEventThrottle={16}
@@ -3156,10 +3163,10 @@ function QuestsContent() {
       </View> : null}
     </View>
     {openDetailError ? <Text accessibilityRole="alert" style={styles.catalogAudioError}>{openDetailError}</Text> : null}
-    {showSettings ? settingsView : <FlatList
+    {showSettings ? settingsView : <FlatList<QuestSummary>
       ref={catalogListRef}
       contentOffset={{ x: 0, y: catalogOffsetRef.current }}
-      onScroll={(event) => { catalogOffsetRef.current = event.nativeEvent.contentOffset.y; }}
+      onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => { catalogOffsetRef.current = event.nativeEvent.contentOffset.y; }}
       scrollEventThrottle={100}
       data={quests}
       keyExtractor={(item) => String(item.id)}
@@ -3566,7 +3573,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   audioError: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
   dialogueText: { color: colors.foreground, fontSize: 15, lineHeight: 24 },
   readerListSurface: { flex: 1 },
-  readerSettlingOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  readerSettlingOverlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   lineActions: { marginTop: spacing.sm, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   lineAction: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.muted },
   lineActionText: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.semibold },

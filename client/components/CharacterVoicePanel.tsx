@@ -2,7 +2,7 @@ import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type FlatListProps, type LayoutChangeEvent, type ListRenderItemInfo, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type FlatListInstance, type FlatListProps, type LayoutChangeEvent, type ListRenderItemInfo, type NativeScrollEvent, type NativeSyntheticEvent, type ViewInstance } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect } from 'expo-router';
 import { getBattleVoiceAudioUrl, getCharacterVoiceAudioUrl } from '../lib/api';
@@ -25,7 +25,7 @@ type LanguageMode = ReaderLanguageMode;
 type PendingLanguageRestore = { lineId: string; language: LanguageMode; request: number };
 type CharacterVoiceLayout = {
   key: string;
-  cells: Map<number, View>;
+  cells: Map<number, ViewInstance>;
   measured: Set<number>;
   revision: number;
   changedAt: number;
@@ -115,8 +115,8 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
   onToggleBlindText: (lineId: string) => void;
 }) {
   const { colors } = useAppTheme();
-  const cellRef = useRef<View | null>(null);
-  const setCell = useCallback((node: View | null) => {
+  const cellRef = useRef<ViewInstance | null>(null);
+  const setCell = useCallback((node: ViewInstance | null) => {
     cellRef.current = node;
     if (layoutRef.current?.key !== layoutKey) return;
     if (node) layoutRef.current.cells.set(index, node);
@@ -232,8 +232,8 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const voiceTargetIndexRef = useRef<number | null>(null);
   const voiceTargetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibleVoiceIndexRef = useRef<number | null>(null);
-  const voiceViewportRef = useRef<View>(null);
-  const voiceListRef = useRef<FlatList<CharacterVoice['lines'][number]>>(null);
+  const voiceViewportRef = useRef<ViewInstance | null>(null);
+  const voiceListRef = useRef<FlatListInstance | null>(null);
   const { width, fontScale } = useWindowDimensions();
   const voiceGeometry = `${voiceKind}:${characterId}:${language}:${width}:${fontScale}`;
   const voiceLayoutRef = useRef<CharacterVoiceLayout | null>(null);
@@ -726,7 +726,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const onVoiceScrollBeginDrag = useCallback(() => {
     if (voiceLayoutRef.current?.key === voiceGeometry) beginVoiceUserScroll();
   }, [beginVoiceUserScroll, voiceGeometry]);
-  const onVoiceScrollToIndexFailed = useCallback<NonNullable<FlatListProps<CharacterVoiceLine>['onScrollToIndexFailed']>>(({ index, highestMeasuredFrameIndex }) => {
+  const onVoiceScrollToIndexFailed = useCallback<NonNullable<FlatListProps<CharacterVoiceLine>['onScrollToIndexFailed']>>(({ index, highestMeasuredFrameIndex }: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
     if (voiceLayoutRef.current?.key !== voiceGeometry) return;
     const pendingIndex = pendingLanguageRestore && character
       ? character.lines.findIndex((line) => line.id === pendingLanguageRestore.lineId)

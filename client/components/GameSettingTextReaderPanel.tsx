@@ -15,6 +15,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  type ScrollViewInstance,
+  type ViewInstance,
 } from 'react-native';
 import { readLocalGameSettingText } from '../lib/quest-content-store';
 import type { GameSettingReaderCategoryCode, GameSettingTextLanguage, GameSettingText, LocalGameSettingText } from '../types/genshin';
@@ -83,9 +85,9 @@ export function GameSettingTextReaderPanel({
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
   const [wordSelection, setWordSelection] = useState<{ key: string; paragraph: GameTextParagraph; fragment: GameTextFragment } | null>(null);
   const [paragraphPicker, setParagraphPicker] = useState<{ key: string; paragraph: GameTextParagraph } | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
-  const contentRef = useRef<View>(null);
-  const matchRef = useRef<View>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
+  const contentRef = useRef<ViewInstance | null>(null);
+  const matchRef = useRef<ViewInstance | null>(null);
   const scrolledMatch = useRef('');
   const matchKey = `${entryId}:${selectedLanguage}:${initialSelection ? savedSentenceSourceKey(initialSelection) : searchQuery}`;
   const scrollToMatch = useCallback(() => {

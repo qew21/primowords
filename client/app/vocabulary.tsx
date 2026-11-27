@@ -1,7 +1,7 @@
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, type TextInputInstance } from 'react-native';
 import * as Speech from '../lib/short-speech';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -49,6 +49,7 @@ type BrowseItem = Omit<VocabularyBrowserItem, 'word' | 'learningStatus'> & {
   lastReview?: string | null;
   mastered?: boolean;
 };
+type DisplayedBrowseItem = BrowseItem & { isFavorite: boolean };
 
 const PHRASE_LEVELS: PhraseStudyLevel[] = [PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO];
 const PAGE_SIZE = 80;
@@ -155,9 +156,9 @@ function VocabularyContent() {
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [initialLetter, setInitialLetter] = useState<string | null>(null);
-  const searchInputRef = useRef<TextInput | null>(null);
+  const searchInputRef = useRef<TextInputInstance | null>(null);
   const rememberBrowsePosition = !debouncedQuery.trim() && initialLetter === null;
-  const displayedWords = useMemo(() => words.map((item) => ({
+  const displayedWords = useMemo<DisplayedBrowseItem[]>(() => words.map((item) => ({
     ...item,
     isFavorite: item.kind === 'phrase'
       ? Boolean(item.phraseId && phraseFavoriteIds.has(item.phraseId))
@@ -166,7 +167,7 @@ function VocabularyContent() {
         : favoriteValue(favoriteSnapshot, item.word, item.isFavorite),
   })).filter(item => (scope !== 'favorites' || item.isFavorite)
     && (scope !== 'favorites' || item.kind !== 'word' || isStandardVocabularyWord(item.word))), [words, phraseFavoriteIds, favoriteSnapshot, scope]);
-  const listPosition = useLocalListPosition(
+  const listPosition = useLocalListPosition<DisplayedBrowseItem>(
     `vocabulary:${scope}:${kind}`,
     rememberBrowsePosition,
     displayedWords,
@@ -858,7 +859,7 @@ function VocabularyContent() {
       {!!(favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError) && words.length > 0 && <Text style={styles.errorBanner}>{favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError}</Text>}
       <View style={styles.listRegion}>
       {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : (
-        <FlatList
+        <FlatList<DisplayedBrowseItem>
           key={listPosition.listKey}
           ref={listPosition.listRef}
           initialNumToRender={6}

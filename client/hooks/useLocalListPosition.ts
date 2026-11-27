@@ -1,12 +1,13 @@
 import { createElement, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { View, type FlatList, type FlatListProps } from 'react-native';
+import { View, type FlatListInstance, type FlatListProps, type NativeScrollEvent, type NativeSyntheticEvent, type NativeTouchEvent } from 'react-native';
+import type { ViewToken } from '@react-native/virtualized-lists';
 import { useFocusEffect } from 'expo-router';
 import { readLocalListPosition, writeLocalListPosition, type LocalListPosition } from '../lib/local-list-position';
 
 type CellProps<T> = React.ComponentProps<NonNullable<FlatListProps<T>['CellRendererComponent']>>;
-type ScrollHandler<T> = NonNullable<FlatListProps<T>['onScroll']>;
-type TouchHandler<T> = NonNullable<FlatListProps<T>['onTouchStart']>;
-type ViewabilityHandler<T> = NonNullable<FlatListProps<T>['onViewableItemsChanged']>;
+type ScrollHandler = (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+type TouchHandler = (event: NativeSyntheticEvent<NativeTouchEvent>) => void;
+type ViewabilityHandler = (info: { viewableItems: ViewToken[]; changed: ViewToken[] }) => void;
 
 const EARLIER_BATCH_SIZE = 6;
 const EARLIER_LOAD_IDLE_MS = 180;
@@ -18,7 +19,7 @@ export function useLocalListPosition<T>(
   getItemKey: (item: T) => string,
   pageSize: number,
 ) {
-  const listRef = useRef<FlatList<T>>(null);
+  const listRef = useRef<FlatListInstance | null>(null);
   const [positionError, setPositionError] = useState<string | null>(null);
   const [restore, setRestore] = useState<{ id: number; listId: string; position: LocalListPosition | null } | null>(null);
   const [startOverride, setStartOverride] = useState<number | null>(null);
@@ -149,7 +150,7 @@ export function useLocalListPosition<T>(
     }, children);
   }, [applyInset]);
 
-  const onViewableItemsChanged = useCallback<ViewabilityHandler<T>>(({ viewableItems }) => {
+  const onViewableItemsChanged = useCallback<ViewabilityHandler>(({ viewableItems }) => {
     const first = viewableItems.find(item => item.isViewable && item.index !== null);
     visibleAnchor.current = first && first.index !== null ? { key: first.key, index: first.index } : null;
   }, []);
@@ -168,7 +169,7 @@ export function useLocalListPosition<T>(
     }, EARLIER_LOAD_IDLE_MS);
   }, [cancelEarlierLoad]);
 
-  const onScroll = useCallback<ScrollHandler<T>>(({ nativeEvent }) => {
+  const onScroll = useCallback<ScrollHandler>(({ nativeEvent }) => {
     offset.current = Math.max(0, nativeEvent.contentOffset.y);
     if (earlierTimer.current !== null) scheduleEarlierLoad();
     if (!config.current.enabled || !hasGesture.current) return;
@@ -184,19 +185,19 @@ export function useLocalListPosition<T>(
     pendingInset.current = null;
   }, [cancelEarlierLoad]);
 
-  const onScrollStop = useCallback<ScrollHandler<T>>(event => {
+  const onScrollStop = useCallback<ScrollHandler>(event => {
     onScroll(event);
     scheduleEarlierLoad();
   }, [onScroll, scheduleEarlierLoad]);
 
   // A short restored window may fit entirely, so native won't begin a scroll.
-  const onTouchStart = useCallback<TouchHandler<T>>(({ nativeEvent }) => {
+  const onTouchStart = useCallback<TouchHandler>(({ nativeEvent }) => {
     cancelEarlierLoad();
     touchStartY.current = nativeEvent.touches.length === 1 ? nativeEvent.pageY : null;
     canLoadEarlier.current = false;
   }, [cancelEarlierLoad]);
 
-  const onTouchEnd = useCallback<TouchHandler<T>>(({ nativeEvent }) => {
+  const onTouchEnd = useCallback<TouchHandler>(({ nativeEvent }) => {
     const initialY = touchStartY.current;
     touchStartY.current = null;
     if (initialY === null || nativeEvent.pageY - initialY < 20 || canLoadEarlier.current) return;

@@ -40,7 +40,7 @@ export function SelectionOption({ title, detail, selected, onPress, style, tile 
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15, 23, 42, 0.48)' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15, 23, 42, 0.48)' },
   sheet: { width: '100%', maxWidth: 560, maxHeight: '78%', alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface, ...shadows.lg },
   handle: { width: 38, height: 4, alignSelf: 'center', marginBottom: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.border },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingBottom: spacing.md },

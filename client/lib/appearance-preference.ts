@@ -31,7 +31,7 @@ export function applyAppearancePreference(preference: AppearancePreference) {
   // RNOH restores the launch-time color mode when clearing an override.
   // Keep the native mode system-controlled so useColorScheme stays live.
   if (Platform.OS !== 'web' && (Platform.OS as string) !== 'harmony') {
-    Appearance.setColorScheme(preference === 'system' ? null : preference);
+    Appearance.setColorScheme(preference === 'system' ? 'auto' : preference);
   }
   applyResolvedAppearance(preference === 'dark' ? 'dark' : 'light', preference === 'system');
 }

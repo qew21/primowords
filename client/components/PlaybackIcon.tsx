@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useAppTheme } from './AppThemeProvider';
 
 export function PlaybackIcon({ state, size = 14, color: suppliedColor }: {
   state: 'play' | 'speech' | 'pause' | 'stop' | 'previous' | 'next' | 'up' | 'down' | 'close';
   size?: number;
-  color?: ColorValue;
+  color?: string;
 }) {
   const { colors } = useAppTheme();
   const color = suppliedColor ?? colors.primaryDark;

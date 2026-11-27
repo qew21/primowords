@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, type ScrollViewInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useThemeStyles } from './AppThemeProvider';
 import { borderRadius, spacing, typography, type ThemePalette } from '../theme';
@@ -17,7 +17,7 @@ export function DialogueClozePractice({ questions, dateKey, choiceMode = false, 
 }) {
   const styles = useThemeStyles(createStyles);
   const router = useRouter();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance | null>(null);
   const answerLock = useRef(false);
   const stopAudioRef = useRef<() => void>(() => {});
   const helpedRef = useRef(false);

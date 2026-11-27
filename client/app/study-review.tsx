@@ -2,7 +2,7 @@ import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAudioPlayer } from 'expo-audio';
 import * as Speech from '../lib/short-speech';
@@ -64,7 +64,7 @@ export default function StudyReviewScreen() {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
-  const navigation = useNavigation();
+  const isFocused = useIsFocused();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { deckId } = useLocalSearchParams<{ deckId?: string }>();
@@ -206,11 +206,13 @@ export default function StudyReviewScreen() {
     return true;
   }, [returnToList, view]));
 
-  useFocusEffect(useCallback(() => navigation.addListener('beforeRemove', (event) => {
-    if (view === 'list' || !['GO_BACK', 'POP', 'POP_TO_TOP'].includes(event.data.action.type)) return;
-    event.preventDefault();
+  usePreventRemove(isFocused && view !== 'list', ({ data, repeat }) => {
+    if (!['GO_BACK', 'POP', 'POP_TO_TOP'].includes(data.action.type)) {
+      repeat();
+      return;
+    }
     returnToList();
-  }), [navigation, returnToList, view]));
+  });
 
   const openDetail = (item: HistoryCard) => {
     setSelected(item);
@@ -292,7 +294,7 @@ export default function StudyReviewScreen() {
         style={styles.flex}
         data={orderedHistory}
         keyExtractor={(item) => String(item.card.id)}
-        onScroll={(event) => { listOffset.current = event.nativeEvent.contentOffset.y; }}
+        onScroll={(event: import('react-native').NativeSyntheticEvent<import('react-native').NativeScrollEvent>) => { listOffset.current = event.nativeEvent.contentOffset.y; }}
         scrollEventThrottle={80}
         contentContainerStyle={styles.list}
         renderItem={({ item, index }) => {

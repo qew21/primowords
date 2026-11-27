@@ -1,6 +1,6 @@
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard, KeyboardAvoidingView, Platform, Animated, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard, KeyboardAvoidingView, Platform, Animated, ScrollView, Image, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appIcon from '../assets/icon.png';
@@ -45,7 +45,7 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [pressedField, setPressedField] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollOffsetRef = useRef(0);
   const passwordTooShort = (isSignUp || isResetPassword) && password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
 

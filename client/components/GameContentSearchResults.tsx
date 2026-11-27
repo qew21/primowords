@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { ActivityIndicator, FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchGameContent } from '../lib/game-content-search-results';
@@ -148,7 +148,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     keyboardShouldPersistTaps="handled"
     contentOffset={{ x: 0, y: initialScrollOffset }}
     onScrollBeginDrag={() => { userScrolled.current = true; }}
-    onScroll={({ nativeEvent }) => {
+    onScroll={({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (userScrolled.current) {
         scrollOffset.current = Math.max(0, nativeEvent.contentOffset.y);
         if (sessionRef.current?.key === sessionKey) sessionRef.current.scrollOffset = scrollOffset.current;

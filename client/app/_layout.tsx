@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
-import { ActivityIndicator, AppState, InteractionManager, Platform, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UpdateProvider } from '../components/UpdateProvider';
 import { PrivacyGate } from '../components/PrivacyGate';
@@ -106,12 +106,12 @@ function AppNavigation() {
       });
       if (Platform.OS !== 'web') void runNativeStorageMaintenance();
     };
-    const task = InteractionManager.runAfterInteractions(pruneCaches);
+    const task = requestIdleCallback(pruneCaches, { timeout: 1000 });
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') pruneCaches();
     });
     return () => {
-      task.cancel();
+      cancelIdleCallback(task);
       subscription.remove();
     };
   }, [startupFinished]);

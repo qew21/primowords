@@ -14,7 +14,7 @@ export function BattleVoiceRoster({ header, onBack, onSelect, japaneseEnabled }:
   const { catalog: characters, error: loadError } = useBattleVoiceCatalog();
 
   return <FlatList
-    data={characters}
+    data={characters ? [...characters] : undefined}
     keyExtractor={(item) => item.id}
     contentContainerStyle={styles.content}
     ListHeaderComponent={<>

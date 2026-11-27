@@ -53,7 +53,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }), [appearance, resolvedAppearance]);
 
   return <AppThemeContext.Provider value={value}>
-    <StatusBar style={resolvedAppearance === 'dark' ? 'light' : 'dark'} translucent backgroundColor="transparent" />
+    <StatusBar style={resolvedAppearance === 'dark' ? 'light' : 'dark'} />
     {children}
   </AppThemeContext.Provider>;
 }

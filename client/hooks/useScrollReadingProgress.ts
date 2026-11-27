@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { ScrollView, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { useContinuousProgress } from './useReadingProgress';
 
 /** ScrollView reader adapter. Explicit source jumps always own the viewport. */
-export function useScrollReadingProgress(kind: 'quest', id: string, enabled: boolean, explicitTarget: boolean, language: string, scrollRef: RefObject<ScrollView | null>) {
+export function useScrollReadingProgress(kind: 'quest', id: string, enabled: boolean, explicitTarget: boolean, language: string, scrollRef: RefObject<ScrollViewInstance | null>) {
   const progress = useContinuousProgress(kind, id);
   const { ready, account, beginReading, read } = progress;
   const { width, fontScale } = useWindowDimensions();
