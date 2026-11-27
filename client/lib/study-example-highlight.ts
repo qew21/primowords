@@ -14,7 +14,7 @@ export function splitStudyExampleHighlight(text: string, word: string) {
   const forms = clozeWordForms(term);
   const escaped = [...forms].sort((left, right) => right.length - left.length)
     .map((form) => form.replace(/[.*+?${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/-/g, '[-‐‑‒–—−]'));
-  const pattern = new RegExp("(^|[^A-Za-z0-9'-])(" + escaped.join('|') + ")(?![A-Za-z0-9'-])", 'gi');
+  const pattern = new RegExp("(^|[^A-Za-z0-9'‐‑‒–—−-])(" + escaped.join('|') + ")(?=$|[^A-Za-z0-9'‐‑‒–—−-])", 'gi');
   const parts: Array<{ text: string; highlighted: boolean }> = [];
   let start = 0;
   for (const match of text.matchAll(pattern)) {

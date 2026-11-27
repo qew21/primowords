@@ -49,7 +49,7 @@ function hasEnglishExampleAudio(example: Pick<GenshinExampleOverrideEntry, 'audi
 }
 
 function containsExactHeadword(example: Pick<GenshinExampleOverrideEntry, 'exampleEn'> | Pick<GeneratedGenshinExampleEntry, 'exampleEn'>, word: string) {
-  const tokens = example.exampleEn.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? [];
+  const tokens = example.exampleEn.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [];
   return tokens.some((token) => normalizeSentenceWord(token) === word);
 }
 

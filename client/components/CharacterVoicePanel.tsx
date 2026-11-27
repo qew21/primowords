@@ -178,7 +178,7 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
       : <TouchableOpacity onPress={() => onOpenSentence(item)}>
       <Text style={styles.line}>
         {initialWord && isTarget && (language === 'en' || (language === 'both' && !japaneseEnabled))
-          ? <>{(item.en || item.zh).split(/([A-Za-z]+(?:['’][A-Za-z]+)?)/g).map((part, partIndex) => normalizeSentenceWord(part) === normalizeSentenceWord(initialWord)
+          ? <>{(item.en || item.zh).split(/([A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*)/g).map((part, partIndex) => normalizeSentenceWord(part) === normalizeSentenceWord(initialWord)
             ? <Text key={`${part}-${partIndex}`} style={styles.lineHighlight}>{part}</Text>
             : part)}{language === 'both' ? `\n${item.zh || item.en}` : ''}</>
           : text(item, language, japaneseEnabled, voiceKind)}

@@ -32,7 +32,8 @@ function matchCharacterVoiceExample(word, indexedLines) {
   if (!normalized) return null;
   const surfaceForms = new Set(vocabularySurfaceForms(normalized));
   const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/-/g, '[-‐‑‒–—−]');
-  const exactPattern = new RegExp('\\b' + escaped + '\\b', 'i');
+  const wordBoundary = "A-Za-z0-9'‐‑‒–—−-";
+  const exactPattern = new RegExp(`(^|[^${wordBoundary}])(${escaped})(?=$|[^${wordBoundary}])`, 'i');
   const candidates = new Map();
   for (const surface of surfaceForms) {
     for (const line of indexedLines.get(surface) ?? []) candidates.set(`${line.characterId}/${line.lineId}`, line);

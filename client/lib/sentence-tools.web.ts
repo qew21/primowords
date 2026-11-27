@@ -1,14 +1,15 @@
 import { lookupExactGhosunPhonetic } from './content-knowledge-helpers.web';
 import { selectLocalPhonetic } from '../../shared/phonetics.js';
+import { normalizeVocabularyWord } from '../../shared/study-word-forms.js';
 import { getWebContentLexicalData } from './web-content-study-data';
 
 export const MAX_SELECTED_WORDS = 20;
-export const normalizeSentenceWord = (word: string) => word.replace(/’/g, "'").trim().toLowerCase();
+export const normalizeSentenceWord = (word: string) => normalizeVocabularyWord(word);
 
 export function sentenceParts(text: string) {
-  return text.split(/([A-Za-z]+(?:['’][A-Za-z]+)?)/g).filter(Boolean).map((partText) => ({
+  return text.split(/([A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*)/g).filter(Boolean).map((partText) => ({
     text: partText,
-    word: /^[A-Za-z]+(?:['’][A-Za-z]+)?$/.test(partText) ? normalizeSentenceWord(partText) : null,
+    word: /^[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*$/.test(partText) ? normalizeSentenceWord(partText) : null,
   }));
 }
 
