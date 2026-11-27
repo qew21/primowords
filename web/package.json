@@ -11,7 +11,7 @@
     "prepreview": "node prepare-local-content.mjs",
     "preview": "node ../scripts/serve-web-preview.mjs",
     "prepare:local": "node prepare-local-content.mjs",
-    "package:local-content": "node package-local-content.mjs",
+    "package:local-content": "python ../scripts/build-local-content.py",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

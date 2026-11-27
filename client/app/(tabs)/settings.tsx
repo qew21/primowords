@@ -50,6 +50,7 @@ import {
 import { wordLevelCounts } from '../../../shared/word-levels';
 import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
 import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
+import { getWebContentLexicalData } from '../../lib/web-content-study-data';
 
 function SettingRow({
   title,
@@ -593,6 +594,9 @@ function SettingsContent() {
     : '';
   const updateDetail = [installedVersionDetail, updateStatus].filter(Boolean).join(' · ');
   const visibleWordLevelCounts = filterNonGenshinExamples ? getGenshinExampleWordLevelCounts() : wordLevelCounts;
+  const demoPhrases = isLocalWebDemo ? getWebContentLexicalData().phraseDictionary.studyPhrases : null;
+  const phraseOneCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_ONE).length : PHRASE_ONE_COUNT;
+  const phraseTwoCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_TWO).length : PHRASE_TWO_COUNT;
   const wordLevels = wordLevelsFromStudyLevels(studyLevels);
   const selectedWordLevelNames = wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]);
   return (
@@ -1015,8 +1019,8 @@ function SettingsContent() {
               <View style={styles.levelSummaryCount}>
                 <Text style={styles.levelSummaryNumber}>{(
                   wordLevelsFromStudyLevels(levelDraft).reduce((total, level) => total + (visibleWordLevelCounts[level] ?? 0), 0)
-                  + (levelDraft.includes(PHRASE_LEVEL_ONE) ? PHRASE_ONE_COUNT : 0)
-                  + (levelDraft.includes(PHRASE_LEVEL_TWO) ? PHRASE_TWO_COUNT : 0)
+                  + (levelDraft.includes(PHRASE_LEVEL_ONE) ? phraseOneCount : 0)
+                  + (levelDraft.includes(PHRASE_LEVEL_TWO) ? phraseTwoCount : 0)
                 ).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')}</Text>
                 <Text style={styles.levelSummaryCountLabel}>{locale === 'zh' ? '个学习条目' : 'items'}</Text>
               </View>
@@ -1052,9 +1056,9 @@ function SettingsContent() {
                       </View>
                       <Text style={[styles.levelTileCount, selected && styles.levelTileCountSelected]}>
                         {level === PHRASE_LEVEL_ONE
-                          ? `${PHRASE_ONE_COUNT.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
+                          ? `${phraseOneCount.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
                           : level === PHRASE_LEVEL_TWO
-                            ? `${PHRASE_TWO_COUNT.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
+                            ? `${phraseTwoCount.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
                             : `${(visibleWordLevelCounts[level] ?? 0).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词条' : 'words'}`}
                       </Text>
                     </TouchableOpacity>

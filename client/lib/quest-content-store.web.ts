@@ -333,7 +333,7 @@ export async function lookupLocalGenshinTerm(query: string): Promise<LocalGenshi
       contentPath('study-data/genshin-dictionary-words.source.json'),
       '原神专有名词词典',
     ).then((terms) => {
-      if (!Array.isArray(terms) || terms.length !== 7003
+      if (!Array.isArray(terms) || (publicClientConfig.localMode ? terms.length === 0 : terms.length !== 7003)
         || terms.some((term) => !term || typeof term.id !== 'string' || typeof term.en !== 'string')) {
         throw new Error(`${CONTENT_LABEL}原神专有名词数据不完整，请重新生成匹配的 Web 内容。`);
       }

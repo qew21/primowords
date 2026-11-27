@@ -1586,6 +1586,7 @@ function MainContent() {
           durationSecs,
           dateKey, dayBoundary: STUDY_DAY_BOUNDARY,
           schedulerVersion: todayStudy.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy',
+          ...(Platform.OS === 'web' && publicClientConfig.localMode ? { localPhraseProgress: updatedPhraseProgress } : {}),
         });
         setPhraseProgressMap((previous) => new Map(previous).set(phraseId, updatedPhraseProgress!));
       } else {

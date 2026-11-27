@@ -10,6 +10,7 @@ const envFile = path.join(webRoot, '.env.local');
 const exampleFile = path.join(webRoot, '.env.example');
 const archivePath = path.join(workspaceRoot, 'data', 'local-content-1.4.0.zip');
 const publicContentRoot = path.join(webRoot, 'public', 'local-content');
+const revisionRoot = path.join(publicContentRoot, 'edge-search-data');
 const stagingRoot = path.join(webRoot, `.local-content-staging-${process.pid}`);
 
 try {
@@ -47,17 +48,30 @@ const contentPrefix = `edge-search-data/${revision}/`;
 const manifest = JSON.parse(strFromU8(entries[manifestPath]));
 const catalogPath = `${contentPrefix}catalog.json`;
 const catalog = entries[catalogPath] ? JSON.parse(strFromU8(entries[catalogPath])) : null;
-if (manifest.revision !== revision || manifest.questCount !== 445
+if (manifest.revision !== revision || manifest.profile !== 'ecdict-demo-v1'
+  || !Number.isSafeInteger(manifest.questCount) || manifest.questCount < 1
   || !Array.isArray(catalog?.quests) || catalog.quests.length !== manifest.questCount
   || catalog.quests.some((quest) => typeof quest.version !== 'string' || !isAtOrBefore14(quest.version))) {
   throw new Error('The local content archive does not contain the expected task catalog through version 1.4.0.');
+}
+if (Object.keys(entries).some((name) => /\.(?:mp3|ogg|wav|m4a|flac|wem|opus|aac)$/iu.test(name))) {
+  throw new Error('The demo archive must not contain audio. Demo recordings are shipped separately in web/public/local-study-audio.');
+}
+const demoExamples = JSON.parse(await fs.readFile(path.join(workspaceRoot, 'shared', 'local-study-examples.json'), 'utf8'));
+const expectedRecordings = new Set(Object.keys(demoExamples).flatMap((word) => [`${word}-word.mp3`, `${word}-example.mp3`]));
+const demoRecordingDir = path.join(webRoot, 'public', 'local-study-audio', 'v1');
+const recordings = await fs.readdir(demoRecordingDir, { withFileTypes: true });
+if (expectedRecordings.size !== 6 || recordings.length !== expectedRecordings.size
+  || recordings.some((entry) => !entry.isFile() || !expectedRecordings.has(entry.name))) {
+  throw new Error('Local demo must contain exactly the word and example recordings for its three study cards.');
 }
 
 await updateEnvRevision(revision);
 process.env.EXPO_PUBLIC_CONTENT_REVISION = revision;
 
-const targetRoot = path.join(publicContentRoot, 'edge-search-data', revision);
+const targetRoot = path.join(revisionRoot, revision);
 if (await isPrepared(targetRoot, revision, manifest.questCount)) {
+  await prunePreviousDemoRevisions();
   console.log(`Local content ${revision} is already prepared.`);
   process.exit(0);
 }
@@ -94,9 +108,25 @@ try {
     if (error?.code !== 'ENOENT') throw error;
   }
   await fs.rename(stagedRoot, targetRoot);
+  await prunePreviousDemoRevisions();
   console.log(`Prepared the checked-in local content package at ${targetRoot}.`);
 } finally {
   if (stagingCreated) await fs.rm(stagingRoot, { recursive: true, force: true });
+}
+
+async function prunePreviousDemoRevisions() {
+  const realRevisionRoot = await fs.realpath(revisionRoot);
+  const realWebRoot = await fs.realpath(webRoot);
+  if (realRevisionRoot !== path.join(realWebRoot, 'public', 'local-content', 'edge-search-data')) {
+    throw new Error('Refusing to remove old demo content outside the generated content directory.');
+  }
+  for (const entry of await fs.readdir(revisionRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^[a-f0-9]{20}$/u.test(entry.name) || entry.name === revision) continue;
+    const previous = path.join(realRevisionRoot, entry.name);
+    if (await fs.realpath(previous) !== previous) throw new Error('Invalid previous demo content path.');
+    await fs.rm(previous, { recursive: true });
+    console.log(`Removed superseded local demo content: ${entry.name}`);
+  }
 }
 
 async function updateEnvRevision(value) {

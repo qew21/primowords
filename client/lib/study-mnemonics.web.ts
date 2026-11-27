@@ -1,7 +1,6 @@
-import { getWebContentLexicalData, getWebContentWordKnowledgeData } from './web-content-study-data';
+import { getWebContentLexicalData, getWebContentWordKnowledgeData, getWebStudyVocabularyContract } from './web-content-study-data';
 import { lookupExactGhosunKnowledge, lookupGhosunKnowledge } from '../../shared/ghosun-knowledge';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
-import { STUDY_MNEMONICS_REVISION, STUDY_VOCABULARY_COUNT } from './study-vocabulary-revision.generated';
 
 function rootNotes(word: string, exact = false) {
   try { return (exact ? lookupExactGhosunKnowledge(word) : lookupGhosunKnowledge(word)).learningNotes; }
@@ -12,7 +11,8 @@ export function lookupStudyMnemonics(rawWord: string): string[] {
   const word = rawWord.replace(/’/g, "'").trim().toLowerCase();
   const data = getWebContentWordKnowledgeData().studyMnemonics;
   const ghosun = getWebContentLexicalData().ghosun;
-  if (data.schemaVersion !== 1 || data.count !== STUDY_VOCABULARY_COUNT || data.revision !== STUDY_MNEMONICS_REVISION
+  const { count, mnemonicsRevision } = getWebStudyVocabularyContract();
+  if (data.schemaVersion !== 1 || data.count !== count || data.revision !== mnemonicsRevision
     || data.ghosunRevision !== ghosun.revision) {
     throw new Error('内容包中的助记资料版本不匹配，请重新部署匹配的 Web 内容。');
   }

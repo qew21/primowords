@@ -34,7 +34,7 @@ Open <http://127.0.0.1:4173> in your browser. The export prepares local content 
 
 ## What is included
 
-The local content bundle includes 445 quests through version 1.4.0, along with the dictionary, search indexes, vocabulary levels, word audio, character data, and game settings used by the preview. Bundled word and example audio can be played directly. Quest lines without recordings use browser speech synthesis.
+The demo includes five quests from version 1.4.0 or earlier, nine study phrases with linked quest dialogue, searchable game settings and character dialogue, and an [ECDICT](https://github.com/skywind3000/ECDICT) dictionary subset. The three word cards (abandon, ability, and abstract) each include a word recording and an example recording. Quest dialogue uses browser speech synthesis.
 
 The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Favorites, study records, and settings are kept in the preview process's memory and reset when the preview server restarts.
 
@@ -42,4 +42,4 @@ The local preview does not implement registration, password management, notifica
 
 ## License
 
-See [LICENSE](LICENSE) for the repository's license terms.
+See [LICENSE](LICENSE) for the source code license. ECDICT is distributed under its own [MIT notice](shared/word-form-index.LICENSE.txt). Game text and recordings are subject to their respective rights.

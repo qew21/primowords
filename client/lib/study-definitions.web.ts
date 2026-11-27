@@ -1,5 +1,4 @@
-import { getWebContentWordKnowledgeData } from './web-content-study-data';
-import { STUDY_DEFINITIONS_REVISION, STUDY_VOCABULARY_COUNT } from './study-vocabulary-revision.generated';
+import { getWebContentWordKnowledgeData, getWebStudyVocabularyContract } from './web-content-study-data';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 
 export type StudyDefinitionGroup = { pos: string; meanings: string[] };
@@ -7,7 +6,8 @@ type Entry = [string, StudyDefinitionGroup[]?];
 
 function readStudyDefinitionEntry(word: string): Entry | null {
   const data = getWebContentWordKnowledgeData().studyDefinitions;
-  if (data.schemaVersion !== 3 || data.revision !== STUDY_DEFINITIONS_REVISION || data.count !== STUDY_VOCABULARY_COUNT) {
+  const { count, definitionsRevision } = getWebStudyVocabularyContract();
+  if (data.schemaVersion !== 3 || data.revision !== definitionsRevision || data.count !== count) {
     throw new Error('内容包中的学习释义版本不匹配，请重新部署匹配的 Web 内容。');
   }
   const normalized = word.trim().toLowerCase();

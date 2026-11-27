@@ -4,11 +4,15 @@ const localExamples = JSON.parse(readFileSync(new URL('../shared/local-study-exa
 const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本地账户', phone: null };
 const deck = { id: 'local-deck', name: '本地词库', totalCards: 3, tag: 'local' };
 const exampleRevision = 'bundled-quest-example-v5-voiced-quest-first';
+const phraseLevels = new Set(['genshin_phrase_one', 'genshin_phrase_two']);
+const phraseProgress = new Map();
+const phraseReviewReceipts = new Set();
+const introducedPhraseDays = new Map();
 
 let state = {
   preferences: {
     preferredSourceCode: 'genshin', selectedDeckId: deck.id, dailyNewCards: 10, memoryNotesEnabled: true,
-    wordLevel: 'toefl', wordLevels: ['toefl'], studyLevels: ['toefl'], locale: 'zh', schedulerVersion: 'fsrs',
+    wordLevel: 'toefl', wordLevels: ['toefl'], studyLevels: ['toefl', 'genshin_phrase_one'], locale: 'zh', schedulerVersion: 'fsrs',
     sources: [{ id: 'genshin', code: 'genshin', name: '游戏例句' }],
     capabilities: { favorites: true, questArchive: true, questAccessVersion: 'public' },
   },
@@ -88,6 +92,8 @@ function shiftDate(key, days) {
 
 function todayStudy(url) {
   const dateKey = url.searchParams.get('dateKey') || localDateKey();
+  const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
+  const wordCards = state.preferences.studyLevels.includes('toefl') ? localCards : [];
   return {
     dayBoundary: 'beijing-04', dateKey, deck,
     sources: state.preferences.sources,
@@ -96,11 +102,42 @@ function todayStudy(url) {
     memoryNotesEnabled: state.preferences.memoryNotesEnabled,
     schedulerVersion: state.preferences.schedulerVersion,
     studyLevels: state.preferences.studyLevels,
-    reviewCount: 0, newCount: localCards.length,
+    reviewCount: 0, newCount: wordCards.length,
     favoriteWords: state.favoriteWords,
-    cards: localCards.map(card => ({ ...card, study: { ...card.study, isFavorite: state.favoriteWords.includes(card.fields[0]) } })),
+    cards: wordCards.map(card => ({ ...card, study: { ...card.study, isFavorite: state.favoriteWords.includes(card.fields[0]) } })),
     progress: {},
+    ...(selectedLevels.length ? { phraseStudy: {
+      dayBoundary: 'beijing-04',
+      selectedLevels,
+      dailyNewCards: state.preferences.dailyNewCards,
+      schedulerVersion: state.preferences.schedulerVersion,
+      progress: [...phraseProgress.values()],
+      introducedTodayPhraseIds: [...(introducedPhraseDays.get(dateKey) ?? [])],
+    } } : {}),
   };
+}
+
+function recordLocalPhraseReview(event) {
+  const progress = event.localPhraseProgress;
+  if (typeof event.eventId !== 'string' || !event.eventId || event.userId !== localUser.id
+    || !/^phrase-[a-f0-9]{32}$/.test(event.phraseId) || !/^\d{4}-\d{2}-\d{2}$/.test(event.dateKey)
+    || !progress || progress.phraseId !== event.phraseId
+    || !Number.isSafeInteger(progress.reviewCount) || progress.reviewCount < 1
+    || [progress.easeFactor, progress.intervalDays, progress.lastReview, progress.nextReview].some(value => !Number.isFinite(value))) {
+    return { status: 400, data: { error: '本地词组评分缺少有效进度，请重试。' } };
+  }
+  if (phraseReviewReceipts.has(event.eventId)) return { status: 200, data: { duplicate: true } };
+  phraseReviewReceipts.add(event.eventId);
+  const previous = phraseProgress.get(event.phraseId);
+  if (!previous || previous.lastReview <= progress.lastReview) phraseProgress.set(event.phraseId, progress);
+  if (event.isNew) {
+    const introduced = introducedPhraseDays.get(event.dateKey) ?? new Set();
+    introduced.add(event.phraseId);
+    introducedPhraseDays.set(event.dateKey, introduced);
+  }
+  state.reviewCount += 1;
+  state.todayReviewCount += 1;
+  return { status: 200, data: { duplicate: false } };
 }
 
 function stats(period, dateKey) {
@@ -163,9 +200,12 @@ export async function handleLocalApi(request, response, url) {
     if (route === '/api/progress' && method === 'POST') return writeJson(response, { saved: true, local: true }), true;
     if (route === '/api/study/review' && method === 'POST') {
       if (Array.isArray(body.events)) {
-        state.reviewCount += body.events.length;
-        state.todayReviewCount += body.events.length;
-        const results = body.events.map(event => ({ eventId: event.eventId, status: 200, data: event.kind === 'cloze' ? { reason: 'unchanged' } : { duplicate: false } }));
+        const results = body.events.map(event => {
+          if (event.kind === 'phrase') return { eventId: event.eventId, ...recordLocalPhraseReview(event) };
+          state.reviewCount += 1;
+          state.todayReviewCount += 1;
+          return { eventId: event.eventId, status: 200, data: event.kind === 'cloze' ? { reason: 'unchanged' } : { duplicate: false } };
+        });
         return writeJson(response, { results }), true;
       }
       state.reviewCount += 1;
@@ -181,7 +221,17 @@ export async function handleLocalApi(request, response, url) {
     }
     if (route === '/api/study/completed' && method === 'GET') {
       const kind = url.searchParams.get('kind') === 'phrase' ? 'phrase' : 'word';
-      return writeJson(response, { kind, mode: 'snapshot', complete: true, deckId: kind === 'word' ? deck.id : null, entries: [], cursor: 'local-v1' }), true;
+      const entries = kind === 'phrase' ? [...phraseProgress.values()].filter(item => item.mastered).map(item => ({
+        phraseId: item.phraseId, reviewCount: item.reviewCount, mastered: true,
+        lastReview: new Date(item.lastReview).toISOString(), nextReview: new Date(item.nextReview).toISOString(),
+        updatedAt: new Date(item.lastReview).toISOString(),
+      })) : [];
+      return writeJson(response, { kind, mode: 'snapshot', complete: true, deckId: kind === 'word' ? deck.id : null, entries, cursor: 'local-v1' }), true;
+    }
+    if (route === '/api/study/completed' && method === 'POST' && body.kind === 'phrase') {
+      const item = phraseProgress.get(body.phraseId);
+      if (item?.mastered) phraseProgress.set(item.phraseId, { ...item, mastered: false });
+      return writeJson(response, { success: true, resetCount: item?.mastered ? 1 : 0 }), true;
     }
     if (route === '/api/study/completed' && method === 'POST') return writeJson(response, { saved: true, local: true }), true;
     if (route === '/api/quest-study' && method === 'GET') {

@@ -1,11 +1,12 @@
 import type { PhraseCatalogData } from './phrase-catalog-core';
 import { initializeCharacterVoiceCatalog } from './character-voice-store';
-import { STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION, STUDY_VOCABULARY_COUNT } from './study-vocabulary-revision.generated';
+import { STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION, STUDY_VOCABULARY_COUNT, STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
 import { webContentUrl } from './web-content-url.web';
 import { publicClientConfig } from './public-client-config';
 
 type QuestDictionary = {
   schemaVersion: number;
+  source?: string;
   entries: Record<string, string[]>;
   studyVocabulary?: { schemaVersion: number; count: number; sourceRevision: string };
 };
@@ -148,7 +149,34 @@ async function loadLexicalData(): Promise<WebContentLexicalData> {
       || typeof filename !== 'string' || !/^[A-Za-z0-9_][A-Za-z0-9_.-]*\.mp3$/.test(filename))) {
     throw new Error(`${CONTENT_LABEL}词典数据版本或结构不匹配，请重新生成完整 Web 内容。`);
   }
+  if (publicClientConfig.localMode && (
+    questDictionary.source !== 'ECDICT (MIT)'
+    || questDictionary.studyVocabulary?.schemaVersion !== 1
+    || questDictionary.studyVocabulary.sourceRevision !== CONTENT_REVISION
+    || questDictionary.studyVocabulary.count !== wordCatalog.entries.length
+    || new Set(wordCatalog.entries.map(([word]) => word)).size !== wordCatalog.entries.length
+    || wordCatalog.entries.some(([word]) => !questDictionary.entries[word]?.[1]?.trim())
+  )) {
+    throw new Error('演示词典与词汇目录不匹配，请重新生成 ECDICT 演示内容包。');
+  }
   return { questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex };
+}
+
+export function getWebStudyVocabularyContract() {
+  if (publicClientConfig.localMode) {
+    return {
+      count: getWebContentLexicalData().wordCatalog.entries.length,
+      vocabularyRevision: CONTENT_REVISION,
+      definitionsRevision: CONTENT_REVISION,
+      mnemonicsRevision: CONTENT_REVISION,
+    };
+  }
+  return {
+    count: STUDY_VOCABULARY_COUNT,
+    vocabularyRevision: STUDY_VOCABULARY_REVISION,
+    definitionsRevision: STUDY_DEFINITIONS_REVISION,
+    mnemonicsRevision: STUDY_MNEMONICS_REVISION,
+  };
 }
 
 async function loadWordKnowledgeData(): Promise<WebContentWordKnowledgeData> {
@@ -161,16 +189,17 @@ async function loadWordKnowledgeData(): Promise<WebContentWordKnowledgeData> {
     readJson<WebContentWordKnowledgeData['studyMnemonics']>('study-mnemonics.generated.json', '助记资料'),
   ]);
   requireObject(dictionary, '单词学习资料');
+  const { count, definitionsRevision, mnemonicsRevision } = getWebStudyVocabularyContract();
   if (vocabularyOverrides?.schemaVersion !== 1 || !vocabularyOverrides.entries
     || generatedExamples?.schemaVersion !== 4 || !generatedExamples.sourceRevision
     || !generatedExamples.entries || !generatedExamples.candidateEntries || !generatedExamples.candidateLines
     || !generatedExamples.curatedSpeakerNamesByTarget
     || phraseBrowse?.schemaVersion !== 2 || phraseBrowse.sourceRevision !== generatedExamples.sourceRevision
     || !phraseBrowse.lines || !phraseBrowse.quests
-    || studyDefinitions?.schemaVersion !== 3 || studyDefinitions.revision !== STUDY_DEFINITIONS_REVISION || studyDefinitions.count !== STUDY_VOCABULARY_COUNT
+    || studyDefinitions?.schemaVersion !== 3 || studyDefinitions.revision !== definitionsRevision || studyDefinitions.count !== count
     || !studyDefinitions.entries || !studyDefinitions.synonyms
-    || studyMnemonics?.schemaVersion !== 1 || studyMnemonics.revision !== STUDY_MNEMONICS_REVISION
-    || studyMnemonics.count !== STUDY_VOCABULARY_COUNT || studyMnemonics.ghosunRevision !== getWebContentLexicalData().ghosun.revision
+    || studyMnemonics?.schemaVersion !== 1 || studyMnemonics.revision !== mnemonicsRevision
+    || studyMnemonics.count !== count || studyMnemonics.ghosunRevision !== getWebContentLexicalData().ghosun.revision
     || !studyMnemonics.entries) {
     throw new Error(`${CONTENT_LABEL}例句数据版本或结构不匹配，请重新生成完整 Web 内容。`);
   }

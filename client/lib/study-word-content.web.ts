@@ -1,12 +1,11 @@
 import type { TodayStudyResponse } from '../types/anki';
-import { STUDY_VOCABULARY_COUNT, STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
 import { selectLocalPhonetic } from '../../shared/phonetics.js';
 import { lookupExactGhosunPhonetic } from '../../shared/ghosun-knowledge';
 import type { StudyQueueSnapshot } from '../../shared/study-session';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupStudyDefinitions } from './study-definitions';
 import { lookupStudyMnemonics } from './study-mnemonics';
-import { getWebContentLexicalData } from './web-content-study-data';
+import { getWebContentLexicalData, getWebStudyVocabularyContract } from './web-content-study-data';
 
 type LocalDictionary = {
   schemaVersion: number;
@@ -16,9 +15,10 @@ type LocalDictionary = {
 
 function getEntries() {
   const data = getWebContentLexicalData().questDictionary as LocalDictionary;
+  const { count, vocabularyRevision } = getWebStudyVocabularyContract();
   if (data.schemaVersion !== 2 || data.studyVocabulary?.schemaVersion !== 1
-    || data.studyVocabulary.sourceRevision !== STUDY_VOCABULARY_REVISION
-    || data.studyVocabulary.count !== STUDY_VOCABULARY_COUNT || !data.entries) {
+    || data.studyVocabulary.sourceRevision !== vocabularyRevision
+    || data.studyVocabulary.count !== count || !data.entries) {
     throw new Error('内容包中的单词词典版本或结构无效，请重新部署匹配的 Web 内容。');
   }
   return data.entries;
