@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { FavoriteState } from './favorite-state';
+import { dictionaryFavoriteKey, FavoriteState } from './favorite-state';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey } from '../../shared/saved-sentences';
 import { getAsyncStorageItemWithRetries, setAsyncStorageItemWithRetries } from './storage-write';
@@ -24,6 +24,7 @@ type FavoriteWordMutation = {
   word: string;
   studyCardId?: string;
   source?: 'sentence' | 'dictionary';
+  dictionaryIdentity?: 'headword-v1';
   questId?: number;
   questVersion?: string;
   questTitle?: string;
@@ -46,7 +47,9 @@ export type FavoriteMutation = FavoriteWordMutation | SavedSentenceMutation | Fa
 function mutationKey(mutation: FavoriteMutation) {
   return mutation.kind === 'sentence'
     ? `sentence:${savedSentenceSourceKey(mutation.source)}`
-    : mutation.kind === 'phrase' ? `phrase:${mutation.phraseId}` : `word:${mutation.word}`;
+    : mutation.kind === 'phrase' ? `phrase:${mutation.phraseId}`
+      : mutation.dictionaryIdentity === 'headword-v1' ? `dictionary:${dictionaryFavoriteKey(mutation.word)}`
+        : `word:${mutation.word}`;
 }
 
 export function hydrateFavorites() {
@@ -62,6 +65,22 @@ export function hydrateFavorites() {
       if (data.phrases) {
         if (typeof data.phrases !== 'object' || Object.entries(data.phrases).some(([id, value]) => !/^phrase-[a-f0-9]{32}$/.test(id) || typeof value !== 'boolean')) throw new Error('词组收藏缓存格式无效；本地记录已保留。');
         favoriteState.receivePhrases(Object.keys(data.phrases).filter(id => data.phrases[id]), revision, data.phrasesComplete === true);
+      }
+      if (data.dictionaryWords !== undefined || data.dictionaryIdentitySupported !== undefined) {
+        if (data.dictionaryWords !== undefined
+          && (typeof data.dictionaryWords !== 'object' || data.dictionaryWords === null || Array.isArray(data.dictionaryWords)
+            || Object.values(data.dictionaryWords).some(value => typeof value !== 'boolean'))) {
+          throw new Error('单词独立收藏缓存格式无效；本地记录已保留。');
+        }
+        if (data.dictionaryIdentitySupported !== undefined && typeof data.dictionaryIdentitySupported !== 'boolean') {
+          throw new Error('单词收藏兼容状态无效；本地记录已保留。');
+        }
+        favoriteState.receiveDictionary(
+          (data.dictionaryWords ?? {}) as Record<string, boolean>,
+          revision,
+          data.dictionaryComplete === true,
+          data.dictionaryIdentitySupported === true,
+        );
       }
       if (typeof data.syncError === 'string') favoriteState.setSyncError(data.syncError);
     }).catch(error => { hydration = null; throw error; });
@@ -104,6 +123,10 @@ async function readFavoriteMutations(key = queueKey()): Promise<FavoriteMutation
     }
     if ((item.kind !== undefined && item.kind !== 'word') || typeof item.word !== 'string' || !item.word.trim()) {
       throw new Error('收藏单词同步记录无效，未修改队列；请联系支持。');
+    }
+    if (item.dictionaryIdentity !== undefined
+      && (item.dictionaryIdentity !== 'headword-v1' || item.source !== 'dictionary')) {
+      throw new Error('单词收藏身份版本无效，未修改队列；请联系支持。');
     }
     mutations.push(item as unknown as FavoriteWordMutation);
   }

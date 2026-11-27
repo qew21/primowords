@@ -2,6 +2,8 @@ import { WORD_LEVELS, type WordLevel, type PhraseStudyLevel } from '../../shared
 import type { PhraseStudyItem } from './phrase-catalog';
 import { getWebContentLexicalData } from './web-content-study-data';
 import { lookupStudySearchDefinition } from './study-definitions';
+import { filterVocabularyEntries } from '../../shared/vocabulary-search';
+export { filterVocabularyEntries, getVocabularyInitials } from '../../shared/vocabulary-search';
 
 export type LocalVocabularyEntry = {
   word: string;
@@ -15,38 +17,6 @@ export type LocalVocabularyEntry = {
 let allWords: LocalVocabularyEntry[] | null = null;
 const wordSelections = new Map<string, LocalVocabularyEntry[]>();
 const phraseSelections = new WeakMap<PhraseStudyItem[], Map<string, LocalVocabularyEntry[]>>();
-const lastSearch = new WeakMap<object, { key: string; result: unknown[] }>();
-const initialsByCatalog = new WeakMap<object, string[]>();
-
-function initialForWord(word: string) {
-  const first = [...word.trim()][0]?.toLocaleUpperCase() ?? '';
-  return /^[A-Z]$/.test(first) ? first : '#';
-}
-
-export function getVocabularyInitials<T extends { word: string }>(entries: T[]): string[] {
-  const cached = initialsByCatalog.get(entries);
-  if (cached) return cached;
-  const initials = new Set(entries.map((entry) => initialForWord(entry.word)));
-  const result = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter((letter) => initials.has(letter));
-  if (initials.has('#')) result.push('#');
-  initialsByCatalog.set(entries, result);
-  return result;
-}
-
-export function filterVocabularyEntries<T extends { word: string; searchText?: string }>(entries: T[], query: string, initialLetter: string | null = null): T[] {
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const normalizedInitial = initialLetter?.toLocaleUpperCase() ?? null;
-  if (!normalizedQuery && !normalizedInitial) return entries;
-  const key = `${normalizedQuery}\u0000${normalizedInitial ?? ''}`;
-  const cached = lastSearch.get(entries);
-  if (cached?.key === key) return cached.result as T[];
-  const result = entries.filter((entry) =>
-    (!normalizedQuery || (entry.searchText ?? entry.word.toLocaleLowerCase()).includes(normalizedQuery))
-    && (!normalizedInitial || initialForWord(entry.word) === normalizedInitial),
-  );
-  lastSearch.set(entries, { key, result });
-  return result;
-}
 
 export function readBundledWordCatalog(levels: readonly WordLevel[] = WORD_LEVELS): LocalVocabularyEntry[] {
   if (!allWords) {

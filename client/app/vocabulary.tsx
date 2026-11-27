@@ -14,7 +14,7 @@ import { borderRadius, shadows, spacing, typography, type ThemePalette } from '.
 import { useFavorites } from '../hooks/useFavorites';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { localListMaintainPosition, localListViewabilityConfig, useLocalListPosition } from '../hooks/useLocalListPosition';
-import { favoriteValue } from '../lib/favorite-state';
+import { dictionaryFavoriteKey, dictionaryFavoriteValue, favoriteValue } from '../lib/favorite-state';
 import { favoriteState } from '../lib/favorite-sync';
 import { isStudyPreferencesCacheFresh, readStudyPreferencesCache } from '../lib/study-preferences-cache';
 import { WordKnowledge } from '../components/WordKnowledge';
@@ -153,13 +153,17 @@ function VocabularyContent() {
   const [pageInfo, setPageInfo] = useState({ page: 1, totalPages: 1 });
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
   const [initialLetter, setInitialLetter] = useState<string | null>(null);
+  const searchInputRef = useRef<TextInput | null>(null);
   const rememberBrowsePosition = !debouncedQuery.trim() && initialLetter === null;
   const displayedWords = useMemo(() => words.map((item) => ({
     ...item,
     isFavorite: item.kind === 'phrase'
       ? Boolean(item.phraseId && phraseFavoriteIds.has(item.phraseId))
-      : favoriteValue(favoriteSnapshot, item.word, item.isFavorite),
+      : favoriteSnapshot.dictionaryIdentitySupported === true
+        ? dictionaryFavoriteValue(favoriteSnapshot, item.word, item.isFavorite)
+        : favoriteValue(favoriteSnapshot, item.word, item.isFavorite),
   })).filter(item => (scope !== 'favorites' || item.isFavorite)
     && (scope !== 'favorites' || item.kind !== 'word' || isStandardVocabularyWord(item.word))), [words, phraseFavoriteIds, favoriteSnapshot, scope]);
   const listPosition = useLocalListPosition(
@@ -329,10 +333,21 @@ function VocabularyContent() {
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed && !isSearchQueryLongEnough(trimmed)) return;
+    if (!trimmed) {
+      setDebouncedQuery('');
+      return;
+    }
+    if (trimmed === submittedQuery) {
+      setDebouncedQuery(trimmed);
+      return;
+    }
+    if (!isSearchQueryLongEnough(trimmed)) {
+      setDebouncedQuery('');
+      return;
+    }
     const timer = setTimeout(() => setDebouncedQuery(trimmed), 250);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, submittedQuery]);
 
   useEffect(() => {
     let active = true;
@@ -536,7 +551,10 @@ function VocabularyContent() {
         resultPage = paged.page;
         pageWords = paged.items;
       } else if (browse && kind === 'word') {
-        const entries = browse.words ??= browse.snapshot.words
+        const favoriteWords = browse.snapshot.dictionaryIdentity === 'headword-v1'
+          ? browse.snapshot.dictionaryWords ?? []
+          : browse.snapshot.words;
+        const entries = browse.words ??= favoriteWords
           .filter(item => isStandardVocabularyWord(item.word))
           // Older local acknowledgments can lack a date until the next sync.
           .map(item => ({ item, time: item.addedAt === null ? Number.NEGATIVE_INFINITY : Date.parse(item.addedAt) }))
@@ -681,14 +699,22 @@ function VocabularyContent() {
   const toggleFavorite = useCallback(async (item: BrowseItem) => {
     const favoriteKey = item.phraseId ?? item.word;
     if (updatingFavorite) return;
-    const nextFavorite = !item.isFavorite;
     setUpdatingFavorite(favoriteKey);
     setError(null);
     try {
+      let nextFavorite = !item.isFavorite;
       if (item.kind === 'phrase' && item.phraseId) {
         await updatePhraseFavorite(item.phraseId, nextFavorite ? 'add' : 'remove');
       } else {
-        await updateQuestWordStudy({ action: nextFavorite ? 'add' : 'remove', source: 'dictionary', word: item.word });
+        const catalog = await fetchFavoriteCatalog();
+        if (catalog.dictionaryIdentity !== 'headword-v1' || !catalog.dictionaryWords) {
+          throw new Error(locale === 'zh'
+            ? '当前收藏服务尚未支持单词独立收藏。操作未提交，请更新服务端后重试。'
+            : 'The favorite service does not support separate word favorites yet. Nothing was changed; update the service and try again.');
+        }
+        const isFavorite = catalog.dictionaryWords.some(word => dictionaryFavoriteKey(word.word) === dictionaryFavoriteKey(item.word));
+        nextFavorite = !isFavorite;
+        await updateQuestWordStudy({ action: nextFavorite ? 'add' : 'remove', source: 'dictionary', dictionaryIdentity: 'headword-v1', word: item.word });
       }
       if (scopeRef.current === 'favorites' && kindRef.current === item.kind && !nextFavorite) void loadRef.current();
     } catch (caught) {
@@ -697,6 +723,14 @@ function VocabularyContent() {
       setUpdatingFavorite(null);
     }
   }, [locale, updatingFavorite]);
+
+  const submitSearch = useCallback(() => {
+    const trimmed = query.trim();
+    setSubmittedQuery(trimmed);
+    setDebouncedQuery(trimmed);
+    if (trimmed) setInitialLetter(null);
+    searchInputRef.current?.blur();
+  }, [query]);
 
   const resetCompletedProgress = useCallback((item: BrowseItem) => {
     const itemId = item.phraseId ?? item.word.toLocaleLowerCase();
@@ -758,6 +792,12 @@ function VocabularyContent() {
     ? `${initialLetter}${locale === 'zh' ? ' 开头 · ' : ' · '}${scopeSubtitle}`
     : scopeSubtitle;
   const showInitialRail = availableInitials.length > 0 && !error;
+  const shortQueryNeedsSubmit = Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
+  const favoriteCompatibilityWarning = favoritesAccess && kind === 'word' && favoriteSnapshot.dictionaryIdentitySupported === false
+    ? (locale === 'zh'
+      ? '当前收藏服务尚未支持单词独立收藏；现有收藏仍可查看，修改收藏前请更新服务端。'
+      : 'The current favorite service cannot store word favorites separately yet. Existing favorites remain visible; update the service before changing them.')
+    : null;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
@@ -789,19 +829,33 @@ function VocabularyContent() {
         </TouchableOpacity>
       </View>}
       <View style={styles.searchBox}>
-        <Text style={styles.searchGlyph}>⌕</Text>
         <TextInput
+          ref={searchInputRef}
           value={query}
-          onChangeText={setQuery}
+          onChangeText={value => {
+            setQuery(value);
+            setSubmittedQuery('');
+            if (value.trim()) setInitialLetter(null);
+            if (value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
+          }}
+          returnKeyType="search"
+          onSubmitEditing={submitSearch}
           placeholder={locale === 'zh'
             ? (kind === 'word' ? '搜索英文单词或中文释义' : '搜索英文词组或中文释义')
             : (kind === 'word' ? 'Search words or Chinese meanings' : 'Search phrases or Chinese meanings')}
           placeholderTextColor={colors.mutedForeground}
           style={styles.searchInput}
         />
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={locale === 'zh' ? '搜索词库' : 'Search vocabulary'}
+          onPress={submitSearch}
+          style={styles.searchButton}
+        ><Text style={styles.searchButtonText}>{locale === 'zh' ? '搜索' : 'Search'}</Text></TouchableOpacity>
       </View>
+      {shortQueryNeedsSubmit && <Text style={styles.searchHint}>{locale === 'zh' ? '短词输入完成后，点“搜索”或键盘搜索键。' : 'For short words, press Search or the keyboard search key.'}</Text>}
 
-      {!!(favoriteReadError || error || favoriteSnapshot.syncError || completedWarning || listPosition.positionError) && words.length > 0 && <Text style={styles.errorBanner}>{favoriteReadError || error || completedWarning || favoriteSnapshot.syncError || listPosition.positionError}</Text>}
+      {!!(favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError) && words.length > 0 && <Text style={styles.errorBanner}>{favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError}</Text>}
       <View style={styles.listRegion}>
       {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : (
         <FlatList
@@ -845,8 +899,8 @@ function VocabularyContent() {
                   {favoritesAccess && (item.kind === 'phrase' || isStandardVocabularyWord(item.word)) && <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={locale === 'zh' ? `${item.isFavorite ? '取消收藏' : '收藏'} ${item.word}` : `${item.isFavorite ? 'Remove' : 'Add'} ${item.word} ${item.isFavorite ? 'from' : 'to'} favorites`}
-                    accessibilityState={{ selected: item.isFavorite, disabled: updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' ? !favoriteSnapshot.phrasesComplete : !favoriteSnapshot.complete) }}
-                    disabled={updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' ? !favoriteSnapshot.phrasesComplete : !favoriteSnapshot.complete)}
+                    accessibilityState={{ selected: item.isFavorite, disabled: updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete) }}
+                    disabled={updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete)}
                     onPress={() => void toggleFavorite(item)}
                     style={styles.favoriteButton}
                   >
@@ -912,7 +966,7 @@ function VocabularyContent() {
             </View>
           )}
           ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
-          ListEmptyComponent={<Text style={styles.empty}>{error || completedWarning || favoriteSnapshot.syncError || listPosition.positionError || (scope === 'completed'
+          ListEmptyComponent={<Text style={styles.empty}>{favoriteReadError || error || favoriteCompatibilityWarning || completedWarning || favoriteSnapshot.syncError || listPosition.positionError || (scope === 'completed'
             ? (locale === 'zh' ? `还没有已斩的${kind === 'word' ? '单词' : '词组'}` : `No permanently completed ${kind === 'word' ? 'words' : 'phrases'} yet`)
             : scope === 'favorites'
             ? (initialLetter || debouncedQuery
@@ -978,8 +1032,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   tabText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
   tabTextActive: { color: colors.foreground },
   searchBox: { height: 48, marginHorizontal: spacing.md, marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  searchGlyph: { marginRight: spacing.sm, color: colors.mutedForeground, fontSize: 22 },
   searchInput: { flex: 1, height: '100%', color: colors.foreground, fontSize: typography.sizes.sm },
+  searchButton: { minWidth: 52, height: 34, paddingHorizontal: spacing.sm, marginLeft: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary },
+  searchButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  searchHint: { marginHorizontal: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   listRegion: { flex: 1, position: 'relative' },
   listWithInitialRail: { paddingRight: spacing.xl },
   initialRail: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 24, borderRadius: borderRadius.full, backgroundColor: colors.background, opacity: 0.96, ...shadows.sm },

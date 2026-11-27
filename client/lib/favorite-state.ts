@@ -1,17 +1,35 @@
 import { canonicalKnowledgeWord } from '../../shared/ghosun-knowledge';
 
-export type FavoriteSnapshot = { revision: number; mutationRevision: number; complete: boolean; words: Record<string, boolean>; phrases?: Record<string, boolean>; phrasesComplete?: boolean; syncError?: string | null };
+export type FavoriteSnapshot = {
+  revision: number;
+  mutationRevision: number;
+  complete: boolean;
+  words: Record<string, boolean>;
+  dictionaryWords?: Record<string, boolean>;
+  dictionaryComplete?: boolean;
+  dictionaryIdentitySupported?: boolean;
+  phrases?: Record<string, boolean>;
+  phrasesComplete?: boolean;
+  syncError?: string | null;
+};
 export const favoriteWordKey = (word: string) => canonicalKnowledgeWord(word.replace(/<[^>]*>/g, ''));
+export const dictionaryFavoriteKey = (word: string) => word.replace(/<[^>]*>/g, '').normalize('NFKC').trim().toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
 
 export function favoriteValue(snapshot: FavoriteSnapshot, word: string, fallback = false) {
   const value = snapshot.words[favoriteWordKey(word)];
   return typeof value === 'boolean' ? value : snapshot.complete ? false : fallback;
 }
 
+export function dictionaryFavoriteValue(snapshot: FavoriteSnapshot, word: string, fallback = false) {
+  const value = snapshot.dictionaryWords?.[dictionaryFavoriteKey(word)];
+  return typeof value === 'boolean' ? value : snapshot.dictionaryComplete ? false : fallback;
+}
+
 export class FavoriteState {
   private snapshot: FavoriteSnapshot = { revision: 0, mutationRevision: 0, complete: false, words: {} };
   private mutations = new Map<string, number>();
   private phraseMutations = new Map<string, number>();
+  private dictionaryMutations = new Map<string, number>();
   private listeners = new Set<() => void>();
   getSnapshot = () => this.snapshot;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
@@ -38,6 +56,40 @@ export class FavoriteState {
     }
     this.publish(next, complete || this.snapshot.complete);
   }
+  mutateDictionary(word: string, favorite: boolean) {
+    const key = dictionaryFavoriteKey(word);
+    this.dictionaryMutations.set(key, this.snapshot.revision + 1);
+    this.snapshot = {
+      ...this.snapshot,
+      dictionaryWords: { ...this.snapshot.dictionaryWords, [key]: favorite },
+      revision: this.snapshot.revision + 1,
+      mutationRevision: this.snapshot.revision + 1,
+    };
+    this.listeners.forEach((listener) => listener());
+  }
+  receiveDictionary(words: Record<string, boolean>, startedAtRevision: number, complete: boolean, supported: boolean) {
+    const next = supported
+      ? complete ? {} as Record<string, boolean> : { ...this.snapshot.dictionaryWords }
+      : {} as Record<string, boolean>;
+    if (supported) {
+      for (const [word, value] of Object.entries(words)) next[dictionaryFavoriteKey(word)] = value;
+      for (const [word, revision] of this.dictionaryMutations) {
+        if (revision > startedAtRevision) {
+          const current = this.snapshot.dictionaryWords?.[word];
+          if (typeof current === 'boolean') next[word] = current;
+          else delete next[word];
+        }
+      }
+    }
+    this.snapshot = {
+      ...this.snapshot,
+      dictionaryWords: next,
+      dictionaryComplete: supported && (complete || this.snapshot.dictionaryComplete === true),
+      dictionaryIdentitySupported: supported,
+      revision: this.snapshot.revision + 1,
+    };
+    this.listeners.forEach((listener) => listener());
+  }
   mutatePhrase(id: string, favorite: boolean) {
     this.phraseMutations.set(id, this.snapshot.revision + 1);
     this.snapshot = { ...this.snapshot, phrases: { ...this.snapshot.phrases, [id]: favorite } };
@@ -59,7 +111,8 @@ export class FavoriteState {
   reset() {
     this.mutations.clear();
     this.phraseMutations.clear();
-    this.snapshot = { ...this.snapshot, phrases: {}, phrasesComplete: false, syncError: null };
+    this.dictionaryMutations.clear();
+    this.snapshot = { ...this.snapshot, dictionaryWords: {}, dictionaryComplete: false, dictionaryIdentitySupported: undefined, phrases: {}, phrasesComplete: false, syncError: null };
     this.publish({}, false, 0);
   }
 }

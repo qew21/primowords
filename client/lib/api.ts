@@ -48,7 +48,7 @@ import {
 } from './favorite-sync';
 import { readStudyPreferencesCache, writeStudyPreferencesCache, isStudyPreferencesCacheFresh } from './study-preferences-cache';
 import { cachedRequest, patchRequestCache, patchRequestCacheGroup, trimRequestCacheGroup, readRequestCache, writeRequestCache, READ_CACHE_TTL } from './request-cache';
-import { favoriteWordKey } from './favorite-state';
+import { dictionaryFavoriteKey, favoriteWordKey } from './favorite-state';
 import { publicClientConfig } from './public-client-config';
 import { hydrateSavedSentences, persistSavedSentences, savedSentenceState, setSavedSentenceAccount, resetSavedSentences } from './saved-sentence-sync';
 import type { NotificationListResponse, NotificationSummary } from '../types/notifications';
@@ -934,7 +934,13 @@ export function getBattleVoiceAudioUrl(characterId: string, lineId: string, lang
   return getApiUrl(`/api/game/characters/${encodeURIComponent(characterId)}/battle-audio/${encodeURIComponent(lineId)}?language=${language}`);
 }
 
-type FavoriteCatalog = { words: VocabularyBrowserItem[]; phraseIds: string[]; complete: true };
+type FavoriteCatalog = {
+  words: VocabularyBrowserItem[];
+  phraseIds: string[];
+  complete: true;
+  dictionaryIdentity?: 'headword-v1';
+  dictionaryWords?: VocabularyBrowserItem[];
+};
 
 function queuedFavoriteWord(item: Extract<FavoriteMutation, { word: string }>): VocabularyBrowserItem {
   // Existing clients persist the enqueue time in the word mutation ID.
@@ -942,7 +948,8 @@ function queuedFavoriteWord(item: Extract<FavoriteMutation, { word: string }>): 
   const millis = timestamp ? Number.parseInt(timestamp, 36) : NaN;
   const addedAt = Number.isFinite(millis) && millis > 0 ? new Date(millis).toISOString() : null;
   return {
-    word: favoriteWordKey(item.word), definition: null, reviewCount: 0, nextReview: null, difficulty: null,
+    word: item.dictionaryIdentity === 'headword-v1' ? dictionaryFavoriteKey(item.word) : favoriteWordKey(item.word),
+    definition: null, reviewCount: 0, nextReview: null, difficulty: null,
     questTitle: item.questTitle ?? null, questVersion: item.questVersion ?? null,
     addedAt, updatedAt: addedAt ?? '', isFavorite: true,
   };
@@ -958,13 +965,18 @@ async function favoriteCatalogKey() {
   const user = await getStoredUser();
   if (revision !== tokenRevision) throw new Error('账号已切换，请重试');
   if (!user?.id) throw new Error('请登录后读取收藏');
-  return `favorites:${encodeURIComponent(user.id)}`;
+  return `favorites:headword-v1:${encodeURIComponent(user.id)}`;
 }
 function validateFavoriteCatalog(value: FavoriteCatalog) {
   if (!value || value.complete !== true || !Array.isArray(value.words) || !Array.isArray(value.phraseIds)
     || value.words.some(item => !item || typeof item.word !== 'string' || typeof item.isFavorite !== 'boolean'
       || (item.addedAt !== null && (typeof item.addedAt !== 'string' || !Number.isFinite(Date.parse(item.addedAt)))))
-    || value.phraseIds.some(id => typeof id !== 'string' || !/^phrase-[a-f0-9]{32}$/.test(id))) {
+    || value.phraseIds.some(id => typeof id !== 'string' || !/^phrase-[a-f0-9]{32}$/.test(id))
+    || (value.dictionaryIdentity !== undefined && value.dictionaryIdentity !== 'headword-v1')
+    || (value.dictionaryIdentity === 'headword-v1' && !Array.isArray(value.dictionaryWords))
+    || (value.dictionaryIdentity !== 'headword-v1' && value.dictionaryWords !== undefined)
+    || (value.dictionaryWords?.some(item => !item || typeof item.word !== 'string' || typeof item.isFavorite !== 'boolean'
+      || (item.addedAt !== null && (typeof item.addedAt !== 'string' || !Number.isFinite(Date.parse(item.addedAt))))))) {
     throw new Error('收藏快照格式无效，请部署支持完整收藏快照的服务后重试；本地记录已保留。');
   }
 }
@@ -975,14 +987,22 @@ export async function fetchFavoriteCatalog(force = false): Promise<FavoriteCatal
   const checkpoint = await beginFavoriteRead();
   if (authRevision !== tokenRevision) throw new Error('账号已切换，请重试');
   const result = await cachedRequest<FavoriteCatalog>(key, READ_CACHE_TTL.favorites, async () => {
-    const response = await apiFetch('/api/quest-study?list=favorites&snapshot=1');
+    const response = await apiFetch('/api/quest-study?list=favorites&snapshot=1&dictionaryIdentity=headword-v1');
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || '收藏服务暂不可用');
     return data;
   }, { force, validate: validateFavoriteCatalog, current: () => checkpoint.authRevision === tokenRevision });
   if (checkpoint.authRevision !== tokenRevision) throw new Error('账号已切换，请重试');
   receiveFavorites(Object.fromEntries(result.words.map(item => [item.word, true])), checkpoint, true);
+  const dictionarySupported = result.dictionaryIdentity === 'headword-v1';
+  favoriteState.receiveDictionary(
+    dictionarySupported ? Object.fromEntries(result.dictionaryWords!.map(item => [dictionaryFavoriteKey(item.word), true])) : {},
+    checkpoint.revision,
+    dictionarySupported,
+    dictionarySupported,
+  );
   const words = new Map(result.words.map(item => [favoriteWordKey(item.word), item]));
+  const dictionaryWords = new Map((result.dictionaryWords ?? []).map(item => [dictionaryFavoriteKey(item.word), item]));
   const phraseIds = new Set(result.phraseIds);
   const newPhraseIds: string[] = [];
   const mutations = await getFavoriteMutations();
@@ -996,15 +1016,32 @@ export async function fetchFavoriteCatalog(force = false): Promise<FavoriteCatal
         newPhraseIds.push(mutation.phraseId);
       }
     } else {
-      const word = favoriteWordKey(mutation.word);
-      if (mutation.action === 'remove') words.delete(word);
-      else if (!words.has(word)) words.set(word, queuedFavoriteWord(mutation));
-      favoriteState.receive({ [word]: mutation.action === 'add' }, favoriteState.getSnapshot().revision);
+      if (mutation.dictionaryIdentity === 'headword-v1') {
+        const word = dictionaryFavoriteKey(mutation.word);
+        if (mutation.action === 'remove') dictionaryWords.delete(word);
+        else if (!dictionaryWords.has(word)) dictionaryWords.set(word, queuedFavoriteWord(mutation));
+        favoriteState.mutateDictionary(word, mutation.action === 'add');
+      } else {
+        const word = favoriteWordKey(mutation.word);
+        if (mutation.action === 'remove') words.delete(word);
+        else if (!words.has(word)) words.set(word, queuedFavoriteWord(mutation));
+        favoriteState.receive({ [word]: mutation.action === 'add' }, favoriteState.getSnapshot().revision);
+        if (dictionarySupported) {
+          if (mutation.action === 'remove') dictionaryWords.delete(dictionaryFavoriteKey(word));
+          else if (!dictionaryWords.has(dictionaryFavoriteKey(word))) dictionaryWords.set(dictionaryFavoriteKey(word), queuedFavoriteWord(mutation));
+          favoriteState.mutateDictionary(word, mutation.action === 'add');
+        }
+      }
     }
   }
   favoriteState.receivePhrases([...phraseIds], checkpoint.revision, true);
   await persistFavorites();
-  return { ...result, words: [...words.values()], phraseIds: orderFavoritePhraseIds(phraseIds, newPhraseIds) };
+  return {
+    ...result,
+    words: [...words.values()],
+    ...(dictionarySupported ? { dictionaryWords: [...dictionaryWords.values()] } : {}),
+    phraseIds: orderFavoritePhraseIds(phraseIds, newPhraseIds),
+  };
 }
 async function completedVocabularyCacheKey(kind: 'word' | 'phrase') {
   const user = await getStoredUser();
@@ -1397,6 +1434,7 @@ export async function updateQuestWordStudy(payload: {
 } | {
   action: 'add' | 'remove';
   source: 'dictionary';
+  dictionaryIdentity?: 'headword-v1';
   word: string;
 } | {
   action: 'add';
@@ -1409,12 +1447,17 @@ export async function updateQuestWordStudy(payload: {
   contextEn?: string;
   contextZh?: string;
 }): Promise<QuestWordStudyResponse> {
-  if (payload.action === 'add' && !isStandardVocabularyWord(favoriteWordKey(payload.word))) {
+  const dictionaryIdentity = 'source' in payload && payload.source === 'dictionary' && payload.dictionaryIdentity === 'headword-v1';
+  const word = dictionaryIdentity ? dictionaryFavoriteKey(payload.word) : favoriteWordKey(payload.word);
+  if (dictionaryIdentity && !/^[a-z]+(?:[.'-][a-z]+)*$/.test(word)) {
+    throw new Error('单词格式无效，未修改收藏。');
+  }
+  if (payload.action === 'add' && !isStandardVocabularyWord(word)) {
     throw new Error('该词仅供查词，不在标准学习词表内，暂不支持收藏。');
   }
   await getToken();
-  const word = favoriteWordKey(payload.word);
-  const previous = favoriteMutations.get(word);
+  const mutationKey = dictionaryIdentity ? `dictionary:${word}` : word;
+  const previous = favoriteMutations.get(mutationKey);
   if (previous?.action === payload.action) return previous.promise;
   const authRevision = tokenRevision;
   const promise = (async () => {
@@ -1428,14 +1471,15 @@ export async function updateQuestWordStudy(payload: {
     };
     await enqueueFavoriteMutation(mutation);
     if (authRevision !== tokenRevision) throw new Error('账号已切换，操作保留在原账号队列');
-    favoriteState.mutate(word, payload.action === 'add');
+    if (dictionaryIdentity) favoriteState.mutateDictionary(word, payload.action === 'add');
+    else favoriteState.mutate(word, payload.action === 'add');
     await persistFavorites();
     void flushFavoriteMutations().catch(error => console.warn('[favorites] queued for retry', error));
     return { word, status: payload.action === 'add' ? 'queued' : null, cardFound: 'studyCardId' in payload, addedToToday: false } as QuestWordStudyResponse;
   })();
-  favoriteMutations.set(word, { action: payload.action, promise });
+  favoriteMutations.set(mutationKey, { action: payload.action, promise });
   try { return await promise; }
-  finally { if (favoriteMutations.get(word)?.promise === promise) favoriteMutations.delete(word); }
+  finally { if (favoriteMutations.get(mutationKey)?.promise === promise) favoriteMutations.delete(mutationKey); }
 }
 
 const favoriteMutations = new Map<string, { action: string; promise: Promise<QuestWordStudyResponse> }>();
@@ -1472,11 +1516,24 @@ export async function flushFavoriteMutations(force = false): Promise<void> {
       const pendingById = new Map(pending.map(item => [item.mutationId, item]));
       const accepted: string[] = data.acceptedMutationIds;
       const ignored: string[] = Array.isArray(data.ignoredMutationIds) ? data.ignoredMutationIds : [];
+      const exactDictionaryIds = pending
+        .filter(item => item.kind !== 'sentence' && item.kind !== 'phrase' && item.dictionaryIdentity === 'headword-v1')
+        .map(item => item.mutationId);
+      const acknowledgedDictionaryIds: string[] = Array.isArray(data.dictionaryIdentityMutationIds)
+        ? data.dictionaryIdentityMutationIds
+        : [];
+      const acceptedExactDictionaryIds = exactDictionaryIds.filter(id => accepted.includes(id));
+      if (acceptedExactDictionaryIds.some(id => !acknowledgedDictionaryIds.includes(id))) {
+        throw new Error('当前收藏服务尚未确认逐词收藏能力，操作已保存在本机；请更新服务后重试。');
+      }
       const rejected: Array<{ mutationId: string; status: number }> = data.rejected;
       const confirmed = [...accepted, ...rejected.map(item => item?.mutationId)];
       if (confirmed.length !== pending.length || new Set(confirmed).size !== confirmed.length
         || accepted.some(id => !pendingById.has(id))
         || (data.ignoredMutationIds !== undefined && !Array.isArray(data.ignoredMutationIds))
+        || (data.dictionaryIdentityMutationIds !== undefined && !Array.isArray(data.dictionaryIdentityMutationIds))
+        || new Set(acknowledgedDictionaryIds).size !== acknowledgedDictionaryIds.length
+        || acknowledgedDictionaryIds.some(id => !accepted.includes(id) || !exactDictionaryIds.includes(id))
         || new Set(ignored).size !== ignored.length
         || ignored.some(id => !accepted.includes(id) || pendingById.get(id)?.kind === 'phrase' || pendingById.get(id)?.kind === 'sentence' || pendingById.get(id)?.action !== 'add')
         || rejected.some(item => !item || !pendingById.has(item.mutationId) || !Number.isInteger(item.status) || item.status < 400 || item.status > 599)) throw new Error('收藏同步确认不完整或格式无效，原队列已保留');
@@ -1484,12 +1541,16 @@ export async function flushFavoriteMutations(force = false): Promise<void> {
       // Persist the acknowledged local snapshot before removing durable operations.
       await patchRequestCache<FavoriteCatalog>(key, value => {
         const words = new Map(value.words.map(item => [favoriteWordKey(item.word), item]));
+        const dictionaryWords = new Map((value.dictionaryWords ?? []).map(item => [dictionaryFavoriteKey(item.word), item]));
         const phrases = new Set(value.phraseIds);
         const newPhraseIds: string[] = [];
         for (const id of accepted) {
           const item = pendingById.get(id)!;
           if (ignored.includes(id)) {
-            if (item.kind !== 'sentence' && item.kind !== 'phrase') words.delete(favoriteWordKey(item.word));
+            if (item.kind !== 'sentence' && item.kind !== 'phrase') {
+              if (item.dictionaryIdentity === 'headword-v1') dictionaryWords.delete(dictionaryFavoriteKey(item.word));
+              else words.delete(favoriteWordKey(item.word));
+            }
             continue;
           }
           if (item.kind === 'sentence') continue;
@@ -1499,14 +1560,26 @@ export async function flushFavoriteMutations(force = false): Promise<void> {
               phrases.add(item.phraseId);
               newPhraseIds.push(item.phraseId);
             }
+          } else if (item.dictionaryIdentity === 'headword-v1') {
+            const word = dictionaryFavoriteKey(item.word);
+            if (item.action === 'remove') dictionaryWords.delete(word);
+            else if (!dictionaryWords.has(word)) dictionaryWords.set(word, queuedFavoriteWord(item));
           } else if (item.action === 'remove') words.delete(favoriteWordKey(item.word));
           else if (!words.has(favoriteWordKey(item.word))) words.set(favoriteWordKey(item.word), queuedFavoriteWord(item));
         }
-        return { ...value, words: [...words.values()], phraseIds: orderFavoritePhraseIds(phrases, newPhraseIds) };
+        return {
+          ...value,
+          words: [...words.values()],
+          ...(value.dictionaryIdentity === 'headword-v1' ? { dictionaryWords: [...dictionaryWords.values()] } : {}),
+          phraseIds: orderFavoritePhraseIds(phrases, newPhraseIds),
+        };
       });
       for (const id of ignored) {
         const item = pendingById.get(id)!;
-        if (item.kind !== 'sentence' && item.kind !== 'phrase') favoriteState.mutate(item.word, false);
+        if (item.kind !== 'sentence' && item.kind !== 'phrase') {
+          if (item.dictionaryIdentity === 'headword-v1') favoriteState.mutateDictionary(item.word, false);
+          else favoriteState.mutate(item.word, false);
+        }
       }
       const user = await getStoredUser();
       if (authRevision !== tokenRevision) return;
@@ -1541,7 +1614,10 @@ export async function flushFavoriteMutations(force = false): Promise<void> {
       if (authRevision !== tokenRevision) return;
       const failures = (clock?.failures ?? 0) + 1;
       await writeRequestCache(clockKey, { readyAt: 0, retryAt: Date.now() + Math.min(3_600_000, 300_000 * 2 ** Math.min(failures - 1, 4)), failures });
-      favoriteState.setSyncError('收藏尚未同步，操作已保存在本机，将稍后重试。');
+      const message = error instanceof Error && error.message.includes('逐词收藏能力')
+        ? error.message
+        : '收藏尚未同步，操作已保存在本机，将稍后重试。';
+      favoriteState.setSyncError(message);
       await persistFavorites();
       throw error;
     }
