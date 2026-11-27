@@ -1,10 +1,11 @@
 import type { ExpoConfig } from 'expo/config';
 import siteConfig from '../shared/public-site-config.json';
+import webPackage from './package.json';
 
 const config: ExpoConfig = {
   name: siteConfig.productNameZh,
   slug: siteConfig.expoSlug,
-  version: '1.0.0',
+  version: webPackage.version,
   scheme: siteConfig.expoScheme,
   platforms: ['web'],
   experiments: { tsconfigPaths: false },
