@@ -28,7 +28,7 @@ export function readBundledWordCatalog(levels: readonly WordLevel[] = WORD_LEVEL
       if (!word || !supported.has(level) || typeof definition !== 'string' || !definition.trim()) {
         throw new Error(`内容包中的单词目录内容无效或缺少释义「${word}」，请重新部署匹配的数据包。`);
       }
-      return { word, level: level as WordLevel, definition: null, searchText: `${word.toLocaleLowerCase()}\n${definition.toLocaleLowerCase()}` };
+      return { word, level: level as WordLevel, definition: null, searchText: `${word.toLowerCase()}\n${definition.toLowerCase()}` };
     });
   }
   const included = new Set(levels);
@@ -51,7 +51,7 @@ export function readBundledPhraseCatalog(items: PhraseStudyItem[], levels: reado
   if (cached) return cached;
   const selection = items.filter((item) => included.has(item.level)).map((item) => ({
     word: item.phrase, level: item.level, definition: item.definition, phraseId: item.id, phraseStudyItem: item,
-    searchText: `${item.phrase.toLocaleLowerCase()}\n${item.definition.toLocaleLowerCase()}`,
+    searchText: `${item.phrase.toLowerCase()}\n${item.definition.toLowerCase()}`,
   }));
   selections.set(key, selection);
   return selection;

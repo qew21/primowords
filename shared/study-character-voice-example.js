@@ -1,5 +1,5 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { vocabularySurfaceForms } = require('./study-word-forms.js');
+const { normalizeVocabularyWord, vocabularySurfaceForms } = require('./study-word-forms.js');
 
 /**
  * @typedef {{ id: string, lines: ReadonlyArray<{ id: string, en: string, zh: string }> }} VoiceCharacter
@@ -11,9 +11,9 @@ function buildCharacterVoiceTokenIndex(entries) {
   const index = new Map();
   for (const character of entries) {
     for (const line of character.lines) {
-      const tokens = new Set((line.en.match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/g) ?? [])
-        .map((token) => token.replace(/’/g, "'").toLocaleLowerCase()));
-      const wordCount = line.en.match(/\b[A-Za-z']+\b/g)?.length ?? 0;
+      const tokens = new Set((line.en.match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+|[-‐‑‒–—−][A-Za-z0-9]+)*/g) ?? [])
+        .map(normalizeVocabularyWord));
+      const wordCount = line.en.match(/\b[A-Za-z]+(?:[-‐‑‒–—−][A-Za-z]+)*\b/g)?.length ?? 0;
       const score = (wordCount >= 6 && wordCount <= 22 ? 3 : 1) - Math.max(0, wordCount - 22) * 0.05;
       const indexedLine = { en: line.en, zh: line.zh, characterId: character.id, lineId: line.id, tokens, score };
       for (const token of tokens) {
@@ -28,10 +28,10 @@ function buildCharacterVoiceTokenIndex(entries) {
 
 /** @param {string} word @param {Map<string, IndexedVoiceLine[]>} indexedLines */
 function matchCharacterVoiceExample(word, indexedLines) {
-  const normalized = String(word ?? '').toLocaleLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+  const normalized = normalizeVocabularyWord(word).replace(/[^a-z0-9'-]+/g, ' ').trim();
   if (!normalized) return null;
   const surfaceForms = new Set(vocabularySurfaceForms(normalized));
-  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]");
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/-/g, '[-‐‑‒–—−]');
   const exactPattern = new RegExp('\\b' + escaped + '\\b', 'i');
   const candidates = new Map();
   for (const surface of surfaceForms) {

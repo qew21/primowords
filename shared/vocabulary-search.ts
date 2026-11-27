@@ -2,7 +2,7 @@ const lastSearch = new WeakMap<object, { key: string; result: unknown[] }>();
 const initialsByCatalog = new WeakMap<object, string[]>();
 
 function initialForWord(word: string) {
-  const first = [...word.trim()][0]?.toLocaleUpperCase() ?? '';
+  const first = [...word.trim()][0]?.toUpperCase() ?? '';
   return /^[A-Z]$/.test(first) ? first : '#';
 }
 
@@ -22,8 +22,8 @@ export function filterVocabularyEntries<T extends { word: string; searchText?: s
   query: string,
   initialLetter: string | null = null,
 ): T[] {
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const normalizedInitial = initialLetter?.toLocaleUpperCase() ?? null;
+  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedInitial = initialLetter?.toUpperCase() ?? null;
   if (!normalizedQuery && !normalizedInitial) return entries;
 
   const key = `${normalizedQuery}\u0000${normalizedInitial ?? ''}`;
@@ -31,7 +31,7 @@ export function filterVocabularyEntries<T extends { word: string; searchText?: s
   if (cached?.key === key) return cached.result as T[];
 
   const result = entries.filter((entry) =>
-    (!normalizedQuery || (entry.searchText ?? entry.word.toLocaleLowerCase()).includes(normalizedQuery))
+    (!normalizedQuery || (entry.searchText ?? entry.word.toLowerCase()).includes(normalizedQuery))
     && (!normalizedInitial || initialForWord(entry.word) === normalizedInitial),
   );
   lastSearch.set(entries, { key, result });

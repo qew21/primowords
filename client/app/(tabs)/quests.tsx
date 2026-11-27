@@ -35,6 +35,7 @@ import { useFavorites } from '../../hooks/useFavorites';
 import { favoriteValue } from '../../lib/favorite-state';
 import { formatQuestDisplayText, type QuestTextDisplayLanguage } from '../../lib/quest-text-format';
 import { canonicalKnowledgeWord } from '../../../shared/ghosun-knowledge';
+import { normalizeVocabularyWord, vocabularyPossessiveBase } from '../../../shared/study-word-forms.js';
 import { enqueueStudyActivity } from '../../lib/study-activity-queue';
 import { createStudyActivityEventId } from '../../../shared/study-activity';
 import {
@@ -221,17 +222,17 @@ function HighlightedText({ text, word, studyWords, onStudyWordPress, style, lang
   const ranges: Array<{ start: number; end: number; kind: 'selected' | 'study' }> = [];
 
   if (word) {
-    const candidates = [...new Set([word, ...word.split(/[^\p{L}\p{N}']+/u)]
+    const candidates = [...new Set([word, ...word.split(/[^\p{L}\p{N}'‐‑‒–—−-]+/u)]
       .map((item) => item.trim())
       .filter(Boolean)
       .flatMap(questSearchTermVariants))]
       .sort((left, right) => right.length - left.length);
-    const escape = (candidate: string) => candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const english = candidates.filter((candidate) => /^[a-z]+(?:'[a-z]+)?$/i.test(candidate));
+    const escape = (candidate: string) => candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/-/g, '[-‐‑‒–—−]');
+    const english = candidates.filter((candidate) => /^[a-z]+(?:['-][a-z]+)*$/i.test(candidate));
     const other = candidates.filter((candidate) => !/^[a-z]+(?:'[a-z]+)?$/i.test(candidate));
     const englishAlternatives = english.map(escape).join('|') || '(?!)';
     const otherAlternatives = other.map(escape).join('|') || '(?!)';
-    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}'])(${englishAlternatives})(?=$|[^\\p{L}\\p{N}'])|(${otherAlternatives})`, 'giu');
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}'‐‑‒–—−-])(${englishAlternatives})(?=$|[^\\p{L}\\p{N}'‐‑‒–—−-])|(${otherAlternatives})`, 'giu');
     for (const match of displayText.matchAll(pattern)) {
       const prefix = match[1] ?? '';
       const candidate = match[2] ?? match[3] ?? '';
@@ -241,11 +242,12 @@ function HighlightedText({ text, word, studyWords, onStudyWordPress, style, lang
   }
 
   if (language === 'en' && studyWords?.size) {
-    const tokenPattern = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
+    const tokenPattern = /[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g;
     for (const match of displayText.matchAll(tokenPattern)) {
-      const token = match[0].replace(/’/g, "'").toLocaleLowerCase();
-      const variants = questSearchTermVariants(token).map((variant) => variant.toLocaleLowerCase());
-      const isPossessive = token.endsWith("'s") && studyWords.has(token.slice(0, -2));
+      const token = normalizeVocabularyWord(match[0]);
+      const variants = questSearchTermVariants(token);
+      const possessiveBase = vocabularyPossessiveBase(token);
+      const isPossessive = possessiveBase !== null && studyWords.has(possessiveBase);
       if (isPossessive || variants.some((variant) => studyWords.has(variant))) {
         const start = match.index ?? 0;
         ranges.push({ start, end: start + match[0].length, kind: 'study' });
@@ -2589,19 +2591,19 @@ function QuestsContent() {
 
   const selectableWords = useMemo(() => detail ? questSelectableWordSet(detail) : new Set<string>(), [detail]);
   const levelWords = useMemo(() => detail
-    ? filterQuestVocabulary(detail.vocabulary, wordLevels).filter((item) => selectableWords.has(item.word.toLocaleLowerCase()))
+    ? filterQuestVocabulary(detail.vocabulary, wordLevels).filter((item) => selectableWords.has(item.word.toLowerCase()))
     : [], [detail, wordLevels, selectableWords]);
   const studyWordSet = useMemo(() => new Set(levelWords
     .filter((item) => isStandardVocabularyWord(item.word))
-    .map((item) => item.word.trim().toLocaleLowerCase())), [levelWords]);
+    .map((item) => item.word.trim().toLowerCase())), [levelWords]);
   const activeStudyWordSet = questStudyWordHighlightsReady && questStudyWordHighlights && wordLevelsReady ? studyWordSet : undefined;
   const visibleWords = useMemo(() => {
     if (!wordsOpen) return levelWords;
     const levelRank: Record<string, number> = { C2: 6, C1: 5, B2: 4, B1: 3, A2: 2, A1: 1 };
     return [...levelWords]
       .sort((left, right) => {
-        const leftQueued = wordStudy[left.word.toLocaleLowerCase()] === 'queued' ? 1 : 0;
-        const rightQueued = wordStudy[right.word.toLocaleLowerCase()] === 'queued' ? 1 : 0;
+        const leftQueued = wordStudy[left.word.toLowerCase()] === 'queued' ? 1 : 0;
+        const rightQueued = wordStudy[right.word.toLowerCase()] === 'queued' ? 1 : 0;
         return rightQueued - leftQueued
           || (levelRank[right.level] || 0) - (levelRank[left.level] || 0)
           || right.count - left.count

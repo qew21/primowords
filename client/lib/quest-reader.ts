@@ -1,4 +1,5 @@
 import type { QuestDetail } from '../types/genshin';
+import { normalizeVocabularyWord, vocabularySurfaceForms } from '../../shared/study-word-forms.js';
 import type { VoiceLanguagePreference } from './voice-preferences';
 
 export type QuestReaderSection = 'dialogue' | 'steps';
@@ -202,7 +203,7 @@ export function resolveQuestDialoguePosition(
 }
 
 function normalizeQuestTargetText(value: string) {
-  return value.toLocaleLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+  return normalizeVocabularyWord(value).replace(/[^\p{L}\p{N}'-]+/gu, ' ').trim();
 }
 
 function targetText(quest: QuestDetail, target: QuestWordTarget) {
@@ -236,11 +237,11 @@ export function resolveQuestReaderTarget(
 }
 
 function normalizeWord(word: string) {
-  return word.toLocaleLowerCase();
+  return normalizeVocabularyWord(word);
 }
 
 export function extractSelectableWords(text: string) {
-  return (text.match(/[A-Za-z]+(?:'[A-Za-z]+)?/g) ?? [])
+  return (text.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [])
     .map(normalizeWord);
 }
 
@@ -261,13 +262,7 @@ export function questSelectableWordSet(quest: QuestDetail) {
 
 function tokenMatchesWord(token: string, word: string) {
   const expected = normalizeWord(word);
-  if (token === expected) return true;
-  if (expected.length < 3) return false;
-  const forms = [expected + 's', expected + 'es', expected + "'s", expected + 'ed', expected + 'ing'];
-  if (expected.endsWith('e')) forms.push(expected + 'd', expected.slice(0, -1) + 'ing');
-  if (/[^aeiou]y$/.test(expected)) forms.push(expected.slice(0, -1) + 'ies', expected.slice(0, -1) + 'ied');
-  if (/[aeiou][bcdfghjklmnpqrstvwxyz]$/.test(expected)) forms.push(expected + expected.slice(-1) + 'ed', expected + expected.slice(-1) + 'ing');
-  return forms.includes(token);
+  return vocabularySurfaceForms(expected).has(normalizeWord(token));
 }
 
 export function textContainsWord(text: string, word: string) {

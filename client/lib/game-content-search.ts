@@ -1,5 +1,6 @@
 import type { GameSettingCategoryCode, GameSettingEntry, GameSettingText } from '../types/genshin';
 import { isCjkSearchTerm, questSearchTermVariants } from './quest-search';
+import { normalizeVocabularyWord } from '../../shared/study-word-forms.js';
 
 export const GAME_SETTING_LABELS: Record<GameSettingCategoryCode, string> = {
   characters: '角色语音', npcs: 'NPC', skills: '技能与天赋', equipment: '装备',
@@ -7,7 +8,7 @@ export const GAME_SETTING_LABELS: Record<GameSettingCategoryCode, string> = {
 };
 
 export function normalizeContentSearch(value: string) {
-  return value.toLocaleLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
+  return normalizeVocabularyWord(value).replace(/[^\p{L}\p{N}'-]+/gu, ' ').trim();
 }
 
 // Keep offsets into the original text so punctuation and collapsed spaces do
@@ -20,12 +21,12 @@ export function contentSearchPattern(query: string): RegExp | null {
     const variants = cjkQuery ? [word] : questSearchTermVariants(word);
     const alternatives = [...variants]
       .sort((left, right) => right.length - left.length)
-      .map((variant) => variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      .map((variant) => variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]").replace(/-/g, '[-‐‑‒–—−]'));
     return `(?:${alternatives.join('|')})`;
-  }).join("[^\\p{L}\\p{N}']+");
+  }).join("[^\\p{L}\\p{N}'-]+");
   return cjkQuery
     ? new RegExp(`(${pattern})`, 'iu')
-    : new RegExp(`(^|[^\\p{L}\\p{N}'])(${pattern})(?=$|[^\\p{L}\\p{N}'])`, 'iu');
+    : new RegExp(`(^|[^\\p{L}\\p{N}'-])(${pattern})(?=$|[^\\p{L}\\p{N}'-])`, 'iu');
 }
 
 export function contentSearchRange(value: string, query: string): [number, number] | null {
