@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchGameContent } from '../lib/game-content-search-results';
 import { GAME_SETTING_LABELS } from '../lib/game-content-search';
 import { gameSettingAction } from '../lib/game-settings-navigation';
-import type { GameSettingCategoryCode, GameSettingEntry, GameVoiceSearchMatch, QuestSummary, QuestTaskType } from '../types/genshin';
+import type { GameSettingCategoryCode, GameSettingEntry, GameVoiceSearchMatch, QuestSummary } from '../types/genshin';
 import type { GameContentFilterKey } from '../lib/game-content-search-results.types';
 import { ContentSearchText } from './ContentSearchText';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';

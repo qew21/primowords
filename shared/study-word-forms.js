@@ -1,5 +1,7 @@
 // The generated index comes from ECDICT's explicit exchange field. Keep one
 // shared source of truth for identity, search, cloze highlighting and examples.
+// This file is intentionally CommonJS so Node and Metro share one JSON loader.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const wordFormIndex = require('./word-forms.generated.json');
 
 if (wordFormIndex.schemaVersion !== 1
