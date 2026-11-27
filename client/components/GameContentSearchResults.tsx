@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchGameContent } from '../lib/game-content-search-results';
 import { GAME_SETTING_LABELS } from '../lib/game-content-search';
 import { gameSettingAction } from '../lib/game-settings-navigation';
-import type { GameSettingEntry, GameVoiceSearchMatch, QuestSummary } from '../types/genshin';
+import type { GameSettingCategoryCode, GameSettingEntry, GameVoiceSearchMatch, QuestSummary, QuestTaskType } from '../types/genshin';
+import type { GameContentFilterKey } from '../lib/game-content-search-results.types';
 import { ContentSearchText } from './ContentSearchText';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { borderRadius, spacing, surfaceRadius, typography, type ThemePalette } from '../theme';
@@ -15,6 +17,7 @@ export type GameContentSearchSession = {
   key: string;
   results: SearchResult[];
   counts: { quests: number; settings: number };
+  facets: Partial<Record<GameContentFilterKey, number>>;
   page: number;
   hasMore: boolean;
   error: string | null;
@@ -28,29 +31,34 @@ type SearchProps = {
   onOpenSetting: (entry: GameSettingEntry) => void;
   onOpenVoice: (match: GameVoiceSearchMatch) => void;
   archiveAccess: boolean; favoritesAccess: boolean; accessThroughVersion: string;
+  filters: GameContentFilterKey[]; audioOnly: boolean;
+  onApplyFilters: (filters: GameContentFilterKey[], audioOnly: boolean) => void;
   sessionRef: MutableRefObject<GameContentSearchSession | null>;
 };
 
-function searchSessionKey({ query, archiveAccess, favoritesAccess, accessThroughVersion }: SearchProps) {
-  return JSON.stringify([query, archiveAccess, favoritesAccess, accessThroughVersion]);
+function searchSessionKey({ query, archiveAccess, favoritesAccess, accessThroughVersion, filters, audioOnly }: SearchProps) {
+  return JSON.stringify([query, archiveAccess, favoritesAccess, accessThroughVersion, [...filters].sort(), audioOnly]);
 }
 
 export function GameContentSearchResults(props: SearchProps) {
   return <SearchResultsList key={searchSessionKey(props)} {...props} />;
 }
 
-function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVoice, archiveAccess, favoritesAccess, accessThroughVersion, sessionRef }: SearchProps) {
+function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVoice, archiveAccess, favoritesAccess, accessThroughVersion, filters, audioOnly, onApplyFilters, sessionRef }: SearchProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
-  const sessionKey = JSON.stringify([query, archiveAccess, favoritesAccess, accessThroughVersion]);
+  const insets = useSafeAreaInsets();
+  const sessionKey = searchSessionKey({ query, archiveAccess, favoritesAccess, accessThroughVersion, filters, audioOnly, header, onOpenQuest, onOpenSetting, onOpenVoice, onApplyFilters, sessionRef });
   const initialSession = useRef(sessionRef.current?.key === sessionKey ? sessionRef.current : null).current;
   const [results, setResults] = useState<SearchResult[]>(initialSession?.results ?? []);
   const [counts, setCounts] = useState(initialSession?.counts ?? { quests: 0, settings: 0 });
+  const [facets, setFacets] = useState(initialSession?.facets ?? {});
   const [page, setPage] = useState(initialSession?.page ?? 0);
   const [hasMore, setHasMore] = useState(initialSession?.hasMore ?? false);
   const [loading, setLoading] = useState(!initialSession);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(initialSession?.error ?? null);
+  const [filterOpen, setFilterOpen] = useState(false);
   const resultsRef = useRef(results);
   const initialScrollOffset = useRef(initialSession?.scrollOffset ?? 0).current;
   const scrollOffset = useRef(initialScrollOffset);
@@ -66,6 +74,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       setLoadingMore(false);
       setResults([]);
       setCounts({ quests: 0, settings: 0 });
+      setFacets({});
       setPage(0);
       setHasMore(false);
       setError(null);
@@ -73,33 +82,41 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       sessionRef.current = null;
       return;
     }
-    if (nextPage === 1) { setLoading(true); setResults([]); setCounts({ quests: 0, settings: 0 }); }
+    if (nextPage === 1) { setLoading(true); setResults([]); setCounts({ quests: 0, settings: 0 }); setFacets({}); }
     else setLoadingMore(true);
     setError(null);
     try {
-      const { quests, settings, voices } = await searchGameContent({
+      const { quests, settings, voices, facetCounts } = await searchGameContent({
         query,
         page: nextPage,
         pageSize: 15,
         archiveAccess,
         favoritesAccess,
         accessThroughVersion,
+        filters,
+        audioOnly,
       });
       if (id !== request.current.generation) return;
       const merged: SearchResult[] = [];
-      // Alternate sources so neither catalog buries the other below a long list.
+      // Balance sources in each page, then place voiced mainline/story quests first.
       for (let i = 0; i < Math.max(quests.quests.length, settings.entries.length, voices.items.length); i++) {
         if (quests.quests[i]) merged.push({ kind: 'quest', value: quests.quests[i] });
         if (settings.entries[i]) merged.push({ kind: 'setting', value: settings.entries[i] });
         if (voices.items[i]) merged.push({ kind: 'voice', value: voices.items[i] });
       }
-      const nextResults = nextPage === 1 ? merged : [...resultsRef.current, ...merged];
+      const ordered = Platform.OS === 'web' ? merged : merged
+        .map((item, index) => ({ item, index, priority: item.kind === 'quest' && ['AQ', 'LQ'].includes(item.value.type) && item.value.hasAudio ? 0 : 1 }))
+        .sort((left, right) => left.priority - right.priority || left.index - right.index)
+        .map(({ item }) => item);
+      const nextResults = nextPage === 1 ? ordered : [...resultsRef.current, ...ordered];
       const nextCounts = { quests: quests.pagination.total, settings: settings.pagination.total + voices.total };
+      const nextFacets = facetCounts ?? {};
       const nextHasMore = nextPage < Math.max(quests.pagination.totalPages, settings.pagination.totalPages, voices.totalPages);
       resultsRef.current = nextResults;
-      sessionRef.current = { key: sessionKey, results: nextResults, counts: nextCounts, page: nextPage, hasMore: nextHasMore, error: null, scrollOffset: scrollOffset.current };
+      sessionRef.current = { key: sessionKey, results: nextResults, counts: nextCounts, facets: nextFacets, page: nextPage, hasMore: nextHasMore, error: null, scrollOffset: scrollOffset.current };
       setResults(nextResults);
       setCounts(nextCounts);
+      setFacets(nextFacets);
       setPage(nextPage);
       setHasMore(nextHasMore);
     } catch (caught) {
@@ -111,7 +128,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     } finally {
       if (id === request.current.generation) { setLoading(false); setLoadingMore(false); loadingRef.current = false; }
     }
-  }, [accessThroughVersion, archiveAccess, favoritesAccess, query, sessionKey, sessionRef]);
+  }, [accessThroughVersion, archiveAccess, audioOnly, favoritesAccess, filters, query, sessionKey, sessionRef]);
   useEffect(() => {
     const counter = request.current;
     // The owning game screen survives task and setting details. Restore its
@@ -122,8 +139,10 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
   const loadMore = () => {
     if (userScrolled.current && hasMore && !loadingRef.current && !error) void load(page + 1);
   };
+  const activeFilterCount = filters.length + (audioOnly ? 1 : 0);
 
-  return <FlatList
+  return <>
+  <FlatList
     keyboardShouldPersistTaps="handled"
     contentOffset={{ x: 0, y: initialScrollOffset }}
     onScrollBeginDrag={() => { userScrolled.current = true; }}
@@ -138,7 +157,14 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     data={loading ? [] : results}
     keyExtractor={(item) => item.kind === 'voice' ? `voice:${item.value.voiceKind}:${item.value.characterId}:${item.value.lineId}` : `${item.kind}:${item.value.id}`}
     contentContainerStyle={styles.content}
-    ListHeaderComponent={<>{header}<View style={styles.heading}><Text style={styles.title}>全部搜索结果</Text><Text style={styles.count}>{loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定 ${counts.settings}`}</Text></View></>}
+    ListHeaderComponent={<>{header}<View style={styles.heading}>
+      <View style={styles.headingCopy}><Text style={styles.title}>全部搜索结果</Text><Text style={styles.count}>{loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
+      {Platform.OS !== 'web' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="筛选搜索结果" accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => setFilterOpen(true)} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
+        <Feather name="sliders" size={17} color={activeFilterCount > 0 ? colors.primaryDark : colors.mutedForeground} />
+        <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>筛选</Text>
+        {activeFilterCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{activeFilterCount}</Text></View> : null}
+      </TouchableOpacity> : null}
+    </View></>}
     renderItem={({ item }) => {
       const quest = item.kind === 'quest' ? item.value : null;
       const setting = item.kind === 'setting' ? item.value : null;
@@ -150,7 +176,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       const label = quest ? `任务 · ${questTypes[quest.type] ?? quest.type}` : `游戏设定 · ${setting ? GAME_SETTING_LABELS[setting.category] : voice!.voiceKind === 'battle' ? '战斗语音' : '角色语音'}`;
       return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label}，${title}`} activeOpacity={0.82} onPress={() => quest ? onOpenQuest(quest) : setting ? onOpenSetting(setting) : onOpenVoice(voice!)} style={styles.card}>
         <View style={styles.cardCopy}>
-        <View style={styles.top}><View style={styles.source}><Feather name={quest ? 'flag' : voice || action === 'voice' ? 'volume-2' : 'book-open'} size={13} color={colors.primaryDark} /><Text style={styles.sourceText}>{label}</Text></View>{quest ? <Text style={styles.version}>v{quest.version}</Text> : setting?.category === 'sceneTexts' ? <Text style={styles.version}>{setting.meta}</Text> : null}</View>
+        <View style={styles.top}><View style={styles.source}><Feather name={quest ? 'flag' : voice || action === 'voice' ? 'volume-2' : 'book-open'} size={13} color={colors.primaryDark} /><Text style={styles.sourceText}>{label}</Text></View>{quest ? <View style={styles.questMeta}>{quest.hasAudio ? <Text style={styles.audioBadge}>♪ 有配音</Text> : null}<Text style={styles.version}>v{quest.version}</Text></View> : setting?.category === 'sceneTexts' ? <Text style={styles.version}>{setting.meta}</Text> : null}</View>
         <ContentSearchText text={title} query={query} style={styles.cardTitle} numberOfLines={2} />
         {englishTitle !== title ? <ContentSearchText text={englishTitle} query={query} style={styles.subtitle} numberOfLines={2} /> : null}
         {match && match.field !== 'title' && (match.en || match.zh) ? <View style={styles.match}><Text style={styles.matchLabel}>{match.field === 'content' || match.field === 'dialogue' ? '正文命中' : '相关内容'}</Text>{match.en ? <ContentSearchText text={match.en} query={query} style={styles.snippet} numberOfLines={3} /> : null}{match.zh ? <ContentSearchText text={match.zh} query={query} style={styles.snippetZh} numberOfLines={3} /> : null}</View> : null}
@@ -161,17 +187,111 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     ListFooterComponent={results.length && error ? <TouchableOpacity style={styles.empty} onPress={() => void load(page + 1)}><Text style={styles.emptyText}>{error}</Text><Text style={styles.action}>重试加载</Text></TouchableOpacity> : loadingMore ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : null}
     onEndReached={loadMore}
     onEndReachedThreshold={0.35}
-  />;
+  />
+  {filterOpen ? <Modal visible transparent animationType="slide" onRequestClose={() => setFilterOpen(false)}>
+    <SearchResultFilterSheet
+      insetsBottom={insets.bottom}
+      facets={facets}
+      filters={filters}
+      audioOnly={audioOnly}
+      onApply={(nextFilters, nextAudioOnly) => { onApplyFilters(nextFilters, nextAudioOnly); setFilterOpen(false); }}
+      onDismiss={() => setFilterOpen(false)}
+    />
+  </Modal> : null}
+  </>;
+}
+
+function SearchResultFilterSheet({
+  insetsBottom,
+  facets,
+  filters,
+  audioOnly,
+  onApply,
+  onDismiss,
+}: {
+  insetsBottom: number;
+  facets: Partial<Record<GameContentFilterKey, number>>;
+  filters: GameContentFilterKey[];
+  audioOnly: boolean;
+  onApply: (filters: GameContentFilterKey[], audioOnly: boolean) => void;
+  onDismiss: () => void;
+}) {
+  const styles = useThemeStyles(createStyles);
+  const [draftFilters, setDraftFilters] = useState<GameContentFilterKey[]>(filters);
+  const [draftAudioOnly, setDraftAudioOnly] = useState(audioOnly);
+  const questOptions: Array<{ key: GameContentFilterKey; label: string }> = [
+    { key: 'quest:AQ', label: questTypes.AQ },
+    { key: 'quest:LQ', label: questTypes.LQ },
+    { key: 'quest:WQ', label: questTypes.WQ },
+    { key: 'quest:EQ', label: questTypes.EQ },
+    { key: 'quest:IQ', label: questTypes.IQ },
+    { key: 'quest:Unknown', label: questTypes.Unknown },
+  ];
+  const settingOptions = (Object.entries(GAME_SETTING_LABELS) as Array<[GameSettingCategoryCode, string]>).map(([category, label]) => ({
+    key: `setting:${category}` as GameContentFilterKey,
+    label,
+  }));
+  const voiceOptions: Array<{ key: GameContentFilterKey; label: string }> = [
+    { key: 'voice:character', label: '角色语音台词' },
+    { key: 'voice:battle', label: '战斗语音台词' },
+  ];
+  const toggle = (key: GameContentFilterKey) => setDraftFilters((current) => current.includes(key)
+    ? current.filter((item) => item !== key)
+    : [...current, key]);
+  const renderOptions = (options: Array<{ key: GameContentFilterKey; label: string }>) => <View style={styles.filterChipRow}>{options.map(({ key, label }) => {
+    const active = draftFilters.includes(key);
+    const count = facets[key] ?? 0;
+    const unavailable = count === 0 && !active;
+    return <TouchableOpacity key={key} accessibilityRole="button" accessibilityState={{ selected: active, disabled: unavailable }} disabled={unavailable} onPress={() => toggle(key)} style={[styles.filterChip, active && styles.filterChipActive, unavailable && styles.filterChipDisabled]}>
+      <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{label} · {count}</Text>
+    </TouchableOpacity>;
+  })}</View>;
+
+  return <View style={styles.modalBackdrop}>
+    <TouchableOpacity accessibilityLabel="关闭筛选" style={StyleSheet.absoluteFill} onPress={onDismiss} />
+    <View style={[styles.filterSheet, { paddingBottom: Math.max(insetsBottom, spacing.lg) }]}>
+      <View style={styles.sheetHandle} />
+      <View style={styles.sheetHeader}>
+        <View style={styles.sheetTitleCopy}><Text style={styles.sheetTitle}>筛选搜索结果</Text><Text style={styles.sheetSubtitle}>默认优先显示有配音的主线与传说任务</Text></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选" onPress={onDismiss} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity>
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.filterScrollContent}>
+        <Text style={styles.filterSectionTitle}>任务类型</Text>
+        {renderOptions(questOptions)}
+        <Text style={styles.filterSectionTitle}>游戏设定</Text>
+        {renderOptions(settingOptions)}
+        <Text style={styles.filterSectionTitle}>语音内容</Text>
+        {renderOptions(voiceOptions)}
+        <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: draftAudioOnly }} onPress={() => setDraftAudioOnly((current) => !current)} style={[styles.audioOnlyOption, draftAudioOnly && styles.audioOnlyOptionActive]}>
+          <View style={styles.audioOnlyCopy}><Text style={[styles.audioOnlyTitle, draftAudioOnly && styles.audioOnlyTitleActive]}>任务仅显示有配音内容</Text><Text style={styles.audioOnlySubtitle}>只筛选任务；设定与语音分类不受影响</Text></View>
+          <View style={[styles.audioOnlyCheck, draftAudioOnly && styles.audioOnlyCheckActive]}>{draftAudioOnly ? <Text style={styles.audioOnlyCheckText}>✓</Text> : null}</View>
+        </TouchableOpacity>
+      </ScrollView>
+      <View style={styles.filterActions}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => { setDraftFilters([]); setDraftAudioOnly(false); }} style={styles.filterClearButton}><Text style={styles.filterClearText}>清除</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => onApply(draftFilters, draftAudioOnly)} style={styles.filterApplyButton}><Text style={styles.filterApplyText}>应用筛选</Text></TouchableOpacity>
+      </View>
+    </View>
+  </View>;
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   content: { padding: spacing.md, paddingBottom: spacing.xl, gap: spacing.md },
-  heading: { marginTop: spacing.lg, marginBottom: spacing.xs, gap: 5 },
+  heading: { marginTop: spacing.lg, marginBottom: spacing.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  headingCopy: { flex: 1, minWidth: 0, gap: 5 },
   title: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: '700' },
   count: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  filterButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  filterButtonActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  filterButtonText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: '600' },
+  filterButtonTextActive: { color: colors.primaryDark },
+  filterBadge: { minWidth: 17, height: 17, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
+  filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
   cardCopy: { minWidth: 0, gap: spacing.sm },
   card: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: surfaceRadius.card, padding: spacing.lg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  questMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  audioBadge: { color: colors.primaryDark, fontSize: 10, fontWeight: '700' },
   source: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: borderRadius.full, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: colors.primarySoft },
   sourceText: { color: colors.primaryDark, fontSize: 11, fontWeight: '600' },
   version: { color: colors.mutedForeground, fontSize: 11 },
@@ -185,4 +305,35 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   empty: { minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg },
   emptyText: { color: colors.mutedForeground, lineHeight: 22, textAlign: 'center' },
   loader: { padding: spacing.lg },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(12, 15, 22, 0.42)' },
+  filterSheet: { maxHeight: '88%', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, backgroundColor: colors.surface, borderTopLeftRadius: surfaceRadius.card, borderTopRightRadius: surfaceRadius.card, borderWidth: 1, borderColor: colors.border },
+  sheetHandle: { width: 38, height: 4, alignSelf: 'center', marginBottom: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.border },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  sheetTitleCopy: { flex: 1, gap: 4 },
+  sheetTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: '700' },
+  sheetSubtitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
+  closeButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
+  closeButtonText: { color: colors.mutedForeground, fontSize: typography.sizes.xl, lineHeight: 26 },
+  filterScrollContent: { paddingTop: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
+  filterSectionTitle: { marginTop: spacing.sm, marginBottom: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: '700' },
+  filterChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  filterChip: { minHeight: 34, justifyContent: 'center', paddingHorizontal: spacing.md, paddingVertical: 7, borderRadius: borderRadius.full, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border },
+  filterChipActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  filterChipDisabled: { opacity: 0.5 },
+  filterChipText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: '600' },
+  filterChipTextActive: { color: colors.primaryDark },
+  audioOnlyOption: { minHeight: 60, marginTop: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border },
+  audioOnlyOptionActive: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  audioOnlyCopy: { flex: 1, gap: 3 },
+  audioOnlyTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: '600' },
+  audioOnlyTitleActive: { color: colors.primaryDark },
+  audioOnlySubtitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 17 },
+  audioOnlyCheck: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.sm, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  audioOnlyCheckActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  audioOnlyCheckText: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  filterActions: { flexDirection: 'row', gap: spacing.md, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  filterClearButton: { minHeight: 46, minWidth: 88, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.muted },
+  filterClearText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: '600' },
+  filterApplyButton: { flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.primary },
+  filterApplyText: { color: '#fff', fontSize: typography.sizes.sm, fontWeight: '700' },
 });

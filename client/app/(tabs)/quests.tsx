@@ -68,6 +68,7 @@ import { DisclosureChevron } from '../../components/DisclosureChevron';
 import { SelectionSheet, SelectionOption } from '../../components/SelectionSheet';
 import { GameContentSearchField } from '../../components/GameContentSearchField';
 import { GameContentSearchResults, type GameContentSearchSession } from '../../components/GameContentSearchResults';
+import type { GameContentFilterKey } from '../../lib/game-content-search-results.types';
 import { borderRadius, layoutSpacing, shadows, spacing, surfaceRadius, typography, type ThemePalette } from '../../theme';
 import { DEFAULT_WORD_LEVELS, WORD_LEVEL_LABELS, wordLevelsFromStudyLevels, type AppLocale, type WordLevel } from '../../../shared/preferences';
 import { isStandardVocabularyWord } from '../../../shared/standard-vocabulary';
@@ -573,6 +574,8 @@ function QuestsContent() {
   const voiceStatus = useAudioPlayerStatus(voicePlayer);
   const [query, setQuery] = useState('');
   const gameSearchSessionRef = useRef<GameContentSearchSession | null>(null);
+  const [gameSearchFilters, setGameSearchFilters] = useState<GameContentFilterKey[]>([]);
+  const [gameSearchAudioOnly, setGameSearchAudioOnly] = useState(false);
   useEffect(() => {
     if (!query.trim()) gameSearchSessionRef.current = null;
   }, [query]);
@@ -3122,7 +3125,7 @@ function QuestsContent() {
         setQuery={setQuery}
         language={language}
         onLanguageChange={chooseLanguage}
-        renderSearchResults={(header, onOpenSetting, onOpenVoice) => <GameContentSearchResults header={header} query={query.trim()} sessionRef={gameSearchSessionRef} onOpenSetting={onOpenSetting} onOpenVoice={onOpenVoice} onOpenQuest={(summary) => { void openQuest(summary); }} archiveAccess={Boolean(archiveAccess)} favoritesAccess={favoritesAccess} accessThroughVersion={effectiveQuestAccessVersion} />}
+        renderSearchResults={(header, onOpenSetting, onOpenVoice) => <GameContentSearchResults header={header} query={query.trim()} sessionRef={gameSearchSessionRef} onOpenSetting={onOpenSetting} onOpenVoice={onOpenVoice} onOpenQuest={(summary) => { void openQuest(summary); }} archiveAccess={Boolean(archiveAccess)} favoritesAccess={favoritesAccess} accessThroughVersion={effectiveQuestAccessVersion} filters={gameSearchFilters} audioOnly={gameSearchAudioOnly} onApplyFilters={(nextFilters, nextAudioOnly) => { setGameSearchFilters(nextFilters); setGameSearchAudioOnly(nextAudioOnly); }} />}
         japaneseEnabled={voiceLanguage === 'ja-JP'}
         languageReady={readerLanguageHydrated}
         backHandlerRef={gameSettingsBackRef}

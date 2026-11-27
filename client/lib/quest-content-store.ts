@@ -6,4 +6,4 @@ export type { LocalGenshinTerm } from './quest-content-store.types';
 export * from './quest-content-store.web';
 export declare function searchLocalGameCatalogs(
   options: GameContentSearchOptions,
-): Promise<Pick<GameContentSearchResponse, 'quests' | 'settings'>>;
+): Promise<Pick<GameContentSearchResponse, 'quests' | 'settings' | 'facetCounts'>>;
