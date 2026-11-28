@@ -42,4 +42,10 @@ The local preview does not implement registration, password management, notifica
 
 ## License
 
-See [LICENSE](LICENSE) for the source code license. ECDICT is distributed under its own [MIT notice](shared/word-form-index.LICENSE.txt). Game text and recordings are subject to their respective rights.
+The [MIT license](LICENSE) applies to this project's original source code and documentation. ECDICT-derived data is covered by its separate [MIT notice](shared/word-form-index.LICENSE.txt), which is also available from the [ECDICT project](https://github.com/skywind3000/ECDICT).
+
+### Third-party data and trademarks
+
+PrimoWords is an independent learning project. It is not affiliated with, endorsed by, or sponsored by miHoYo / HoYoverse. The demo content bundle includes Genshin Impact quest text, game settings, character and battle dialogue, and derived search indexes. Genshin Impact, its names, characters, game text, and trademarks belong to miHoYo / HoYoverse or their respective rights holders. Their inclusion does not mean this project owns them or grants permission to reuse or redistribute them. The MIT license above does not cover third-party game content.
+
+The content bundle does not include Genshin Impact voice recordings. The six separate MP3 files are word and example recordings for the three demo cards; they remain subject to their applicable rights and are not covered by the project's source-code license.
