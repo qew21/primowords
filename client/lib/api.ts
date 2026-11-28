@@ -619,7 +619,7 @@ export async function apiFetch(
   let requestAuthRevision: number | null = null;
   let requestWebUserId: string | null = null;
 
-  if (rest.body && !headers['Content-Type']) {
+  if (rest.body && !(rest.body instanceof FormData) && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -1783,11 +1783,21 @@ export async function submitFeedback(payload: {
   platform?: string;
   channel?: string;
   diagnosticLogs?: string;
-}) {
+}, attachment?: Blob | { uri: string; name: string; type: string }) {
+  let body: string | FormData = JSON.stringify(payload);
+  if (attachment) {
+    const form = new FormData();
+    form.append('feedback', body);
+    // React Native's FormData accepts a native file descriptor.
+    form.append('attachment', attachment as Blob);
+    body = form;
+  }
   const response = await apiFetch('/api/feedback', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body,
+    ...(attachment ? { timeoutMs: 90_000 } : {}),
   });
+  if (response.status === 413) throw new Error('附件太大，请选择 8 MB 以内的图片或视频。');
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || 'Failed to submit feedback');
   return data;

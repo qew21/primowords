@@ -76,9 +76,12 @@ function formatSexproToken(actor: string, optionsText: string, language: QuestTe
   return fallbackSexproValue(selectedOption);
 }
 
+export function stripQuestRuby(text: string) {
+  return text.replace(/\{RUBY#\[[DS]\][^{}]*\}/g, '');
+}
+
 export function formatQuestDisplayText(text: string, language: QuestTextDisplayLanguage) {
-  return text
-    .replace(/\{RUBY#\[[DS]\][^{}]*\}/g, '')
+  return stripQuestRuby(text)
     .replace(/\{REGEX#UNICODE\[([\da-f]{4,6})\]\}/gi, (_token, code: string) => `[${code.toUpperCase()}]`)
     .replace(/\{(PLAYERAVATAR|MATEAVATAR)#SEXPRO\[([^\]]+)\]\}/g, (_token, actor: string, options: string) => formatSexproToken(actor, options, language));
 }

@@ -12,6 +12,8 @@ import {
   ScrollView,
   ActivityIndicator,
   TextInput,
+  KeyboardAvoidingView,
+  Modal,
   Alert,
   AppState,
   Platform,
@@ -28,6 +30,8 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Speech from '../../lib/short-speech';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DialoguePlaybackButton } from '../../components/DialoguePlaybackButton';
+import { StudyMnemonic } from '../../components/StudyMnemonic';
+import { stripQuestRuby } from '../../lib/quest-text-format';
 import {
   fetchStudyBootstrap,
   fetchTodayStudy,
@@ -174,8 +178,8 @@ function toQuestStudyExample(
   return {
     sourceCode: 'genshin',
     sourceName: 'Genshin',
-    exampleEn: example.exampleEn,
-    exampleZh: example.exampleZh,
+    exampleEn: stripQuestRuby(example.exampleEn),
+    exampleZh: stripQuestRuby(example.exampleZh),
     contextTitle: example.questTitle,
     isFallback: false,
     canOpenQuest: example.canOpenQuest ?? true,
@@ -243,7 +247,7 @@ function t(key: string, params?: Record<string, string | number>) {
 
 function cleanField(value: string | undefined | null): string {
   if (!value) return '';
-  return value
+  return stripQuestRuby(value)
     .replace(/\\n/g, ' ')
     .replace(/[\r\n]+/g, ' ')
     .replace(/\[sound:[^\]]+\]/g, '')
@@ -639,6 +643,7 @@ function MainContent() {
   const [expandedQueue, setExpandedQueue] = useState<QueueSummaryKey | null>(null);
   const [loadingDecks, setLoadingDecks] = useState(false);
   const [memoryDraft, setMemoryDraft] = useState('');
+  const [memoryEditorOpen, setMemoryEditorOpen] = useState(false);
   const [memoryMessage, setMemoryMessage] = useState<string | null>(null);
   const [savingMemory, setSavingMemory] = useState(false);
   const [favoriteUpdating, setFavoriteUpdating] = useState(false);
@@ -1409,13 +1414,10 @@ function MainContent() {
   useEffect(() => {
     setShowBack(false);
     setMemoryMessage(null);
+    setMemoryEditorOpen(false);
     setFavoriteError(null);
     unloadAudio();
   }, [currentVisit?.key, unloadAudio]);
-
-  useEffect(() => {
-    setMemoryDraft(currentCard?.study?.myComment?.content || '');
-  }, [currentVisit?.key, currentCard?.study?.myComment?.content]);
 
   useEffect(() => {
     if (currentVisit || nextQueueIndex < 0) return;
@@ -1753,7 +1755,7 @@ function MainContent() {
     setMemoryMessage(null);
     try {
       const saved = await saveMemoryNote(studyCardId, memoryDraft, currentCard.study.myComment?.id);
-      setMemoryMessage('Saved');
+      setMemoryEditorOpen(false);
       setStudyQueue((previous) => previous.map((item) => item.card.id === currentCard.id
         ? { ...item, card: { ...item.card, study: { ...item.card.study, myComment: saved } } }
         : item));
@@ -2299,19 +2301,22 @@ function MainContent() {
                   {!!currentCard.study.builtInMnemonics.length && (
                     <View style={[styles.blockCard, styles.mnemonicCard]}>
                       <Text style={styles.blockLabel}>助记</Text>
-                      {currentCard.study.builtInMnemonics.map((item, index) => <Text key={`${currentCard.id}-mnemonic-${index}`} style={styles.mnemonicText}>{cleanField(item)}</Text>)}
+                      {currentCard.study.builtInMnemonics.map((item, index) => <StudyMnemonic key={`${currentCard.id}-mnemonic-${index}`} note={item} />)}
                     </View>
                   )}
                   {!isPhraseCard && MEMORY_METHODS_ENABLED && todayStudy?.memoryNotesEnabled === true && <View style={[styles.blockCard, styles.memoryCard]}>
                     <View style={styles.memoryHeader}>
                       <Text style={styles.blockLabel}>{t('study.memoryNoteTitle')}</Text>
-                      {!!memoryMessage && <Text style={styles.memoryMessage}>{memoryMessage}</Text>}
                     </View>
-                    <TextInput value={memoryDraft} onChangeText={setMemoryDraft} multiline numberOfLines={2} style={styles.memoryInput} placeholder={t('study.memoryNotePlaceholder')} textAlignVertical="top" />
+                    {currentCard.study.myComment?.content ? <Text selectable style={styles.mnemonicText}>{currentCard.study.myComment.content}</Text> : null}
                     <View style={styles.memoryFooter}>
                       <Text style={styles.memoryInfoText}>{t('study.memoryNotePrivate')}</Text>
                       <View style={styles.memoryFooterRow}>
-                        <PressableButton onPress={() => void handleSaveMemory()} disabled={savingMemory || !memoryDraft.trim()}>{savingMemory ? 'Saving...' : 'Save'}</PressableButton>
+                        <PressableButton onPress={() => {
+                          setMemoryDraft(currentCard.study.myComment?.content ?? '');
+                          setMemoryMessage(null);
+                          setMemoryEditorOpen(true);
+                        }}>{t('study.editMemoryNote')}</PressableButton>
                       </View>
                     </View>
                   </View>}
@@ -2384,6 +2389,20 @@ function MainContent() {
       )}
 
       <AppBottomNav active="study" />
+      {memoryEditorOpen ? <Modal visible transparent animationType="fade" onRequestClose={() => { if (!savingMemory) setMemoryEditorOpen(false); }}>
+        <KeyboardAvoidingView style={styles.memoryEditorBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <ScrollView style={styles.memoryEditor} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.memoryEditorContent}>
+            <Text style={styles.blockLabel}>{t('study.memoryNoteTitle')}</Text>
+            <TextInput autoFocus value={memoryDraft} onChangeText={setMemoryDraft} multiline editable={!savingMemory}
+              style={styles.memoryInput} placeholder={t('study.memoryNotePlaceholder')} accessibilityLabel={t('study.memoryNoteTitle')} textAlignVertical="top" />
+            {memoryMessage ? <Text accessibilityLiveRegion="polite" style={styles.memoryMessage}>{memoryMessage}</Text> : null}
+            <View style={styles.memoryFooterRow}>
+              <PressableButton variant="secondary" disabled={savingMemory} onPress={() => setMemoryEditorOpen(false)}>{t('feedback.close')}</PressableButton>
+              <PressableButton onPress={() => void handleSaveMemory()} disabled={savingMemory || !memoryDraft.trim()}>{t(savingMemory ? 'study.savingMemoryNote' : 'study.saveMemoryNote')}</PressableButton>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Modal> : null}
       {sentenceContext ? <SentenceWordPanel
         sentence={sentenceContext}
         favorites={Object.fromEntries(studyQueue.map(({ card }) => [normalizeSentenceWord(cleanField(card.fields?.[0] || card.front)), card.study.isFavorite]))}
@@ -2500,6 +2519,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   memoryCard: { backgroundColor: 'transparent' },
   memoryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   memoryInput: { minHeight: 64, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, backgroundColor: colors.surface, padding: spacing.md, fontSize: typography.sizes.sm, color: colors.foreground },
+  memoryEditorBackdrop: { flex: 1, justifyContent: 'center', padding: spacing.lg, backgroundColor: 'rgba(15, 23, 42, 0.5)' },
+  memoryEditor: { flexGrow: 0, width: '100%', maxWidth: 520, alignSelf: 'center', backgroundColor: colors.surface, borderRadius: borderRadius.xl },
+  memoryEditorContent: { padding: spacing.lg, gap: spacing.md },
   memoryFooter: { gap: spacing.md },
   memoryInfoText: { fontSize: typography.sizes.sm, color: colors.foreground },
   memoryFooterRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.sm },

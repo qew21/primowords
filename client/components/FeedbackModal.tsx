@@ -2,10 +2,13 @@ import { useThemeStyles } from './AppThemeProvider';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { launchImageLibraryAsync } from 'expo-image-picker';
+import { File } from 'expo-file-system';
 import { submitFeedback } from '../lib/api';
 import { getTranslation } from '../lib/i18n';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import type { AppLocale } from '../../shared/preferences';
+import { FEEDBACK_ATTACHMENT_MAX_BYTES } from '../../shared/feedback-attachment';
 import { useUpdateManager } from './UpdateProvider';
 import { getRecentAppLogs, PERF_DEBUG_ENABLED } from '../lib/app-logger';
 import { exportPersistentAppLogs } from '../lib/app-log-file';
@@ -33,6 +36,11 @@ export function FeedbackModal({
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [attachment, setAttachment] = useState<{
+    name: string;
+    body: Blob | { uri: string; name: string; type: string };
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [includeLogs, setIncludeLogs] = useState(false);
@@ -71,8 +79,34 @@ export function FeedbackModal({
     }
   };
 
+  const pickAttachment = async () => {
+    setPicking(true);
+    setError(null);
+    try {
+      const result = await launchImageLibraryAsync({
+        mediaTypes: ['images', 'videos'],
+        allowsMultipleSelection: false,
+        quality: 1,
+      });
+      if (result.canceled) return;
+      const asset = result.assets[0];
+      const name = asset.fileName || asset.file?.name || (asset.type === 'video' ? 'video' : 'image');
+      const size = asset.file?.size ?? asset.fileSize ?? (Platform.OS === 'web' ? 0 : new File(asset.uri).size);
+      if (size > FEEDBACK_ATTACHMENT_MAX_BYTES) throw new Error(t('feedback.attachmentTooLarge'));
+      if (size <= 0 || (Platform.OS === 'web' && !asset.file)) throw new Error(t('feedback.attachmentUnavailable'));
+      setAttachment({
+        name,
+        body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
+      });
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : t('feedback.attachmentUnavailable'));
+    } finally {
+      setPicking(false);
+    }
+  };
+
   const submit = async () => {
-    if (!title.trim() || !content.trim()) return;
+    if (picking || submitting || !title.trim() || !content.trim()) return;
     setSubmitting(true);
     setError(null);
     setNotice(null);
@@ -87,13 +121,18 @@ export function FeedbackModal({
         platform: versionInfo.platform,
         channel: versionInfo.channel,
         diagnosticLogs,
-      });
+      }, attachment?.body);
       if (result?.localMode === true) {
         setNotice('离线时无法发送反馈。');
         return;
       }
       setTitle('');
       setContent('');
+      setAttachment(null);
+      if (attachment && result?.notificationSent === false) {
+        setNotice(t('feedback.attachmentSaved'));
+        return;
+      }
       onClose();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Failed to submit feedback');
@@ -150,6 +189,18 @@ export function FeedbackModal({
             maxLength={200}
           />
           <TextInput value={content} onChangeText={setContent} style={[styles.input, styles.textarea]} multiline textAlignVertical="top" placeholder={t('feedback.contentPlaceholder')} />
+          <View style={styles.attachment}>
+            <TouchableOpacity accessibilityRole="button" style={styles.secondaryButton}
+              disabled={picking || submitting} onPress={() => void pickAttachment()}>
+              <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingAttachment' : attachment ? 'feedback.replaceAttachment' : 'feedback.attachMedia')}</Text>
+            </TouchableOpacity>
+            {attachment ? <View style={styles.attachmentRow}>
+              <Text style={[styles.logNotice, styles.attachmentName]} numberOfLines={1}>{attachment.name}</Text>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setAttachment(null)} disabled={picking || submitting}>
+                <Text style={styles.secondaryButtonText}>{t('feedback.removeAttachment')}</Text>
+              </TouchableOpacity>
+            </View> : <Text style={styles.logNotice}>{t('feedback.attachmentLimit')}</Text>}
+          </View>
           <TouchableOpacity
             accessibilityRole="checkbox"
             accessibilityState={{ checked: includeLogs }}
@@ -177,7 +228,7 @@ export function FeedbackModal({
             <TouchableOpacity style={styles.secondaryButton} onPress={onClose} activeOpacity={0.9}>
               <Text style={styles.secondaryButtonText}>{t('feedback.close')}</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.primaryButton} onPress={() => void submit()} activeOpacity={0.9} disabled={submitting}>
+            <TouchableOpacity style={styles.primaryButton} onPress={() => void submit()} activeOpacity={0.9} disabled={submitting || picking || !title.trim() || !content.trim()}>
               <Text style={styles.primaryButtonText}>{submitting ? t('feedback.submitting') : t('feedback.submit')}</Text>
             </TouchableOpacity>
           </View>
@@ -191,6 +242,9 @@ export function FeedbackModal({
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   keyboard: { flex: 1 },
+  attachment: { gap: spacing.xs },
+  attachmentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  attachmentName: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end', padding: spacing.lg },
   card: { maxHeight: '94%', backgroundColor: colors.surface, borderRadius: borderRadius.xl, padding: spacing.lg, ...shadows.lg },
   scrollContent: { gap: spacing.md },

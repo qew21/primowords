@@ -1,4 +1,5 @@
 import type { QuestDetail } from '../types/genshin';
+import { stripQuestRuby } from './quest-text-format';
 import { normalizeVocabularyWord, vocabularySurfaceForms } from '../../shared/study-word-forms.js';
 import type { VoiceLanguagePreference } from './voice-preferences';
 
@@ -203,7 +204,7 @@ export function resolveQuestDialoguePosition(
 }
 
 function normalizeQuestTargetText(value: string) {
-  return normalizeVocabularyWord(value).replace(/[^\p{L}\p{N}'-]+/gu, ' ').trim();
+  return normalizeVocabularyWord(stripQuestRuby(value)).replace(/[^\p{L}\p{N}'-]+/gu, ' ').trim();
 }
 
 function targetText(quest: QuestDetail, target: QuestWordTarget) {
