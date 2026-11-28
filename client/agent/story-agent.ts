@@ -100,7 +100,7 @@ const ANSWER_PROMPT = [
   '按任务版本区分先后，说明是直接发生、任务介绍、角色转述还是角色猜测。用任务和对白来支持回答；角色对死亡、报复等事件的推断不能写成已确认事实。',
   '用户询问历史、背景、起源或概述时，先检查证据是否覆盖具体时期、事件和相关人物；只有通用设定或同一名字的普通提及不足以回答。若覆盖不足，优先用任务中出现的专名、称号或地点补查，再给有限结论。',
   '若结果偏离问题，使用工具改查精确词、正式称号、任务名，或展开命中段落。不要重复搜索相同的词，也不要编造找不到的后续。',
-  '最终只输出 JSON {"status":"answered|insufficient","reply":"回答","sourceIds":["本轮出处 ID"]}，按回答顺序给至多三个 ID。每个剧情结论都要有本轮出处。缺证据时说明能确认什么和哪里仍无资料。纯语言或闲聊可以不引用，但不得补写游戏事实。',
+  '最终只输出 JSON {"status":"answered|insufficient","reply":"回答","sourceIds":["本轮出处 ID"]}，按回答顺序给至多三个 ID。sourceIds 必须逐字复制本轮资料对象的 id 字段（例如 d3）；不要填 questId、itemId 或 dialogId。每个剧情结论都要有本轮出处。缺证据时说明能确认什么和哪里仍无资料。纯语言或闲聊可以不引用，但不得补写游戏事实。',
 ].join('\n');
 
 const STORY_TOOLS = [
@@ -144,23 +144,64 @@ function readToolCalls(value: unknown): ToolCall[] {
   return value;
 }
 
+class StoryCitationError extends Error {
+  constructor(readonly received: unknown[]) {
+    super('模型返回了无法核实的出处编号，请展开“校验引用”诊断并重试。');
+  }
+}
+
+function resolveCitation(value: unknown, sources: ReadonlyMap<string, StorySource>) {
+  const resolveText = (text: string) => {
+    const normalized = text.trim().replace(/^`(.+)`$/u, '$1');
+    const exact = sources.get(normalized);
+    if (exact) return exact;
+    const aliases = new Map<string, StorySource>();
+    for (const source of sources.values()) {
+      if (source.itemId === normalized || `${source.questId}:${source.itemId}` === normalized
+        || (source.dialogId !== null && String(source.dialogId) === normalized)) aliases.set(source.id, source);
+    }
+    return aliases.size === 1 ? aliases.values().next().value ?? null : null;
+  };
+
+  if (typeof value === 'string') return resolveText(value);
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return resolveText(String(value));
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const identifier = value as Record<string, unknown>;
+  if (typeof identifier.id === 'string' || typeof identifier.id === 'number') return resolveCitation(identifier.id, sources);
+  if (Number.isSafeInteger(identifier.questId) && typeof identifier.itemId === 'string') {
+    const matches = [...sources.values()].filter(source => source.questId === identifier.questId && source.itemId === identifier.itemId);
+    return matches.length === 1 ? matches[0] : null;
+  }
+  if (typeof identifier.dialogId === 'string' || (typeof identifier.dialogId === 'number' && Number.isSafeInteger(identifier.dialogId))) {
+    const dialogId = String(identifier.dialogId);
+    const matches = [...sources.values()].filter(source => source.dialogId !== null && String(source.dialogId) === dialogId
+      && (identifier.questId === undefined || source.questId === identifier.questId));
+    return matches.length === 1 ? matches[0] : null;
+  }
+  return null;
+}
+
 function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource>, plot: boolean, range: string) {
   const value = readJson(content, '剧情回答');
   if ((value.status !== 'answered' && value.status !== 'insufficient') || typeof value.reply !== 'string'
     || !value.reply.trim() || value.reply.length > 4000 || !Array.isArray(value.sourceIds) || value.sourceIds.length > 3) {
     throw new Error('模型没有返回可显示的回答，请重试。');
   }
-  const citations = [...new Set(value.sourceIds)].map(id => {
-    const source = typeof id === 'string' && sources.get(id);
-    if (!source) throw new Error('模型引用的出处无法在本轮本地资料中核实，请重试。');
-    return source;
-  });
-  if (plot && !citations.length) {
+  const citations = new Map<string, StorySource>();
+  const unresolved: unknown[] = [];
+  for (const id of value.sourceIds) {
+    const source = resolveCitation(id, sources);
+    if (!source) unresolved.push(id);
+    else citations.set(source.id, source);
+  }
+  if (unresolved.length) throw new StoryCitationError(unresolved);
+  const verifiedCitations = [...citations.values()];
+  if (plot && !verifiedCitations.length) {
     return { reply: sources.size
       ? '我找到了可能相关的片段，但还没有能确认答案的出处。可以补一个任务名、称号或记得的台词，我再查。'
       : '在「' + range + '」中没有找到能回答这个问题的剧情资料。可以补一个角色称号、任务名或原文关键词。', sources: [] };
   }
-  return { reply: value.reply.trim(), sources: citations };
+  return { reply: value.reply.trim(), sources: verifiedCitations };
 }
 
 export function storyScopeKey(scope: StoryScope, anchor: StoryAnchor | null) {
@@ -442,6 +483,11 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   throw new Error('本轮对话未完成，请重试。');
   } catch (error) {
     if (error && typeof error === 'object') {
+      if (error instanceof StoryCitationError) {
+        tools.push({ name: 'validate_citations', status: 'error',
+          input: JSON.stringify({ received: error.received, available: [...sources.values()].map(({ id, questId, itemId, dialogId }) => ({ id, questId, itemId, dialogId })) }),
+          output: JSON.stringify({ error: error.message }) });
+      }
       Object.assign(error, { storyDiagnostics: { tools: [...tools], requests: [...requests], provider, model } });
     }
     throw error;

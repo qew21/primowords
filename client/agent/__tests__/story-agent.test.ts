@@ -1,4 +1,4 @@
-import { createFailedStoryTurn, isStoryTurnComplete, runStoryTurn as runTurn, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
+import { createFailedStoryTurn, isStoryTurnComplete, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
 
 const dependencies = {
@@ -198,5 +198,38 @@ test('a failed local index is visible and cannot turn into a no-results answer',
 
 test('rejects invented references', async () => {
   request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up']));
-  await expect(runStoryTurn(parameters())).rejects.toThrow('出处无法');
+  await expect(runStoryTurn(parameters())).rejects.toThrow('校验引用');
+});
+
+test('maps an exact local dialogue ID back to the current citation object', async () => {
+  searchEveryTerm([later]);
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockImplementationOnce(async body => {
+    const userMessage = body.messages.find(message => message.role === 'user' && typeof message.content === 'string');
+    const context = JSON.parse(userMessage?.content ?? '{}');
+    const source = context.initial.passages.flatMap((passage: { lines?: Array<{ questId: number; dialogId: number }> }) => passage.lines ?? [])
+      .find((line: { questId: number }) => line.questId === later.id);
+    expect(source).toBeDefined();
+    return answer([source.dialogId]);
+  });
+
+  const result = await runStoryTurn(parameters());
+  expect(result.sources).toEqual([expect.objectContaining({ questId: later.id, dialogId: expect.any(Number) })]);
+});
+
+test('records invalid model citation IDs alongside the available local IDs', async () => {
+  searchEveryTerm([later]);
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up']));
+  let caught: unknown;
+  try {
+    await runStoryTurn(parameters());
+  } catch (error) {
+    caught = error;
+  }
+
+  expect(caught).toBeInstanceOf(Error);
+  const diagnostics = storyTurnDiagnostics(caught);
+  const citationTrace = diagnostics?.tools.find(trace => trace.name === 'validate_citations');
+  expect(citationTrace?.status).toBe('error');
+  expect(citationTrace?.input).toContain('made-up');
+  expect(citationTrace?.input).toContain('dialogId');
 });

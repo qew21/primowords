@@ -63,7 +63,8 @@ async function describeAnchor(anchor: StoryAnchor | null, versions: string[]): P
 
 const originLabel = { listen: '接着聊上次听的', read: '接着聊上次读的', dialogue: '当前对白' } as const;
 const toolNames: Record<string, string> = {
-  plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文', compose: '整理本轮回答',
+  plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
+  validate_citations: '校验出处引用', compose: '整理本轮回答',
 };
 
 export function DebugStoryCompanion() {
