@@ -17,5 +17,6 @@ export function useAgentFollowPanel(
   close: () => void,
   _stop: () => void,
 ): FollowPanel {
+  void _stop;
   return { back: close };
 }

@@ -71,10 +71,13 @@ export function DebugStoryCompanion() {
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [restoring, setRestoring] = useState(true);
   const [restoreError, setRestoreError] = useState('');
+  const retryRestore = () => {
+    setRestoreError('');
+    setRestoring(true);
+    setRestoreAttempt(attempt => attempt + 1);
+  };
   useEffect(() => {
     let active = true;
-    setRestoring(true);
-    setRestoreError('');
     const restore = Platform.OS === 'web' && publicClientConfig.localMode
       ? restoreAuthentication()
       : Promise.resolve(true);
@@ -88,7 +91,7 @@ export function DebugStoryCompanion() {
 
   if (!reading.account && restoring) return <StoryRestoring />;
   if (!reading.account) return <StorySignedOut message={restoreError || undefined}
-    onRetry={restoreError ? () => setRestoreAttempt(attempt => attempt + 1) : undefined} />;
+    onRetry={restoreError ? retryRestore : undefined} />;
   return <StoryWorkspace key={reading.account} account={reading.account} reading={reading} />;
 }
 
