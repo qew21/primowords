@@ -52,6 +52,9 @@
   },
   "overrides": {
     "@expo/vector-icons": "$@expo/vector-icons",
-    "expo-font": "14.0.11"
+    "expo-font": "14.0.11",
+    "brace-expansion@^2.0.0": "2.1.8",
+    "image-size": "2.0.3",
+    "postcss": "8.5.34"
   }
 }
