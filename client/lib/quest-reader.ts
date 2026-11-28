@@ -242,7 +242,8 @@ function normalizeWord(word: string) {
 }
 
 export function extractSelectableWords(text: string) {
-  return (text.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [])
+  const visibleText = stripQuestRuby(text);
+  return (visibleText.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [])
     .map(normalizeWord);
 }
 

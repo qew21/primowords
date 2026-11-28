@@ -3,6 +3,7 @@ import { getWebContentWordKnowledgeData } from './web-content-study-data';
 import { lookupSentenceWord, normalizeSentenceWord } from './sentence-tools';
 import { getLocalCharacterVoiceWords } from './character-voice-store';
 import { isExcludedGenshinQuestId } from '../../shared/excluded-genshin-quest-ids';
+import { stripQuestRuby } from './quest-text-format';
 
 export type LocalWordKnowledge = {
   phonetic: string | null;
@@ -49,7 +50,8 @@ function hasEnglishExampleAudio(example: Pick<GenshinExampleOverrideEntry, 'audi
 }
 
 function containsExactHeadword(example: Pick<GenshinExampleOverrideEntry, 'exampleEn'> | Pick<GeneratedGenshinExampleEntry, 'exampleEn'>, word: string) {
-  const tokens = example.exampleEn.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [];
+  const text = stripQuestRuby(example.exampleEn);
+  const tokens = text.match(/[A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*/g) ?? [];
   return tokens.some((token) => normalizeSentenceWord(token) === word);
 }
 

@@ -2,6 +2,7 @@ import type { StudySessionHistoryCard } from '../../shared/study-session';
 import type { SelectedExample, TodayStudyResponse } from '../types/anki';
 import { studyDateKey } from '../../shared/study-day';
 import { clozeWordForms, normalizeClozeAnswer } from './study-example-highlight';
+import { stripQuestRuby } from './quest-text-format';
 
 export { normalizeClozeAnswer } from './study-example-highlight';
 
@@ -17,7 +18,7 @@ export type DialogueClozeQuestion = {
 export type DialogueClozeResult = { question: DialogueClozeQuestion; input: string; matched: boolean; helped: boolean; revealed: boolean };
 
 export function cleanClozeText(value: string | null | undefined): string {
-  return (value ?? '').replace(/\[sound:[^\]]+]/g, '').replace(/<[^>]*>/g, ' ')
+  return stripQuestRuby(value ?? '').replace(/\[sound:[^\]]+]/g, '').replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/\s+/g, ' ').trim();
 }

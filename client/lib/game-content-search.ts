@@ -1,6 +1,7 @@
 import type { GameSettingCategoryCode, GameSettingEntry, GameSettingText } from '../types/genshin';
 import { isCjkSearchTerm, questSearchTermVariants } from './quest-search';
 import { normalizeVocabularyWord } from '../../shared/study-word-forms.js';
+import { stripQuestRuby } from './quest-text-format';
 
 export const GAME_SETTING_LABELS: Record<GameSettingCategoryCode, string> = {
   characters: '角色语音', npcs: 'NPC', skills: '技能与天赋', equipment: '装备',
@@ -40,7 +41,7 @@ export function contentSearchRange(value: string, query: string): [number, numbe
 }
 
 export function contentSearchSnippet(value: string, query: string, limit = 150) {
-  const compact = value.replace(/\s+/g, ' ').trim();
+  const compact = stripQuestRuby(value).replace(/\s+/g, ' ').trim();
   const range = contentSearchRange(compact, query);
   if (compact.length <= limit) return compact;
   const start = Math.max(0, (range?.[0] ?? 0) - 40);

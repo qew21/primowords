@@ -227,8 +227,8 @@ function resolveLocalStudyExample(card: StudyQueueCard): SelectedExample | null 
     return {
       sourceCode: 'genshin',
       sourceName: '有声素材',
-      exampleEn: characterMatch.en,
-      exampleZh: characterMatch.zh,
+      exampleEn: stripQuestRuby(characterMatch.en),
+      exampleZh: stripQuestRuby(characterMatch.zh),
       contextTitle: lookupLocalCharacterVoiceName(characterMatch.characterId) ?? '角色语音',
       isFallback: false,
       audioTarget: { type: 'character', characterId: characterMatch.characterId, lineId: characterMatch.lineId },

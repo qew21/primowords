@@ -5,6 +5,7 @@ import { resolveGameTextFragment } from '../../shared/game-text-fragments';
 import { readLocalCharacterVoice } from './character-voice-store';
 import { readLocalBattleVoice } from './battle-voice-store';
 import { getQuestDialogId } from './quest-reader';
+import { formatQuestDisplayText, stripLocalizedQuestRuby, stripQuestRuby } from './quest-text-format';
 
 export type SavedSentenceContent = {
   en: string;
@@ -22,18 +23,19 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
     const english = content.texts.find((item) => item.language === 'EN');
     if (!english) throw new Error('收藏片段的英文正文未收录，请更新内容后重试。');
     const fragment = resolveGameTextFragment(english.content, source);
-    return { en: fragment.text, zh: '', title: locale === 'zh' ? content.entry.zh || content.entry.en : content.entry.en || content.entry.zh };
+    return { en: stripQuestRuby(fragment.text), zh: '', title: stripQuestRuby(locale === 'zh' ? content.entry.zh || content.entry.en : content.entry.en || content.entry.zh) };
   }
   if (source.kind === 'quest') {
     const detail = await readLocalQuestDetail(source.questId);
     if (!detail) return null;
+    const title = stripQuestRuby(locale === 'zh' ? detail.title.zh || detail.title.en : detail.title.en || detail.title.zh);
     if (source.section === 'dialogue') {
       const line = detail.dialogue.find((item) => String(item.id) === source.itemId);
       if (!line) return null;
       return {
-        en: line.text.en,
-        zh: line.text.zh,
-        title: locale === 'zh' ? detail.title.zh || detail.title.en || '' : detail.title.en || detail.title.zh || '',
+        en: formatQuestDisplayText(line.text.en, 'en'),
+        zh: formatQuestDisplayText(line.text.zh, 'zh'),
+        title,
         speaker: (() => {
           const english = line.role.en || line.fallbackRole || line.role.zh;
           const chinese = line.role.zh || line.role.en || line.fallbackRole;
@@ -52,9 +54,9 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
     const step = detail.steps.find((item) => String(item.id) === source.itemId);
     if (!step) return null;
     return {
-      en: step.text.en,
-      zh: step.text.zh,
-      title: locale === 'zh' ? detail.title.zh || detail.title.en || '' : detail.title.en || detail.title.zh || '',
+      en: formatQuestDisplayText(step.text.en, 'en'),
+      zh: formatQuestDisplayText(step.text.zh, 'zh'),
+      title,
     };
   }
 
@@ -63,10 +65,10 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
     : await readLocalCharacterVoice(source.characterId);
   const line = character?.lines.find((item) => item.id === source.lineId);
   if (!character || !line) return null;
-  return {
+  return stripLocalizedQuestRuby({
     en: line.en,
     zh: line.zh,
     title: locale === 'zh' ? character.name.zh || character.name.en || '' : character.name.en || character.name.zh || '',
     voiceAudioAvailable: Boolean(line.audio),
-  };
+  });
 }

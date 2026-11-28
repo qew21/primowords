@@ -10,6 +10,7 @@ import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/a
 import { startAutoplaySleepTimer } from '../lib/autoplay-sleep-timer';
 import { readLocalCharacterVoice } from '../lib/character-voice-store';
 import { readLocalBattleVoice } from '../lib/battle-voice-store';
+import { stripLocalizedQuestRuby } from '../lib/quest-text-format';
 import { normalizeSentenceWord } from '../lib/sentence-tools';
 import { getVoiceLanguagePreference, subscribeVoiceLanguage } from '../lib/voice-preferences';
 import { voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../lib/reader-language';
@@ -368,7 +369,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     void loadVoice(characterId).then((local) => {
       if (cancelled) return;
       if (local) {
-        setCharacter(local);
+        setCharacter({ ...local, lines: local.lines.map(stripLocalizedQuestRuby) });
         const lineIndex = requestedLineId ? local.lines.findIndex((line) => line.id === requestedLineId) : -1;
         const targetIndex = lineIndex >= 0 ? lineIndex : requestedIndex;
         if (typeof targetIndex === 'number' && Number.isSafeInteger(targetIndex) && targetIndex >= 0) setSavedIndex(Math.min(targetIndex, Math.max(0, local.lines.length - 1)));

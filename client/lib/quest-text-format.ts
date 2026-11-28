@@ -1,3 +1,5 @@
+import type { QuestLocalizedText } from '../types/genshin';
+
 export type QuestTextDisplayLanguage = 'en' | 'zh' | 'ja';
 
 type TravelerGender = 'male' | 'female';
@@ -77,7 +79,15 @@ function formatSexproToken(actor: string, optionsText: string, language: QuestTe
 }
 
 export function stripQuestRuby(text: string) {
-  return text.replace(/\{RUBY#\[[DS]\][^{}]*\}/g, '');
+  return text.includes('{RUBY#') ? text.replace(/\{RUBY#\[[DS]\][^{}]*\}/g, '') : text;
+}
+
+export function stripLocalizedQuestRuby<T extends QuestLocalizedText>(text: T): T {
+  const en = stripQuestRuby(text.en);
+  const zh = stripQuestRuby(text.zh);
+  const ja = text.ja === undefined ? undefined : stripQuestRuby(text.ja);
+  if (en === text.en && zh === text.zh && ja === text.ja) return text;
+  return { ...text, en, zh, ...(ja === undefined ? {} : { ja }) };
 }
 
 export function formatQuestDisplayText(text: string, language: QuestTextDisplayLanguage) {

@@ -7,6 +7,7 @@ import { STUDY_DAY_BOUNDARY, studyDayStart, studyDayEnd } from '../../shared/stu
 import { calculateFsrsSchedule, type PersistedFsrsState } from '../../shared/fsrs-scheduling';
 import type { QuestTaskType } from '../types/genshin';
 import { resolveLocalPhraseExample } from './phrase-example';
+import { stripLocalizedQuestRuby } from './quest-text-format';
 
 type DictionaryShape = {
   schemaVersion: number;
@@ -100,7 +101,11 @@ export function hydratePhraseStudyCatalog(data: PhraseCatalogData) {
     const collision = internalIds.get(queueId);
     if (collision && collision !== id) throw new Error(`词组队列 ID 冲突：${collision} 与 ${id}。请重新生成词组词典。`);
     internalIds.set(queueId, id);
-    return { id, phrase, level, definition: entry[1], exampleTarget, exampleText, exampleQuest };
+    const visibleExample = stripLocalizedQuestRuby(exampleText);
+    if (!visibleExample.en.trim()) {
+      throw new Error(`词组「${phrase}」的随包例句缺少正文，请更新内容后重试。`);
+    }
+    return { id, phrase, level, definition: entry[1], exampleTarget, exampleText: visibleExample, exampleQuest };
   }).sort((left, right) => left.level < right.level ? -1 : left.level > right.level ? 1 : left.phrase < right.phrase ? -1 : left.phrase > right.phrase ? 1 : 0);
 
   dictionary = nextDictionary;
