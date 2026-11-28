@@ -4,3 +4,4 @@
 export async function initializePlaybackAudioMode() {}
 export async function ensureShortPlaybackAudioMode() {}
 export async function setContinuousPlaybackAudioMode(_active: boolean) {}
+export async function releaseQuestPlaybackAudioSession() {}

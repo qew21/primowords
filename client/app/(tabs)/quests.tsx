@@ -86,7 +86,7 @@ import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from 
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
-import { setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
+import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
 import {
   buildVersionVoicedQuestQueue,
@@ -568,9 +568,13 @@ function QuestsContent() {
       releaseAudioFocus(audioFocusOwnerRef.current);
     };
   }, []));
-  const voicePlayer = useAudioPlayer(null, { downloadFirst: false });
+  const voicePlayer = useAudioPlayer(null, {
+    downloadFirst: false,
+    keepAudioSessionActive: Platform.OS === 'ios',
+  });
   const pendingRouteAudioResumeRef = useRef<{ dialogId: number; seconds: number } | null>(null);
-  const continuousAudioModeRef = useRef(false);
+  const questAudioSessionRef = useRef<'short' | 'continuous' | null>(null);
+  const audioPrefetchRef = useRef<Promise<void> | null>(null);
   const pendingRouteAutoplayRef = useRef<{ dialogueIndex: number } | null>(null);
   const completedRouteDialogIdRef = useRef<number | null>(null);
   const voiceStatus = useAudioPlayerStatus(voicePlayer);
@@ -693,12 +697,11 @@ function QuestsContent() {
     audioStartTimerRef.current = null;
   }, []);
 
-  const restoreShortAudioMode = useCallback(() => {
-    if (!continuousAudioModeRef.current) return;
-    continuousAudioModeRef.current = false;
-    void setContinuousPlaybackAudioMode(false)?.catch((caught: unknown) => {
-      setAudioError(caught instanceof Error ? caught.message : '无法恢复短音并发播放，请重试。');
-      recordAppLog('error', ['[quest-audio] restoring short playback mode failed', caught]);
+  const releaseQuestAudioSession = useCallback(() => {
+    if (!questAudioSessionRef.current) return;
+    questAudioSessionRef.current = null;
+    void releaseQuestPlaybackAudioSession()?.catch((caught: unknown) => {
+      recordAppLog('error', ['[quest-audio] releasing audio session failed', caught]);
     });
   }, []);
 
@@ -710,15 +713,25 @@ function QuestsContent() {
 
   const playQuestVoice = useCallback(async (continuous: boolean, requestId: number) => {
     if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return false;
-    continuousAudioModeRef.current = continuous;
-    const modeChange = setContinuousPlaybackAudioMode(continuous);
-    if (modeChange) await modeChange;
-    if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return false;
-    voicePlayer.play();
-    return true;
-  }, [voicePlayer]);
+    const mode = continuous ? 'continuous' : 'short';
+    if (Platform.OS === 'ios') questAudioSessionRef.current = mode;
+    try {
+      const modeChange = setContinuousPlaybackAudioMode(continuous);
+      if (modeChange) await modeChange;
+      if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return false;
+      voicePlayer.play();
+      return true;
+    } catch (caught) {
+      if (Platform.OS !== 'ios') throw caught;
+      recordAppLog('error', ['[quest-audio] could not start iOS playback', { requestId, mode, appState: AppState.currentState }, caught]);
+      if (requestId === audioRequestIdRef.current) releaseQuestAudioSession();
+      throw new Error(locale === 'zh'
+        ? '暂时无法开始播放，请回到应用后点播放重试。'
+        : 'Playback could not start. Return to the app and tap Play to retry.', { cause: caught });
+    }
+  }, [locale, releaseQuestAudioSession, voicePlayer]);
 
-  const resetVoicePlayer = useCallback((reason: string) => {
+  const resetVoicePlayer = useCallback((reason: string, preserveContinuousSession = false) => {
     clearAudioStartTimer();
     stopLocalSpeech();
     try {
@@ -726,8 +739,10 @@ function QuestsContent() {
     } catch (caught) {
       recordAppLog('warn', ['[quest-audio] pause failed during reset', { reason }, caught]);
     }
-    restoreShortAudioMode();
-  }, [clearAudioStartTimer, restoreShortAudioMode, stopLocalSpeech, voicePlayer]);
+    if (!preserveContinuousSession || questAudioSessionRef.current !== 'continuous') {
+      releaseQuestAudioSession();
+    }
+  }, [clearAudioStartTimer, releaseQuestAudioSession, stopLocalSpeech, voicePlayer]);
 
   const armAudioStartTimer = useCallback((requestId: number, dialogId: number) => {
     clearAudioStartTimer();
@@ -808,9 +823,9 @@ function QuestsContent() {
     }
   }, [armAudioStartTimer, autoPlayIndex, detail, playingAudioId, playQuestVoice, usesLocalSpeech]);
 
-  const stopCurrentQuestAudio = useCallback(() => {
+  const stopCurrentQuestAudio = useCallback((preserveContinuousSession = false) => {
     audioRequestIdRef.current += 1;
-    resetVoicePlayer('stop-current-quest');
+    resetVoicePlayer('stop-current-quest', preserveContinuousSession);
     setPlayingAudioId(null);
     setAutoPlayIndex(null);
     setAutoPlayPaused(false);
@@ -1282,8 +1297,8 @@ function QuestsContent() {
 
   useEffect(() => {
     if (voiceStatus.playing) clearAudioStartTimer();
-    if (voiceStatus.playbackState === 'failed') restoreShortAudioMode();
-  }, [clearAudioStartTimer, restoreShortAudioMode, voiceStatus.playbackState, voiceStatus.playing]);
+    if (voiceStatus.playbackState === 'failed') releaseQuestAudioSession();
+  }, [clearAudioStartTimer, releaseQuestAudioSession, voiceStatus.playbackState, voiceStatus.playing]);
 
   useEffect(() => {
     const now = Date.now();
@@ -1313,7 +1328,7 @@ function QuestsContent() {
 
   useEffect(() => {
     try {
-      if (!detail || playingAudioId === null || autoPlayIndex === null) {
+      if (!detail || playingAudioId === null || autoPlayIndex === null || (Platform.OS === 'ios' && autoPlayPaused)) {
         voicePlayer.clearLockScreenControls();
         return;
       }
@@ -1321,8 +1336,10 @@ function QuestsContent() {
         title: detail.title.zh || detail.title.en,
         artist: locale === 'zh' ? `${publicSiteConfig.productNameZh} · 任务配音` : `${publicSiteConfig.productTitleEn} · Quest audio`,
       });
-    } catch {}
-  }, [autoPlayIndex, detail, locale, playingAudioId, voicePlayer]);
+    } catch (caught) {
+      recordAppLog('warn', ['[quest-audio] updating lock screen controls failed', caught]);
+    }
+  }, [autoPlayIndex, autoPlayPaused, detail, locale, playingAudioId, voicePlayer]);
 
   const versionDirectory = useQuestVersions(archiveAccess === true, effectiveQuestAccessVersion);
   const readingFilter = useReadingFilter();
@@ -1473,7 +1490,7 @@ function QuestsContent() {
     return () => clearTimeout(timer);
   }, [catalogKey, contentMode, query, readerPresented, routeParams.itemId, loadCatalog]);
 
-  const openQuest = useCallback(async (summary: QuestSummary) => {
+  const openQuest = useCallback(async (summary: QuestSummary, fromVersionPlayback = false) => {
     const currentRequest = ++detailRouteRequestIdRef.current;
     if (isExcludedGenshinQuestId(summary.id)) return false;
     setOpenDetailError(null);
@@ -1514,7 +1531,8 @@ function QuestsContent() {
     if (Platform.OS === 'web' && memoryCached) { perfLog(`open:${summary.id}:memory-cache`, startedAt); showDetail(memoryCached); return true; }
     setDetailLoading(true);
     try {
-      await yieldToNextFrame();
+      // iOS may stop delivering animation frames while the screen is locked.
+      if (Platform.OS !== 'ios' || !fromVersionPlayback) await yieldToNextFrame();
       const local = Platform.OS !== 'web' ? await readLocalQuestDetail(summary.id) : null;
       if (currentRequest !== detailRouteRequestIdRef.current) return false;
       perfLog(`open:${summary.id}:local-read`, startedAt);
@@ -1555,14 +1573,16 @@ function QuestsContent() {
       return;
     }
     versionAutoplayPendingRef.current = true;
-    stopCurrentQuestAudio();
+    stopCurrentQuestAudio(true);
     setVersionPlayback({ version: targetVersion, quests: queue, questIndex, status: 'loading' });
-    void openQuest(target).then((opened) => {
-      if (opened) return;
+    const requestId = audioRequestIdRef.current;
+    void openQuest(target, true).then((opened) => {
+      if (opened || requestId !== audioRequestIdRef.current) return;
       versionAutoplayPendingRef.current = false;
+      releaseQuestAudioSession();
       setVersionPlayback((current) => current?.quests[current.questIndex]?.id === target.id ? null : current);
     });
-  }, [openQuest, stopCurrentQuestAudio]);
+  }, [openQuest, releaseQuestAudioSession, stopCurrentQuestAudio]);
 
   const startVersionPlayback = useCallback(async () => {
     if (!version) return;
@@ -1658,7 +1678,7 @@ function QuestsContent() {
           audioRequestIdRef.current += 1;
           stopLocalSpeech();
         } else voicePlayer.pause();
-        restoreShortAudioMode();
+        releaseQuestAudioSession();
         setAutoPlayPaused(true);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
       } catch (caught) {
@@ -1693,7 +1713,7 @@ function QuestsContent() {
     } catch (caught) {
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [autoPlayIndex, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playableDialogue, playQuestVoice, resetVoicePlayer, restoreShortAudioMode, startVersionPlayback, stopLocalSpeech, usesLocalSpeech, version, versionPlayback, voicePlayer]);
+  }, [autoPlayIndex, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playableDialogue, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, startVersionPlayback, stopLocalSpeech, usesLocalSpeech, version, versionPlayback, voicePlayer]);
 
   useEffect(() => {
     if (!routeParams.characterId) {
@@ -2091,7 +2111,7 @@ function QuestsContent() {
   }, [detail?.id]);
 
   useEffect(() => {
-    resetVoicePlayer('quest-detail-changed');
+    resetVoicePlayer('quest-detail-changed', versionAutoplayPendingRef.current);
     setPlayingAudioId(null);
     setAutoPlayIndex(null);
     setAutoPlayPaused(false);
@@ -2158,20 +2178,24 @@ function QuestsContent() {
 
   const playAutoDialogueAt = useCallback(async (index: number, newAutoplaySession = false) => {
     if (!questScreenFocusedRef.current) return;
-    const pendingLocalRequest = usesLocalSpeech ? ++audioRequestIdRef.current : null;
+    const requestId = ++audioRequestIdRef.current;
     try {
-      if (!await startAutoplaySleepTimer(newAutoplaySession)) return;
+      if (!await startAutoplaySleepTimer(newAutoplaySession)) {
+        if (requestId === audioRequestIdRef.current) releaseQuestAudioSession();
+        return;
+      }
     } catch (caught) {
-      if (pendingLocalRequest === null || pendingLocalRequest === audioRequestIdRef.current) {
+      if (requestId === audioRequestIdRef.current) {
+        releaseQuestAudioSession();
         setAudioError(caught instanceof Error ? caught.message : '读取自动播放定时设置失败，请到“我的 → 设置”重试。');
       }
       return;
     }
-    if (pendingLocalRequest !== null && pendingLocalRequest !== audioRequestIdRef.current) return;
+    if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current) return;
     const target = playableDialogue[index];
     if (!target) {
       audioRequestIdRef.current += 1;
-      restoreShortAudioMode();
+      releaseQuestAudioSession();
       setPlayingAudioId(null);
       setAutoPlayIndex(null);
       setAutoPlayPaused(false);
@@ -2182,8 +2206,7 @@ function QuestsContent() {
     if (completedRouteDialogIdRef.current !== target.dialogId) completedRouteDialogIdRef.current = null;
     if (pendingRouteAudioResumeRef.current?.dialogId !== target.dialogId) pendingRouteAudioResumeRef.current = null;
     setAudioError(null);
-    const requestId = ++audioRequestIdRef.current;
-    resetVoicePlayer('prepare-auto-playback');
+    resetVoicePlayer('prepare-auto-playback', true);
     setPlayingAudioId(target.dialogId);
     try {
       let localSpeechText: string | null = null;
@@ -2207,6 +2230,16 @@ function QuestsContent() {
       if (!pauseForWordLookup && !localSpeechText) {
         if (!await playQuestVoice(true, requestId)) return;
         armAudioStartTimer(requestId, target.dialogId);
+        const next = playableDialogue[index + 1];
+        if (Platform.OS === 'ios' && next && !audioPrefetchRef.current) {
+          audioPrefetchRef.current = getCachedQuestAudioUri(next.dialogId, voiceLanguage)
+            .then(() => undefined, (caught: unknown) => {
+              // Playback still checks the cache and reports download failures
+              // when the user reaches this line.
+              recordAppLog('warn', ['[quest-audio] prefetch failed', { dialogId: next.dialogId }, caught]);
+            })
+            .finally(() => { audioPrefetchRef.current = null; });
+        }
       }
       setPlayingAudioId(target.dialogId);
       setAutoPlayIndex(index);
@@ -2292,7 +2325,7 @@ function QuestsContent() {
         : current);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, restoreShortAudioMode, usesLocalSpeech, version, versionPlayback, voicePlayer, voiceLanguage]);
+  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, voiceLanguage]);
   playAutoDialogueAtRef.current = playAutoDialogueAt;
 
   useEffect(() => {
@@ -2334,7 +2367,7 @@ function QuestsContent() {
       finishHandledRef.current = false;
       return;
     }
-    if (finishHandledRef.current) return;
+    if (playingAudioId === null || finishHandledRef.current) return;
     finishHandledRef.current = true;
     clearAudioStartTimer();
     const finishedIndex = autoPlayIndex ?? playableDialogue.findIndex(item => item.dialogId === playingAudioId);
@@ -2347,6 +2380,7 @@ function QuestsContent() {
       });
     }
     if (autoPlayIndex === null) {
+      releaseQuestAudioSession();
       const completedIndex = playingAudioId === null
         ? -1
         : playableDialogue.findIndex((item) => item.dialogId === playingAudioId);
@@ -2368,7 +2402,7 @@ function QuestsContent() {
       return;
     }
     void playAutoDialogueAt(autoPlayIndex + 1);
-  }, [autoPlayIndex, clearAudioStartTimer, detail, finishedAudio, moveVersionPlayback, playAutoDialogueAt, playableDialogue, playingAudioId, rememberPlaybackDialogue, versionPlayback, voiceStatus.didJustFinish]);
+  }, [autoPlayIndex, clearAudioStartTimer, detail, finishedAudio, moveVersionPlayback, playAutoDialogueAt, playableDialogue, playingAudioId, releaseQuestAudioSession, rememberPlaybackDialogue, versionPlayback, voiceStatus.didJustFinish]);
 
   useEffect(() => {
     if (playingAudioId === null) {
@@ -2406,7 +2440,7 @@ function QuestsContent() {
         } else {
           voicePlayer.pause();
         }
-        restoreShortAudioMode();
+        releaseQuestAudioSession();
         setAutoPlayPaused(true);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
       } catch (caught) {
@@ -2436,7 +2470,7 @@ function QuestsContent() {
     } catch (caught) {
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [autoPlayIndex, autoPlayPaused, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playAutoDialogueAt, playableDialogue, playbackStartDialogueIndex, playQuestVoice, resetVoicePlayer, restoreShortAudioMode, stopLocalSpeech, usesLocalSpeech, voicePlayer]);
+  }, [autoPlayIndex, autoPlayPaused, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playAutoDialogueAt, playableDialogue, playbackStartDialogueIndex, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, stopLocalSpeech, usesLocalSpeech, voicePlayer]);
 
   const moveTaskPlayback = useCallback((direction: -1 | 1) => {
     if (!playableDialogue.length) return;

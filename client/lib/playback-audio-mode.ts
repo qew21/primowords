@@ -1,23 +1,25 @@
-import { setAudioModeAsync } from 'expo-audio';
+import { setAudioModeAsync, setIsAudioActiveAsync } from 'expo-audio';
 import { Platform } from 'react-native';
 
 type PlaybackMode = 'short' | 'continuous';
 let requestedMode: PlaybackMode | undefined;
 let pending: Promise<void> | undefined;
 
-function applyPlaybackMode(mode: PlaybackMode) {
-  if (pending && requestedMode === mode) return pending;
-  if (!pending && requestedMode === mode) return;
+function applyPlaybackMode(mode: PlaybackMode, releaseSession = false) {
+  if (!releaseSession && requestedMode === mode) return pending;
 
   requestedMode = mode;
   const task = (pending ?? Promise.resolve()).catch(() => undefined).then(async () => {
-    await setAudioModeAsync({
-      playsInSilentMode: true,
-      shouldPlayInBackground: true,
-      // iOS requires a nonmixable session for Now Playing and lock screen
-      // controls. Only an active continuous task playback uses that mode.
-      interruptionMode: mode === 'continuous' ? 'doNotMix' : 'mixWithOthers',
-    });
+    try {
+      if (releaseSession) await setIsAudioActiveAsync(false);
+    } finally {
+      await setAudioModeAsync({
+        playsInSilentMode: true,
+        shouldPlayInBackground: true,
+        // Use a nonmixable session for continuous playback and Now Playing.
+        interruptionMode: mode === 'continuous' ? 'doNotMix' : 'mixWithOthers',
+      });
+    }
   });
   pending = task;
   const clear = () => {
@@ -46,4 +48,11 @@ export function ensureShortPlaybackAudioMode() {
 export function setContinuousPlaybackAudioMode(active: boolean) {
   if (Platform.OS !== 'ios') return;
   return applyPlaybackMode(active ? 'continuous' : 'short');
+}
+
+// The quest player keeps its session active across clips. Release it before
+// another player applies its mode and starts using the shared iOS session.
+export function releaseQuestPlaybackAudioSession() {
+  if (Platform.OS !== 'ios') return;
+  return applyPlaybackMode('short', true);
 }
