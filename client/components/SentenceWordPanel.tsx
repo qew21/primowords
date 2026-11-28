@@ -354,7 +354,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   genshinTermAttribution: { gap: spacing.xs, paddingTop: spacing.xs },
   batchSave: { minWidth: 64, height: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
   saveText: { color: colors.primary, fontWeight: '600' },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
   doneButton: { marginLeft: 'auto', minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.lg },
   layoutError: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.45 },
