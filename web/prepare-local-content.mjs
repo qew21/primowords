@@ -135,7 +135,7 @@ async function prunePreviousDemoRevisions() {
 
 async function updateEnvRevision(value) {
   let source = await fs.readFile(envFile, 'utf8');
-  const revisionLine = /^\s*EXPO_PUBLIC_CONTENT_REVISION\s*=.*$/mu;
+  const revisionLine = /^[\t ]*EXPO_PUBLIC_CONTENT_REVISION[\t ]*=[^\r\n]*/mu;
   if (revisionLine.test(source)) source = source.replace(revisionLine, `EXPO_PUBLIC_CONTENT_REVISION=${value}`);
   else source = `${source.replace(/\s*$/u, '')}\nEXPO_PUBLIC_CONTENT_REVISION=${value}\n`;
   await fs.writeFile(envFile, source, 'utf8');
