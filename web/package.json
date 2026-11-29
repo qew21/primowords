@@ -13,7 +13,8 @@
     "prepare:local": "node prepare-local-content.mjs",
     "sync:local-content-levels": "python ../scripts/update-local-content-levels.py",
     "package:local-content": "python ../scripts/build-local-content.py",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:agent": "jest --config jest.agent.config.cjs --runInBand"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

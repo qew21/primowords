@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { publicClientConfig } from '../../lib/public-client-config';
@@ -3084,6 +3085,11 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
+      {Platform.OS === 'web' && publicClientConfig.localMode ? <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel="剧情伴学" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
+        <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
+        <Text style={styles.storyAgentLinkText}>AI</Text>
+      </TouchableOpacity> : null}
     </View>
   );
 
@@ -3651,8 +3657,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   filterGlyphBarNarrow: { width: 7 },
   filterBadge: { position: 'absolute', right: -4, top: -5, minWidth: 18, height: 18, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
   filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: typography.weights.bold },
-  filterRow: { paddingTop: spacing.md },
-  versionSelect: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  filterRow: { paddingTop: spacing.md, flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+  storyAgentLink: { width: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  storyAgentLinkText: { color: colors.primaryDark, fontSize: 10, lineHeight: 12, fontWeight: typography.weights.bold },
+  versionSelect: { flex: 1, minWidth: 0, minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   filterLabel: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.medium },
   versionSelectText: { marginTop: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
   selectChevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },

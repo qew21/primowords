@@ -1,0 +1,7 @@
+import { readPlaybackHistory } from '../lib/playback-history';
+
+export async function readAccountQuestPlaybackHistory(_account: string) {
+  const history = await readPlaybackHistory();
+  return history.filter(entry => entry.kind === 'quest'
+    && Number.isSafeInteger(entry.questId) && typeof entry.version === 'string' && typeof entry.itemId === 'string');
+}

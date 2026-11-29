@@ -1124,6 +1124,10 @@ function SettingsContent() {
             <View style={styles.accountActions}>
               <View style={styles.group}>
                 <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
+                {isLocalWebDemo ? <SettingRow title={locale === 'zh' ? 'AI 服务' : 'AI services'} detail="DeepSeek" onPress={() => {
+                  setAccountOpen(false);
+                  router.push('/ai-settings');
+                }} /> : null}
                 {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '修改密码' : 'Change password'} onPress={beginPasswordChange} />}
                 {!isLocalWebDemo && <SettingRow
                   title={locale === 'zh' ? '通知与公告' : 'Notifications'}
