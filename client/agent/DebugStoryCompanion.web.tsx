@@ -9,7 +9,7 @@ import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { retryReadingProgress } from '../lib/reading-progress';
 import { DeepSeekCredentialError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
-import { createFailedStoryTurn, createPendingStoryTurn, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
+import { createFailedStoryTurn, createPendingStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
 import { appendStoryTurn, listStoryThreads, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
 import { latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
 import { createQuestOpenRequestId } from '../lib/navigation';
@@ -65,6 +65,7 @@ const originLabel = { listen: '接着聊上次听的', read: '接着聊上次读
 const toolNames: Record<string, string> = {
   plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
   validate_citations: '校验出处引用', compose: '整理本轮回答',
+  model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
 };
 
 export function DebugStoryCompanion() {
@@ -542,6 +543,11 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
             {item.status === 'pending' ? <ActivityIndicator size="small" color={colors.primary} /> : null}
           </View>
+          {item.status !== 'pending' && formatStoryTurnCacheStatus(item.usage)
+            ? <View style={styles.cacheNotice}><Ionicons name="archive-outline" size={15} color={colors.primaryDark} />
+              <Text selectable style={styles.cacheNoticeText}>{formatStoryTurnCacheStatus(item.usage)}</Text></View> : null}
+          {item.status !== 'pending' && formatStoryTurnUsage(item.usage)
+            ? <Text selectable style={styles.hint}>{formatStoryTurnUsage(item.usage)}</Text> : null}
           {item.status === 'failed' ? <>
             <Text selectable style={styles.error}>{item.error || '本轮请求失败，可以重试。'}</Text>
             <View style={styles.row}>
@@ -684,6 +690,9 @@ function StoryToolCard({ tool }: { tool: StoryTurn['tools'][number] }) {
       summary += titles.length ? '\n' + titles.join('、') : result.status === 'already_searched' ? '\n这些词已查过' : '\n当前范围内无匹配片段';
     }
     if (typeof result.error === 'string') summary = result.error;
+    if (typeof result.warning === 'string') summary = result.warning;
+    if (typeof result.message === 'string') summary = result.message;
+    if (result.recovered === true && summary) summary += '（已自动修正）';
   } catch { /* Older tool output remains available as the recorded text below. */ }
   return <View style={styles.card}>
     <Text style={styles.label}>{toolNames[tool.name] ?? tool.name} · {tool.status === 'ok' ? '完成' : '失败'}</Text>
@@ -724,6 +733,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   assistant: { alignSelf: 'flex-start', width: '100%', maxWidth: 900, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
   failedAssistant: { borderColor: colors.error },
   assistantMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  cacheNotice: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: borderRadius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+  cacheNoticeText: { color: colors.primaryDark, fontSize: 12, lineHeight: 17, fontWeight: '600' },
   assistantLabel: { color: colors.foreground, fontSize: 14, fontWeight: '600', marginRight: 'auto' },
   card: { backgroundColor: colors.surface, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: spacing.xs },
   quote: { color: colors.foreground, fontSize: 18, lineHeight: 26, fontWeight: '600' },

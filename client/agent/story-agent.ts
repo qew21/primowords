@@ -16,6 +16,71 @@ export type StorySearchOptions = {
   questId?: number;
   recent: boolean;
 };
+export type StoryModelUsage = { inputTokens: number; outputTokens: number; cacheHitInputTokens: number };
+export type StoryTurnUsage = StoryModelUsage & {
+  reportedRequests: number;
+  unreportedRequests: number;
+  localCacheHits: number;
+  deduplicatedRequests: number;
+  /** Optional for turns persisted by older debug builds. */
+  finalAnswerFromCache?: boolean;
+};
+export type StoryModelResponse = {
+  content?: unknown;
+  tool_calls?: unknown;
+  finish_reason?: string | null;
+  usage?: StoryModelUsage;
+  refusal?: unknown;
+  cacheHit?: boolean;
+  deduplicated?: boolean;
+  cacheStored?: boolean;
+  cacheKey?: string;
+  cacheWarning?: string;
+};
+
+export function normalizeStoryModelUsage(value: unknown): StoryModelUsage | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const usage = value as Record<string, unknown>;
+  const promptDetails = usage.prompt_tokens_details && typeof usage.prompt_tokens_details === 'object'
+    ? usage.prompt_tokens_details as Record<string, unknown> : undefined;
+  const inputDetails = usage.input_tokens_details && typeof usage.input_tokens_details === 'object'
+    ? usage.input_tokens_details as Record<string, unknown> : undefined;
+  const inputTokens = usage.prompt_tokens ?? usage.input_tokens;
+  const outputTokens = usage.completion_tokens ?? usage.output_tokens;
+  const cacheHitInputTokens = usage.prompt_cache_hit_tokens ?? promptDetails?.cached_tokens ?? inputDetails?.cached_tokens ?? 0;
+  if (![inputTokens, outputTokens, cacheHitInputTokens].every(token => Number.isSafeInteger(token) && Number(token) >= 0)
+    || Number(cacheHitInputTokens) > Number(inputTokens)) return undefined;
+  return {
+    inputTokens: Number(inputTokens), outputTokens: Number(outputTokens), cacheHitInputTokens: Number(cacheHitInputTokens),
+  };
+}
+
+export function formatStoryTurnUsage(usage?: StoryTurnUsage): string | undefined {
+  if (!usage) return undefined;
+  const format = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const parts: string[] = [];
+  if (usage.reportedRequests > 0) {
+    parts.push(`输入 ${format(usage.inputTokens)}（含 DeepSeek 缓存命中 ${format(usage.cacheHitInputTokens)}）`);
+    parts.push(`输出 ${format(usage.outputTokens)}`, `合计 ${format(usage.inputTokens + usage.outputTokens)}`);
+    if (usage.unreportedRequests > 0) parts.push(`${usage.unreportedRequests} 次响应未返回用量`);
+  } else if (usage.unreportedRequests > 0) {
+    parts.push(`${usage.unreportedRequests} 次模型响应未返回 Token 用量`);
+  }
+  if (usage.deduplicatedRequests > 0) parts.push(`合并进行中请求 ${usage.deduplicatedRequests} 次`);
+  return parts.length ? `本轮累计 Token · ${parts.join(' · ')}` : undefined;
+}
+
+export function formatStoryTurnCacheStatus(usage?: StoryTurnUsage): string | undefined {
+  if (!usage) return undefined;
+  if (usage.finalAnswerFromCache) {
+    return usage.reportedRequests === 0 && usage.unreportedRequests === 0 && usage.deduplicatedRequests === 0
+      ? '回答来自本机缓存 · 本轮未发送模型请求'
+      : '最终回答来自本机缓存';
+  }
+  if (usage.localCacheHits > 0) return `本轮有 ${usage.localCacheHits} 次模型响应复用了本机缓存`;
+  if (usage.deduplicatedRequests > 0) return `本轮合并了 ${usage.deduplicatedRequests} 次进行中的模型请求`;
+  return undefined;
+}
 
 export type StoryAgentDependencies = {
   readVersions: (access: StoryAccess) => Promise<ReadonlyArray<{ version: string }>>;
@@ -23,7 +88,8 @@ export type StoryAgentDependencies = {
   lookupTerm: (term: string) => Promise<{ zh: string; en: string } | null>;
   searchCandidates: (options: StorySearchOptions) => Promise<StorySearchPage>;
   requestModel: (body: { messages: Message[]; thinking: { type: 'disabled' }; [key: string]: unknown }, signal: AbortSignal) =>
-    Promise<{ content?: unknown; tool_calls?: unknown }>;
+    Promise<StoryModelResponse>;
+  invalidateModelCache?: (key: string) => Promise<void>;
 };
 
 export type StoryAccess = { archiveAccess: boolean; accessThroughVersion: string };
@@ -47,9 +113,10 @@ export type StoryTurn = {
   source?: StorySource | null; // History saved by the first Debug build.
   sources?: StorySource[];
   anchorItemId?: string;
+  usage?: StoryTurnUsage;
   tools: StoryToolTrace[]; requests: Message[][]; provider: string; model: string;
 };
-export type StoryTurnDiagnostics = Pick<StoryTurn, 'tools' | 'requests' | 'provider' | 'model'>;
+export type StoryTurnDiagnostics = Pick<StoryTurn, 'tools' | 'requests' | 'provider' | 'model' | 'usage'>;
 
 export function createPendingStoryTurn({ id, question, scope, anchor, model, createdAt }: {
   id: string; question: string; scope: StoryScope; anchor: StoryAnchor | null; model: string; createdAt: number;
@@ -74,7 +141,7 @@ export function createFailedStoryTurn({ id, question, scope, anchor, error, mode
     id, status: 'failed', createdAt, updatedAt: Date.now(), error, question, reply: '',
     scope, anchor, scopeKey: storyScopeKey(scope, anchor), anchorItemId: anchor?.itemId,
     tools: diagnostics?.tools ?? [], requests: diagnostics?.requests ?? [],
-    provider: diagnostics?.provider ?? 'DeepSeek', model: diagnostics?.model ?? model,
+    provider: diagnostics?.provider ?? 'DeepSeek', model: diagnostics?.model ?? model, usage: diagnostics?.usage,
   };
 }
 
@@ -85,10 +152,13 @@ export function storyTurnDiagnostics(error: unknown): Partial<StoryTurnDiagnosti
 }
 type SearchPlan = { intent: 'story' | 'language' | 'general'; keywords: string[]; recent: boolean; usePrevious: boolean };
 class StoryToolInputError extends Error {}
+class ModelOutputError extends Error {
+  constructor(readonly stage: string, message: string) { super(message); }
+}
 
 const PLAN_PROMPT = [
-  '为原神剧情和英语助手规划本地关键词检索。只返回 JSON，不要回答用户问题。',
-  '格式 {"intent":"story|language|general","keywords":["原文能搜到的短词"],"recent":false,"usePrevious":false}。',
+  '为原神剧情和英语助手规划本地关键词检索。请使用 json 格式，只返回一个 JSON 对象，不要回答用户问题或添加 Markdown。',
+  'JSON 格式示例：{"intent":"story","keywords":["原文能搜到的短词"],"recent":false,"usePrevious":false}。',
   '原神人物、剧情、设定以及从游戏里找用例都用 story。language 适用于纯语言问题，general 适用于不需要游戏材料的聊天。',
   '把关键人名、称号、地名、任务名或原句放在最前。优先保留用户写的名字和词，可增加把握充分的正式中英别名。把“后来怎样了”“有没有提到”等问法去掉，不要把问题整句当搜索词。',
   '问近况、结局、后续时设 recent=true。明确在问不同人物或话题时 usePrevious=false，只有“他后来呢”“那句什么意思”等承接问法才设 true。',
@@ -98,9 +168,9 @@ const ANSWER_PROMPT = [
   '你是原神剧情伴学助手。回答原文、剧情、设定和实际用例时只能使用本轮提供的本地证据或工具返回的资料。',
   '先判断命中处是否真的回答了问题。出现角色名或同一个单词不等于有关；不要把普通用法和比喻编成游戏设定。如果用户可能指不同事物，可给原文里确认的用法，并问用户具体指哪一类。',
   '按任务版本区分先后，说明是直接发生、任务介绍、角色转述还是角色猜测。用任务和对白来支持回答；角色对死亡、报复等事件的推断不能写成已确认事实。',
-  '用户询问历史、背景、起源或概述时，先检查证据是否覆盖具体时期、事件和相关人物；只有通用设定或同一名字的普通提及不足以回答。若覆盖不足，优先用任务中出现的专名、称号或地点补查，再给有限结论。',
+  '用户在版本范围内询问历史、背景、起源或概述时，回答前必须调用一次 search_dialogue，用本轮尚未搜索过的专名、称号或地点补查更早时期、前因或相关人物；不能只凭初次检索的零散提及直接回答资料不足。',
   '若结果偏离问题，使用工具改查精确词、正式称号、任务名，或展开命中段落。不要重复搜索相同的词，也不要编造找不到的后续。',
-  '最终只输出 JSON {"status":"answered|insufficient","reply":"回答","sourceIds":["本轮出处 ID"]}，按回答顺序给至多三个 ID。sourceIds 必须逐字复制本轮资料对象的 id 字段（例如 d3）；不要填 questId、itemId 或 dialogId。每个剧情结论都要有本轮出处。缺证据时说明能确认什么和哪里仍无资料。纯语言或闲聊可以不引用，但不得补写游戏事实。',
+  '最终只输出一个 JSON 对象，不要添加 Markdown 或说明文字。使用 json 格式，JSON 示例：{"status":"answered","reply":"回答","sourceIds":["d3"]}。status 只能是 answered 或 insufficient；按回答顺序给至多三个出处 ID。sourceIds 必须逐字复制本轮资料对象的 id 字段（例如 d3）；不要填 questId、itemId 或 dialogId。每个剧情结论都要有本轮出处。缺证据时说明能确认什么和哪里仍无资料。纯语言或闲聊可以不引用，但不得补写游戏事实。',
 ].join('\n');
 
 const STORY_TOOLS = [
@@ -116,20 +186,65 @@ const STORY_TOOLS = [
   } },
 ];
 
+function extractJsonObject(content: string): Record<string, unknown> | null {
+  const text = content.trim().replace(/^\uFEFF/u, '');
+  if (!text) return null;
+  const candidates = [text];
+  const fenced = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/iu);
+  if (fenced?.[1]) candidates.unshift(fenced[1].trim());
+  for (const candidate of candidates) {
+    try {
+      const value: unknown = JSON.parse(candidate);
+      if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>;
+    } catch { /* Try a single balanced object below. */ }
+  }
+
+  const start = text.indexOf('{');
+  if (start < 0 || /^[\s]*\[/u.test(text.slice(0, start))) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < text.length; index += 1) {
+    const character = text[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') inString = true;
+    else if (character === '{') depth += 1;
+    else if (character === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          const value: unknown = JSON.parse(text.slice(start, index + 1));
+          return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
+        } catch { return null; }
+      }
+    }
+  }
+  return null;
+}
+
 function readJson(content: unknown, stage: string) {
-  if (typeof content !== 'string') throw new Error(stage + '没有返回可读取的 JSON，请检查模型。');
-  try {
-    const value: unknown = JSON.parse(content.trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/giu, ''));
-    if (value && typeof value === 'object' && !Array.isArray(value)) return value as Record<string, unknown>;
-  } catch { /* Display protocol errors in the conversation. */ }
-  throw new Error(stage + '返回的格式不正确，请重试或更换模型。');
+  if (typeof content !== 'string' || !content.trim()) {
+    throw new ModelOutputError(stage, stage + '没有返回可读取的 JSON。');
+  }
+  const value = extractJsonObject(content);
+  if (value) return value;
+  throw new ModelOutputError(stage, stage + '返回的内容不是有效 JSON 对象。');
 }
 
 function parsePlan(content: unknown): SearchPlan {
   const value = readJson(content, '关键词分析');
-  if (value.intent !== 'story' && value.intent !== 'language' && value.intent !== 'general') throw new Error('模型未返回有效的检索意图，请重试。');
+  if (value.intent !== 'story' && value.intent !== 'language' && value.intent !== 'general') {
+    throw new ModelOutputError('关键词分析', 'JSON 中的 intent 不是有效检索意图。');
+  }
   if (!Array.isArray(value.keywords) || value.keywords.length > 5 || value.keywords.some(word => typeof word !== 'string')
-    || typeof value.recent !== 'boolean' || typeof value.usePrevious !== 'boolean') throw new Error('模型未返回有效的检索计划，请重试。');
+    || typeof value.recent !== 'boolean' || typeof value.usePrevious !== 'boolean') {
+    throw new ModelOutputError('关键词分析', 'JSON 中的关键词或选项不符合检索计划格式。');
+  }
   return { intent: value.intent, keywords: storyKeywords(value.keywords), recent: value.recent, usePrevious: value.usePrevious };
 }
 
@@ -139,14 +254,20 @@ function readToolCalls(value: unknown): ToolCall[] {
     || typeof call.id !== 'string' || !call.id || typeof call.function?.name !== 'string'
     || typeof call.function?.arguments !== 'string' || call.function.arguments.length > 1000)
     || new Set(value.map(call => call.id)).size !== value.length) {
-    throw new Error('模型返回了无效的工具调用，请重试或更换模型。');
+    throw new ModelOutputError('工具调用', '模型返回的工具调用缺少有效 ID、名称或 JSON 参数。');
+  }
+  for (const call of value) {
+    try { readJson(call.function.arguments, '工具参数'); }
+    catch (error) {
+      throw new ModelOutputError('工具调用', error instanceof Error ? error.message : '工具参数不是有效 JSON。');
+    }
   }
   return value;
 }
 
-class StoryCitationError extends Error {
+class StoryCitationError extends ModelOutputError {
   constructor(readonly received: unknown[]) {
-    super('模型返回了无法核实的出处编号，请展开“校验引用”诊断并重试。');
+    super('剧情回答', '模型返回了无法核实的出处编号，请展开“校验引用”诊断并重试。');
   }
 }
 
@@ -185,7 +306,7 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
   const value = readJson(content, '剧情回答');
   if ((value.status !== 'answered' && value.status !== 'insufficient') || typeof value.reply !== 'string'
     || !value.reply.trim() || value.reply.length > 4000 || !Array.isArray(value.sourceIds) || value.sourceIds.length > 3) {
-    throw new Error('模型没有返回可显示的回答，请重试。');
+    throw new ModelOutputError('剧情回答', 'JSON 中的状态、回答或出处列表不符合格式。');
   }
   const citations = new Map<string, StorySource>();
   const unresolved: unknown[] = [];
@@ -216,6 +337,12 @@ const clip = (value?: string) => (value ?? '').replace(/<[^>]*>/gu, '').trim().s
 const STORY_SEARCH_PAGE_SIZE = 32;
 const STORY_SEARCH_MAX_PAGES = 3;
 const STORY_DETAIL_CANDIDATE_LIMIT = 48;
+const BROAD_HISTORY_QUESTION = /(?:(?:介绍|讲讲|说说|梳理|概述|简述|回顾|追溯|了解).{0,20}?(?:历史|背景|起源|来历|由来|发展史|发展历程|演变|时间线|年代|前因后果|故事梗概|生平|身世|脉络)|(?:历史|背景|起源|来历|由来|发展史|发展历程|演变|时间线|年代|前因后果|故事梗概|生平|身世)(?:脉络|经过|发展)?(?:是什么|是怎样|如何|怎么发展|介绍|梳理|概述)?[？?。！!]*$|\b(?:history|historical\s+background|backstory|origins?|timeline|chronology|overview)\s+(?:of|for)\b|\b(?:tell\s+me|give\s+me|explain|describe|summari[sz]e|trace).{0,48}\b(?:history|background|origin|timeline|chronology|overview|backstory)\b)/iu;
+const LANGUAGE_QUESTION = /(?:怎么说|如何说|英语|英文|翻译|发音|词义|意思是|什么意思|meaning\s+of|translate|translation|pronounc\w*)/iu;
+
+function requiresHistoricalExpansion(question: string, scope: StoryScope) {
+  return scope.kind === 'version' && !LANGUAGE_QUESTION.test(question) && BROAD_HISTORY_QUESTION.test(question);
+}
 
 export async function runStoryTurn({ model, question, scope, access, anchor, previous, preference, signal, onStep, turnId, createdAt }: {
   model: string; question: string; scope: StoryScope; access: StoryAccess;
@@ -238,6 +365,10 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const sourceKeys = new Map<string, StorySource>();
   const tools: StoryToolTrace[] = [];
   const requests: Message[][] = [];
+  const usage: StoryTurnUsage = {
+    inputTokens: 0, outputTokens: 0, cacheHitInputTokens: 0,
+    reportedRequests: 0, unreportedRequests: 0, localCacheHits: 0, deduplicatedRequests: 0, finalAnswerFromCache: false,
+  };
 
   try {
 
@@ -291,7 +422,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     return {
       ...(turnId ? { id: turnId } : {}), status: 'complete', createdAt: createdAt ?? timestamp, updatedAt: timestamp,
       question, reply, sources: citations, scope, anchor, scopeKey, anchorItemId: anchor?.itemId,
-      tools, requests, provider, model,
+      usage: { ...usage }, tools, requests, provider, model,
     };
   }
 
@@ -306,8 +437,75 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
         output: JSON.stringify({ error: error instanceof Error ? error.message : '模型请求失败。' }) });
       throw error;
     }
+    if (output.cacheHit) {
+      usage.localCacheHits += 1;
+      tools.push({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '使用本机模型缓存，未发送模型请求。' }) });
+    } else if (output.deduplicated) {
+      usage.deduplicatedRequests += 1;
+      tools.push({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '合并了相同的进行中请求，没有再次发送模型请求。' }) });
+    } else if (output.usage) {
+      usage.reportedRequests += 1;
+      usage.inputTokens += output.usage.inputTokens;
+      usage.outputTokens += output.usage.outputTokens;
+      usage.cacheHitInputTokens += output.usage.cacheHitInputTokens;
+    } else usage.unreportedRequests += 1;
     checkActive(signal);
+    if (output.cacheWarning) tools.push({ name: 'model_cache', status: 'error', input: JSON.stringify({ reused: false }), output: JSON.stringify({ warning: output.cacheWarning }) });
     return output;
+  }
+
+  async function askWithValidation<T>(messages: Message[], extra: object, stage: string, validate: (output: StoryModelResponse) => T) {
+    let requestMessages = messages;
+    let retryMaxTokens: number | undefined;
+    let lastError: ModelOutputError | undefined;
+    let recoverableTrace: StoryToolTrace | undefined;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (attempt) onStep?.('model_format_retry');
+      const output = await ask(requestMessages, {
+        ...extra, ...(retryMaxTokens ? { max_tokens: retryMaxTokens } : {}), response_format: { type: 'json_object' },
+      });
+      try {
+        if (output.finish_reason === 'length') throw new ModelOutputError(stage, '模型回复达到 token 上限，内容可能被截断。');
+        if (output.finish_reason === 'aborted' || output.finish_reason === 'insufficient_system_resource') {
+          throw new ModelOutputError(stage, '模型服务中断了本次生成。');
+        }
+        const value = validate(output);
+        if (recoverableTrace) {
+          recoverableTrace.status = 'ok';
+          recoverableTrace.output = JSON.stringify({ ...JSON.parse(recoverableTrace.output), recovered: true });
+        }
+        return { output, value, requestMessages };
+      } catch (error) {
+        if (!(error instanceof ModelOutputError)) throw error;
+        lastError = error;
+        const failedStage = error.stage;
+        const preview = typeof output.content === 'string' ? output.content.slice(0, 800)
+          : output.content === undefined ? '' : JSON.stringify(output.content).slice(0, 800);
+        const retryTrace: StoryToolTrace = {
+          name: 'model_format_retry', status: 'error',
+          input: JSON.stringify({ stage: failedStage, attempt: attempt + 1, finishReason: output.finish_reason ?? null }),
+          output: JSON.stringify({ error: error.message, contentPreview: preview }),
+        };
+        tools.push(retryTrace);
+        if (attempt === 0) recoverableTrace = retryTrace;
+        if (output.cacheStored && output.cacheKey && dependencies.invalidateModelCache) {
+          try { await dependencies.invalidateModelCache(output.cacheKey); }
+          catch { throw new Error('无效的模型回复无法从本机缓存移除，请清除 AI 缓存后重试。'); }
+        }
+        if (attempt === 1) {
+          lastError.message = `${failedStage}连续两次未通过校验：${lastError.message}`;
+          throw lastError;
+        }
+        const retryInstruction = failedStage === '关键词分析'
+          ? `上一次关键词分析没有通过本地校验：${lastError.message}。请重新检查原问题，并在宽泛历史问题中提取可搜索的人名、地名或主题词；只输出 JSON 对象：{"intent":"story|language|general","keywords":["短关键词"],"recent":false,"usePrevious":false}。`
+          : failedStage === '工具调用'
+            ? `上一次工具调用没有通过校验：${lastError.message}。请使用已声明的工具和有效 JSON 参数完成要求；如果要求是补查，必须调用 search_dialogue 并提供新的关键词。`
+            : `上一次剧情回答没有通过本地校验：${lastError.message}。请重新核对本轮上下文，只输出 JSON 对象：{"status":"answered|insufficient","reply":"回答","sourceIds":["本轮出处 ID"]}。出处 ID 必须来自本轮资料。`;
+        requestMessages = [...messages, { role: 'user', content: retryInstruction }];
+        retryMaxTokens = output.finish_reason === 'length' ? 4096 : undefined;
+      }
+    }
+    throw lastError ?? new ModelOutputError(stage, `${stage}未能通过校验。`);
   }
 
   const current = anchor ? await loadQuest(anchor.questId) : null;
@@ -317,16 +515,23 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     taskTitles: (turn.sources ?? []).map(source => source.title),
     speakers: (turn.sources ?? []).map(source => source.speaker).filter(Boolean),
   }));
+  const historicalExpansionRequired = requiresHistoricalExpansion(question, scope);
+  const literal = literalStoryKeywords(question);
   onStep?.('plan_search');
-  const proposed = await ask([
+  const planned = await askWithValidation([
     { role: 'system', content: PLAN_PROMPT },
     { role: 'user', content: JSON.stringify({ question, range, currentTask: current?.title, previousTopics }) },
-  ]);
-  const literal = literalStoryKeywords(question);
-  const plan = parsePlan(proposed.content);
+  ], {}, '关键词分析', output => {
+    const parsed = parsePlan(output.content);
+    if (historicalExpansionRequired && !storyKeywords([...literal.terms, ...parsed.keywords]).length) {
+      throw new ModelOutputError('关键词分析', '宽泛历史问题没有提取到可检索的人名、地名或主题词。');
+    }
+    return parsed;
+  });
+  const plan = planned.value;
   const seeds = storyKeywords([...literal.terms, ...plan.keywords]);
   const recent = plan.recent || literal.recent;
-  const plot = plan.intent === 'story' || literal.recent;
+  const plot = plan.intent === 'story' || literal.recent || historicalExpansionRequired;
   const aliases = await Promise.all(seeds.slice(0, 5).map((term) => dependencies.lookupTerm(term)));
   checkActive(signal);
   const terms = storyKeywords([...seeds, ...aliases.flatMap(term => term ? [term.zh, term.en] : [])]);
@@ -347,6 +552,8 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   }
   const attached = anchor && current ? passage(current, current.dialogue.findIndex(line => String(line.id) === anchor.itemId)) : null;
   const searched = new Set<string>();
+  let historicalExpansionComplete = false;
+  const historicalExpansionSourceIds = new Set<string>();
 
   async function search(keywords: string[], count: number) {
     const pending = storyKeywords(keywords).filter(term => !searched.has(term));
@@ -435,23 +642,49 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     return makeTurn('你想问哪位角色或哪段任务？给我名字、任务名或记得的台词，我可以在你选定的剧情范围内查。');
   }
 
-  const messages: Message[] = [
+  let messages: Message[] = [
     { role: 'system', content: ANSWER_PROMPT },
     { role: 'user', content: JSON.stringify({ question, range, plan: planTrace, attached, priorPassages, initial,
+      researchRequirement: historicalExpansionRequired
+        ? '回答前必须调用 search_dialogue 一次，至少包含一个本轮未检索过的专名、称号或地点；根据现有证据补查背景或更早事件。'
+        : undefined,
       previousQuestions: plan.usePrevious ? previousTopics.map(topic => topic.question) : undefined, preference: preference || undefined }) },
   ];
 
   for (let step = 0; step <= 2; step += 1) {
     const available = step < 2 && (plot || terms.length > 0 || !!attached);
     onStep?.('compose');
-    const output = await ask(messages, available ? { tools: STORY_TOOLS, tool_choice: 'auto' } : {});
-    const calls = readToolCalls(output.tool_calls);
-    if (!calls.length) {
-      const answer = checkedReply(output.content, sources, plot, range);
-      return makeTurn(answer.reply, answer.sources);
+    const result = await askWithValidation(messages, available ? { tools: STORY_TOOLS, tool_choice: 'auto' } : {},
+      '剧情回答', output => {
+        const calls = readToolCalls(output.tool_calls);
+        if (calls.length && !available) throw new ModelOutputError('工具调用', '本轮工具调用次数已用完，应返回最终回答。');
+        if (historicalExpansionRequired && !historicalExpansionComplete) {
+          const searchCall = calls.find(call => call.function.name === 'search_dialogue');
+          if (!searchCall) {
+            throw new ModelOutputError('工具调用', '回答历史或背景问题前，必须先调用 search_dialogue，并使用本轮尚未搜索过的关键词补查。');
+          }
+          const args = readJson(searchCall.function.arguments, '工具参数');
+          const queries = Array.isArray(args.queries) ? args.queries.filter((query): query is string => typeof query === 'string') : [];
+          if (!storyKeywords(queries).some(term => !searched.has(term))) {
+            throw new ModelOutputError('工具调用', '补查关键词已经搜索过；请从现有资料中选取新的专名、称号或地点再调用 search_dialogue。');
+          }
+        }
+        if (calls.length) return { calls };
+        const answer = checkedReply(output.content, sources, plot, range);
+        if (historicalExpansionRequired && historicalExpansionSourceIds.size > 0
+          && !answer.sources.some(source => historicalExpansionSourceIds.has(source.id))) {
+          throw new ModelOutputError('剧情回答', '本地扩展检索找到了相关出处，最终回答必须引用至少一条扩展检索来源。');
+        }
+        return { answer };
+      });
+    const { output, value } = result;
+    if ('answer' in value && value.answer) {
+      usage.finalAnswerFromCache = Boolean(output.cacheHit);
+      return makeTurn(value.answer.reply, value.answer.sources);
     }
+    const calls = value.calls;
     if (!available) throw new Error('本轮检索次数已用完，请缩小问题范围后重试。');
-    messages.push({ role: 'assistant', content: typeof output.content === 'string' ? output.content : null, tool_calls: calls });
+    messages = [...result.requestMessages, { role: 'assistant', content: typeof output.content === 'string' ? output.content : null, tool_calls: calls }];
     for (const call of calls) {
       checkActive(signal);
       const { name, arguments: input } = call.function;
@@ -470,6 +703,16 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
         } else if (name === 'search_dialogue' && Array.isArray(args.queries) && args.queries.length && args.queries.length <= 3
           && args.queries.every(query => typeof query === 'string' && query.length <= 48)) {
           result = await search(args.queries, 3);
+          if (historicalExpansionRequired && result.status !== 'already_searched') {
+            historicalExpansionComplete = true;
+            for (const expanded of Array.isArray(result.passages) ? result.passages : []) {
+              if (typeof expanded?.matched === 'string') historicalExpansionSourceIds.add(expanded.matched);
+              if (typeof expanded?.task?.id === 'string') historicalExpansionSourceIds.add(expanded.task.id);
+              if (Array.isArray(expanded?.lines)) {
+                for (const source of expanded.lines) if (typeof source?.id === 'string') historicalExpansionSourceIds.add(source.id);
+              }
+            }
+          }
         } else throw new StoryToolInputError('使用可用工具，并提供一至三个简短检索词或有效出处 ID。');
         trace = { name, status: 'ok', input, output: JSON.stringify(result) };
       } catch (error) {
@@ -488,7 +731,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
           input: JSON.stringify({ received: error.received, available: [...sources.values()].map(({ id, questId, itemId, dialogId }) => ({ id, questId, itemId, dialogId })) }),
           output: JSON.stringify({ error: error.message }) });
       }
-      Object.assign(error, { storyDiagnostics: { tools: [...tools], requests: [...requests], provider, model } });
+      Object.assign(error, { storyDiagnostics: { tools: [...tools], requests: [...requests], provider, model, usage: { ...usage } } });
     }
     throw error;
   }

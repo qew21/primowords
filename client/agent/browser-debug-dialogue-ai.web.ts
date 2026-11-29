@@ -1,9 +1,13 @@
 import { readDeepSeekApiKey } from './browser-ai-credential.web';
+import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelResponseCache } from './browser-story-model-cache.web';
+import { createStoryModelSingleFlight } from './model-response-cache';
 import { MAX_DIALOGUE_AI_QUESTION } from './story-agent';
+import { normalizeStoryModelUsage, type StoryModelResponse } from './story-agent';
 
 export { MAX_DIALOGUE_AI_QUESTION };
 
 const DEEPSEEK_CHAT = { endpoint: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-flash' };
+const runSingleFlight = createStoryModelSingleFlight<StoryModelResponse>();
 
 export type DialogueAiSettings = { endpoint: string; model: string; key: string };
 export class DeepSeekCredentialError extends Error {}
@@ -17,25 +21,60 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
   if (settings.endpoint !== DEEPSEEK_CHAT.endpoint || settings.model !== DEEPSEEK_CHAT.model || !settings.key) {
     throw new Error('DeepSeek 配置无效，请到「我的 → 账户管理 → AI 服务」重新保存。');
   }
-  let response: Response;
-  try {
-    response = await fetch(settings.endpoint, {
-      method: 'POST',
-      credentials: 'omit',
-      redirect: 'error',
-      signal,
-      headers: { Authorization: `Bearer ${settings.key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, model: settings.model, stream: false }),
+  const requestedMaxTokens = (body as { max_tokens?: unknown }).max_tokens;
+  const maxTokens = typeof requestedMaxTokens === 'number' && Number.isSafeInteger(requestedMaxTokens)
+    && requestedMaxTokens >= 1 && requestedMaxTokens <= 8192 ? requestedMaxTokens : 2048;
+  const requestBody = { ...body, model: settings.model, stream: false, max_tokens: maxTokens };
+  const cacheKey = await createStoryModelCacheKey({
+    endpoint: settings.endpoint, model: settings.model, apiKey: settings.key, body: requestBody,
+  });
+  const cached = await readStoryModelResponseCache(cacheKey);
+  if (signal.aborted) throw new Error('已停止本轮请求。');
+  if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey } satisfies StoryModelResponse;
+
+  const { value, deduplicated } = await runSingleFlight(cacheKey, signal, async (requestSignal) => {
+    let response: Response;
+    try {
+      response = await fetch(settings.endpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        signal: requestSignal,
+        headers: { Authorization: `Bearer ${settings.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+    } catch {
+      if (requestSignal.aborted) throw new Error('已停止本轮请求。');
+      throw new Error('无法连接 DeepSeek，请检查网络；若控制台提示 CORS，当前网页来源暂不受 DeepSeek 允许。');
+    }
+    if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('DeepSeek 拒绝访问，请检查 API Key 和模型权限。');
+    if (response.status === 429) throw new Error('模型服务请求受限，请检查额度或稍后重试。');
+    if (!response.ok) throw new Error(`DeepSeek 返回 HTTP ${response.status}，请检查额度或服务状态。`);
+    const payload = await response.json().catch(() => {
+      if (requestSignal.aborted) throw new Error('已停止本轮请求。');
+      throw new Error('DeepSeek 返回的内容不是有效 JSON。');
     });
-  } catch {
-    if (signal.aborted) throw new Error('已停止本轮请求。');
-    throw new Error('无法连接 DeepSeek，请检查网络；若控制台提示 CORS，当前网页来源暂不受 DeepSeek 允许。');
-  }
-  if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('DeepSeek 拒绝访问，请检查 API Key 和模型权限。');
-  if (response.status === 429) throw new Error('模型服务请求受限，请检查额度或稍后重试。');
-  if (!response.ok) throw new Error(`DeepSeek 返回 HTTP ${response.status}，请检查额度或服务状态。`);
-  const payload = await response.json().catch(() => { throw new Error('DeepSeek 返回的内容不是有效 JSON。'); });
-  const message = payload?.choices?.[0]?.message;
-  if (!message || typeof message !== 'object') throw new Error('DeepSeek 没有返回有效的对话消息。');
-  return message as { content?: unknown; tool_calls?: unknown; reasoning_content?: unknown };
+    const choice = payload?.choices?.[0];
+    const message = choice?.message;
+    if (!message || typeof message !== 'object') throw new Error('DeepSeek 没有返回有效的对话消息。');
+    if (requestSignal.aborted) throw new Error('已停止本轮请求。');
+    const result: StoryModelResponse = {
+      content: message.content,
+      tool_calls: message.tool_calls,
+      refusal: message.refusal,
+      finish_reason: typeof choice.finish_reason === 'string' ? choice.finish_reason : null,
+      usage: normalizeStoryModelUsage(payload?.usage),
+    };
+    try {
+      await writeStoryModelResponseCache(cacheKey, result);
+      return { ...result, cacheStored: true, cacheKey };
+    } catch (error) {
+      return {
+        ...result,
+        cacheStored: false,
+        cacheWarning: error instanceof Error ? error.message : '无法保存本机模型缓存；相同问题重试可能再次请求模型。',
+      };
+    }
+  });
+  return deduplicated ? { ...value, deduplicated: true, cacheKey } : value;
 }

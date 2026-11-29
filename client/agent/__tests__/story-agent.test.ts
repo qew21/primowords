@@ -1,4 +1,4 @@
-import { createFailedStoryTurn, isStoryTurnComplete, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
+import { createFailedStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, normalizeStoryModelUsage, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
 
 const dependencies = {
@@ -7,8 +7,9 @@ const dependencies = {
   readQuest: jest.fn<ReturnType<StoryAgentDependencies['readQuest']>, Parameters<StoryAgentDependencies['readQuest']>>(),
   lookupTerm: jest.fn<ReturnType<StoryAgentDependencies['lookupTerm']>, Parameters<StoryAgentDependencies['lookupTerm']>>(),
   searchCandidates: jest.fn<ReturnType<StoryAgentDependencies['searchCandidates']>, Parameters<StoryAgentDependencies['searchCandidates']>>(),
+  invalidateModelCache: jest.fn<Promise<void>, [string]>(),
 };
-const { requestModel: request, searchCandidates: search, readVersions, readQuest, lookupTerm } = dependencies;
+const { requestModel: request, searchCandidates: search, readVersions, readQuest, lookupTerm, invalidateModelCache } = dependencies;
 const runStoryTurn = (params: Parameters<typeof runTurn>[0]) => runTurn(params, dependencies);
 
 const detail = (id: number, version: string, title: string, lines: [string, string][]): QuestDetail => ({
@@ -68,6 +69,134 @@ test('forces local search before answering and ranks independent hits ahead of m
   expect(JSON.stringify(result.requests)).not.toContain('不可发送的词条说明');
   expect(request.mock.calls[0][0]).toMatchObject({ thinking: { type: 'disabled' } });
   expect(request.mock.calls[1][0]).toMatchObject({ thinking: { type: 'disabled' }, tool_choice: 'auto' });
+  expect(request.mock.calls.every(([body]) => Boolean(body.response_format))).toBe(true);
+});
+
+test('normalizes DeepSeek input, output, and prompt-cache token usage', () => {
+  expect(normalizeStoryModelUsage({
+    prompt_tokens: 800, completion_tokens: 100, total_tokens: 900,
+    prompt_cache_hit_tokens: 500, prompt_tokens_details: { cached_tokens: 500 },
+  })).toEqual({ inputTokens: 800, outputTokens: 100, cacheHitInputTokens: 500 });
+  expect(normalizeStoryModelUsage({ prompt_tokens: 50, completion_tokens: 2, prompt_tokens_details: { cached_tokens: 10 } }))
+    .toEqual({ inputTokens: 50, outputTokens: 2, cacheHitInputTokens: 10 });
+  expect(normalizeStoryModelUsage({ prompt_tokens: 20, completion_tokens: 2, prompt_cache_hit_tokens: 30 })).toBeUndefined();
+});
+
+test('aggregates usage across model calls and keeps provider cache hits inside input totals', async () => {
+  request.mockResolvedValueOnce({ ...plan(['若娜瓦']), usage: { inputTokens: 100, outputTokens: 8, cacheHitInputTokens: 40 } })
+    .mockResolvedValueOnce({ ...answer(['d1']), usage: { inputTokens: 60, outputTokens: 14, cacheHitInputTokens: 20 } });
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.usage).toEqual({
+    inputTokens: 160, outputTokens: 22, cacheHitInputTokens: 60,
+    reportedRequests: 2, unreportedRequests: 0, localCacheHits: 0, deduplicatedRequests: 0, finalAnswerFromCache: false,
+  });
+  expect(formatStoryTurnUsage(result.usage)).toContain('输入 160（含 DeepSeek 缓存命中 60） · 输出 22 · 合计 182');
+});
+
+test('does not charge old provider usage again when the local reply cache is hit', async () => {
+  request.mockResolvedValueOnce({ ...plan(['若娜瓦']), cacheHit: true,
+    usage: { inputTokens: 900, outputTokens: 120, cacheHitInputTokens: 500 } })
+    .mockResolvedValueOnce({ ...answer(['d1']), usage: { inputTokens: 20, outputTokens: 5, cacheHitInputTokens: 0 } });
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.usage).toEqual({
+    inputTokens: 20, outputTokens: 5, cacheHitInputTokens: 0,
+    reportedRequests: 1, unreportedRequests: 0, localCacheHits: 1, deduplicatedRequests: 0, finalAnswerFromCache: false,
+  });
+  expect(formatStoryTurnCacheStatus(result.usage)).toBe('本轮有 1 次模型响应复用了本机缓存');
+});
+
+test('prominently labels an answer fulfilled entirely from the local response cache', async () => {
+  request.mockResolvedValueOnce({ ...plan(['若娜瓦']), cacheHit: true })
+    .mockResolvedValueOnce({ ...answer(['d1']), cacheHit: true });
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.usage).toMatchObject({ reportedRequests: 0, unreportedRequests: 0, localCacheHits: 2,
+    deduplicatedRequests: 0, finalAnswerFromCache: true });
+  expect(formatStoryTurnCacheStatus(result.usage)).toBe('回答来自本机缓存 · 本轮未发送模型请求');
+});
+
+test('labels a final answer served from local cache even when earlier model requests were sent', () => {
+  expect(formatStoryTurnCacheStatus({ inputTokens: 10, outputTokens: 3, cacheHitInputTokens: 0,
+    reportedRequests: 1, unreportedRequests: 0, localCacheHits: 1, deduplicatedRequests: 0, finalAnswerFromCache: true }))
+    .toBe('最终回答来自本机缓存');
+});
+
+test('retries DeepSeek JSON-mode blank content once with a corrective prompt', async () => {
+  request.mockResolvedValueOnce({ content: '   ', finish_reason: 'stop' })
+    .mockResolvedValueOnce(plan(['若娜瓦']))
+    .mockResolvedValueOnce(answer(['d1']));
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.reply).toContain('转述');
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(request.mock.calls[0][0]).toMatchObject({ response_format: { type: 'json_object' } });
+  expect(request.mock.calls[1][0].messages.at(-1)?.content).toContain('只输出 JSON 对象');
+  const retryTrace = result.tools.find(trace => trace.name === 'model_format_retry');
+  expect(retryTrace?.status).toBe('ok');
+  expect(retryTrace?.output).toContain('"recovered":true');
+});
+
+test('raises the output limit when DeepSeek reports a truncated JSON response', async () => {
+  request.mockResolvedValueOnce({ content: '{"intent":', finish_reason: 'length' })
+    .mockResolvedValueOnce(plan(['若娜瓦']))
+    .mockResolvedValueOnce(answer(['d1']));
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.reply).toContain('转述');
+  expect(request.mock.calls[0][0]).not.toHaveProperty('max_tokens');
+  expect(request.mock.calls[1][0]).toMatchObject({ max_tokens: 4096 });
+});
+
+test('retries a malformed final answer and accepts a JSON object wrapped in explanatory text', async () => {
+  const final = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。', sourceIds: ['d1'] });
+  request.mockResolvedValueOnce(plan(['若娜瓦']))
+    .mockResolvedValueOnce({ content: '这里是回答：答案如下，不是 JSON。', finish_reason: 'stop' })
+    .mockResolvedValueOnce({ content: `结果：\n\`\`\`json\n${final}\n\`\`\`` });
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.reply).toBe('任务里的角色转述了事件。');
+  expect(result.sources?.[0].questId).toBe(later.id);
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(request.mock.calls[2][0].messages.at(-1)?.content).toContain('只输出 JSON 对象');
+});
+
+test('removes a cached response when it fails JSON validation so a user retry can fetch a fresh answer', async () => {
+  request.mockResolvedValueOnce(plan(['若娜瓦']))
+    .mockResolvedValueOnce({ content: 'not json', cacheStored: true, cacheKey: 'sha256-cache-key' })
+    .mockResolvedValueOnce(answer(['d1']));
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.reply).toContain('转述');
+  expect(invalidateModelCache).toHaveBeenCalledWith('sha256-cache-key');
+});
+
+test('does not retry an otherwise valid JSON object surrounded by prose', async () => {
+  const planJson = JSON.stringify({ intent: 'story', keywords: ['若娜瓦'], recent: false, usePrevious: false });
+  const answerJson = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。', sourceIds: ['d1'] });
+  request.mockResolvedValueOnce({ content: `计划：${planJson}` })
+    .mockResolvedValueOnce({ content: `回答：${answerJson}` });
+  searchEveryTerm([later]);
+
+  const result = await runStoryTurn(parameters());
+
+  expect(result.reply).toBe('任务里的角色转述了事件。');
+  expect(request).toHaveBeenCalledTimes(2);
 });
 
 test('paginates broad local hits, merges cross-keyword candidates, then expands the selected task context', async () => {
@@ -78,14 +207,16 @@ test('paginates broad local hits, merges cross-keyword candidates, then expands 
   const generic = Array.from({ length: 67 }, (_, index) => detail(index + 1, '≤1.4.0', `普通任务 ${index + 1}`, []));
   const mondstadtHits = [...generic.slice(0, 67), target];
   const barbatosHits = [...generic.slice(0, 11), target];
-  readVersions.mockResolvedValue([{ version: '≤1.4.0', date: '', addedCount: 445, questCount: 445 }]);
+  readVersions.mockResolvedValue([{ version: '≤1.4.0' }]);
   readQuest.mockImplementation(async id => id === target.id ? target : generic.find(quest => quest.id === id) ?? null);
   search.mockImplementation(async ({ keyword, offset, limit }: StorySearchOptions) => {
     const result = keyword.toLocaleLowerCase() === 'mondstadt' ? mondstadtHits
       : keyword.toLocaleLowerCase() === 'barbatos' ? barbatosHits : [];
     return page(result, result.length, offset, limit);
   });
-  request.mockResolvedValueOnce(plan(['Mondstadt', 'Barbatos'])).mockResolvedValueOnce(answer(['d2'], '旧蒙德由迭卡拉庇安统治，温迪当时还不是风神。'));
+  request.mockResolvedValueOnce(plan(['Mondstadt', 'Barbatos']))
+    .mockResolvedValueOnce(tool('search_dialogue', { queries: ['Decarabian'] }))
+    .mockResolvedValueOnce(answer(['d2'], '旧蒙德由迭卡拉庇安统治，温迪当时还不是风神。'));
 
   const result = await runStoryTurn({ ...parameters(), question: '介绍一下蒙德的历史', scope: { kind: 'version', through: '≤1.4.0' } });
   const searchOptions = search.mock.calls.map(([options]) => options);
@@ -99,6 +230,65 @@ test('paginates broad local hits, merges cross-keyword candidates, then expands 
   expect(result.requests[1][1].content).toContain('旧蒙德曾被暴君迭卡拉庇安统治');
   expect(result.sources).toEqual([expect.objectContaining({ questId: 10113, title: '若你困于无风之地' })]);
   expect(result.reply).toContain('迭卡拉庇安');
+});
+
+test('requires a new local search before answering broad history questions', async () => {
+  const oldHistory = detail(10113, '≤1.4.0', '若你困于无风之地', [
+    ['旧蒙德曾被暴君迭卡拉庇安统治。', 'Old Mondstadt was ruled by the tyrant Decarabian.'],
+  ]);
+  readVersions.mockResolvedValue([
+    '7.2.0', '7.1.0', '5.3.0', '≤1.4.0',
+  ].map(version => ({ version })));
+  readQuest.mockImplementation(async id => [early, later, oldHistory].find(quest => quest.id === id) ?? null);
+  search.mockImplementation(async ({ keyword }: StorySearchOptions) => {
+    if (keyword === 'mondstadt' || keyword === 'barbatos') return page([later]);
+    return keyword === 'decarabian' ? page([oldHistory]) : page([]);
+  });
+  request.mockResolvedValueOnce(plan(['Mondstadt', 'Barbatos']))
+    .mockResolvedValueOnce(answer(['d1'], '目前找到的材料不足以介绍蒙德历史。', 'insufficient'))
+    .mockResolvedValueOnce(tool('search_dialogue', { queries: ['Decarabian'] }))
+    .mockResolvedValueOnce(answer([], '扩展后仍然没有足够材料。', 'insufficient'))
+    .mockImplementationOnce(async body => {
+      const toolOutput = body.messages.filter(message => message.role === 'tool').at(-1)?.content;
+      const expanded = JSON.parse(toolOutput ?? '{}');
+      return answer([expanded.passages[0].matched], '补查找到的旧蒙德材料提到，迭卡拉庇安曾统治旧蒙德。');
+    });
+
+  const result = await runStoryTurn({ ...parameters(), question: '介绍一下蒙德的历史' });
+
+  expect(result.reply).toContain('迭卡拉庇安');
+  expect(result.sources).toEqual([expect.objectContaining({ questId: oldHistory.id, title: oldHistory.title.zh })]);
+  expect(search.mock.calls.map(([options]) => options.keyword)).toEqual(['mondstadt', 'barbatos', 'decarabian']);
+  expect(result.tools).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: 'search_dialogue', status: 'ok', input: expect.stringContaining('Decarabian') }),
+    expect.objectContaining({ name: 'model_format_retry', status: 'ok', output: expect.stringContaining('"recovered":true') }),
+  ]));
+  expect(request.mock.calls[2][0].messages.at(-1)?.content).toContain('必须先调用 search_dialogue');
+  expect(result.tools).toEqual(expect.arrayContaining([
+    expect.objectContaining({ name: 'model_format_retry', status: 'ok', output: expect.stringContaining('扩展检索找到了相关出处') }),
+  ]));
+});
+
+test('does not let a broad history question bypass retrieval with an empty plan', async () => {
+  request.mockResolvedValueOnce(plan([])).mockResolvedValueOnce(plan([]));
+
+  await expect(runStoryTurn({ ...parameters(), question: '介绍一下蒙德的历史' }))
+    .rejects.toThrow('宽泛历史问题没有提取到可检索的人名、地名或主题词');
+
+  expect(search).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(request.mock.calls[1][0].messages.at(-1)?.content).toContain('提取可搜索的人名、地名或主题词');
+});
+
+test('does not force story retrieval for a language question that mentions history', async () => {
+  request.mockResolvedValueOnce(plan([], { intent: 'language' }))
+    .mockResolvedValueOnce(answer([], '“history”表示“历史”。'));
+
+  const result = await runStoryTurn({ ...parameters(), question: 'history是什么意思？' });
+
+  expect(result.reply).toContain('历史');
+  expect(search).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledTimes(2);
 });
 
 test('rechecks every planned term inside each selected task, not only the keyword that found it', async () => {
@@ -156,9 +346,14 @@ test('failed turns retain a retryable error and never enter later conversation c
   const failed = createFailedStoryTurn({
     id: 'failed-1', question: '不要把失败答案当成证据', scope: { kind: 'version', through: '7.2.0' }, anchor: null,
     error: '本地索引损坏', model: 'test-model', createdAt: 1_795_000_000_000,
-    diagnostics: { tools: [{ name: 'search_dialogue', status: 'error', input: '{}', output: '{"error":"index"}' }], requests: [] },
+    diagnostics: {
+      tools: [{ name: 'search_dialogue', status: 'error', input: '{}', output: '{"error":"index"}' }], requests: [],
+      usage: { inputTokens: 12, outputTokens: 3, cacheHitInputTokens: 4, reportedRequests: 1,
+        unreportedRequests: 0, localCacheHits: 0, deduplicatedRequests: 0 },
+    },
   });
-  expect(failed).toMatchObject({ status: 'failed', reply: '', error: '本地索引损坏', id: 'failed-1', createdAt: 1_795_000_000_000 });
+  expect(failed).toMatchObject({ status: 'failed', reply: '', error: '本地索引损坏', id: 'failed-1', createdAt: 1_795_000_000_000,
+    usage: { inputTokens: 12, outputTokens: 3, cacheHitInputTokens: 4 } });
   expect(isStoryTurnComplete(failed)).toBe(false);
 
   request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer([], '目前没有足够的本地出处。', 'insufficient'));
@@ -197,7 +392,7 @@ test('a failed local index is visible and cannot turn into a no-results answer',
 });
 
 test('rejects invented references', async () => {
-  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up']));
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up'])).mockResolvedValueOnce(answer(['made-up']));
   await expect(runStoryTurn(parameters())).rejects.toThrow('校验引用');
 });
 
@@ -218,7 +413,7 @@ test('maps an exact local dialogue ID back to the current citation object', asyn
 
 test('records invalid model citation IDs alongside the available local IDs', async () => {
   searchEveryTerm([later]);
-  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up']));
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['made-up'])).mockResolvedValueOnce(answer(['made-up']));
   let caught: unknown;
   try {
     await runStoryTurn(parameters());
@@ -228,7 +423,7 @@ test('records invalid model citation IDs alongside the available local IDs', asy
 
   expect(caught).toBeInstanceOf(Error);
   const diagnostics = storyTurnDiagnostics(caught);
-  const citationTrace = diagnostics?.tools.find(trace => trace.name === 'validate_citations');
+  const citationTrace = diagnostics?.tools?.find(trace => trace.name === 'validate_citations');
   expect(citationTrace?.status).toBe('error');
   expect(citationTrace?.input).toContain('made-up');
   expect(citationTrace?.input).toContain('dialogId');

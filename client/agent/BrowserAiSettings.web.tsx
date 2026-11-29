@@ -6,6 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { borderRadius, spacing, surfaceRadius, typography, type ThemePalette } from '../theme';
 import { clearDeepSeekApiKey, readDeepSeekApiKeyPreview, saveDeepSeekApiKey } from './browser-ai-credential.web';
+import { clearStoryModelResponseCache } from './browser-story-model-cache.web';
 
 const errorText = (error: unknown) => error instanceof Error ? error.message : '无法读取或保存本机配置，请重试。';
 
@@ -18,6 +19,7 @@ export default function BrowserAiSettings() {
   const [key, setKey] = useState('');
   const [editing, setEditing] = useState(false);
   const [confirmRemoval, setConfirmRemoval] = useState(false);
+  const [confirmCacheClear, setConfirmCacheClear] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -77,6 +79,22 @@ export default function BrowserAiSettings() {
     }
   }
 
+  async function clearCache() {
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      await clearStoryModelResponseCache();
+      setConfirmCacheClear(false);
+      setMessage('已清除本机模型回复缓存；下次相同问题会重新请求模型。');
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function back() {
     if (router.canGoBack()) router.back();
     else router.replace('/settings');
@@ -99,7 +117,7 @@ export default function BrowserAiSettings() {
       </View>
       {loading ? <ActivityIndicator accessibilityLabel="正在读取本机配置" color={colors.primary} style={styles.loader} /> : <View style={styles.card}>
         <Text style={styles.cardTitle}>DeepSeek API Key</Text>
-        <Text style={styles.hint}>Key 加密保存在当前浏览器的 IndexedDB。模型请求由浏览器直接发送给 DeepSeek，不经过本项目服务器。</Text>
+        <Text style={styles.hint}>Key 加密保存在当前浏览器的 IndexedDB。模型请求由浏览器直接发送给 DeepSeek，不经过本项目服务器。相同模型、提示词和上下文会复用本机最近 500 条回复缓存；缓存不保存 Key 原文或完整提示词。</Text>
         {preview && !editing ? <>
           <View style={styles.savedBox}>
             <Text style={styles.label}>当前配置</Text>
@@ -120,6 +138,19 @@ export default function BrowserAiSettings() {
                 <Text style={styles.removeText}>{saving ? '正在清除…' : '确认清除'}</Text>
               </Pressable>
               <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmRemoval(false)} style={styles.secondaryButton}>
+                <Text style={styles.secondaryText}>取消</Text>
+              </Pressable>
+            </View>
+          </View>}
+          {!confirmCacheClear ? <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmCacheClear(true)} style={styles.secondaryButton}>
+            <Text style={styles.secondaryText}>清除本机模型缓存</Text>
+          </Pressable> : <View style={styles.confirmBox}>
+            <Text style={styles.hint}>仅清除最近 500 条模型回复缓存，不会删除 API Key 或对话记录。</Text>
+            <View style={styles.actions}>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void clearCache()} style={styles.removeButton}>
+                <Text style={styles.removeText}>{saving ? '正在清除…' : '确认清除缓存'}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmCacheClear(false)} style={styles.secondaryButton}>
                 <Text style={styles.secondaryText}>取消</Text>
               </Pressable>
             </View>
