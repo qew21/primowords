@@ -1002,6 +1002,13 @@ function SettingsContent() {
             ? '《原神》及相关角色、素材、文本等知识产权归米哈游及相关权利人所有。本应用为玩家制作的非官方学习工具，与米哈游 / HoYoverse 无关联。'
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
+        {Platform.OS === 'web' && (
+          <Text style={styles.copyrightNotice}>
+            {locale === 'zh'
+              ? '原语单词也上架了 iOS、鸿蒙和应用宝，移动端可能有更佳体验。'
+              : '原语单词 is also available on iOS, HarmonyOS, and Tencent App Store. The mobile app may offer a better experience.'}
+          </Text>
+        )}
 
       </ScrollView>
       <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
