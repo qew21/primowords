@@ -17,7 +17,8 @@ export function validateFeedbackAttachmentSelection(
 
   const videos = attachments.filter(({ kind }) => kind === 'video');
   if (videos.length) {
-    if (videos.length !== 1 || attachments.length !== 1) return 'mixed-media';
+    if (videos.length > 1) return 'too-many-videos';
+    if (attachments.length !== 1) return 'mixed-media';
     return videos[0].size > FEEDBACK_VIDEO_MAX_BYTES ? 'video-too-large' : null;
   }
 

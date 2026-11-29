@@ -17,6 +17,9 @@ export function feedbackSubmissionErrorMessage(status: number, body: unknown, re
   if (payload.code === 'FEEDBACK_ATTACHMENT_COUNT_EXCEEDED') {
     return '最多选择 10 张图片。';
   }
+  if (payload.code === 'FEEDBACK_TOO_MANY_VIDEOS') {
+    return '每次只能选择一个视频。';
+  }
   if (payload.code === 'FEEDBACK_UNSUPPORTED_ATTACHMENT') {
     return '附件格式不受支持，请选择提示中列出的图片或视频格式。';
   }
