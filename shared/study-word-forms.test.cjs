@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- This is intentionally a CommonJS test. */
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const wordFormIndex = require('./word-forms.generated.json');
