@@ -2,12 +2,16 @@ import { useThemeStyles } from './AppThemeProvider';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { launchImageLibraryAsync } from 'expo-image-picker';
+import { launchImageLibraryAsync, type ImagePickerAsset } from 'expo-image-picker';
 import { submitFeedback } from '../lib/api';
 import { getTranslation } from '../lib/i18n';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import type { AppLocale } from '../../shared/preferences';
-import { FEEDBACK_ATTACHMENT_MAX_BYTES } from '../../shared/feedback-attachment';
+import {
+  FEEDBACK_MAX_IMAGE_ATTACHMENTS,
+  validateFeedbackAttachmentSelection,
+  type FeedbackMediaKind,
+} from '../../shared/feedback-attachment';
 import { useUpdateManager } from './UpdateProvider';
 import { getRecentAppLogs, PERF_DEBUG_ENABLED } from '../lib/app-logger';
 import { exportPersistentAppLogs } from '../lib/app-log-file';
@@ -18,6 +22,17 @@ const FEEDBACK_TYPES = [
   { value: 'suggestion', label: 'feedback.typeSuggestion' },
   { value: 'other', label: 'feedback.typeOther' },
 ] as const;
+
+type FeedbackAttachment = {
+  kind: FeedbackMediaKind;
+  name: string;
+  size: number;
+  body: Blob | { uri: string; name: string; type: string };
+};
+
+function feedbackAttachmentSizeLabel(bytes: number) {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 export function FeedbackModal({
   visible,
@@ -36,10 +51,7 @@ export function FeedbackModal({
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [attachment, setAttachment] = useState<{
-    name: string;
-    body: Blob | { uri: string; name: string; type: string };
-  } | null>(null);
+  const [attachments, setAttachments] = useState<FeedbackAttachment[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [includeLogs, setIncludeLogs] = useState(false);
@@ -78,28 +90,45 @@ export function FeedbackModal({
     }
   };
 
-  const pickAttachment = async () => {
+  const pickAttachments = async (kind: FeedbackMediaKind) => {
+    const currentKind = attachments[0]?.kind;
+    if (currentKind && currentKind !== kind) {
+      setError(t('feedback.attachmentModeConflict'));
+      return;
+    }
     setPicking(true);
     setError(null);
     try {
       const result = await launchImageLibraryAsync({
-        mediaTypes: ['images', 'videos'],
-        allowsMultipleSelection: false,
+        mediaTypes: [kind === 'image' ? 'images' : 'videos'],
+        allowsMultipleSelection: kind === 'image',
+        ...(kind === 'image' ? { selectionLimit: FEEDBACK_MAX_IMAGE_ATTACHMENTS } : {}),
         quality: 1,
       });
       if (result.canceled) return;
-      const asset = result.assets[0];
-      const name = asset.fileName || asset.file?.name || (asset.type === 'video' ? 'video' : 'image');
-      const size = asset.file?.size ?? asset.fileSize;
-      if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) {
+      if (!result.assets.length || result.assets.some(asset => asset.type !== kind)) {
         throw new Error(t('feedback.attachmentUnavailable'));
       }
-      if (size !== undefined && size > FEEDBACK_ATTACHMENT_MAX_BYTES) throw new Error(t('feedback.attachmentTooLarge'));
-      if (Platform.OS === 'web' && !asset.file) throw new Error(t('feedback.attachmentUnavailable'));
-      setAttachment({
-        name,
-        body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
+      const nextAttachments = result.assets.map((asset: ImagePickerAsset): FeedbackAttachment => {
+        const name = asset.fileName || asset.file?.name || (kind === 'video' ? 'video' : 'image');
+        const size = asset.file?.size ?? asset.fileSize;
+        if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) {
+          throw new Error(t('feedback.attachmentUnavailable'));
+        }
+        if (Platform.OS === 'web' && !asset.file) throw new Error(t('feedback.attachmentUnavailable'));
+        return {
+          kind,
+          name,
+          size,
+          body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
+        };
       });
+      const selectionError = validateFeedbackAttachmentSelection(nextAttachments);
+      if (selectionError === 'too-many') throw new Error(t('feedback.attachmentTooMany'));
+      if (selectionError === 'images-too-large') throw new Error(t('feedback.attachmentImagesTooLarge'));
+      if (selectionError === 'video-too-large') throw new Error(t('feedback.attachmentVideoTooLarge'));
+      if (selectionError) throw new Error(t('feedback.attachmentModeConflict'));
+      setAttachments(nextAttachments);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t('feedback.attachmentUnavailable'));
     } finally {
@@ -123,15 +152,15 @@ export function FeedbackModal({
         platform: versionInfo.platform,
         channel: versionInfo.channel,
         diagnosticLogs,
-      }, attachment?.body);
+      }, attachments.map(attachment => attachment.body));
       if (result?.localMode === true) {
         setNotice('离线时无法发送反馈。');
         return;
       }
       setTitle('');
       setContent('');
-      setAttachment(null);
-      if (attachment && result?.notificationSent === false) {
+      setAttachments([]);
+      if (attachments.length && result?.notificationSent === false) {
         setNotice(t('feedback.attachmentSaved'));
         return;
       }
@@ -192,16 +221,38 @@ export function FeedbackModal({
           />
           <TextInput value={content} onChangeText={setContent} style={[styles.input, styles.textarea]} multiline textAlignVertical="top" placeholder={t('feedback.contentPlaceholder')} />
           <View style={styles.attachment}>
-            <TouchableOpacity accessibilityRole="button" style={styles.secondaryButton}
-              disabled={picking || submitting} onPress={() => void pickAttachment()}>
-              <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingAttachment' : attachment ? 'feedback.replaceAttachment' : 'feedback.attachMedia')}</Text>
-            </TouchableOpacity>
-            {attachment ? <View style={styles.attachmentRow}>
-              <Text style={[styles.logNotice, styles.attachmentName]} numberOfLines={1}>{attachment.name}</Text>
-              <TouchableOpacity accessibilityRole="button" onPress={() => setAttachment(null)} disabled={picking || submitting}>
-                <Text style={styles.secondaryButtonText}>{t('feedback.removeAttachment')}</Text>
+            <View style={styles.attachmentActions}>
+              <TouchableOpacity accessibilityRole="button" style={[styles.secondaryButton, styles.attachmentAction]}
+                disabled={picking || submitting} onPress={() => void pickAttachments('image')}>
+                <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingImages' : 'feedback.attachImages')}</Text>
               </TouchableOpacity>
-            </View> : <Text style={styles.logNotice}>{t('feedback.attachmentLimit')}</Text>}
+              <TouchableOpacity accessibilityRole="button" style={[styles.secondaryButton, styles.attachmentAction]}
+                disabled={picking || submitting} onPress={() => void pickAttachments('video')}>
+                <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingVideo' : 'feedback.attachVideo')}</Text>
+              </TouchableOpacity>
+            </View>
+            {attachments.length ? <>
+              <Text style={styles.logNotice}>
+                {attachments[0].kind === 'image'
+                  ? getTranslation(locale, 'feedback.selectedImageSummary', {
+                    count: attachments.length,
+                    size: feedbackAttachmentSizeLabel(attachments.reduce((total, attachment) => total + attachment.size, 0)),
+                  })
+                  : getTranslation(locale, 'feedback.selectedVideoSummary', {
+                    size: feedbackAttachmentSizeLabel(attachments[0].size),
+                  })}
+              </Text>
+              {attachments.map((attachment, index) => <View key={`${attachment.name}-${index}`} style={styles.attachmentRow}>
+                <Text style={[styles.logNotice, styles.attachmentName]} numberOfLines={1}>
+                  {attachment.name} · {feedbackAttachmentSizeLabel(attachment.size)}
+                </Text>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={t('feedback.removeAttachment')}
+                  onPress={() => setAttachments(current => current.filter((_, itemIndex) => itemIndex !== index))}
+                  disabled={picking || submitting}>
+                  <Text style={styles.secondaryButtonText}>{t('feedback.removeAttachment')}</Text>
+                </TouchableOpacity>
+              </View>)}
+            </> : <Text style={styles.logNotice}>{t('feedback.attachmentLimit')}</Text>}
           </View>
           <TouchableOpacity
             accessibilityRole="checkbox"
@@ -245,6 +296,8 @@ export function FeedbackModal({
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   keyboard: { flex: 1 },
   attachment: { gap: spacing.xs },
+  attachmentActions: { flexDirection: 'row', gap: spacing.sm },
+  attachmentAction: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm },
   attachmentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   attachmentName: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.5)', justifyContent: 'flex-end', padding: spacing.lg },

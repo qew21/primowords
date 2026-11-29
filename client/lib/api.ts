@@ -1784,19 +1784,20 @@ export async function submitFeedback(payload: {
   platform?: string;
   channel?: string;
   diagnosticLogs?: string;
-}, attachment?: Blob | { uri: string; name: string; type: string }) {
-  let body: string | FormData = JSON.stringify(payload);
-  if (attachment) {
+}, attachments: readonly (Blob | { uri: string; name: string; type: string })[] = []) {
+  const feedbackBody = JSON.stringify(payload);
+  let body: string | FormData = feedbackBody;
+  if (attachments.length) {
     const form = new FormData();
-    form.append('feedback', body);
-    // React Native's FormData accepts a native file descriptor.
-    form.append('attachment', attachment as Blob);
+    form.append('feedback', feedbackBody);
+    // React Native's FormData accepts native file descriptors and repeated file fields.
+    for (const attachment of attachments) form.append('attachment', attachment as Blob);
     body = form;
   }
   const response = await apiFetch('/api/feedback', {
     method: 'POST',
     body,
-    ...(attachment ? { timeoutMs: 90_000 } : {}),
+    ...(attachments.length ? { timeoutMs: 90_000 } : {}),
   });
   let data: Record<string, unknown> = {};
   try {
