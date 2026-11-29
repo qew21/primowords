@@ -22,6 +22,8 @@ import { FavoriteIcon } from './FavoriteIcon';
 import { readOneHandedMode } from '../lib/one-handed-mode';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
+import { useAgentFollowPanel } from '../agent/story-agent-host';
+import type { FollowTarget } from '../agent/story-agent-types';
 
 export type SentenceContext = {
   en: string;
@@ -30,6 +32,7 @@ export type SentenceContext = {
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
   initialWordOffset?: number;
+  follow?: FollowTarget;
 };
 
 export function SentenceWordPanel({ sentence, title = '例句选词', favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
@@ -271,10 +274,12 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
-  return <Modal visible transparent animationType="none" onRequestClose={close}>
+  const follow = useAgentFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
+  return <Modal visible={!follow.hideModal} transparent animationType="none" onRequestClose={follow.back}>
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel="关闭选词面板" style={StyleSheet.absoluteFill} onPress={close} />
+      <Pressable accessibilityLabel={follow.view ? '返回选词' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={follow.back} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        {follow.view ?? <>
         <View style={styles.row}>
           <Text style={styles.title}>{title}</Text>
           <View style={styles.actions}>
@@ -303,6 +308,9 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
           <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>重试</Text></TouchableOpacity>
         </View>}
         <View style={styles.footer}>
+          {follow.open ? <TouchableOpacity accessibilityRole="button" disabled={busy} style={[styles.batchSave, busy && styles.disabled]} onPress={follow.open}>
+            <Text style={styles.saveText}>跟读评分</Text>
+          </TouchableOpacity> : null}
           {!genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
             <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
             {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}
@@ -310,6 +318,7 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>
         </View>
         {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
+        </>}
       </View>
     </View>
   </Modal>;

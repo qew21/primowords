@@ -13,7 +13,7 @@ import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
-import { publicClientConfig } from '../lib/public-client-config';
+import { isDialogueAiDebug } from '../agent/story-agent-host';
 
 installAppLogger();
 
@@ -146,7 +146,7 @@ function AppNavigation() {
             <Stack.Screen name="vocabulary" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="help" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="history" options={PUSHED_SCREEN_OPTIONS} />
-            <Stack.Protected guard={Platform.OS === 'web' && publicClientConfig.localMode}>
+            <Stack.Protected guard={isDialogueAiDebug()}>
               <Stack.Screen name="story-companion" options={PUSHED_SCREEN_OPTIONS} />
               <Stack.Screen name="ai-settings" options={PUSHED_SCREEN_OPTIONS} />
             </Stack.Protected>

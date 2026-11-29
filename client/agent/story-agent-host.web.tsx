@@ -1,0 +1,21 @@
+import { publicClientConfig } from '../lib/public-client-config';
+import BrowserAiSettings from './BrowserAiSettings';
+import { DebugStoryCompanion } from './DebugStoryCompanion.web';
+import type { FollowPanel, FollowTarget } from './story-agent-types';
+
+export type { FollowPanel, FollowTarget, StoryAgentScreens } from './story-agent-types';
+
+export const agentScreens = { chat: DebugStoryCompanion, settings: BrowserAiSettings };
+
+export function isDialogueAiDebug() {
+  return publicClientConfig.localMode;
+}
+
+export function useAgentFollowPanel(
+  _line: string,
+  _target: FollowTarget | undefined,
+  close: () => void,
+  _stop: () => void,
+): FollowPanel {
+  return { back: close };
+}

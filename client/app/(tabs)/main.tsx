@@ -1913,6 +1913,7 @@ function MainContent() {
       lineId: example.audioTarget.lineId,
     } : null,
     studyCard: currentCard && !isPhraseCard ? { id: currentCard.study.cardId, word } : undefined,
+    follow: { audioTarget: example?.audioTarget, onStart: stopStudyAudio },
   });
   const exampleQuestTarget = visibleSelectedExample?.questTarget;
   const hasExampleAudio = Boolean(visibleSelectedExample?.audioTarget);

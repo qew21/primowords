@@ -15,6 +15,7 @@ import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
 import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
+import { isDialogueAiDebug } from '../../agent/story-agent-host';
 import {
   signOutSession,
   changePassword,
@@ -1124,7 +1125,7 @@ function SettingsContent() {
             <View style={styles.accountActions}>
               <View style={styles.group}>
                 <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
-                {isLocalWebDemo ? <SettingRow title={locale === 'zh' ? 'AI 服务' : 'AI services'} detail="DeepSeek" onPress={() => {
+                {isDialogueAiDebug() ? <SettingRow title={locale === 'zh' ? 'AI 服务' : 'AI services'} detail={Platform.OS === 'web' ? 'DeepSeek' : undefined} onPress={() => {
                   setAccountOpen(false);
                   router.push('/ai-settings');
                 }} /> : null}

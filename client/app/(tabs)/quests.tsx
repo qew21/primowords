@@ -89,6 +89,7 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestR
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
+import { isDialogueAiDebug } from '../../agent/story-agent-host';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
@@ -484,6 +485,7 @@ function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef,
 }
 
 function QuestsContent() {
+  const storyAiDebug = isDialogueAiDebug();
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const { colors } = useAppTheme();
@@ -2350,6 +2352,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${target.index + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[target.index]?.id ?? ''),
@@ -2776,6 +2779,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
@@ -2789,7 +2793,7 @@ function QuestsContent() {
       setPlayingAudioId(null);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, voiceLanguage]);
+  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, voiceLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
   const playFromDialogue = useCallback((dialogueIndex: number) => {
     const sourceDialogId = detail?.dialogue[dialogueIndex] ? getQuestDialogId(detail.dialogue[dialogueIndex]) : null;
@@ -2923,10 +2927,14 @@ function QuestsContent() {
       || pendingRouteAutoplayRef.current !== null;
     resumeQuestAudioAfterWordLookupRef.current = shouldResume;
     if (shouldResume) resetVoicePlayer('pause-for-word-lookup', false, true);
+    const dialogId = 'talkId' in item ? getQuestDialogId(item) : null;
     setSentenceContext({
       en: formatQuestDisplayText(item.text.en, 'en'), zh: formatQuestDisplayText(item.text.zh, 'zh'),
       quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId },
       ...(initialWordOffset === undefined ? {} : { initialWordOffset }),
+      ...(section === 'dialogue' && initialWordOffset === undefined
+        ? { follow: { audioTarget: dialogId ? { type: 'quest', dialogId } : null } }
+        : {}),
     });
   }, [autoPlayIndex, autoPlayPaused, detail, playingAudioId, resetVoicePlayer, versionPlayback?.status, voiceStatus.playing]);
   const handleDialogueLongPress = useCallback((itemId: string) => {
@@ -3085,7 +3093,7 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
-      {Platform.OS === 'web' && publicClientConfig.localMode ? <TouchableOpacity accessibilityRole="button"
+      {storyAiDebug ? <TouchableOpacity accessibilityRole="button"
         accessibilityLabel="剧情伴学" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
         <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
         <Text style={styles.storyAgentLinkText}>AI</Text>

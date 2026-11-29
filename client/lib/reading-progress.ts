@@ -6,6 +6,7 @@ export type ReadingPosition = { index?: number; itemId?: string; offset?: number
 export type ReadingProgress = {
   kind: 'quest'; id: string; progress: number; completed: boolean; updatedAt: number;
   reader?: ReadingPosition; audio?: ReadingPosition; mode?: 'read' | 'listen';
+  lastReadAt?: number;
 };
 type Snapshot = { account: string | null; ready: boolean; error: string | null; records: ReadonlyMap<string, ReadingProgress> };
 let snapshot: Snapshot = { account: null, ready: false, error: null, records: new Map() };
@@ -53,6 +54,7 @@ function parseProgress(raw: string): ReadingProgress {
   if (!value || value.kind !== 'quest' || typeof value.id !== 'string' || !value.id
     || !Number.isFinite(value.progress) || value.progress < 0 || value.progress > 1
     || typeof value.completed !== 'boolean' || !Number.isFinite(value.updatedAt)
+    || (value.lastReadAt !== undefined && !Number.isFinite(value.lastReadAt))
     || (value.mode !== undefined && value.mode !== 'read' && value.mode !== 'listen')) throw new Error('阅读进度格式无效');
   for (const position of [value.reader, value.audio]) {
     if (position === undefined) continue;
@@ -120,9 +122,11 @@ export function saveReadingProgress(account: string, kind: 'quest', id: string, 
       progress: Math.max(failed?.patch.progress ?? 0, patch.progress ?? 0),
       completed: failed?.patch.completed || patch.completed };
     const completed = Boolean(previous?.completed || effectivePatch.completed);
+    const now = Date.now();
     const value: ReadingProgress = reset
-      ? { kind, id, progress: 0, completed: false, updatedAt: Date.now() }
-      : { ...previous, ...effectivePatch, kind, id, completed, progress: completed ? 1 : Math.min(0.99, Math.max(previous?.progress ?? 0, effectivePatch.progress ?? 0)), updatedAt: Date.now() };
+      ? { kind, id, progress: 0, completed: false, updatedAt: now }
+      : { ...previous, ...effectivePatch, kind, id, completed, progress: completed ? 1 : Math.min(0.99, Math.max(previous?.progress ?? 0, effectivePatch.progress ?? 0)),
+        updatedAt: now, lastReadAt: effectivePatch.mode === 'read' ? now : previous?.lastReadAt ?? (previous?.mode === 'read' ? previous.updatedAt : undefined) };
     parseProgress(JSON.stringify(value));
     await db.runAsync('INSERT INTO reading_progress (account_id, content_kind, content_id, payload) VALUES (?, ?, ?, ?) ON CONFLICT (account_id, content_kind, content_id) DO UPDATE SET payload = excluded.payload', account, kind, id, JSON.stringify(value));
     writeRevision++;
