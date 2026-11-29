@@ -36,7 +36,8 @@ type FeedbackAttachment = {
 };
 
 function feedbackAttachmentSizeLabel(bytes: number) {
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  const megabytes = bytes / (1024 * 1024);
+  return megabytes < 0.1 ? '<0.1 MB' : `${megabytes.toFixed(1)} MB`;
 }
 
 function pickFeedbackFilesOnWeb(kind: FeedbackMediaKind): Promise<File[]> {
