@@ -8,6 +8,7 @@
       "@/*": ["../client/*"],
       "react": ["node_modules/@types/react"],
       "react-native": ["node_modules/react-native"],
+      "markdown-it": ["node_modules/@types/markdown-it"],
       "*": ["node_modules/*"]
     }
   },
