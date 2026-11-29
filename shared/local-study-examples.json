@@ -1,14 +1,14 @@
 {
   "abandon": {
-    "en": "Sometimes, stable relationships mean stable alliances. Older people tend to abandon such ties when they no longer need them... only to seek them out again when they age further still.",
-    "zh": "有时，稳定的关系意味着稳定的联盟。年长的人在不再需要这些关系时，往往会放弃它们，却又在年纪更大时重新寻求这些关系。"
+    "questId": 375,
+    "itemId": "37501-3750125"
   },
   "ability": {
-    "en": "Practice can improve your ability to learn new words.",
-    "zh": "练习可以提高你学习新单词的能力。"
+    "questId": 41210,
+    "itemId": "4121005-412100540"
   },
   "abstract": {
-    "en": "The article introduces an abstract idea with a simple example.",
-    "zh": "这篇文章用一个简单的例子介绍了一个抽象概念。"
+    "questId": 41333,
+    "itemId": "4133307-413330720"
   }
 }

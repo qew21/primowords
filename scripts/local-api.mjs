@@ -1,6 +1,3 @@
-import { readFileSync } from 'node:fs';
-
-const localExamples = JSON.parse(readFileSync(new URL('../shared/local-study-examples.json', import.meta.url), 'utf8'));
 const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本地账户', phone: null };
 const deck = { id: 'local-deck', name: '本地词库', totalCards: 3, tag: 'local' };
 const exampleRevision = 'bundled-quest-example-v5-voiced-quest-first';
@@ -30,13 +27,12 @@ const localCards = [
   ['ability', '/əˈbɪləti/', 'the power or skill to do something'],
   ['abstract', '/ˈæbstrækt/', 'based on ideas rather than physical things'],
 ].map(([word, phonetic, definition], index) => {
-  const { en: exampleEn, zh: exampleZh } = localExamples[word];
   return {
     id: 980001 + index,
     noteId: 980001 + index,
     modelId: 0,
     cardOrd: 0,
-    fields: [word, phonetic, '', definition, exampleEn, exampleZh],
+    fields: [word, phonetic, '', definition, '', ''],
     fieldNames: ['Word', 'Phonetic', 'Part of speech', 'Definition', 'Example', 'Translation'],
     front: word,
     back: definition,
@@ -46,7 +42,6 @@ const localCards = [
       queuePhase: 'new',
       isFavorite: false,
       builtInMnemonics: [],
-      selectedExample: { sourceCode: 'local', sourceName: '本地例句', exampleEn, exampleZh, isFallback: true, canOpenQuest: false, questTarget: null, audioTarget: null },
       localExampleRevision: exampleRevision,
       publicComments: [],
     },

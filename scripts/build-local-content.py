@@ -186,10 +186,22 @@ def build(source_archive, ecdict_csv):
     for worker in sorted((ROOT / "web/browser-search").glob("*.js")):
         files[f"browser-search/{worker.name}"] = worker.read_bytes()
 
-    demo_examples = json.loads((ROOT / "shared/local-study-examples.json").read_bytes())
+    demo_targets = json.loads((ROOT / "shared/local-study-examples.json").read_bytes())
+    demo_examples = {}
+    for word, target in demo_targets.items():
+        quest = json.loads(files[f"quests/{target['questId']}.json"])
+        line = next((item for item in quest["dialogue"] if item["id"] == target["itemId"]), None)
+        if (not line or not line["text"]["zh"].strip()
+                or word not in tokens(line["text"]["en"])
+                or not isinstance(line["dialogId"], int) or line["dialogId"] <= 0):
+            raise ValueError(f"Demo word is missing its exact bilingual task dialogue: {word}")
+        demo_examples[word] = {
+            **target, "version": quest["version"], "questTitle": quest["title"]["zh"],
+            "dialogId": line["dialogId"], "speakerNameZh": line["role"]["zh"] or None,
+            "exampleEn": line["text"]["en"], "exampleZh": line["text"]["zh"],
+            "audioAvailableEnUS": False, "canOpenQuest": True,
+        }
     sample_words.update(demo_examples)
-    for example in demo_examples.values():
-        sample_words.update(tokens(example["en"]))
     # Pre-index only phrase candidates, then scan the fixed quest corpus once.
     # This package builder runs when the bundled content changes, not on each export.
     phrase_candidates = set()
@@ -205,6 +217,7 @@ def build(source_archive, ecdict_csv):
     levels = {**{level: [] for level in LEVELS}, "coca20000": []}
     definitions = {}
     phrases = {}
+    word_knowledge = {}
     with ecdict_csv.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
             word = row["word"].strip().lower()
@@ -223,8 +236,16 @@ def build(source_archive, ecdict_csv):
             if level:
                 levels[level].append(word)
                 definitions[word] = [translation]
-    if any(word not in definitions or not entries[word][0] for word in demo_examples):
-        raise ValueError("Raw ECDICT is missing a definition or pronunciation for a demo card")
+            if word in demo_examples:
+                ranks = [row[field].strip() for field in ("frq", "bnc")]
+                if any(not re.fullmatch(r"[1-9][0-9]*", rank) for rank in ranks):
+                    raise ValueError(f"Raw ECDICT is missing a valid COCA or BNC rank for {word}")
+                coca, bnc = map(int, ranks)
+                word_knowledge[word] = {
+                    "frequency": {"cocaRank": coca, "bncRank": bnc, "dictionaryEntry": True},
+                }
+    if any(word not in word_knowledge or word not in definitions or not entries[word][0] for word in demo_examples):
+        raise ValueError("Raw ECDICT is missing a definition, pronunciation, or frequency for a demo card")
     count = len(definitions)
     phrase_cards, phrase_targets, phrase_lines, phrase_quests = [], {}, {}, {}
     for phrase, quest_id, line_id, level in PHRASE_SAMPLES:
@@ -252,7 +273,7 @@ def build(source_archive, ecdict_csv):
     digest = hashlib.sha256()
     for name, data in sorted(files.items()):
         digest.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
-    digest.update(encode([entries, phrases, levels, demo_examples, generated_at, settings["generatedAt"],
+    digest.update(encode([entries, phrases, levels, demo_examples, word_knowledge, generated_at, settings["generatedAt"],
                           hashlib.sha256(Path(__file__).read_bytes()).hexdigest()]))
     revision = digest.hexdigest()[:20]
     manifest = {"schemaVersion": 1, "profile": "ecdict-demo-v1", "revision": revision,
@@ -282,9 +303,9 @@ def build(source_archive, ecdict_csv):
         "bundled-word-audio-words.generated.json": {"schemaVersion": 1, "words": {}},
         "quest-definition-fallbacks.generated.json": {"schemaVersion": 1, "definitions": {}, "wordsWithoutDefinition": []},
         "retired-vocabulary.json": {"schemaVersion": 1, "words": []},
-        "word-knowledge.generated.json": {},
+        "word-knowledge.generated.json": word_knowledge,
         "vocabulary-examples.generated.json": {"schemaVersion": 1, "entries": {}},
-        "genshin-study-examples.generated.json": {"schemaVersion": 4, "sourceRevision": revision, "entries": {},
+        "genshin-study-examples.generated.json": {"schemaVersion": 4, "sourceRevision": revision, "entries": demo_examples,
             "candidateEntries": {}, "candidateLines": {}, "curatedSpeakerNamesByTarget": {}, "phraseEntries": phrase_targets},
         "phrase-browse-examples.generated.json": {"schemaVersion": 2, "sourceRevision": revision,
                                                 "lines": phrase_lines, "quests": phrase_quests},

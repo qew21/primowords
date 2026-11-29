@@ -57,7 +57,6 @@ import { calculateCardProgress, createStudyReviewPayload, loadProgress } from '.
 import { subscribeClozeCorrections } from '../../lib/study-cloze-state';
 import { getTranslation, defaultLocale } from '../../lib/i18n';
 import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
-import { getLocalStudyAudioUri, getLocalStudyExample } from '../../lib/local-study-audio';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { deviceSpeechEnabled, hasWordRecording, useExampleRecording } from '../../lib/recording-availability';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
@@ -126,7 +125,7 @@ function studyQueuePreparationRevision(filterExamples: boolean) {
   return [Constants.expoConfig?.version, Constants.nativeBuildVersion, LOCAL_EXAMPLE_REVISION,
     STUDY_VOCABULARY_REVISION, STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION,
     STUDY_CHARACTER_VOICE_REVISION, filterExamples,
-    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-audio-v1'] : [])].join(':');
+    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':');
 }
 
 type CachedStudyQueue = {
@@ -331,16 +330,6 @@ function applyStudyExampleToCard(card: StudyQueueCard, candidate: SelectedExampl
     : null;
   const fields = [...card.fields];
   const word = cleanField(fields[0] || card.front || '');
-  const localExample = Platform.OS === 'web' ? getLocalStudyExample(word) : null;
-  if (localExample) {
-    fields[4] = localExample.en;
-    fields[5] = localExample.zh;
-    return {
-      ...card,
-      fields,
-      study: { ...card.study, selectedExample: undefined, localExampleRevision: LOCAL_EXAMPLE_REVISION },
-    };
-  }
   const curated = lookupGenshinExampleOverride(word);
   const vocabularyExample = lookupBaseVocabularyExample(word);
   const fallbackEn = cleanField(curated?.exampleEn) || cleanField(vocabularyExample?.en) || cleanField(fields[4]);
@@ -1011,7 +1000,14 @@ function MainContent() {
     const prepareCard = (card: StudyQueueCard) => {
       card = prepareLocalStudyCard(card);
       if (card.study.kind === 'phrase') return phraseCatalog!.preparePhraseStudyCard(card);
-      if (Platform.OS === 'web' && publicClientConfig.localMode) return applyStudyExampleToCard(card, null);
+      if (Platform.OS === 'web' && publicClientConfig.localMode) {
+        const word = cleanField(card.fields[0] || card.front || '');
+        const example = lookupGenshinExampleOverride(word);
+        if (!example || !example.canOpenQuest || isExcludedGenshinQuestId(example.questId)) {
+          throw new Error(`本地预览缺少「${word}」的原神例句，请重新导出匹配的内容包。`);
+        }
+        return applyStudyExampleToCard(card, toQuestStudyExample(example));
+      }
       const preparedCard = preparedCardsById.get(card.id);
       if (preparedCard) {
         const copiedCard = copyStudyExampleFromCard(card, preparedCard);
@@ -1935,11 +1931,8 @@ function MainContent() {
     try {
       let uri: string | null;
       if (Platform.OS === 'web' && publicClientConfig.localMode) {
-        uri = getLocalStudyAudioUri(word, text);
-        if (!uri) {
-          speakWithDevice();
-          return;
-        }
+        speakWithDevice();
+        return;
       } else if (target?.type === 'quest') {
         uri = await getCachedQuestAudioUri(target.dialogId, 'en-US', 10_000);
       } else if (target?.type === 'character') {

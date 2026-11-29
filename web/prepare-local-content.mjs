@@ -61,13 +61,36 @@ if (manifest.revision !== revision || manifest.profile !== 'ecdict-demo-v1'
 if (Object.keys(entries).some((name) => /\.(?:mp3|ogg|wav|m4a|flac|wem|opus|aac)$/iu.test(name))) {
   throw new Error('The demo archive must not contain audio. Demo recordings are shipped separately in web/public/local-study-audio.');
 }
-const demoExamples = JSON.parse(await fs.readFile(path.join(workspaceRoot, 'shared', 'local-study-examples.json'), 'utf8'));
-const expectedRecordings = new Set(Object.keys(demoExamples).flatMap((word) => [`${word}-word.mp3`, `${word}-example.mp3`]));
+const demoTargets = JSON.parse(await fs.readFile(path.join(workspaceRoot, 'shared', 'local-study-examples.json'), 'utf8'));
+function readDemoJson(relativePath) {
+  const bytes = entries[`${contentPrefix}${relativePath}`];
+  if (!bytes) throw new Error(`Local demo is missing ${relativePath}.`);
+  return JSON.parse(strFromU8(bytes));
+}
+const examples = readDemoJson('study-data/genshin-study-examples.generated.json');
+const dictionary = readDemoJson('study-data/word-knowledge.generated.json');
+for (const [word, target] of Object.entries(demoTargets)) {
+  const example = examples.entries?.[word];
+  const frequency = dictionary[word]?.frequency;
+  const quest = readDemoJson(`quests/${target.questId}.json`);
+  const dialogue = quest.dialogue.find((line) => line.id === target.itemId);
+  if (examples.sourceRevision !== revision || !dialogue || example?.questId !== target.questId
+    || example.itemId !== target.itemId || example.dialogId !== dialogue.dialogId
+    || example.version !== quest.version || example.canOpenQuest !== true
+    || !dialogue.text.en?.trim() || !dialogue.text.zh?.trim()
+    || example.exampleEn !== dialogue.text.en || example.exampleZh !== dialogue.text.zh
+    || frequency?.dictionaryEntry !== true
+    || !Number.isSafeInteger(frequency.cocaRank) || frequency.cocaRank <= 0
+    || !Number.isSafeInteger(frequency.bncRank) || frequency.bncRank <= 0) {
+    throw new Error(`Local demo has a missing or mismatched quest example or frequency for ${word}.`);
+  }
+}
+const expectedRecordings = new Set(Object.keys(demoTargets).map((word) => `${word}-word.mp3`));
 const demoRecordingDir = path.join(webRoot, 'public', 'local-study-audio', 'v1');
 const recordings = await fs.readdir(demoRecordingDir, { withFileTypes: true });
-if (expectedRecordings.size !== 6 || recordings.length !== expectedRecordings.size
+if (expectedRecordings.size !== 3 || recordings.length !== expectedRecordings.size
   || recordings.some((entry) => !entry.isFile() || !expectedRecordings.has(entry.name))) {
-  throw new Error('Local demo must contain exactly the word and example recordings for its three study cards.');
+  throw new Error('Local demo must contain exactly one pronunciation recording for each of its three word cards.');
 }
 
 await updateEnvRevision(revision);
