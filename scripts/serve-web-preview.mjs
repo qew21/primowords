@@ -9,6 +9,7 @@ const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const webRoot = path.join(workspaceRoot, 'web');
 const outputRoot = path.join(webRoot, 'dist');
 const indexPath = path.join(outputRoot, 'index.html');
+const MINIMUM_PRE14_QUEST_COUNT = 445;
 const host = process.env.WEB_PREVIEW_HOST?.trim() || '127.0.0.1';
 const port = Number(process.env.WEB_PREVIEW_PORT?.trim() || 4173);
 const contentTypes = new Map([
@@ -58,7 +59,9 @@ if (webEnvironment.localMode) {
     if (manifest.revision !== webEnvironment.contentRevision
       || manifest.latestSnapshot !== catalog.latestSnapshot
       || manifest.questCount !== catalog.quests?.length
+      || manifest.questCount < MINIMUM_PRE14_QUEST_COUNT
       || !Array.isArray(catalog.quests) || !catalog.quests.length
+      || new Set(catalog.quests.map((quest) => quest.id)).size !== manifest.questCount
       || catalog.quests.some((quest) => !isAtOrBefore14(quest.version))) {
       throw new Error('Local content must contain only a matching task catalog through version 1.4.0.');
     }

@@ -9,6 +9,7 @@ const workspaceRoot = path.resolve(webRoot, '..');
 const envFile = path.join(webRoot, '.env.local');
 const exampleFile = path.join(webRoot, '.env.example');
 const archivePath = path.join(workspaceRoot, 'data', 'local-content-1.4.0.zip');
+const MINIMUM_PRE14_QUEST_COUNT = 445;
 const publicContentRoot = path.join(webRoot, 'public', 'local-content');
 const revisionRoot = path.join(publicContentRoot, 'edge-search-data');
 const stagingRoot = path.join(webRoot, `.local-content-staging-${process.pid}`);
@@ -49,10 +50,13 @@ const manifest = JSON.parse(strFromU8(entries[manifestPath]));
 const catalogPath = `${contentPrefix}catalog.json`;
 const catalog = entries[catalogPath] ? JSON.parse(strFromU8(entries[catalogPath])) : null;
 if (manifest.revision !== revision || manifest.profile !== 'ecdict-demo-v1'
-  || !Number.isSafeInteger(manifest.questCount) || manifest.questCount < 1
+  || manifest.latestSnapshot !== '≤1.4.0'
+  || !Number.isSafeInteger(manifest.questCount) || manifest.questCount < MINIMUM_PRE14_QUEST_COUNT
   || !Array.isArray(catalog?.quests) || catalog.quests.length !== manifest.questCount
+  || new Set(catalog.quests.map((quest) => quest.id)).size !== manifest.questCount
+  || catalog.latestSnapshot !== '≤1.4.0'
   || catalog.quests.some((quest) => typeof quest.version !== 'string' || !isAtOrBefore14(quest.version))) {
-  throw new Error('The local content archive does not contain the expected task catalog through version 1.4.0.');
+  throw new Error(`The local content archive must contain at least ${MINIMUM_PRE14_QUEST_COUNT} unique tasks through version 1.4.0.`);
 }
 if (Object.keys(entries).some((name) => /\.(?:mp3|ogg|wav|m4a|flac|wem|opus|aac)$/iu.test(name))) {
   throw new Error('The demo archive must not contain audio. Demo recordings are shipped separately in web/public/local-study-audio.');

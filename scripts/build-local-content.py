@@ -1,4 +1,4 @@
-"""Build the standalone Web demo from a reviewed set of content samples and raw ECDICT."""
+"""Build the standalone Web demo from the full pre-1.4 task catalog and ECDICT."""
 
 import argparse
 import csv
@@ -11,7 +11,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-QUEST_IDS = {306, 427, 467, 468, 40911}
+MINIMUM_PRE14_QUEST_COUNT = 445
+DEMO_VERSION = "≤1.4.0"
+WORD_TOKEN_PATTERN = re.compile(r"[a-z]+(?:['-][a-z]+)*")
+SIMPLE_TERM_PATTERN = re.compile(r"[a-z]+(?:['-][a-z]+)*(?: [a-z]+(?:['-][a-z]+)*)*")
 PHRASE_SAMPLES = (
     ("come up with", 306, "30610-3061008", "genshin_phrase_one"),
     ("take a look", 306, "30611-3061112", "genshin_phrase_one"),
@@ -23,7 +26,6 @@ PHRASE_SAMPLES = (
     ("happen to", 467, "46701-4670103", "genshin_phrase_two"),
     ("over and over again", 40911, "4091101-409110105", "genshin_phrase_two"),
 )
-DEMO_VERSION = "≤1.4.0"
 LEVELS = {
     "junior": "zk", "senior": "gk", "cet": "cet4", "cet6": "cet6",
     "postgrad": "ky", "toefl": "toefl", "ielts": "ielts",
@@ -38,10 +40,60 @@ def tokens(value):
     return set(re.findall(r"[a-z]+(?:['-][a-z]+)*", value.lower()))
 
 
-def prune_quest_links(quest):
+def is_at_or_before_14(version):
+    if version == DEMO_VERSION:
+        return True
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
+    if not match:
+        raise ValueError(f"Task catalog has an unrecognized version: {version!r}")
+    return tuple(map(int, match.groups())) <= (1, 4, 0)
+
+
+def select_pre14_quests(quests):
+    selected = []
+    for quest in quests:
+        version = quest.get("version")
+        if not isinstance(version, str) or not version:
+            raise ValueError(f"Task {quest.get('id')} has no valid version")
+        if is_at_or_before_14(version):
+            selected.append(quest)
+    return selected
+
+
+def find_present_terms(text, terms, max_words):
+    """Match ordinary word/phrase terms in one text pass, preserving exact boundaries."""
+    text = text.lower()
+    normalized_terms = {term.lower() for term in terms}
+    simple_terms = {term for term in normalized_terms if SIMPLE_TERM_PATTERN.fullmatch(term)}
+    present = set()
+    sequence = []
+    previous_end = None
+
+    for match in WORD_TOKEN_PATTERN.finditer(text):
+        if previous_end is None or text[previous_end:match.start()] != " ":
+            sequence.clear()
+        sequence.append(match.group())
+        if len(sequence) > max_words:
+            sequence.pop(0)
+
+        for start in range(len(sequence)):
+            candidate = " ".join(sequence[start:])
+            if candidate in simple_terms:
+                present.add(candidate)
+        previous_end = match.end()
+
+    # The curated term list also includes titles with punctuation and quotation
+    # marks. Keep the original exact-boundary behavior for this small subset.
+    for term in normalized_terms - simple_terms:
+        if term in text and re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", text):
+            present.add(term)
+    return present
+
+
+def prune_quest_links(quest, allowed_quest_ids):
     for key in ("prerequisiteQuestIds", "suggestedNextQuestIds"):
         if key in quest:
-            quest[key] = [item for item in quest[key] if item in QUEST_IDS]
+            quest[key] = [item for item in quest[key] if item in allowed_quest_ids]
 
 
 def build(source_archive, ecdict_csv):
@@ -65,17 +117,23 @@ def build(source_archive, ecdict_csv):
                 yield from json.loads(gzip.decompress(source.read(prefix + f"browser-search/{shard}.bin")))[field]
 
         catalog = read("catalog.json")
-        quests = [quest for quest in catalog["quests"] if quest["id"] in QUEST_IDS]
-        if {quest["id"] for quest in quests} != QUEST_IDS or any(quest["version"] != DEMO_VERSION for quest in quests):
-            raise ValueError("Source archive does not contain all selected demo quests at the expected version")
+        quests = select_pre14_quests(catalog["quests"])
+        if len(quests) < MINIMUM_PRE14_QUEST_COUNT:
+            raise ValueError(
+                f"Source catalog contains only {len(quests)} tasks through 1.4.0; "
+                f"expected at least {MINIMUM_PRE14_QUEST_COUNT}."
+            )
+        quest_ids = {quest["id"] for quest in quests}
+        if len(quest_ids) != len(quests):
+            raise ValueError("Source catalog contains duplicate pre-1.4 task IDs")
         generated_at = catalog["generatedAt"]
         version = {"version": DEMO_VERSION, "date": "", "addedCount": len(quests)}
         sample_words = set()
         for quest in quests:
-            prune_quest_links(quest)
+            prune_quest_links(quest, quest_ids)
             quest["hasAudio"] = False
             detail = read(f"quests/{quest['id']}.json")
-            prune_quest_links(detail)
+            prune_quest_links(detail, quest_ids)
             write(f"quests/{quest['id']}.json", detail)
             sample_words.update(tokens(encode(detail).decode()))
         write("catalog.json", {**catalog, "latestSnapshot": DEMO_VERSION, "quests": quests, "versions": [version]})
@@ -84,8 +142,8 @@ def build(source_archive, ecdict_csv):
 
         old_search = read("browser-search/manifest.json")
         search_quests = [{**entry, "hasAudio": False} for entry in read_index(old_search["searchShards"], "quests")
-                         if entry["id"] in QUEST_IDS]
-        if len(search_quests) != len(quests) or {entry["id"] for entry in search_quests} != QUEST_IDS:
+                         if entry["id"] in quest_ids]
+        if len(search_quests) != len(quests) or {entry["id"] for entry in search_quests} != quest_ids:
             raise ValueError("Quest search index does not cover the demo catalog")
 
         settings = read("settings.json")
@@ -110,14 +168,13 @@ def build(source_archive, ecdict_csv):
 
         # Keep only proper names that can be encountered in the selected quest or setting excerpts.
         sample_text = "\n".join(data.decode().lower() for name, data in files.items() if name.startswith("quests/"))
-        terms = []
-        for term in read("study-data/genshin-dictionary-words.source.json"):
-            name = term["en"].lower()
-            if len(name) >= 3 and name in sample_text and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", sample_text):
-                terms.append(term)
+        source_terms = read("study-data/genshin-dictionary-words.source.json")
+        present_term_names = find_present_terms(sample_text, (term["en"] for term in source_terms), 12)
+        terms = [term for term in source_terms if len(term["en"]) >= 3 and term["en"].lower() in present_term_names]
         if not terms:
             raise ValueError("Source archive is missing terminology used in the selected demo quests")
         write("study-data/genshin-dictionary-words.source.json", terms)
+        source_ghosun = read("study-data/ghosun-knowledge.generated.json")
 
     for directory, schema, field, entries in (
         ("search-index", 1, "quests", search_quests),
@@ -133,6 +190,16 @@ def build(source_archive, ecdict_csv):
     sample_words.update(demo_examples)
     for example in demo_examples.values():
         sample_words.update(tokens(example["en"]))
+    # Pre-index only phrase candidates, then scan the fixed quest corpus once.
+    # This package builder runs when the bundled content changes, not on each export.
+    phrase_candidates = set()
+    with ecdict_csv.open(encoding="utf-8-sig", newline="") as stream:
+        for row in csv.DictReader(stream):
+            word = row["word"].strip().lower()
+            if " " in word and 2 <= len(word.split()) <= 4:
+                phrase_candidates.add(word)
+    present_phrases = find_present_terms(sample_text, phrase_candidates, 4)
+
     # The CSV is the only input for dictionary text, IPA, and exam tags.
     entries = {}
     levels = {**{level: [] for level in LEVELS}, "coca20000": []}
@@ -145,9 +212,8 @@ def build(source_archive, ecdict_csv):
             phonetic = row["phonetic"].strip()
             if not translation or word in entries:
                 continue
-            if " " in word and word in sample_text and 2 <= len(word.split()) <= 4:
-                if re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", sample_text):
-                    phrases[word] = [phonetic, translation, ""]
+            if word in present_phrases:
+                phrases[word] = [phonetic, translation, ""]
             if word not in sample_words:
                 continue
             entries[word] = [phonetic, translation, "", ""]
@@ -176,6 +242,13 @@ def build(source_archive, ecdict_csv):
         phrase_lines[f"{quest_key}/{line_id}"] = {language: line["text"][language] for language in ("en", "zh")}
         phrase_quests[quest_key] = {"questTitle": quest["title"]["zh"], "taskType": quest["type"],
                                     "seriesTitle": (quest.get("seriesTitle") or {}).get("zh", "")}
+    word_form_index = json.loads((ROOT / "shared" / "word-forms.generated.json").read_text(encoding="utf-8"))
+    ghosun_revision = source_ghosun.get("revision")
+    if (not isinstance(ghosun_revision, str)
+            or not re.fullmatch(r"[a-f0-9]{64}", ghosun_revision)
+            or word_form_index.get("ghosunRevision") != ghosun_revision):
+        raise ValueError("Source Ghosun dictionary and the bundled word-form index do not share a revision")
+
     digest = hashlib.sha256()
     for name, data in sorted(files.items()):
         digest.update(name.encode() + b"\0" + hashlib.sha256(data).digest())
@@ -203,8 +276,9 @@ def build(source_archive, ecdict_csv):
         "word-browse-catalog.generated.json": {"schemaVersion": 4, "entries": sorted(
             [word, "coca_20000" if level == "coca20000" else level]
             for level, words in levels.items() for word in words)},
-        # These explicit demo catalogs describe features with no supplied content.
-        "ghosun-knowledge.generated.json": {"revision": revision, "entries": {}},
+        # The demo intentionally has no Ghosun entries, but its empty catalog
+        # still records the real dictionary revision used by the word-form index.
+        "ghosun-knowledge.generated.json": {"revision": ghosun_revision, "entries": {}},
         "bundled-word-audio-words.generated.json": {"schemaVersion": 1, "words": {}},
         "quest-definition-fallbacks.generated.json": {"schemaVersion": 1, "definitions": {}, "wordsWithoutDefinition": []},
         "retired-vocabulary.json": {"schemaVersion": 1, "words": []},
@@ -216,7 +290,7 @@ def build(source_archive, ecdict_csv):
                                                 "lines": phrase_lines, "quests": phrase_quests},
         "study-definitions.generated.json": {"schemaVersion": 3, "revision": revision, "count": count,
             "entries": definitions, "synonyms": {word: [] for word in definitions}},
-        "study-mnemonics.generated.json": {"schemaVersion": 1, "revision": revision, "ghosunRevision": revision,
+        "study-mnemonics.generated.json": {"schemaVersion": 1, "revision": revision, "ghosunRevision": ghosun_revision,
             "count": count, "entries": {word: [] for word in definitions}},
     }
     for name, data in study_data.items():
