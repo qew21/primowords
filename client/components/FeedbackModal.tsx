@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { launchImageLibraryAsync } from 'expo-image-picker';
-import { File } from 'expo-file-system';
 import { submitFeedback } from '../lib/api';
 import { getTranslation } from '../lib/i18n';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
@@ -91,9 +90,9 @@ export function FeedbackModal({
       if (result.canceled) return;
       const asset = result.assets[0];
       const name = asset.fileName || asset.file?.name || (asset.type === 'video' ? 'video' : 'image');
-      const size = asset.file?.size ?? asset.fileSize ?? (Platform.OS === 'web' ? 0 : new File(asset.uri).size);
-      if (size > FEEDBACK_ATTACHMENT_MAX_BYTES) throw new Error(t('feedback.attachmentTooLarge'));
-      if (size <= 0 || (Platform.OS === 'web' && !asset.file)) throw new Error(t('feedback.attachmentUnavailable'));
+      const size = asset.file?.size ?? asset.fileSize;
+      if (size !== undefined && size > FEEDBACK_ATTACHMENT_MAX_BYTES) throw new Error(t('feedback.attachmentTooLarge'));
+      if (size === undefined || size <= 0 || (Platform.OS === 'web' && !asset.file)) throw new Error(t('feedback.attachmentUnavailable'));
       setAttachment({
         name,
         body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
