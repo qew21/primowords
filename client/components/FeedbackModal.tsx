@@ -1,7 +1,7 @@
 import { useThemeStyles } from './AppThemeProvider';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { File as ExpoFile, FileMode } from 'expo-file-system';
+import { File as ExpoFile } from 'expo-file-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { launchImageLibraryAsync, type ImagePickerAsset } from 'expo-image-picker';
 import { submitFeedback } from '../lib/api';
@@ -73,7 +73,7 @@ function pickFeedbackFilesOnWeb(kind: FeedbackMediaKind): Promise<File[]> {
 async function readFeedbackAttachmentHeader(attachment: FeedbackAttachment) {
   if ('uri' in attachment.body) {
     const file = new ExpoFile(attachment.body.uri);
-    const handle = file.open(FileMode.ReadOnly);
+    const handle = file.open();
     try {
       return await handle.readBytes(128);
     } finally {
