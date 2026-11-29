@@ -91,8 +91,11 @@ export function FeedbackModal({
       const asset = result.assets[0];
       const name = asset.fileName || asset.file?.name || (asset.type === 'video' ? 'video' : 'image');
       const size = asset.file?.size ?? asset.fileSize;
+      if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) {
+        throw new Error(t('feedback.attachmentUnavailable'));
+      }
       if (size !== undefined && size > FEEDBACK_ATTACHMENT_MAX_BYTES) throw new Error(t('feedback.attachmentTooLarge'));
-      if (size === undefined || size <= 0 || (Platform.OS === 'web' && !asset.file)) throw new Error(t('feedback.attachmentUnavailable'));
+      if (Platform.OS === 'web' && !asset.file) throw new Error(t('feedback.attachmentUnavailable'));
       setAttachment({
         name,
         body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },

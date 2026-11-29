@@ -26,6 +26,7 @@ import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenc
 import type { VoiceLanguagePreference } from './voice-preferences';
 import type { StudyReviewPayload } from '../../shared/study-review';
 import type { StudyActivityPayload } from '../../shared/study-activity';
+import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
 import { setStudyActivityAccount } from './study-activity-queue';
 import { setStudySyncAccount } from './study-sync-queue';
 import { setStudyCacheAccount, clearUnownedStudyCache, clearStudyCache, invalidateTodayStudyCache } from './study-cache';
@@ -1797,9 +1798,25 @@ export async function submitFeedback(payload: {
     body,
     ...(attachment ? { timeoutMs: 90_000 } : {}),
   });
-  if (response.status === 413) throw new Error('附件太大，请选择 8 MB 以内的图片或视频。');
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Failed to submit feedback');
+  let data: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = await response.json();
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      data = parsed as Record<string, unknown>;
+    }
+  } catch {
+    // Reverse proxies can reject an oversized request before Next.js and return
+    // an HTML error page. Keep that distinct from a server-verified file-size
+    // rejection so valid 8 MiB files are not blamed for multipart overhead.
+  }
+  if (!response.ok) {
+    const retryAfter = Number(response.headers.get('retry-after'));
+    throw new Error(feedbackSubmissionErrorMessage(
+      response.status,
+      data,
+      Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
+    ));
+  }
   return data;
 }
 
