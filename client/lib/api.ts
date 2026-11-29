@@ -620,7 +620,10 @@ export async function apiFetch(
   let requestAuthRevision: number | null = null;
   let requestWebUserId: string | null = null;
 
-  if (rest.body && !(rest.body instanceof FormData) && !headers['Content-Type']) {
+  // Only string bodies are JSON. Avoid relying on `instanceof FormData` here:
+  // React Native may provide FormData across a different JS realm, and adding
+  // application/json prevents fetch from attaching the multipart boundary.
+  if (typeof rest.body === 'string' && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
   }
 
