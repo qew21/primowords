@@ -10,22 +10,27 @@ export function WebContentDataGate({ children, scope = 'word-knowledge' }: { chi
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const [attempt, setAttempt] = useState(0);
+  const [loadingAttempt, setLoadingAttempt] = useState<number | null>(null);
   const [result, setResult] = useState<{ attempt: number; scope: GateScope; error: string | null } | null>(null);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     let active = true;
+    const loadingTimer = window.setTimeout(() => {
+      if (active) setLoadingAttempt(attempt);
+    }, 180);
     void initializeWebContentStudyData(scope).then(() => {
       if (active) setResult({ attempt, scope, error: null });
     }).catch((error: unknown) => {
       if (active) setResult({ attempt, scope, error: error instanceof Error ? error.message : String(error) });
     });
-    return () => { active = false; };
+    return () => { active = false; window.clearTimeout(loadingTimer); };
   }, [attempt, scope]);
 
   const currentResult = result?.attempt === attempt && result.scope === scope ? result : null;
   if (Platform.OS !== 'web' || currentResult?.error === null) return children;
   const error = currentResult?.error;
+  if (!error && loadingAttempt !== attempt) return <View style={styles.container} />;
   const message = error
     ? `内容准备失败：${error}`
     : scope === 'lexical'

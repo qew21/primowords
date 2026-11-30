@@ -604,6 +604,8 @@ function SettingsContent() {
     ? ((globalThis as typeof globalThis & { __CUSTOM_ANKI_WEB_BUILD_NUMBER__?: string }).__CUSTOM_ANKI_WEB_BUILD_NUMBER__?.trim()
       || (locale === 'zh' ? '本地开发' : 'Local development'))
     : '';
+  const webBuildSuffix = webBuildNumber.match(/-(\d{3}Z)$/u)?.[1];
+  const webVersionLabel = `v${versionInfo.appVersion}${webBuildSuffix ? ` (${webBuildSuffix})` : ''}`;
   const installedVersionDetail = isWebPlatform
     ? `v${versionInfo.appVersion}${PERF_DEBUG_ENABLED ? ' Debug' : ''}`
     : `v${versionInfo.appVersion} (build ${versionInfo.buildNumber || '—'})${PERF_DEBUG_ENABLED ? ' Debug' : ''}`;
@@ -983,15 +985,22 @@ function SettingsContent() {
               detail={locale === 'zh' ? 'QQ群 1107201195' : 'QQ group 1107201195'}
               onPress={() => setShowFeedback(true)}
             />}
-            <SettingRow
+            {!isWebPlatform && <SettingRow
               title={checking ? (locale === 'zh' ? '正在检查更新…' : 'Checking…') : (locale === 'zh' ? '检查更新' : 'Check for updates')}
               detail={updateDetail}
               onPress={versionAction}
-            />
+            />}
             {isWebPlatform && (
               <View style={[styles.webBuildNumberRow, styles.settingRowLast]}>
-                <Text style={styles.settingTitle}>{locale === 'zh' ? 'Web 构建号' : 'Web build'}</Text>
-                <Text selectable style={styles.webBuildNumberValue}>{webBuildNumber}</Text>
+                <View style={styles.webBuildNumberHeader}>
+                  <Text style={styles.settingTitle}>{locale === 'zh' ? 'Web 构建版' : 'Web build'}</Text>
+                  <Text selectable style={styles.webBuildNumberValue}>{webVersionLabel}</Text>
+                </View>
+                <Text style={styles.webBuildNumberNote}>
+                  {locale === 'zh'
+                    ? '原语单词也上架了 iOS、鸿蒙和应用宝，移动端可能有更佳体验。'
+                    : '原语单词 is also available on iOS, HarmonyOS, and Tencent App Store. The mobile app may offer a better experience.'}
+                </Text>
               </View>
             )}
           </View>
@@ -1002,14 +1011,6 @@ function SettingsContent() {
             ? '《原神》及相关角色、素材、文本等知识产权归米哈游及相关权利人所有。本应用为玩家制作的非官方学习工具，与米哈游 / HoYoverse 无关联。'
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
-        {Platform.OS === 'web' && (
-          <Text style={styles.copyrightNotice}>
-            {locale === 'zh'
-              ? '原语单词也上架了 iOS、鸿蒙和应用宝，移动端可能有更佳体验。'
-              : '原语单词 is also available on iOS, HarmonyOS, and Tencent App Store. The mobile app may offer a better experience.'}
-          </Text>
-        )}
-
       </ScrollView>
       <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
         <View style={styles.levelPickerBackdrop}>
@@ -1304,8 +1305,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   subsectionLabel: { marginLeft: spacing.xs, marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
   group: { overflow: 'hidden', borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   settingRow: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border },
-  webBuildNumberRow: { minHeight: 58, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, justifyContent: 'center', gap: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
+  webBuildNumberRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
+  webBuildNumberHeader: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   webBuildNumberValue: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20, letterSpacing: 0.2 },
+  webBuildNumberNote: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
   settingRowLast: { borderBottomWidth: 0 },
   settingTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
   studyWordHighlightRecovery: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },

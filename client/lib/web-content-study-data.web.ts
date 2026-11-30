@@ -3,6 +3,7 @@ import { initializeCharacterVoiceCatalog } from './character-voice-store';
 import { STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION, STUDY_VOCABULARY_COUNT, STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
 import { webContentUrl } from './web-content-url.web';
 import { publicClientConfig } from './public-client-config';
+import { deleteWebStudyDataCache, readWebStudyDataCache, writeWebStudyDataCache } from './web-study-data-cache';
 
 type QuestDictionary = {
   schemaVersion: number;
@@ -121,17 +122,9 @@ function requireObject(value: unknown, label: string): asserts value is Record<s
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${CONTENT_LABEL} ${label}数据结构无效，请重新生成匹配的数据包。`);
 }
 
-async function loadLexicalData(): Promise<WebContentLexicalData> {
-  const [questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex] = await Promise.all([
-    readJson<QuestDictionary>('ecdict-quest.generated.json', '任务词典'),
-    readJson<PhraseDictionary>('ecdict-phrases.json', '词组词典'),
-    readJson<DefinitionFallbacks>('quest-definition-fallbacks.generated.json', '任务释义补充'),
-    readJson<RetiredVocabulary>('retired-vocabulary.json', '停用词清单'),
-    readJson<GhosunDictionary>('ghosun-knowledge.generated.json', '词根词源词典'),
-    readJson<WebContentLexicalData['wordLevels']>('word-levels.generated.json', '单词等级目录'),
-    readJson<WebContentLexicalData['wordCatalog']>('word-browse-catalog.generated.json', '单词浏览目录'),
-    readJson<WebContentLexicalData['bundledWordAudioIndex']>('bundled-word-audio-words.generated.json', '单词音频索引'),
-  ]);
+function validateLexicalData(value: unknown): WebContentLexicalData {
+  requireObject(value, '词典');
+  const { questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex } = value as unknown as WebContentLexicalData;
   if (questDictionary?.schemaVersion !== 2 || !questDictionary.entries
     || phraseDictionary?.schemaVersion !== 5 || !phraseDictionary.entries || !Array.isArray(phraseDictionary.studyPhrases)
     || definitionFallbacks?.schemaVersion !== 1 || !definitionFallbacks.definitions || !Array.isArray(definitionFallbacks.wordsWithoutDefinition)
@@ -159,7 +152,21 @@ async function loadLexicalData(): Promise<WebContentLexicalData> {
   )) {
     throw new Error('演示词典与词汇目录不匹配，请重新生成 ECDICT 演示内容包。');
   }
-  return { questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex };
+  return value as WebContentLexicalData;
+}
+
+async function loadLexicalData(): Promise<WebContentLexicalData> {
+  const [questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex] = await Promise.all([
+    readJson<QuestDictionary>('ecdict-quest.generated.json', '任务词典'),
+    readJson<PhraseDictionary>('ecdict-phrases.json', '词组词典'),
+    readJson<DefinitionFallbacks>('quest-definition-fallbacks.generated.json', '任务释义补充'),
+    readJson<RetiredVocabulary>('retired-vocabulary.json', '停用词清单'),
+    readJson<GhosunDictionary>('ghosun-knowledge.generated.json', '词根词源词典'),
+    readJson<WebContentLexicalData['wordLevels']>('word-levels.generated.json', '单词等级目录'),
+    readJson<WebContentLexicalData['wordCatalog']>('word-browse-catalog.generated.json', '单词浏览目录'),
+    readJson<WebContentLexicalData['bundledWordAudioIndex']>('bundled-word-audio-words.generated.json', '单词音频索引'),
+  ]);
+  return validateLexicalData({ questDictionary, phraseDictionary, definitionFallbacks, retiredVocabulary, ghosun, wordLevels, wordCatalog, bundledWordAudioIndex });
 }
 
 export function getWebStudyVocabularyContract() {
@@ -179,15 +186,9 @@ export function getWebStudyVocabularyContract() {
   };
 }
 
-async function loadWordKnowledgeData(): Promise<WebContentWordKnowledgeData> {
-  const [dictionary, vocabularyOverrides, generatedExamples, phraseBrowse, studyDefinitions, studyMnemonics] = await Promise.all([
-    readJson<WordKnowledgeDictionary>('word-knowledge.generated.json', '单词学习资料'),
-    readJson<VocabularyOverrides>('vocabulary-examples.generated.json', '精选原神例句'),
-    readJson<GeneratedExamples>('genshin-study-examples.generated.json', '任务例句索引'),
-    readJson<PhraseBrowseExamples>('phrase-browse-examples.generated.json', '词组例句索引'),
-    readJson<WebContentWordKnowledgeData['studyDefinitions']>('study-definitions.generated.json', '学习释义'),
-    readJson<WebContentWordKnowledgeData['studyMnemonics']>('study-mnemonics.generated.json', '助记资料'),
-  ]);
+function validateWordKnowledgeData(value: unknown): WebContentWordKnowledgeData {
+  requireObject(value, '例句');
+  const { dictionary, vocabularyOverrides, generatedExamples, phraseBrowse, studyDefinitions, studyMnemonics } = value as unknown as WebContentWordKnowledgeData;
   requireObject(dictionary, '单词学习资料');
   const { count, definitionsRevision, mnemonicsRevision } = getWebStudyVocabularyContract();
   if (vocabularyOverrides?.schemaVersion !== 1 || !vocabularyOverrides.entries
@@ -203,19 +204,54 @@ async function loadWordKnowledgeData(): Promise<WebContentWordKnowledgeData> {
     || !studyMnemonics.entries) {
     throw new Error(`${CONTENT_LABEL}例句数据版本或结构不匹配，请重新生成完整 Web 内容。`);
   }
-  return { dictionary, vocabularyOverrides, generatedExamples, phraseBrowse, studyDefinitions, studyMnemonics };
+  return value as WebContentWordKnowledgeData;
+}
+
+async function loadWordKnowledgeData(): Promise<WebContentWordKnowledgeData> {
+  const [dictionary, vocabularyOverrides, generatedExamples, phraseBrowse, studyDefinitions, studyMnemonics] = await Promise.all([
+    readJson<WordKnowledgeDictionary>('word-knowledge.generated.json', '单词学习资料'),
+    readJson<VocabularyOverrides>('vocabulary-examples.generated.json', '精选原神例句'),
+    readJson<GeneratedExamples>('genshin-study-examples.generated.json', '任务例句索引'),
+    readJson<PhraseBrowseExamples>('phrase-browse-examples.generated.json', '词组例句索引'),
+    readJson<WebContentWordKnowledgeData['studyDefinitions']>('study-definitions.generated.json', '学习释义'),
+    readJson<WebContentWordKnowledgeData['studyMnemonics']>('study-mnemonics.generated.json', '助记资料'),
+  ]);
+  return validateWordKnowledgeData({ dictionary, vocabularyOverrides, generatedExamples, phraseBrowse, studyDefinitions, studyMnemonics });
+}
+
+async function loadCachedOrFetch<T>(
+  key: 'lexical' | 'word-knowledge',
+  fetchData: () => Promise<T>,
+  validate: (value: unknown) => T,
+): Promise<T> {
+  const cached = await readWebStudyDataCache(key, CONTENT_REVISION);
+  if (cached !== null) {
+    try {
+      return validate(cached);
+    } catch (error) {
+      console.warn(`[web-content] Ignoring invalid cached ${key} for revision ${CONTENT_REVISION}; reloading the exact revision.`, error);
+      await deleteWebStudyDataCache(key);
+    }
+  }
+
+  const data = validate(await fetchData());
+  void writeWebStudyDataCache(key, CONTENT_REVISION, data);
+  return data;
 }
 
 export async function initializeWebContentStudyData(scope: 'lexical' | 'word-knowledge' = 'word-knowledge') {
   if (!lexicalPromise) {
-    const pending = loadLexicalData().then((data) => { lexicalData = data; return data; });
+    const pending = loadCachedOrFetch('lexical', loadLexicalData, validateLexicalData).then((data) => { lexicalData = data; return data; });
     lexicalPromise = pending;
     void pending.catch(() => { if (lexicalPromise === pending) lexicalPromise = null; });
   }
   await lexicalPromise;
   if (scope === 'word-knowledge') {
     if (!wordKnowledgePromise) {
-      const pending = Promise.all([loadWordKnowledgeData(), initializeCharacterVoiceCatalog()])
+      const pending = Promise.all([
+        loadCachedOrFetch('word-knowledge', loadWordKnowledgeData, validateWordKnowledgeData),
+        initializeCharacterVoiceCatalog(),
+      ])
         .then(([data]) => { wordKnowledgeData = data; return data; });
       wordKnowledgePromise = pending;
       void pending.catch(() => { if (wordKnowledgePromise === pending) wordKnowledgePromise = null; });
