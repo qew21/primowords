@@ -600,8 +600,10 @@ function SettingsContent() {
     ? () => void openStore()
     : () => void checkForUpdates({ manual: true });
   const isWebPlatform = Platform.OS === 'web';
-  const webBuildNumber = process.env.EXPO_PUBLIC_WEB_BUILD_NUMBER?.trim()
-    || (locale === 'zh' ? '本地开发' : 'Local development');
+  const webBuildNumber = isWebPlatform
+    ? ((globalThis as typeof globalThis & { __CUSTOM_ANKI_WEB_BUILD_NUMBER__?: string }).__CUSTOM_ANKI_WEB_BUILD_NUMBER__?.trim()
+      || (locale === 'zh' ? '本地开发' : 'Local development'))
+    : '';
   const installedVersionDetail = isWebPlatform
     ? `v${versionInfo.appVersion}${PERF_DEBUG_ENABLED ? ' Debug' : ''}`
     : `v${versionInfo.appVersion} (build ${versionInfo.buildNumber || '—'})${PERF_DEBUG_ENABLED ? ' Debug' : ''}`;
