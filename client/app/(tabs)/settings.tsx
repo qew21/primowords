@@ -599,7 +599,12 @@ function SettingsContent() {
   const versionAction = storeUpdate.available && release?.storeUrl
     ? () => void openStore()
     : () => void checkForUpdates({ manual: true });
-  const installedVersionDetail = `v${versionInfo.appVersion} (build ${versionInfo.buildNumber || '—'})${PERF_DEBUG_ENABLED ? ' Debug' : ''}`;
+  const isWebPlatform = Platform.OS === 'web';
+  const webBuildNumber = process.env.EXPO_PUBLIC_WEB_BUILD_NUMBER?.trim()
+    || (locale === 'zh' ? '本地开发' : 'Local development');
+  const installedVersionDetail = isWebPlatform
+    ? `v${versionInfo.appVersion}${PERF_DEBUG_ENABLED ? ' Debug' : ''}`
+    : `v${versionInfo.appVersion} (build ${versionInfo.buildNumber || '—'})${PERF_DEBUG_ENABLED ? ' Debug' : ''}`;
   const updateStatus = storeUpdate.available
     ? (locale === 'zh' ? `可更新至 v${release?.version}` : `Update to v${release?.version}`)
     : '';
@@ -980,8 +985,13 @@ function SettingsContent() {
               title={checking ? (locale === 'zh' ? '正在检查更新…' : 'Checking…') : (locale === 'zh' ? '检查更新' : 'Check for updates')}
               detail={updateDetail}
               onPress={versionAction}
-              last
             />
+            {isWebPlatform && (
+              <View style={[styles.webBuildNumberRow, styles.settingRowLast]}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? 'Web 构建号' : 'Web build'}</Text>
+                <Text selectable style={styles.webBuildNumberValue}>{webBuildNumber}</Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -1285,6 +1295,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   subsectionLabel: { marginLeft: spacing.xs, marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
   group: { overflow: 'hidden', borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   settingRow: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border },
+  webBuildNumberRow: { minHeight: 58, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, justifyContent: 'center', gap: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
+  webBuildNumberValue: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20, letterSpacing: 0.2 },
   settingRowLast: { borderBottomWidth: 0 },
   settingTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
   studyWordHighlightRecovery: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
