@@ -326,7 +326,7 @@ test('retains task title and description matches without requiring a dialogue ID
   expect(result.sources?.[0]).toMatchObject({ questId: 20, section: 'task', itemId: '', zh: '异象出现。' });
 });
 
-test('carries verified sources into a follow-up without carrying older model claims or unrelated conversations', async () => {
+test('separates conversation history from verified follow-up evidence and unrelated conversations', async () => {
   request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['d1']));
   searchEveryTerm([later]);
   const prior = await runStoryTurn(parameters());
@@ -338,7 +338,9 @@ test('carries verified sources into a follow-up without carrying older model cla
   const result = await runStoryTurn({ ...parameters(), question: '那句是谁说的？', previous });
   expect(result.sources?.[0].questId).toBe(12);
   expect(JSON.stringify(result.requests)).toContain('有人转述若娜瓦');
-  expect(JSON.stringify(result.requests)).not.toContain('不应');
+  const context = JSON.parse(result.requests[1][1].content!);
+  expect(context.conversationHistory).toEqual([expect.objectContaining({ reply: '不应把旧答案当作资料', evidence: false })]);
+  expect(JSON.stringify(context.priorPassages)).not.toContain('不应');
   expect(JSON.stringify(result.requests)).not.toContain('范围外的问题');
 });
 
@@ -375,7 +377,8 @@ test('an ambiguous common word is matched on token boundaries and unsupported cl
   const other = detail(32, '7.1.0', '无关人物', [['有人说话。', 'Delavati was talking.']]);
   searchEveryTerm([other, common]);
   readQuest.mockImplementation(async id => [other, common].find(quest => quest.id === id) ?? null);
-  request.mockResolvedValueOnce(plan(['lava'])).mockResolvedValueOnce(answer([], 'Lava 是个神秘角色。'));
+  request.mockResolvedValueOnce(plan(['lava'])).mockResolvedValueOnce(answer([], 'Lava 是个神秘角色。'))
+    .mockResolvedValueOnce(answer([], '没有能证实它是角色的出处。', 'insufficient'));
   const result = await runStoryTurn({ ...parameters(), question: '「Lava」在剧情里指什么？' });
   expect(result.reply).toContain('还没有能确认答案的出处');
   expect(JSON.stringify(result.requests)).toContain('Pretend the floor is lava');

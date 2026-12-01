@@ -1,6 +1,6 @@
 import type { QuestDetail } from '../types/genshin';
 import type { StorySearchPage } from './story-agent';
-import { matchesQuestSearchText } from '../lib/quest-search';
+import { findQuestSearchMatchIndex, matchesQuestSearchText } from '../lib/quest-search';
 
 export const MAX_STORY_TERMS = 8;
 
@@ -21,7 +21,51 @@ export function literalStoryKeywords(question: string) {
   };
 }
 
-type Match = { quest: QuestDetail; line: number | null; field: 'dialogue' | 'speaker' | 'task'; keywords: string[]; rank: number };
+export type StoryTaskField = { field: string; index?: number; en?: string; zh?: string; ja?: string };
+
+export function storyTaskFields(quest: QuestDetail): StoryTaskField[] {
+  return [
+    { field: 'description', ...quest.description }, { field: 'title', ...quest.title },
+    { field: 'seriesTitle', ...quest.seriesTitle }, { field: 'chapterNumber', ...quest.chapterNumber },
+    { field: 'parentTitle', ...quest.parentTitle }, { field: 'sceneSummary', en: quest.sceneSummary },
+    ...(quest.roleSummary ?? []).map((text, index) => ({ field: 'roleSummary', index, en: text })),
+    ...quest.steps.map((step, index) => ({ field: 'step', index, ...step.text })),
+  ];
+}
+
+/** Keep bounded windows around hits rather than dropping evidence after character 500. */
+export function storyEvidenceText(value: string | undefined, keywords: string[]) {
+  const text = (value ?? '').replace(/<[^>]*>/gu, '').trim();
+  if (text.length <= 500) return text;
+  const windows = keywords.filter(term => matchesQuestSearchText(text, term)).map(term => {
+    const index = findQuestSearchMatchIndex(text, term);
+    let start = Math.max(0, index - 120);
+    // The shared index helper can return zero when punctuation was collapsed.
+    // Verify the excerpt with the same matcher used by retrieval.
+    if (!matchesQuestSearchText(text.slice(start, start + 500), term)) {
+      let found = false;
+      for (let offset = 0; offset < text.length; offset += 250) {
+        if (matchesQuestSearchText(text.slice(offset, offset + 500), term)) {
+          start = offset;
+          found = true;
+          break;
+        }
+      }
+      if (!found) throw new Error(`无法截取本地命中证据（${term}），请检查原文字段格式。`);
+    }
+    return { start, end: Math.min(text.length, start + 500) };
+  }).sort((a, b) => a.start - b.start);
+  if (!windows.length) return text.slice(0, 500);
+  const merged: typeof windows = [];
+  for (const window of windows) {
+    const last = merged.at(-1);
+    if (last && window.start <= last.end) last.end = Math.max(last.end, window.end);
+    else merged.push({ ...window });
+  }
+  return merged.map(({ start, end }) => `${start ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`).join('\n');
+}
+
+type Match = { quest: QuestDetail; line: number | null; field: 'dialogue' | 'speaker' | 'task'; keywords: string[]; rank: number; taskField?: StoryTaskField };
 
 export type StoryCandidatePage = { keyword: string; group?: string; page: StorySearchPage; offset: number };
 export type RankedStoryCandidate = {
@@ -129,11 +173,11 @@ export function rankStoryPassages(rows: Array<{ quest: QuestDetail; keywords: st
   const candidates = rows.map(({ quest, keywords: terms }) => {
     const entries: Match[] = [];
     const allTerms = storyKeywords([...keywords, ...terms]);
-    const taskTerms = matches([quest.title.en, quest.title.zh, quest.seriesTitle?.en, quest.seriesTitle?.zh,
-      quest.chapterNumber?.en, quest.chapterNumber?.zh, quest.description.en, quest.description.zh,
-      quest.parentTitle?.en, quest.parentTitle?.zh, quest.sceneSummary,
-      ...(quest.roleSummary ?? []), ...quest.steps.flatMap(step => [step.text.en, step.text.zh, step.text.ja])], allTerms);
-    if (taskTerms.length) entries.push({ quest, line: null, field: 'task', keywords: taskTerms, rank: 26 + Math.min(8, taskTerms.length * 2) });
+    for (const taskField of storyTaskFields(quest)) {
+      const taskTerms = matches([taskField.en, taskField.zh, taskField.ja], allTerms);
+      if (taskTerms.length) entries.push({ quest, line: null, field: 'task', taskField,
+        keywords: taskTerms, rank: 26 + Math.min(8, taskTerms.length * 2) });
+    }
     quest.dialogue.forEach((line, index) => {
       const text = matches([line.text.en, line.text.zh, line.text.ja], allTerms);
       const speaker = matches([line.role.en, line.role.zh, line.role.ja, line.fallbackRole], allTerms);
