@@ -80,6 +80,7 @@ import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../
 import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStudyPreferencesCache, subscribeStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
+import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
 import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
@@ -87,7 +88,7 @@ import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
-import { startAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
+import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
 import {
   buildVersionVoicedQuestQueue,
   getVersionPlaybackProgress,
@@ -104,6 +105,7 @@ import {
 import { questSearchTermVariants } from '../../lib/quest-search';
 import { readReaderLanguagePreference, saveReaderLanguagePreference, subscribeReaderLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../../lib/reader-language';
 import { useContinuousProgress } from '../../hooks/useReadingProgress';
+import { saveReadingProgress } from '../../lib/reading-progress';
 import { ReadingProgressIndicator } from '../../components/ReadingProgressIndicator';
 import { useQuestVersions } from '../../hooks/useQuestVersions';
 import { useReadingFilter } from '../../hooks/useReadingFilter';
@@ -574,10 +576,20 @@ function QuestsContent() {
   });
   const pendingRouteAudioResumeRef = useRef<{ dialogId: number; seconds: number } | null>(null);
   const questAudioSessionRef = useRef<'short' | 'continuous' | null>(null);
-  const audioPrefetchRef = useRef<Promise<void> | null>(null);
+  const iosQueueRef = useRef<{ token: number; lines: QuestQueueLine[]; position: number; readerQuestId: number; presentedQuestId: number; language: VoiceLanguagePreference } | null>(null);
+  const iosQueueDeadlineRef = useRef<number | null>(null);
   const pendingRouteAutoplayRef = useRef<{ dialogueIndex: number } | null>(null);
   const completedRouteDialogIdRef = useRef<number | null>(null);
-  const voiceStatus = useAudioPlayerStatus(voicePlayer);
+  const voiceStatus: QuestAudioQueueStatus = useAudioPlayerStatus(voicePlayer);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const unsubscribe = subscribeAutoplaySleepTimer(({ endsAt }) => {
+      if (iosQueueDeadlineRef.current === endsAt) return;
+      iosQueueDeadlineRef.current = endsAt;
+      if (iosQueueRef.current) getIOSQuestQueuePlayer(voicePlayer).setQuestQueueDeadline(endsAt);
+    });
+    return () => { unsubscribe(); };
+  }, [voicePlayer]);
   const [query, setQuery] = useState('');
   const gameSearchSessionRef = useRef<GameContentSearchSession | null>(null);
   const [gameSearchFilters, setGameSearchFilters] = useState<GameContentFilterKey[]>([]);
@@ -731,11 +743,15 @@ function QuestsContent() {
     }
   }, [locale, releaseQuestAudioSession, voicePlayer]);
 
-  const resetVoicePlayer = useCallback((reason: string, preserveContinuousSession = false) => {
+  const resetVoicePlayer = useCallback((reason: string, preserveContinuousSession = false, preserveQueue = false) => {
     clearAudioStartTimer();
     stopLocalSpeech();
     try {
       voicePlayer.pause();
+      if (iosQueueRef.current && !preserveQueue) {
+        iosQueueRef.current = null;
+        getIOSQuestQueuePlayer(voicePlayer).clearQuestQueue();
+      }
     } catch (caught) {
       recordAppLog('warn', ['[quest-audio] pause failed during reset', { reason }, caught]);
     }
@@ -768,12 +784,12 @@ function QuestsContent() {
 
   const stopQuestAudio = useCallback(() => {
     if (sentenceWordPanelOpenRef.current) {
-      resetVoicePlayer('word-lookup-audio-focus-change');
+      resetVoicePlayer('word-lookup-audio-focus-change', false, true);
       return;
     }
     audioRequestIdRef.current += 1;
     versionAutoplayPendingRef.current = false;
-    if (Platform.OS === 'web') versionQueueRequestRef.current += 1;
+    if (Platform.OS === 'web' || Platform.OS === 'ios') versionQueueRequestRef.current += 1;
     resetVoicePlayer('stop-all');
     setPlayingAudioId(null);
     setAutoPlayIndex(null);
@@ -1490,7 +1506,7 @@ function QuestsContent() {
     return () => clearTimeout(timer);
   }, [catalogKey, contentMode, query, readerPresented, routeParams.itemId, loadCatalog]);
 
-  const openQuest = useCallback(async (summary: QuestSummary, fromVersionPlayback = false) => {
+  const openQuest = useCallback(async (summary: QuestSummary, fromVersionPlayback = false, stillPlaying?: () => boolean) => {
     const currentRequest = ++detailRouteRequestIdRef.current;
     if (isExcludedGenshinQuestId(summary.id)) return false;
     setOpenDetailError(null);
@@ -1534,7 +1550,7 @@ function QuestsContent() {
       // iOS may stop delivering animation frames while the screen is locked.
       if (Platform.OS !== 'ios' || !fromVersionPlayback) await yieldToNextFrame();
       const local = Platform.OS !== 'web' ? await readLocalQuestDetail(summary.id) : null;
-      if (currentRequest !== detailRouteRequestIdRef.current) return false;
+      if (currentRequest !== detailRouteRequestIdRef.current || (stillPlaying && !stillPlaying())) return false;
       perfLog(`open:${summary.id}:local-read`, startedAt);
       if (local) {
         detailCache.current.set(summary.id, local);
@@ -1586,13 +1602,13 @@ function QuestsContent() {
 
   const startVersionPlayback = useCallback(async () => {
     if (!version) return;
-    const queueRequest = Platform.OS === 'web' ? ++versionQueueRequestRef.current : null;
+    const queueRequest = Platform.OS === 'web' || Platform.OS === 'ios' ? ++versionQueueRequestRef.current : null;
     setAudioError(null);
     setVersionPlayback({ version, quests: [], questIndex: 0, status: 'loading' });
     try {
       const startedAt = Date.now();
       perfLog(`version-playback:${version}:start`);
-      const loadPage = (page: number) => Platform.OS === 'web' || offlineStatus?.complete
+      const loadPage = (page: number) => Platform.OS === 'ios' || Platform.OS === 'web' || offlineStatus?.complete
         ? searchLocalQuestCatalog({
           version, page, pageSize: 100, taskType: Platform.OS === 'web' ? 'AQ' : 'all', favoritesAccess,
           archiveAccess: Boolean(archiveAccess), accessThroughVersion: effectiveQuestAccessVersion,
@@ -1603,11 +1619,12 @@ function QuestsContent() {
       if (!firstPage) throw new Error(locale === 'zh' ? '当前版本任务目录不可用' : 'The version catalog is unavailable.');
       // Web pages all read the same static catalog already cached by the client.
       // Build the full queue before resolving a saved position or moving to the next task.
-      const webPages = Platform.OS === 'web'
+      const completeQueue = Platform.OS === 'web' || Platform.OS === 'ios';
+      const remainingPages = completeQueue
         ? await Promise.all(Array.from({ length: Math.max(0, firstPage.pagination.totalPages - 1) }, (_, index) => loadPage(index + 2)))
         : [];
       const allQuests = [...firstPage.quests];
-      for (const result of webPages) {
+      for (const result of remainingPages) {
         if (!result) throw new Error('版本主线目录不完整，请重试。');
         allQuests.push(...result.quests);
       }
@@ -1626,7 +1643,7 @@ function QuestsContent() {
       perfLog(`version-playback:${version}:open-dispatched`, startedAt);
       // Open the first available task immediately. Fetch the rest in the
       // background so a large version archive never blocks the reader.
-      if (Platform.OS !== 'web' && firstPage.pagination.totalPages > 1) {
+      if (!completeQueue && firstPage.pagination.totalPages > 1) {
         void Promise.all(Array.from({ length: firstPage.pagination.totalPages - 1 }, (_, index) => loadPage(index + 2)))
           .then((pages) => {
             const fullQueue = buildVersionVoicedQuestQueue([
@@ -2111,10 +2128,13 @@ function QuestsContent() {
   }, [detail?.id]);
 
   useEffect(() => {
-    resetVoicePlayer('quest-detail-changed', versionAutoplayPendingRef.current);
-    setPlayingAudioId(null);
-    setAutoPlayIndex(null);
-    setAutoPlayPaused(false);
+    const queue = iosQueueRef.current;
+    if (!queue || queue.readerQuestId !== detail?.id || queue.language !== voiceLanguage) {
+      resetVoicePlayer('quest-detail-changed', versionAutoplayPendingRef.current);
+      setPlayingAudioId(null);
+      setAutoPlayIndex(null);
+      setAutoPlayPaused(false);
+    }
     setAudioAvailabilityQuestId(null);
     setSpeedOpen(false);
     setAudioError(null);
@@ -2214,6 +2234,26 @@ function QuestsContent() {
         const dialogue = detail?.dialogue[target.index];
         localSpeechText = (voiceLanguage === 'ja-JP' ? dialogue?.text.ja : dialogue?.text.en)?.trim() ?? null;
         if (!localSpeechText) throw new Error('当前台词缺少所选语言的文本。');
+      } else if (Platform.OS === 'ios') {
+        if (!detail) throw new Error('当前任务正文不可用，请重新打开任务后重试。');
+        const player = getIOSQuestQueuePlayer(voicePlayer);
+        const lines = await prepareIOSQuestQueue({
+          detail, lines: playableDialogue, start: index, language: voiceLanguage,
+          followingQuests: versionPlayback?.quests[versionPlayback.questIndex]?.id === detail.id
+            ? versionPlayback.quests.slice(versionPlayback.questIndex + 1) : [],
+          isCurrent: () => requestId === audioRequestIdRef.current && questScreenFocusedRef.current,
+        });
+        if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current) return;
+        player.loadQuestQueue(lines.map((line) => line.uri), requestId);
+        iosQueueRef.current = { token: requestId, lines, position: 0, readerQuestId: detail.id, presentedQuestId: detail.id, language: voiceLanguage };
+        player.setQuestQueueDeadline(iosQueueDeadlineRef.current);
+        voicePlayer.setPlaybackRate(playbackRate, 'high');
+        const pendingResume = pendingRouteAudioResumeRef.current;
+        if (pendingResume?.dialogId === target.dialogId) {
+          pendingRouteAudioResumeRef.current = null;
+          await voicePlayer.seekTo(pendingResume.seconds);
+          if (requestId !== audioRequestIdRef.current) return;
+        }
       } else {
         const uri = await getCachedQuestAudioUri(target.dialogId, voiceLanguage);
         if (requestId !== audioRequestIdRef.current) return;
@@ -2230,16 +2270,6 @@ function QuestsContent() {
       if (!pauseForWordLookup && !localSpeechText) {
         if (!await playQuestVoice(true, requestId)) return;
         armAudioStartTimer(requestId, target.dialogId);
-        const next = playableDialogue[index + 1];
-        if (Platform.OS === 'ios' && next && !audioPrefetchRef.current) {
-          audioPrefetchRef.current = getCachedQuestAudioUri(next.dialogId, voiceLanguage)
-            .then(() => undefined, (caught: unknown) => {
-              // Playback still checks the cache and reports download failures
-              // when the user reaches this line.
-              recordAppLog('warn', ['[quest-audio] prefetch failed', { dialogId: next.dialogId }, caught]);
-            })
-            .finally(() => { audioPrefetchRef.current = null; });
-        }
       }
       setPlayingAudioId(target.dialogId);
       setAutoPlayIndex(index);
@@ -2363,6 +2393,119 @@ function QuestsContent() {
   }, [audioAvailabilityQuestId, detail, playAutoDialogueAt, playableDialogue]);
 
   useEffect(() => {
+    const queue = iosQueueRef.current;
+    if (!queue || voiceStatus.questQueueToken !== queue.token) return;
+    const versionQueue = versionPlayback;
+    const versionCheckpointKey = versionQueue
+      ? `${VERSION_AUDIO_POSITION_PREFIX}${progressAccount ?? 'signed-out'}:${versionQueue.version}` : null;
+    if (voiceStatus.questQueueError) {
+      const failedLine = queue.lines[queue.position];
+      audioRequestIdRef.current += 1;
+      resetVoicePlayer('ios-queue-failed');
+      setPlayingAudioId(null);
+      setAutoPlayIndex(null);
+      setAutoPlayPaused(false);
+      setPlaybackStartDialogueIndex(failedLine.index);
+      setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
+      setAudioError(locale === 'zh' ? '配音加载失败，请检查网络后点击播放重试。' : 'Audio could not load. Check your connection and tap Play to retry.');
+      recordAppLog('error', ['[quest-audio] iOS queue failed', { dialogId: failedLine.dialogId }, voiceStatus.questQueueError]);
+      return;
+    }
+    const position = voiceStatus.questQueueEnded ? queue.lines.length : voiceStatus.questQueueIndex ?? -1;
+    if (position <= queue.position || position > queue.lines.length) return;
+    const previous = queue.position;
+    queue.position = position;
+    const completedOffscreen = new Map<number, QuestQueueLine>();
+    for (let offset = previous; offset < position; offset += 1) {
+      const line = queue.lines[offset];
+      if (line.questId !== detail?.id) {
+        // Native playback may cross a task before its reader has loaded, or
+        // while JS status updates are coalesced in the background.
+        if (line.questId !== queue.lines[0].questId || offset >= 2 || queue.lines[0].playableIndex === 0) {
+          completedOffscreen.set(line.questId, line);
+        }
+        continue;
+      }
+      const following = queue.lines[offset + 1];
+      const next = following?.questId === line.questId ? following : line;
+      finishedAudio(line.playableIndex, line.lineCount, {
+        progress: (line.playableIndex + 1) / line.lineCount,
+        completed: line.playableIndex + 1 === line.lineCount,
+        audio: { index: next.index, itemId: next.itemId, orderRevision: line.orderRevision },
+      });
+    }
+    if (progressAccount && progressReady) {
+      for (const [questId, line] of completedOffscreen) {
+        const following = queue.lines[position];
+        const next = following?.questId === questId ? following : line;
+        void saveReadingProgress(progressAccount, 'quest', String(questId), {
+          mode: 'listen', progress: (line.playableIndex + 1) / line.lineCount,
+          completed: line.playableIndex + 1 === line.lineCount,
+          audio: { index: next.index, itemId: next.itemId, orderRevision: line.orderRevision },
+        }).catch((error: unknown) => recordAppLog('error', ['[quest-audio] saving background quest progress failed', { questId }, error]));
+      }
+    }
+    const line = queue.lines[position];
+    if (!line) {
+      stopCurrentQuestAudio();
+      setPlaybackStartDialogueIndex(0);
+      if (versionCheckpointKey) {
+        versionResumeCheckpointRef.current = null;
+        void AsyncStorage.removeItem(versionCheckpointKey).catch((error: unknown) => {
+          recordAppLog('error', ['[quest-audio] clearing finished version checkpoint failed', error]);
+        });
+        setVersionHasSavedProgress(false);
+        setVersionPlayback(null);
+      }
+      return;
+    }
+    setAutoPlayIndex(line.playableIndex);
+    setPlayingAudioId(line.dialogId);
+    if (versionCheckpointKey) {
+      const checkpoint: VersionPlaybackCheckpoint = {
+        questId: line.questId, dialogueIndex: line.index, itemId: line.itemId, dialogueOrderRevision: line.orderRevision,
+      };
+      versionResumeCheckpointRef.current = checkpoint;
+      void AsyncStorage.setItem(versionCheckpointKey, JSON.stringify(checkpoint)).catch((error: unknown) => {
+        recordAppLog('error', ['[quest-audio] saving version checkpoint failed', error]);
+      });
+    }
+    if (queue.readerQuestId !== line.questId && versionQueue) {
+      const questIndex = versionQueue.quests.findIndex(quest => quest.id === line.questId);
+      const quest = versionQueue.quests[questIndex];
+      if (!quest) return;
+      queue.readerQuestId = line.questId;
+      setVersionPlayback((current) => current ? { ...current, questIndex } : null);
+      void openQuest(quest, true, () => iosQueueRef.current === queue && queue.readerQuestId === line.questId).then((opened) => {
+        if (iosQueueRef.current !== queue || queue.readerQuestId !== line.questId) return;
+        if (!opened) {
+          stopQuestAudio();
+          setAudioError(locale === 'zh' ? '无法打开正在播放的任务，请重新开始播放。' : 'Could not open the playing quest. Start playback again.');
+        }
+      });
+      void recordPlaybackHistory({
+        id: `quest:${quest.id}`, kind: 'quest', title: quest.title.zh || quest.title.en,
+        subtitle: `${quest.version} · ${questTypeNames[quest.type] ?? quest.type} · ${line.index + 1}`,
+        playedAt: Date.now(), questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
+      });
+    } else if (line.questId === detail?.id) {
+      rememberPlaybackDialogue(line.index);
+      followPlaybackTarget(line.index);
+    }
+  }, [detail?.id, finishedAudio, followPlaybackTarget, locale, openQuest, progressAccount, progressReady, rememberPlaybackDialogue, resetVoicePlayer, stopCurrentQuestAudio, stopQuestAudio, versionPlayback, voiceStatus.questQueueEnded, voiceStatus.questQueueError, voiceStatus.questQueueIndex, voiceStatus.questQueueToken]);
+
+  useEffect(() => {
+    const queue = iosQueueRef.current;
+    if (!queue || queue.presentedQuestId === detail?.id) return;
+    const line = queue.lines[queue.position];
+    if (!line || line.questId !== detail?.id) return;
+    queue.presentedQuestId = line.questId;
+    rememberPlaybackDialogue(line.index);
+    followPlaybackTarget(line.index);
+  }, [detail?.id, followPlaybackTarget, rememberPlaybackDialogue]);
+
+  useEffect(() => {
+    if (iosQueueRef.current) return;
     if (!voiceStatus.didJustFinish) {
       finishHandledRef.current = false;
       return;
@@ -2731,7 +2874,7 @@ function QuestsContent() {
       || versionAutoplayPendingRef.current
       || pendingRouteAutoplayRef.current !== null;
     resumeQuestAudioAfterWordLookupRef.current = shouldResume;
-    if (shouldResume) resetVoicePlayer('pause-for-word-lookup');
+    if (shouldResume) resetVoicePlayer('pause-for-word-lookup', false, true);
     setSentenceContext({
       en: formatQuestDisplayText(item.text.en, 'en'), zh: formatQuestDisplayText(item.text.zh, 'zh'),
       quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId },
