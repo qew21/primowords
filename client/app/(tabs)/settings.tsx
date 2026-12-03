@@ -1,5 +1,5 @@
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -149,7 +149,14 @@ function SettingsContent() {
   const [favoritesAccess, setFavoritesAccess] = useState(false);
   const questStudyWordHighlightsRevisionRef = useRef(0);
   const [announcementState, setAnnouncementState] = useState<NotificationSummary>({ total: 0, unreadCount: 0, latestPublishedAt: null });
-  useTabBack(undefined, locale);
+  const accountMenuInPage = (Platform.OS as string) === 'harmony';
+  const closeAccountMenu = useCallback(() => setAccountOpen(false), []);
+  const closeAccountMenuOnBack = useCallback(() => {
+    if (!accountMenuInPage || !accountOpen) return false;
+    closeAccountMenu();
+    return true;
+  }, [accountMenuInPage, accountOpen, closeAccountMenu]);
+  useTabBack(closeAccountMenuOnBack, locale);
 
   useEffect(() => {
     const unsubscribe = subscribeAutoplaySleepTimer(setAutoplaySleepTimer);
@@ -1108,7 +1115,8 @@ function SettingsContent() {
           </View>
         </View>
       </Modal>
-      <Modal visible={accountOpen} transparent animationType="fade" onRequestClose={() => setAccountOpen(false)}>
+      <AppBottomNav active="settings" />
+      <AccountMenu visible={accountOpen} inPage={accountMenuInPage} onClose={closeAccountMenu}>
         <View style={styles.modalBackdrop}>
           <View style={styles.accountDialog}>
             <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '账户管理' : 'Account'}</Text>
@@ -1131,12 +1139,12 @@ function SettingsContent() {
               </View>
             </View>
             {signOutError && <Text accessibilityRole="alert" style={styles.settingErrorText}>{signOutError}</Text>}
-            <TouchableOpacity onPress={() => setAccountOpen(false)} style={styles.accountCloseButton}>
+            <TouchableOpacity onPress={closeAccountMenu} style={styles.accountCloseButton}>
               <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
             </TouchableOpacity>
           </View>
         </View>
-      </Modal>
+      </AccountMenu>
       <Modal visible={editingName} transparent animationType="fade" onRequestClose={() => setEditingName(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.nameDialog}>
@@ -1276,9 +1284,25 @@ function SettingsContent() {
         </View>
       </Modal>
       <FeedbackModal visible={showFeedback} locale={locale} onClose={() => setShowFeedback(false)} />
-      <AppBottomNav active="settings" />
     </View>
   );
+}
+
+function AccountMenu({ visible, inPage, onClose, children }: {
+  visible: boolean;
+  inPage: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  if (inPage) {
+    // Keep the overlay in the route's own view so it goes away with the route.
+    return visible ? (
+      <View style={StyleSheet.absoluteFill} accessibilityViewIsModal onAccessibilityEscape={onClose}>
+        {children}
+      </View>
+    ) : null;
+  }
+  return <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>{children}</Modal>;
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
