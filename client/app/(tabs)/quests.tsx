@@ -465,11 +465,11 @@ export default function QuestsScreen() {
   return <WebContentDataGate scope="lexical"><QuestsContent /></WebContentDataGate>;
 }
 
-function QuestReaderList({ ref, startIndex, estimateLayout, layout, ...props }: FlatListProps<ReaderItem> & {
+function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef, ...props }: FlatListProps<ReaderItem> & {
   ref: Ref<FlatList<ReaderItem>>;
   startIndex: number;
   estimateLayout: () => ReturnType<typeof estimateQuestDialogueLayouts>;
-  layout: { usesEstimatedOffsets: boolean };
+  estimatedOffsetsRef: { current: boolean };
 }) {
   // Freeze the initial window for this list instance. Recompute the estimates
   // when its layout key changes, e.g. after switching language or font size.
@@ -481,8 +481,8 @@ function QuestReaderList({ ref, startIndex, estimateLayout, layout, ...props }: 
     return { index: startIndex, getItemLayout };
   });
   useLayoutEffect(() => {
-    layout.usesEstimatedOffsets = getItemLayout !== undefined;
-  }, [getItemLayout, layout]);
+    estimatedOffsetsRef.current = getItemLayout !== undefined;
+  }, [estimatedOffsetsRef, getItemLayout]);
   return <FlatList {...props} ref={ref} initialScrollIndex={index} getItemLayout={getItemLayout} />;
 }
 
@@ -527,6 +527,7 @@ function QuestsContent() {
   // correction has completed. This prevents playback-follow from racing a
   // language-change or vocabulary navigation request.
   const readerTargetLockRef = useRef(false);
+  const readerUsesEstimatedOffsetsRef = useRef(false);
   const scrollRequestRef = useRef(0);
   const scrollCorrectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const readerTraversalFrameRef = useRef<number | null>(null);
@@ -902,7 +903,6 @@ function QuestsContent() {
     revision: 0,
     changedAt: Date.now(),
     contentHeight: 0,
-    usesEstimatedOffsets: false,
   }), [readerGeometry]);
   const readerLayoutRef = useRef(readerLayout);
   const previousReaderQuestRef = useRef<number | undefined>(undefined);
@@ -1037,7 +1037,7 @@ function QuestsContent() {
           // The estimated spacer can change when real rows enter the window.
           // Accept its corrected position only when the actual target fits.
           const targetFits = relativeTop >= 0 && relativeTop + Math.min(cellHeight, height) <= height + 1;
-          const acceptsVisibleTarget = readerLayout.usesEstimatedOffsets && corrections > 0 && targetFits;
+          const acceptsVisibleTarget = readerUsesEstimatedOffsetsRef.current && corrections > 0 && targetFits;
           if (expectedOffset !== null && Math.abs(offset - Math.min(maximum, expectedOffset)) > 2
             && !acceptsVisibleTarget) {
             later();
@@ -3149,7 +3149,7 @@ function QuestsContent() {
       <QuestReaderList
         ref={readerListRef}
         key={readerGeometry}
-        layout={readerLayout}
+        estimatedOffsetsRef={readerUsesEstimatedOffsetsRef}
         startIndex={routeParams.itemId && pendingWordTarget?.section === 'dialogue' && pendingWordTarget.index >= 24
           ? pendingWordTarget.index - 4 : 0}
         estimateLayout={() => {
