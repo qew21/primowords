@@ -1,5 +1,5 @@
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type Ref, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -8,6 +8,7 @@ import {
   Easing,
   type AppStateStatus,
   FlatList,
+  type FlatListProps,
   Modal,
   type NativeScrollEvent,
   type CellRendererProps,
@@ -39,6 +40,7 @@ import { normalizeVocabularyWord, vocabularyPossessiveBase } from '../../../shar
 import { enqueueStudyActivity } from '../../lib/study-activity-queue';
 import { createStudyActivityEventId } from '../../../shared/study-activity';
 import {
+  estimateQuestDialogueLayouts,
   findStepDialogueIndex,
   questSelectableWordSet,
   findPlayableDialoguePosition,
@@ -463,6 +465,27 @@ export default function QuestsScreen() {
   return <WebContentDataGate scope="lexical"><QuestsContent /></WebContentDataGate>;
 }
 
+function QuestReaderList({ ref, startIndex, estimateLayout, layout, ...props }: FlatListProps<ReaderItem> & {
+  ref: Ref<FlatList<ReaderItem>>;
+  startIndex: number;
+  estimateLayout: () => ReturnType<typeof estimateQuestDialogueLayouts>;
+  layout: { usesEstimatedOffsets: boolean };
+}) {
+  // Freeze the initial window for this list instance. Recompute the estimates
+  // when its layout key changes, e.g. after switching language or font size.
+  const [{ index, getItemLayout }] = useState(() => {
+    const metrics = startIndex > 0 ? estimateLayout() : null;
+    const getItemLayout: FlatListProps<ReaderItem>['getItemLayout'] = metrics
+      ? (_data, index) => metrics[index]
+      : undefined;
+    return { index: startIndex, getItemLayout };
+  });
+  useLayoutEffect(() => {
+    layout.usesEstimatedOffsets = getItemLayout !== undefined;
+  }, [getItemLayout, layout]);
+  return <FlatList {...props} ref={ref} initialScrollIndex={index} getItemLayout={getItemLayout} />;
+}
+
 function QuestsContent() {
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
@@ -506,6 +529,8 @@ function QuestsContent() {
   const readerTargetLockRef = useRef(false);
   const scrollRequestRef = useRef(0);
   const scrollCorrectionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readerTraversalFrameRef = useRef<number | null>(null);
+  const readerTraversalLayoutRef = useRef<(() => void) | null>(null);
   const readerWatchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const temporaryBrowseSnapshotRef = useRef<QuestBrowseSnapshot | null>(null);
   const readerTargetOpacity = useRef(new Animated.Value(1)).current;
@@ -516,6 +541,9 @@ function QuestsContent() {
     readerTargetLockRef.current = false;
     if (scrollCorrectionTimer.current) clearTimeout(scrollCorrectionTimer.current);
     scrollCorrectionTimer.current = null;
+    readerTraversalLayoutRef.current = null;
+    if (readerTraversalFrameRef.current !== null) cancelAnimationFrame(readerTraversalFrameRef.current);
+    readerTraversalFrameRef.current = null;
     if (readerWatchdogRef.current) clearTimeout(readerWatchdogRef.current);
     readerWatchdogRef.current = null;
   }, []);
@@ -874,6 +902,7 @@ function QuestsContent() {
     revision: 0,
     changedAt: Date.now(),
     contentHeight: 0,
+    usesEstimatedOffsets: false,
   }), [readerGeometry]);
   const readerLayoutRef = useRef(readerLayout);
   const previousReaderQuestRef = useRef<number | undefined>(undefined);
@@ -912,10 +941,12 @@ function QuestsContent() {
       style={[props.style, { paddingBottom: layoutSpacing.group }]}
       {...{ onFocusCapture: props.onFocusCapture }}
       onLayout={(event) => {
+        const firstMeasurement = !readerLayout.measured.has(props.index);
         readerLayout.measured.add(props.index);
         readerLayout.revision += 1;
         readerLayout.changedAt = Date.now();
         props.onLayout?.(event);
+        if (firstMeasurement && readerLayoutRef.current === readerLayout) readerTraversalLayoutRef.current?.();
       }}
     >{props.children}</View>;
   }, [readerLayout]);
@@ -957,17 +988,30 @@ function QuestsContent() {
       }
     };
     const later = (delay = 120) => { scrollCorrectionTimer.current = setTimeout(correct, delay); };
+    const resumeAfterLayout = () => {
+      if (!current() || readerTraversalFrameRef.current !== null) return;
+      if (scrollCorrectionTimer.current) clearTimeout(scrollCorrectionTimer.current);
+      scrollCorrectionTimer.current = null;
+      readerTraversalFrameRef.current = requestAnimationFrame(() => {
+        readerTraversalFrameRef.current = null;
+        correct();
+      });
+    };
     // Traversal and corrections are one bounded transaction. Two stable samples
     // and native scroll acknowledgement are required before revealing the list.
     const correct = () => {
       if (!current()) return;
+      readerTraversalLayoutRef.current = null;
       if (Date.now() >= deadline) { fail(); return; }
       const cell = readerLayout.cells.get(index);
       if (!cell || !readerLayout.measured.has(index) || !readerViewportRef.current) {
         sample = null;
         traversalAttempts += 1;
-        readerListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.35 });
+        // A new batch can advance traversal as soon as FlatList measures it.
+        // Keep the timer for cases where scrolling produces no layout event.
+        readerTraversalLayoutRef.current = resumeAfterLayout;
         later();
+        readerListRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.35 });
         return;
       }
       // Loading intermediate rows does not require a settled viewport. Keep
@@ -990,7 +1034,12 @@ function QuestsContent() {
           const maximum = Math.max(0, readerLayout.contentHeight - height);
           // A short final row cannot be aligned above the actual content end.
           const desired = Math.min(maximum, Math.max(0, offset + relativeTop - height * 0.35));
-          if (expectedOffset !== null && Math.abs(offset - Math.min(maximum, expectedOffset)) > 2) {
+          // The estimated spacer can change when real rows enter the window.
+          // Accept its corrected position only when the actual target fits.
+          const targetFits = relativeTop >= 0 && relativeTop + Math.min(cellHeight, height) <= height + 1;
+          const acceptsVisibleTarget = readerLayout.usesEstimatedOffsets && corrections > 0 && targetFits;
+          if (expectedOffset !== null && Math.abs(offset - Math.min(maximum, expectedOffset)) > 2
+            && !acceptsVisibleTarget) {
             later();
             return;
           }
@@ -1000,7 +1049,7 @@ function QuestsContent() {
             && Math.abs(sample.height - height) <= 1;
           sample = { top: relativeTop, offset, revision, height };
           if (!stable) { later(); return; }
-          if (Math.abs(desired - offset) <= 3) {
+          if (Math.abs(desired - offset) <= 3 || acceptsVisibleTarget) {
             if (relativeTop < height && relativeTop + cellHeight > 0) {
               perfLog(`reader:target-settled:index=${index} traversal=${traversalAttempts} corrections=${corrections}`, startedAt);
               revealReaderTarget();
@@ -3097,9 +3146,17 @@ function QuestsContent() {
       </View>
       <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}>
       <Animated.View style={[styles.readerListSurface, { opacity: readerTargetOpacity }]}>
-      <FlatList<ReaderItem>
+      <QuestReaderList
         ref={readerListRef}
         key={readerGeometry}
+        layout={readerLayout}
+        startIndex={routeParams.itemId && pendingWordTarget?.section === 'dialogue' && pendingWordTarget.index >= 24
+          ? pendingWordTarget.index - 4 : 0}
+        estimateLayout={() => {
+          const width = tabletLayout ? Math.min(readerWidth, 1080) - 2 * (spacing['3xl'] - spacing.md) : readerWidth;
+          return estimateQuestDialogueLayouts(detail.dialogue, taskLanguage, width, voiceLanguage, readerFontSize * readerFontScale)
+            .map((row) => ({ ...row, length: row.length + layoutSpacing.group, offset: row.offset + row.index * layoutSpacing.group }));
+        }}
         data={readerData}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={[styles.readerContent, tabletLayout && styles.tabletReaderContent]}
