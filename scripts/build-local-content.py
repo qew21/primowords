@@ -1,4 +1,4 @@
-"""Build the standalone Web demo from the full pre-1.4 task catalog and ECDICT."""
+"""Build the standalone Web demo from pre-1.4 tasks, ECDICT, and canonical levels."""
 
 import argparse
 import csv
@@ -26,10 +26,7 @@ PHRASE_SAMPLES = (
     ("happen to", 467, "46701-4670103", "genshin_phrase_two"),
     ("over and over again", 40911, "4091101-409110105", "genshin_phrase_two"),
 )
-LEVELS = {
-    "junior": "zk", "senior": "gk", "cet": "cet4", "cet6": "cet6",
-    "postgrad": "ky", "toefl": "toefl", "ielts": "ielts",
-}
+LEVEL_NAMES = ("junior", "senior", "cet", "cet6", "postgrad", "ielts", "toefl", "coca20000")
 
 
 def encode(value):
@@ -90,14 +87,56 @@ def find_present_terms(text, terms, max_words):
     return present
 
 
+def load_vocabulary_levels(path):
+    try:
+        source = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Cannot read authoritative vocabulary levels from {path}: {error}") from error
+    if not isinstance(source, dict):
+        raise ValueError(f"Authoritative vocabulary source must be a JSON object: {path}")
+
+    level_by_word = {}
+    source_counts = source.get("counts")
+    if source_counts is not None and not isinstance(source_counts, dict):
+        raise ValueError("Authoritative vocabulary counts must be a JSON object")
+    for level in LEVEL_NAMES:
+        words = source.get(level)
+        if not isinstance(words, list) or any(not isinstance(word, str) or not word or word != word.lower()
+                                              for word in words):
+            raise ValueError(f"Authoritative vocabulary source has no valid {level!r} word list")
+        if len(words) != len(set(words)):
+            raise ValueError(f"Authoritative vocabulary source repeats a word within {level!r}")
+        for word in words:
+            if word in level_by_word:
+                raise ValueError(f"Authoritative vocabulary source assigns {word!r} to multiple levels")
+            level_by_word[word] = level
+        if isinstance(source_counts, dict) and source_counts.get(level) != len(words):
+            raise ValueError(f"Authoritative vocabulary count does not match the {level!r} word list")
+    return level_by_word
+
+
+def load_vocabulary_scope(path):
+    try:
+        words = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Cannot read the existing selectable vocabulary scope from {path}: {error}") from error
+    if (not isinstance(words, list) or any(not isinstance(word, str) or not word or word != word.lower()
+                                           for word in words)
+            or len(words) != len(set(words))):
+        raise ValueError("The existing selectable vocabulary scope must be a unique array of lowercase word heads")
+    return set(words)
+
+
 def prune_quest_links(quest, allowed_quest_ids):
     for key in ("prerequisiteQuestIds", "suggestedNextQuestIds"):
         if key in quest:
             quest[key] = [item for item in quest[key] if item in allowed_quest_ids]
 
 
-def build(source_archive, ecdict_csv):
+def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
     files = {}
+    level_by_word = load_vocabulary_levels(word_levels_json)
+    vocabulary_scope = load_vocabulary_scope(vocabulary_scope_json)
 
     def write(name, value):
         files[name] = encode(value)
@@ -212,9 +251,9 @@ def build(source_archive, ecdict_csv):
                 phrase_candidates.add(word)
     present_phrases = find_present_terms(sample_text, phrase_candidates, 4)
 
-    # The CSV is the only input for dictionary text, IPA, and exam tags.
+    # ECDICT supplies dictionary text, pronunciation, and frequency; levels come from the canonical list.
     entries = {}
-    levels = {**{level: [] for level in LEVELS}, "coca20000": []}
+    levels = {level: [] for level in LEVEL_NAMES}
     definitions = {}
     phrases = {}
     word_knowledge = {}
@@ -230,9 +269,7 @@ def build(source_archive, ecdict_csv):
             if word not in sample_words:
                 continue
             entries[word] = [phonetic, translation, "", ""]
-            tags = row["tag"].split()
-            level = "toefl" if word in demo_examples else next(
-                (level for level, tag in LEVELS.items() if tag in tags), None)
+            level = level_by_word.get(word) if word in vocabulary_scope else None
             if level:
                 levels[level].append(word)
                 definitions[word] = [translation]
@@ -244,6 +281,11 @@ def build(source_archive, ecdict_csv):
                 word_knowledge[word] = {
                     "frequency": {"cocaRank": coca, "bncRank": bnc, "dictionaryEntry": True},
                 }
+    expected_vocabulary = vocabulary_scope.intersection(level_by_word)
+    missing_vocabulary = expected_vocabulary.difference(definitions)
+    if missing_vocabulary:
+        sample = ", ".join(sorted(missing_vocabulary)[:12])
+        raise ValueError(f"Selected vocabulary is missing task text or an ECDICT definition: {sample}")
     if any(word not in word_knowledge or word not in definitions or not entries[word][0] for word in demo_examples):
         raise ValueError("Raw ECDICT is missing a definition, pronunciation, or frequency for a demo card")
     count = len(definitions)
@@ -323,11 +365,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_archive", type=Path)
     parser.add_argument("ecdict_csv", type=Path)
+    parser.add_argument("word_levels_json", type=Path,
+                        help="Authoritative generated word levels; source evidence is not bundled")
+    parser.add_argument("vocabulary_scope_json", type=Path,
+                        help="Local array of word heads already selectable in this package")
     args = parser.parse_args()
     destination = ROOT / "data/local-content-1.4.0.zip"
-    if args.source_archive.resolve() == destination:
-        parser.error("Use a separate input archive containing the original sample content")
-    revision, files = build(args.source_archive, args.ecdict_csv)
+    revision, files = build(args.source_archive, args.ecdict_csv, args.word_levels_json, args.vocabulary_scope_json)
     temporary = destination.with_suffix(".zip.tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
