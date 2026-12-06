@@ -85,7 +85,7 @@ import { findBundledStudyCharacterVoiceExample, lookupLocalCharacterVoiceName } 
 import { useFavorites } from '../../hooks/useFavorites';
 import { useTabBack } from '../../hooks/useTabBack';
 import { favoriteState, hydrateFavorites, persistFavorites, readPendingStudyFavoriteOverrides } from '../../lib/favorite-sync';
-import { favoriteWordKey, studySnapshotFavoriteFlags, updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
+import { studySnapshotFavoriteFlags, updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
 import { subscribeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import {
   answerStudyQueueCard,
