@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import re
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -133,6 +134,31 @@ def prune_quest_links(quest, allowed_quest_ids):
             quest[key] = [item for item in quest[key] if item in allowed_quest_ids]
 
 
+def quest_search_entry(summary, detail):
+    if detail["id"] != summary["id"]:
+        raise ValueError(f"Quest detail does not match catalog ID {summary['id']}")
+
+    def bilingual(value):
+        return [value.get(lang, "") for lang in ("en", "zh")] if value else []
+
+    segments = []
+    for key in ("title", "description", "parentTitle", "chapterNumber", "seriesTitle"):
+        segments.extend(bilingual(detail.get(key) or summary.get(key)))
+    segments.append(detail.get("sceneSummary") or summary.get("sceneSummary") or "")
+    for step in detail["steps"]:
+        segments.extend(bilingual(step["text"]))
+    for line in detail["dialogue"]:
+        segments.extend(bilingual(line.get("role")))
+        segments.extend(bilingual(line.get("text")))
+        segments.append(line.get("fallbackRole") or "")
+    normalized = [" ".join("".join(
+        char if unicodedata.category(char)[0] in "LN" or char == "'" else " "
+        for char in segment.lower()
+    ).split()) for segment in segments]
+    # Keep phrase matches within the same displayed field.
+    return {"id": summary["id"], "text": "\n".join(filter(None, normalized)), "hasAudio": False}
+
+
 def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
     files = {}
     level_by_word = load_vocabulary_levels(word_levels_json)
@@ -168,23 +194,20 @@ def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
         generated_at = catalog["generatedAt"]
         version = {"version": DEMO_VERSION, "date": "", "addedCount": len(quests)}
         sample_words = set()
+        search_quests = []
         for quest in quests:
             prune_quest_links(quest, quest_ids)
             quest["hasAudio"] = False
             detail = read(f"quests/{quest['id']}.json")
             prune_quest_links(detail, quest_ids)
             write(f"quests/{quest['id']}.json", detail)
+            search_quests.append(quest_search_entry(quest, detail))
             sample_words.update(tokens(encode(detail).decode()))
         write("catalog.json", {**catalog, "latestSnapshot": DEMO_VERSION, "quests": quests, "versions": [version]})
         write("versions.json", {"generatedAt": generated_at, "latestSnapshot": DEMO_VERSION,
                                 "versions": [{**version, "questCount": len(quests)}]})
 
         old_search = read("browser-search/manifest.json")
-        search_quests = [{**entry, "hasAudio": False} for entry in read_index(old_search["searchShards"], "quests")
-                         if entry["id"] in quest_ids]
-        if len(search_quests) != len(quests) or {entry["id"] for entry in search_quests} != quest_ids:
-            raise ValueError("Quest search index does not cover the demo catalog")
-
         settings = read("settings.json")
         setting_ids = {entry["id"] for entries in settings["entries"].values() for entry in entries}
         write("settings.json", settings)
@@ -361,17 +384,60 @@ def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
     return revision, files
 
 
+def refresh_quest_search(destination):
+    with zipfile.ZipFile(destination) as archive:
+        roots = {name.split("/")[1] for name in archive.namelist() if name.startswith("edge-search-data/")}
+        if len(roots) != 1:
+            raise ValueError("Expected one versioned local content package")
+        old_revision = roots.pop()
+        prefix = f"edge-search-data/{old_revision}/"
+        if not re.fullmatch(r"[0-9a-f]{20}", old_revision) or any(
+                not name.startswith(prefix) for name in archive.namelist()):
+            raise ValueError("Invalid local content package path")
+        files = {name[len(prefix):]: archive.read(name) for name in archive.namelist()}
+
+    manifest = json.loads(files["manifest.json"])
+    browser = json.loads(files["browser-search/manifest.json"])
+    catalog = json.loads(files["catalog.json"])
+    quests = catalog["quests"]
+    if (manifest["revision"] != old_revision or browser["revision"] != old_revision
+            or manifest["latestSnapshot"] != DEMO_VERSION
+            or len({quest["id"] for quest in quests}) != len(quests)
+            or len(quests) != manifest["questCount"] or len(quests) < MINIMUM_PRE14_QUEST_COUNT
+            or browser["searchShards"] != ["search-index/0000.json"]):
+        raise ValueError("Local quest manifest, catalog and search shard layout do not agree")
+    entries = [quest_search_entry(quest, json.loads(files[f"quests/{quest['id']}.json"])) for quest in quests]
+    files["browser-search/search-index/0000.json.bin"] = gzip.compress(
+        encode({"schemaVersion": 1, "quests": entries}), compresslevel=9, mtime=0)
+    for worker in sorted((ROOT / "web/browser-search").glob("*.js")):
+        files[f"browser-search/{worker.name}"] = worker.read_bytes()
+    digest = hashlib.sha256()
+    for name, data in sorted(files.items()):
+        normalized = data.replace(old_revision.encode(), b"<package-revision>")
+        digest.update(name.encode() + b"\0" + hashlib.sha256(normalized).digest())
+    revision = digest.hexdigest()[:20]
+    return revision, {name: data.replace(old_revision.encode(), revision.encode()) for name, data in files.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source_archive", type=Path)
-    parser.add_argument("ecdict_csv", type=Path)
-    parser.add_argument("word_levels_json", type=Path,
+    parser.add_argument("--refresh-quest-search", action="store_true",
+                        help="Reindex the current local package without rebuilding its vocabulary or quest content")
+    parser.add_argument("source_archive", type=Path, nargs="?")
+    parser.add_argument("ecdict_csv", type=Path, nargs="?")
+    parser.add_argument("word_levels_json", type=Path, nargs="?",
                         help="Authoritative generated word levels; source evidence is not bundled")
-    parser.add_argument("vocabulary_scope_json", type=Path,
+    parser.add_argument("vocabulary_scope_json", type=Path, nargs="?",
                         help="Local array of word heads already selectable in this package")
     args = parser.parse_args()
     destination = ROOT / "data/local-content-1.4.0.zip"
-    revision, files = build(args.source_archive, args.ecdict_csv, args.word_levels_json, args.vocabulary_scope_json)
+    sources = (args.source_archive, args.ecdict_csv, args.word_levels_json, args.vocabulary_scope_json)
+    if args.refresh_quest_search and not any(sources):
+        revision, files = refresh_quest_search(destination)
+    elif not args.refresh_quest_search and all(sources):
+        revision, files = build(*sources)
+    else:
+        parser.error("Supply all four source files for a full build, or use --refresh-quest-search alone")
     temporary = destination.with_suffix(".zip.tmp")
     try:
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:

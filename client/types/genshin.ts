@@ -28,7 +28,7 @@ export type QuestSummary = {
   searchMatch?: {
     query: string;
     section: 'metadata' | 'dialogue';
-    field: 'title' | 'description' | 'chapter' | 'series' | 'role' | 'dialogue';
+    field: 'title' | 'description' | 'parent' | 'chapter' | 'series' | 'scene' | 'step' | 'role' | 'dialogue';
     en: string;
     zh: string;
     ja?: string;

@@ -318,15 +318,11 @@ function SearchMatchSnippet({ match }: { match: NonNullable<QuestSummary['search
   const styles = useThemeStyles(createStyles);
 
   const role = match.role ? `${match.role.en || match.role.zh}${match.role.zh ? ` (${match.role.zh})` : ''} · ` : '';
-  const label = match.section === 'dialogue'
-    ? '命中台词'
-    : match.field === 'title'
-      ? '命中标题'
-      : match.field === 'description'
-        ? '命中简介'
-        : match.field === 'chapter'
-          ? '命中章节'
-          : '命中任务线';
+  const label = {
+    title: '命中标题', description: '命中简介', parent: '命中任务线',
+    chapter: '命中章节', series: '命中任务线', scene: '命中剧情摘要',
+    step: '命中步骤', role: '命中台词', dialogue: '命中台词',
+  }[match.field];
   return <View style={styles.searchMatchBox}>
     <Text style={styles.searchMatchLabel}>{label}</Text>
     {!!match.en && <HighlightedText text={`${role}${match.en}`} word={match.query} style={styles.searchMatchEnglish} language="en" />}
@@ -1582,13 +1578,15 @@ function QuestsContent() {
       const detailWithAudio = loaded.hasAudio === undefined && summary.hasAudio !== undefined
         ? { ...loaded, hasAudio: summary.hasAudio }
         : loaded;
-      const itemId = summary.searchMatch?.section === 'dialogue' ? summary.searchMatch.itemId : undefined;
-      const target = itemId ? findQuestItemTarget(detailWithAudio, 'dialogue', itemId) : null;
-      if (itemId) setSelectedItemId(itemId);
+      const match = summary.searchMatch;
+      const targetSection = match?.field === 'step' ? 'steps' : match?.section === 'dialogue' ? 'dialogue' : null;
+      const target = targetSection && match?.itemId ? findQuestItemTarget(detailWithAudio, targetSection, match.itemId) : null;
       if (target) {
-        setSection('dialogue');
+        setSelectedItemId(match?.itemId ?? null);
+        setSection(target.section);
         setPendingWordTarget(target);
-        setPlaybackStartDialogueIndex(target.index);
+        if (target.section === 'dialogue') setPlaybackStartDialogueIndex(target.index);
+        else setActiveStepIndex(target.index);
       }
       setDetail(detailWithAudio);
     };
@@ -3118,7 +3116,7 @@ function QuestsContent() {
   </View>;
 
   const readerSearchMetadataMatch = selectedSearchMatch?.section === 'metadata'
-    && (selectedSearchMatch.field === 'chapter' || selectedSearchMatch.field === 'series')
+    && ['chapter', 'series', 'parent', 'scene'].includes(selectedSearchMatch.field)
     ? selectedSearchMatch
     : null;
   let readerView = detailLoading ? <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

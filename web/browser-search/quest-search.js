@@ -23,11 +23,13 @@ function findQuestSearchMatch(quest, query, catalogEntry) {
     { field: 'description', value: quest.description },
     { field: 'chapter', value: quest.chapterNumber ?? catalogEntry?.chapterNumber },
     { field: 'series', value: quest.seriesTitle ?? catalogEntry?.seriesTitle },
+    { field: 'parent', value: quest.parentTitle ?? catalogEntry?.parentTitle },
   ];
+  const includes = (value) => normalizeSearch(value ?? '').includes(query);
   for (const candidate of metadata) {
     const en = candidate.value?.en ?? '';
     const zh = candidate.value?.zh ?? '';
-    if (normalizeSearch(`${en} ${zh}`).includes(query)) {
+    if (includes(en) || includes(zh)) {
       return {
         query,
         section: 'metadata',
@@ -39,8 +41,8 @@ function findQuestSearchMatch(quest, query, catalogEntry) {
   }
 
   for (const line of quest.dialogue) {
-    const roleMatches = normalizeSearch(`${line.role.en} ${line.role.zh} ${line.fallbackRole}`).includes(query);
-    const textMatches = normalizeSearch(`${line.text.en} ${line.text.zh}`).includes(query);
+    const roleMatches = [line.role.en, line.role.zh, line.fallbackRole].some(includes);
+    const textMatches = [line.text.en, line.text.zh].some(includes);
     if (!roleMatches && !textMatches) continue;
     return {
       query,
@@ -51,6 +53,17 @@ function findQuestSearchMatch(quest, query, catalogEntry) {
       en: trimSearchSnippet(line.text.en, query),
       zh: trimSearchSnippet(line.text.zh, query),
     };
+  }
+  for (const step of quest.steps) {
+    if (!includes(step.text.en) && !includes(step.text.zh)) continue;
+    return {
+      query, section: 'metadata', field: 'step', itemId: String(step.id),
+      en: trimSearchSnippet(step.text.en, query), zh: trimSearchSnippet(step.text.zh, query),
+    };
+  }
+  const scene = quest.sceneSummary ?? catalogEntry?.sceneSummary;
+  if (includes(scene)) {
+    return { query, section: 'metadata', field: 'scene', en: trimSearchSnippet(scene, query), zh: '' };
   }
   return undefined;
 }
