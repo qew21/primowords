@@ -33,7 +33,9 @@ import { DialoguePlaybackButton } from '../../components/DialoguePlaybackButton'
 import { StudyMnemonic } from '../../components/StudyMnemonic';
 import { stripQuestRuby } from '../../lib/quest-text-format';
 import {
+  ApiResponseError,
   fetchStudyBootstrap,
+  fetchOfflineStudyBootstrap,
   fetchTodayStudy,
   getCharacterVoiceAudioUrl,
   saveMemoryNote,
@@ -54,13 +56,12 @@ import {
   writeTodayStudyCache,
 } from '../../lib/study-cache';
 import { calculateCardProgress, createStudyReviewPayload, loadProgress } from '../../lib/progress';
-import { subscribeClozeCorrections } from '../../lib/study-cloze-state';
 import { getTranslation, defaultLocale } from '../../lib/i18n';
 import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { deviceSpeechEnabled, hasWordRecording, useExampleRecording } from '../../lib/recording-availability';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
-import { enqueueStudyReview, flushStudySyncQueue } from '../../lib/study-sync-queue';
+import { enqueueStudyReview, flushStudySyncQueue, readOfflineStudyCacheVersion, readOfflineStudySnapshot, writeOfflineStudySnapshot } from '../../lib/study-sync-queue';
 import { flushFavoriteMutations } from '../../lib/api';
 import { studyDateKey, studyDayEnd, STUDY_DAY_BOUNDARY } from '../../../shared/study-day';
 import { PERF_DEBUG_ENABLED, recordAppLog } from '../../lib/app-logger';
@@ -83,8 +84,8 @@ import { isExcludedGenshinQuestId } from '../../../shared/excluded-genshin-quest
 import { findBundledStudyCharacterVoiceExample, lookupLocalCharacterVoiceName } from '../../lib/character-voice-store';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useTabBack } from '../../hooks/useTabBack';
-import { favoriteState } from '../../lib/favorite-sync';
-import { updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
+import { favoriteState, hydrateFavorites, persistFavorites, readPendingStudyFavoriteOverrides } from '../../lib/favorite-sync';
+import { favoriteWordKey, studySnapshotFavoriteFlags, updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
 import { subscribeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import {
   answerStudyQueueCard,
@@ -117,15 +118,100 @@ import { normalizePhonetic } from '../../../shared/phonetics.js';
 import { splitStudyExampleHighlight } from '../../lib/study-example-highlight';
 import { StudyDefinition } from '../../components/StudyDefinition';
 import { afterStudyWordAudio, createStudyWordAudio, type WordAudioResult } from '../../lib/study-word-audio';
+import { buildOfflineTodayStudy, type OfflineStudyBuildOptions } from '../../lib/offline-study';
 
 type StudyQueueCard = TodayStudyResponse['cards'][number];
 type QueueSummaryKey = 'new' | 'learning' | 'review';
 const LOCAL_EXAMPLE_REVISION = 'bundled-quest-example-v5-voiced-quest-first';
-function studyQueuePreparationRevision(filterExamples: boolean) {
+
+function isOfflineTransportFailure(error: unknown) {
+  return error instanceof Error && /暂时无法连接服务器|连接服务器超时|network request failed|failed to fetch/iu.test(error.message);
+}
+
+type PreviewQueueVersion = { previewScope?: string; resetPreviewQueue?: boolean };
+type PreparedStudy = { response: TodayStudyResponse; decks: DeckSummary[] | null } & PreviewQueueVersion;
+
+async function refreshOfflineSnapshot(deckId?: string) {
+  const user = await getStoredUser();
+  if (!user?.id) throw new Error('请登录后准备离线学习资料。');
+  await hydrateFavorites();
+  const cached = deckId ? await readOfflineStudyCacheVersion(user.id, deckId) : null;
+  const favoriteRevision = favoriteState.getSnapshot().revision;
+  const startedAt = Date.now();
+  const bootstrap = await fetchOfflineStudyBootstrap(deckId, cached);
+  const resetPreviewQueue = await writeOfflineStudySnapshot(bootstrap, cached, startedAt);
+  return { bootstrap, favoriteRevision, resetPreviewQueue };
+}
+
+async function buildSavedOfflineStudy(
+  deckId: string | undefined, options: OfflineStudyBuildOptions = {}, favoriteRevision?: number,
+): Promise<PreparedStudy> {
+  const user = await getStoredUser();
+  if (!user?.id) throw new Error('离线学习需要已登录账号，请联网登录后准备学习资料。');
+  const selectedDeckId = deckId || await AsyncStorage.getItem(SELECTED_DECK_KEY);
+  if (!selectedDeckId) throw new Error('本机没有已准备的词库选择；请联网打开一次学习页后再离线使用。');
+  const dateKey = options.dateKey ?? studyDateKey(new Date());
+  const { bootstrap, favoriteOverrides } = await readPreparedOfflineStudy(user.id, selectedDeckId, dateKey, favoriteRevision);
+  if (!bootstrap) throw new Error('本机还没有这套词库的离线学习资料；请联网打开一次学习页后再离线使用。');
+  const { response } = buildOfflineTodayStudy(bootstrap, {
+    ...options,
+    dateKey,
+    favoriteOverrides,
+  });
+  return { response, decks: bootstrap.decks, previewScope: bootstrap.progressScope };
+}
+
+async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey: string, startedAtRevision?: number) {
+  await hydrateFavorites();
+  const favoriteRevision = startedAtRevision ?? favoriteState.getSnapshot().revision;
+  const pending = await readPendingStudyFavoriteOverrides();
+  const bootstrap = await readOfflineStudySnapshot(userId, deckId, dateKey);
+  const favoriteOverrides = { ...pending, ...favoriteState.wordOverridesSince(favoriteRevision) };
+  if (bootstrap) {
+    favoriteState.receive(studySnapshotFavoriteFlags(bootstrap.identities, bootstrap.favoriteCardIds, favoriteOverrides), favoriteRevision);
+    void persistFavorites().catch(error => recordAppLog('warn', ['[offline-study] 保存收藏状态失败', error]));
+  }
+  return { bootstrap, favoriteOverrides };
+}
+
+async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildOptions = {}): Promise<PreparedStudy> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return buildSavedOfflineStudy(deckId, options);
+  await flushStudySyncQueue(true);
+  try {
+    await flushFavoriteMutations(true);
+  } catch (error) {
+    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    throw error;
+  }
+  try {
+    const { bootstrap, favoriteRevision, resetPreviewQueue } = await refreshOfflineSnapshot(deckId);
+    const prepared = await buildSavedOfflineStudy(bootstrap.deck.id, resetPreviewQueue ? {} : options, favoriteRevision);
+    return { ...prepared, resetPreviewQueue };
+  } catch (error) {
+    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
+      recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; using the legacy online selector']);
+      const legacy = options.extraNewCards
+        ? await fetchTodayStudy(deckId, { extraNewCards: options.extraNewCards })
+        : null;
+      if (legacy) return { response: legacy, decks: null };
+      const legacyBootstrap = await fetchStudyBootstrap(deckId);
+      if (!legacyBootstrap.todayStudy) throw new Error('服务器没有返回今日学习内容，请检查词库后重试。');
+      return { response: legacyBootstrap.todayStudy, decks: legacyBootstrap.decks };
+    }
+    throw error;
+  }
+}
+
+function previewQueueSuffix(scope?: string) {
+  return scope ? `:preview-scope:${scope}` : '';
+}
+
+function studyQueuePreparationRevision(filterExamples: boolean, previewScope?: string) {
   return [Constants.expoConfig?.version, Constants.nativeBuildVersion, LOCAL_EXAMPLE_REVISION,
     STUDY_VOCABULARY_REVISION, STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION,
     STUDY_CHARACTER_VOICE_REVISION, filterExamples,
-    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':');
+    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':') + previewQueueSuffix(previewScope);
 }
 
 type CachedStudyQueue = {
@@ -609,24 +695,6 @@ function MainContent() {
   const [progressMap, setProgressMap] = useState<Map<number, CardProgress>>(new Map());
   const [phraseProgressMap, setPhraseProgressMap] = useState<Map<string, PhraseStudyProgress>>(new Map());
   const [phraseCatalogModule, setPhraseCatalogModule] = useState<PhraseCatalogModule | null>(null);
-  useEffect(() => subscribeClozeCorrections(({ attempt, outcome }) => {
-    if (attempt.deckId !== deck?.id || outcome.reason !== 'adjusted' || !outcome.progress) return;
-    if (attempt.dateKey !== sessionDateRef.current || !unfilteredStudyQueueRef.current?.history.some(item => item.reviewEventId === attempt.reviewEventId)) return;
-    const corrected = outcome.progress;
-    setProgressMap(previous => {
-      const existing = previous.get(corrected.cardId);
-      if (existing && (existing.mastered || existing.lastReview > corrected.lastReview)) return previous;
-      return new Map(previous).set(corrected.cardId, corrected);
-    });
-    const update = (items: Array<StudySessionHistoryCard<StudyQueueCard>>) => items.map(item => item.reviewEventId === attempt.reviewEventId ? { ...item, latestDifficulty: corrected.difficulty } : item);
-    setStudyHistory(update);
-    if (unfilteredStudyQueueRef.current) unfilteredStudyQueueRef.current.history = update(unfilteredStudyQueueRef.current.history);
-    setStudyNavigation(previous => {
-      const index = previous.visits.map(visit => visit.card.id === corrected.cardId && Boolean(visit.rating)).lastIndexOf(true);
-      if (index < 0) return previous;
-      return { ...previous, visits: previous.visits.map((visit, position) => position === index ? { ...visit, rating: corrected.difficulty } : visit) };
-    });
-  }), [deck?.id]);
   const [showBack, setShowBack] = useState(false);
   const [expandedExampleVisit, setExpandedExampleVisit] = useState<number | null>(null);
   const [expandedQueue, setExpandedQueue] = useState<QueueSummaryKey | null>(null);
@@ -932,6 +1000,7 @@ function MainContent() {
     extraNewCards = 0,
     timing?: StudyPreparationTiming,
     cachedQueue?: CachedStudyQueue,
+    preview?: PreviewQueueVersion,
   ) => {
     if (requestId !== openDeckRequestIdRef.current) return;
     const dateKey = studyDateKey();
@@ -952,11 +1021,13 @@ function MainContent() {
     }
     timing?.add('queuePreparation', vocabularyStarted);
     const readQueue = () => Promise.all([
-      readStudyQueueCache<StudyQueueCard>(response.deck.id), getFilterNonGenshinExamples(),
+      preview?.resetPreviewQueue ? Promise.resolve(null) : readStudyQueueCache<StudyQueueCard>(response.deck.id), getFilterNonGenshinExamples(),
     ]);
-    const [storedQueue, filterNonGenshinExamples] = cachedQueue
+    const [loadedQueue, filterNonGenshinExamples] = cachedQueue
       ? [cachedQueue.snapshot, cachedQueue.filterExamples] as const
       : await (timing ? timing.measure('cacheRead', readQueue) : readQueue());
+    const storedQueue = preview?.previewScope && !loadedQueue?.preparationRevision?.endsWith(previewQueueSuffix(preview.previewScope))
+      ? null : loadedQueue;
     filterNonGenshinExamplesRef.current = filterNonGenshinExamples;
     if (requestId !== openDeckRequestIdRef.current) return;
     const matchedDeck = deckOptions.find((item) => item.id === response.deck.id) || {
@@ -1032,7 +1103,7 @@ function MainContent() {
       ...item.card,
       study: { ...item.card.study, queuePhase: item.phase },
     }));
-    const normalizedResponse = {
+    let normalizedResponse = {
       ...response,
       dayBoundary: STUDY_DAY_BOUNDARY,
       dateKey,
@@ -1067,6 +1138,15 @@ function MainContent() {
     const merged = mergeStudyQueue(preparedSavedQueue, incomingQueue, allowAdditionalCards);
     const snapshot = favoriteState.getSnapshot();
     const fullQueue = { ...merged, cards: updateQueueFavorites(merged.cards, snapshot), history: updateQueueFavorites(merged.history, snapshot) };
+    const sessionIds = new Set([...fullQueue.cards, ...fullQueue.history].map(item => item.card.id));
+    const sessionPhraseIds = new Set([...fullQueue.cards, ...fullQueue.history].map(item => item.card.study.phraseId));
+    normalizedResponse = {
+      ...normalizedResponse,
+      progress: Object.fromEntries(Object.entries(response.progress).filter(([id]) => sessionIds.has(Number(id)))),
+      ...(response.phraseStudy ? { phraseStudy: {
+        ...response.phraseStudy, progress: response.phraseStudy.progress.filter(item => sessionPhraseIds.has(item.phraseId)),
+      } } : {}),
+    };
     const filtered = filterStudyQueueByExample(fullQueue.cards, fullQueue.history, fullQueue.answeredCount, filterNonGenshinExamples);
     fullQueue.cards = filtered.cards;
     const visibleCards = filtered.visibleCards;
@@ -1093,7 +1173,7 @@ function MainContent() {
       }
     }
     timing?.add('queuePreparation', queueStarted);
-    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples);
+    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples, preview?.previewScope);
     const writePreparedSession = async () => {
       if (normalizedResponse.dateKey !== studyDateKey()) throw new Error('已到北京时间凌晨 4 点，请重新准备今日学习内容。');
       await writeTodayStudyCache(normalizedResponse);
@@ -1185,17 +1265,15 @@ function MainContent() {
 
   const openDeck = useCallback(async (deckId: string, timing?: StudyPreparationTiming, allowAdditionalCards = false) => {
     const requestId = ++openDeckRequestIdRef.current;
-    const syncReviews = () => flushStudySyncQueue(true);
-    const syncFavorites = () => flushFavoriteMutations(true);
-    const fetchStudy = () => fetchTodayStudy(deckId);
-    const sync = await (timing ? timing.measure('studySync', syncReviews) : syncReviews());
-    if (sync.pendingCount > 0 || sync.failedCount > 0) throw new Error('学习记录尚未同步，请完成同步后刷新学习内容。');
+    const prepared = await (timing ? timing.measure('api', () => prepareStudyResponse(deckId)) : prepareStudyResponse(deckId));
     if (requestId !== openDeckRequestIdRef.current) return;
-    await (timing ? timing.measure('favoriteSync', syncFavorites) : syncFavorites());
-    if (requestId !== openDeckRequestIdRef.current) return;
-    const response = await (timing ? timing.measure('api', fetchStudy) : fetchStudy());
-    if (requestId !== openDeckRequestIdRef.current) return;
-    await applyStudyResponse(response, availableDecksRef.current, requestId, response.progress, allowAdditionalCards, 0, timing);
+    if (prepared.decks) {
+      setAvailableDecks(prepared.decks);
+      availableDecksRef.current = prepared.decks;
+      await writeDecksCache(prepared.decks);
+    }
+    await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
+      allowAdditionalCards, 0, timing, undefined, prepared);
   }, [applyStudyResponse]);
 
   const reloadDeck = useCallback(async () => {
@@ -1258,15 +1336,16 @@ function MainContent() {
     setLoadingExtraCards(true);
     setExtraStudyMessage(null);
     try {
-      const syncStatus = await flushStudySyncQueue(true);
-      await flushFavoriteMutations(true);
-      if (syncStatus.pendingCount > 0 || syncStatus.failedCount > 0) {
-        throw new Error('学习记录尚未同步，请联网后重试。');
-      }
       const requestId = ++openDeckRequestIdRef.current;
-      const response = await fetchTodayStudy(deck.id, { extraNewCards: 10 });
-      const result = await applyStudyResponse(response, availableDecksRef.current, requestId, response.progress, true, 10);
-      if (result && result.addedNewCount < 10) setExtraStudyMessage(`本次追加了 ${result.addedNewCount} 个新内容，当前所选范围未返回更多符合条件的项目。`);
+      const fullQueue = unfilteredStudyQueueRef.current;
+      const excludedCardIds = new Set([
+        ...(fullQueue?.cards.map(item => item.card.id) ?? []),
+        ...(fullQueue?.history?.map(item => item.card.id) ?? []),
+      ]);
+      const prepared = await prepareStudyResponse(deck.id, { extraNewCards: 10, excludedCardIds });
+      const result = await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
+        true, prepared.resetPreviewQueue ? 0 : 10, undefined, undefined, prepared);
+      if (result && !prepared.resetPreviewQueue && result.addedNewCount < 10) setExtraStudyMessage(`本次追加了 ${result.addedNewCount} 个新内容，当前所选范围未返回更多符合条件的项目。`);
     } catch (caught) {
       recordAppLog('warn', ['[study-extra] failed', caught instanceof Error ? caught.message : String(caught)]);
       setExtraStudyMessage(caught instanceof Error ? caught.message : '暂时无法追加学习内容，请重试。');
@@ -1313,7 +1392,11 @@ function MainContent() {
           }
         }
         if (!active || requestId !== openDeckRequestIdRef.current) return;
-        if (cachedDecks.length > 0) {
+        // An online preview checks the server instance before resuming yesterday's
+        // server state. The offline path can still open an already prepared queue.
+        const checkPreviewInstance = Platform.OS === 'web' && publicClientConfig.localMode
+          && typeof navigator !== 'undefined' && navigator.onLine !== false;
+        if (cachedDecks.length > 0 && !checkPreviewInstance) {
           setAvailableDecks(cachedDecks);
           const cachedDeck = cachedDecks.find((item) => item.id === storedDeckId) || cachedDecks[0];
           const [cachedStudy, snapshot, filterExamples] = await timing.measure('cacheRead', () => Promise.all([
@@ -1322,26 +1405,43 @@ function MainContent() {
             getFilterNonGenshinExamples(),
           ]));
           if (!active || requestId !== openDeckRequestIdRef.current) return;
-          if (cachedStudy) {
+          const localUser = publicClientConfig.localMode ? await getStoredUser() : null;
+          const previewScope = localUser
+            ? (await readOfflineStudyCacheVersion(localUser.id, cachedDeck.id))?.progressScope ?? undefined : undefined;
+          if (!active || requestId !== openDeckRequestIdRef.current) return;
+          if (cachedStudy && (!previewScope || snapshot?.preparationRevision?.endsWith(previewQueueSuffix(previewScope)))) {
             if (cachedStudy.deck.id !== cachedDeck.id) throw new Error('本机今日学习缓存与词库不匹配，请刷新后重试。');
             timing.afterLayout(() => {
               if (!active || requestId !== openDeckRequestIdRef.current) return;
+              if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
               const syncStarted = PERF_DEBUG_ENABLED ? performance.now() : 0;
               const elapsed: { studySync?: number; favoriteSync?: number } = {};
-              void Promise.allSettled([
-                flushStudySyncQueue(true).catch(error => {
+              const studySyncPromise = flushStudySyncQueue(true).catch(error => {
                   if (active) setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。');
                   throw error;
                 }).finally(() => {
                   if (PERF_DEBUG_ENABLED) elapsed.studySync = Math.round(performance.now() - syncStarted);
-                }),
-                flushFavoriteMutations().catch(error => {
+                });
+              const favoriteSyncPromise = flushFavoriteMutations(true).catch(error => {
                   console.warn('[favorites] deferred sync', error);
                   throw error;
                 }).finally(() => {
                   if (PERF_DEBUG_ENABLED) elapsed.favoriteSync = Math.round(performance.now() - syncStarted);
-                }),
-              ]).then(results => {
+                });
+              const offlinePreparationPromise = Promise.all([studySyncPromise, favoriteSyncPromise]).then(async () => {
+                const { bootstrap, favoriteRevision } = await refreshOfflineSnapshot(cachedDeck.id);
+                if (active && requestId === openDeckRequestIdRef.current) {
+                  await readPreparedOfflineStudy(bootstrap.userId, bootstrap.deck.id, bootstrap.dateKey, favoriteRevision);
+                }
+              }).catch(error => {
+                if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
+                  recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; keeping the current queue']);
+                  return;
+                }
+                if (active) setError(`离线学习资料暂未更新：${error instanceof Error ? error.message : String(error)}`);
+                recordAppLog('warn', ['[offline-study] background snapshot refresh failed', error]);
+              });
+              void Promise.allSettled([studySyncPromise, favoriteSyncPromise, offlinePreparationPromise]).then(results => {
                 if (PERF_DEBUG_ENABLED) console.info('[study-preparation-background-sync]', {
                   totalMs: Math.round(performance.now() - syncStarted),
                   phasesMs: elapsed,
@@ -1350,12 +1450,13 @@ function MainContent() {
               });
             });
             if (snapshot && cachedStudy.dateKey === snapshot.dateKey && cachedStudy.dayBoundary === STUDY_DAY_BOUNDARY
-              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples)) {
+              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples, previewScope)) {
               timing.path = 'saved_queue';
               await resumeSavedQueue(cachedStudy, cachedDeck, snapshot, filterExamples, requestId, timing);
             } else {
               timing.path = 'rebuild_cache';
-              await applyStudyResponse(cachedStudy, cachedDecks, requestId, cachedStudy.progress, false, 0, timing, { snapshot, filterExamples });
+              await applyStudyResponse(cachedStudy, cachedDecks, requestId, cachedStudy.progress,
+                false, 0, timing, { snapshot, filterExamples }, { previewScope });
             }
             if (!active || requestId !== openDeckRequestIdRef.current) return;
             return;
@@ -1363,20 +1464,15 @@ function MainContent() {
         }
 
         timing.path = 'server';
-        const syncStatus = await timing.measure('studySync', () => flushStudySyncQueue(true));
-        if (syncStatus.pendingCount > 0 || syncStatus.failedCount > 0) throw new Error('上次学习记录尚未同步，请完成同步后获取今日内容；本机记录已保留。');
-        await timing.measure('favoriteSync', () => flushFavoriteMutations(true));
-        const bootstrap = await timing.measure('api', () => fetchStudyBootstrap(storedDeckId || undefined));
+        const prepared = await timing.measure('api', () => prepareStudyResponse(storedDeckId || undefined));
         if (!active || requestId !== openDeckRequestIdRef.current) return;
-        const decks = bootstrap.decks;
+        const decks = prepared.decks ?? cachedDecks;
         setAvailableDecks(decks);
+        availableDecksRef.current = decks;
         await timing.measure('diskWrite', () => writeDecksCache(decks));
         if (!active || requestId !== openDeckRequestIdRef.current) return;
-        if (!bootstrap.todayStudy) {
-          timing.markReady();
-          return;
-        }
-        await applyStudyResponse(bootstrap.todayStudy, decks, requestId, bootstrap.progress, false, 0, timing);
+        await applyStudyResponse(prepared.response, decks, requestId, prepared.response.progress,
+          false, 0, timing, undefined, prepared);
       } catch (err) {
         timing.finish('failed');
         if (active && requestId === openDeckRequestIdRef.current) {
@@ -1427,13 +1523,15 @@ function MainContent() {
   }, [currentVisit?.key]);
 
   useEffect(() => {
-    const retrySync = () => {
-      void flushStudySyncQueue().catch(error => setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。'));
+    const retrySync = (force = false) => {
+      void flushStudySyncQueue(force).catch(error => setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。'));
       void flushStudyActivityQueue().catch(error => console.warn('[study-activity] deferred sync', error));
       void flushFavoriteMutations().catch(() => undefined);
     };
+    const retryOnReconnect = () => retrySync(true);
     retrySync();
     const interval = setInterval(retrySync, 60_000);
+    if (Platform.OS === 'web') window.addEventListener('online', retryOnReconnect);
     const subscription = AppState.addEventListener('change', (state) => {
       const now = Date.now();
       if (appStateRef.current === 'active' && cardActiveSinceRef.current !== null) {
@@ -1453,6 +1551,7 @@ function MainContent() {
     });
     return () => {
       clearInterval(interval);
+      if (Platform.OS === 'web') window.removeEventListener('online', retryOnReconnect);
       subscription.remove();
     };
   }, []);
@@ -1575,6 +1674,7 @@ function MainContent() {
           kind: 'phrase',
           eventId: reviewEventId,
           userId: user.id,
+          deckId: deck.id,
           phraseId,
           difficulty,
           phase: currentQueueItem.phase,
@@ -1585,7 +1685,7 @@ function MainContent() {
           dateKey, dayBoundary: STUDY_DAY_BOUNDARY,
           schedulerVersion: todayStudy.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy',
           ...(Platform.OS === 'web' && publicClientConfig.localMode ? { localPhraseProgress: updatedPhraseProgress } : {}),
-        });
+        }, updatedPhraseProgress);
         setPhraseProgressMap((previous) => new Map(previous).set(phraseId, updatedPhraseProgress!));
       } else {
         const nextProgress = new Map(progressMap);

@@ -15,6 +15,21 @@ export type FavoriteSnapshot = {
 export const favoriteWordKey = (word: string) => canonicalKnowledgeWord(word.replace(/<[^>]*>/g, ''));
 export const dictionaryFavoriteKey = (word: string) => word.replace(/<[^>]*>/g, '').normalize('NFKC').trim().toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '');
 
+/** A study snapshot is authoritative only for its own covered words. */
+export function studySnapshotFavoriteFlags(
+  identities: ReadonlyArray<{ word: string; cardId: number }>,
+  favoriteCardIds: readonly number[],
+  overrides: Readonly<Record<string, boolean>>,
+): Record<string, boolean> {
+  const favoriteIds = new Set(favoriteCardIds);
+  const words: Record<string, boolean> = Object.create(null);
+  for (const identity of identities) {
+    const key = favoriteWordKey(identity.word);
+    words[key] = Object.hasOwn(overrides, key) ? overrides[key] : words[key] === true || favoriteIds.has(identity.cardId);
+  }
+  return words;
+}
+
 export function favoriteValue(snapshot: FavoriteSnapshot, word: string, fallback = false) {
   const value = snapshot.words[favoriteWordKey(word)];
   return typeof value === 'boolean' ? value : snapshot.complete ? false : fallback;
@@ -32,6 +47,14 @@ export class FavoriteState {
   private dictionaryMutations = new Map<string, number>();
   private listeners = new Set<() => void>();
   getSnapshot = () => this.snapshot;
+  wordOverridesSince(revision: number): Record<string, boolean> {
+    const overrides: Record<string, boolean> = Object.create(null);
+    for (const [word, mutationRevision] of this.mutations) {
+      const value = this.snapshot.words[word];
+      if (mutationRevision > revision && typeof value === 'boolean') overrides[word] = value;
+    }
+    return overrides;
+  }
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(words: Record<string, boolean>, complete = this.snapshot.complete, mutationRevision = this.snapshot.mutationRevision) {
     this.snapshot = { ...this.snapshot, words, complete, revision: this.snapshot.revision + 1, mutationRevision };

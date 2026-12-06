@@ -74,12 +74,7 @@ function pickFeedbackFilesOnWeb(kind: FeedbackMediaKind): Promise<File[]> {
 async function readFeedbackAttachmentHeader(attachment: FeedbackAttachment) {
   if ('uri' in attachment.body) {
     const file = new ExpoFile(attachment.body.uri);
-    const handle = file.open();
-    try {
-      return await handle.readBytes(128);
-    } finally {
-      handle.close();
-    }
+    return new Uint8Array(await file.slice(0, 128).arrayBuffer());
   }
   return new Uint8Array(await attachment.body.slice(0, 128).arrayBuffer());
 }

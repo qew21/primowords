@@ -142,6 +142,7 @@ export function createStudyReviewPayload(
     durationSecs: options.durationSecs,
     dateKey: options.dateKey,
     ...(options.mastered ? { mastered: true } : {}),
+    ...(progress.fsrsState ? { fsrsState: progress.fsrsState as PersistedFsrsState } : {}),
   };
 }
 

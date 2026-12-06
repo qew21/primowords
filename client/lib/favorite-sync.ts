@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { dictionaryFavoriteKey, FavoriteState } from './favorite-state';
+import { dictionaryFavoriteKey, favoriteWordKey, FavoriteState } from './favorite-state';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey } from '../../shared/saved-sentences';
 import { getAsyncStorageItemWithRetries, setAsyncStorageItemWithRetries } from './storage-write';
@@ -148,6 +148,15 @@ export function enqueueFavoriteMutation(mutation: FavoriteMutation) {
 
 export async function getFavoriteMutations(): Promise<FavoriteMutation[]> {
   return readFavoriteMutations();
+}
+
+export async function readPendingStudyFavoriteOverrides(): Promise<Record<string, boolean>> {
+  const overrides: Record<string, boolean> = Object.create(null);
+  for (const mutation of await getFavoriteMutations()) {
+    if (mutation.kind === 'sentence' || mutation.kind === 'phrase' || mutation.dictionaryIdentity === 'headword-v1') continue;
+    overrides[favoriteWordKey(mutation.word)] = mutation.action === 'add';
+  }
+  return overrides;
 }
 
 export function removeFavoriteMutations(mutationIds: string[]) {

@@ -1,0 +1,119 @@
+import { flushStudySyncQueue, setStudySyncAccount, writeOfflineStudySnapshot } from '../study-sync-queue';
+import { STUDY_VOCABULARY_REVISION } from '../study-vocabulary-revision.generated';
+import type { OfflineStudyBootstrap } from '../../../shared/offline-study';
+import { FavoriteState, studySnapshotFavoriteFlags } from '../favorite-state';
+
+let mockSnapshot: string | null = null;
+const mockQueue = new Map<string, string>();
+const mockSubmitStudyBatch = jest.fn();
+const mockSaveClozeOutcome = jest.fn<Promise<void>, [unknown, unknown]>(() => Promise.resolve());
+const mockDatabase = {
+  execAsync: jest.fn(),
+  getFirstAsync: jest.fn(async (sql: string) => {
+    if (sql.includes('FROM offline_study_state')) return mockSnapshot ? { payload: mockSnapshot } : null;
+    if (sql.includes('FROM study_sync_metadata')) return { value: '1' };
+    return null;
+  }),
+  getAllAsync: jest.fn(async (sql: string) =>
+    sql.includes('FROM study_sync_queue') ? [...mockQueue.values()].map(payload => ({ payload })) : []),
+  runAsync: jest.fn(async (sql: string, ...params: unknown[]) => {
+    if (sql.includes('INSERT OR REPLACE INTO offline_study_state')) mockSnapshot = String(params[2]);
+    if (sql.includes('DELETE FROM study_sync_queue')) mockQueue.delete(String(params[0]));
+  }),
+};
+
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  multiRemove: jest.fn(() => Promise.resolve()),
+}), { virtual: true });
+jest.mock('react-native', () => ({ Platform: { OS: 'web' } }), { virtual: true });
+jest.mock('../api', () => ({ submitStudyBatch: (...args: unknown[]) => mockSubmitStudyBatch(...args) }));
+jest.mock('../study-cloze-state', () => ({
+  saveClozeOutcome: (attempt: unknown, outcome: unknown) => mockSaveClozeOutcome(attempt, outcome),
+}));
+jest.mock('../quest-cache', () => ({ clearNativeQuestCaches: jest.fn() }));
+jest.mock('../../../shared/ghosun-knowledge', () => ({ canonicalKnowledgeWord: (word: string) => word.toLowerCase() }));
+jest.mock('../web-sqlite', () => ({ openAppDatabaseAsync: () => Promise.resolve(mockDatabase) }));
+jest.mock('../sqlite-transaction', () => ({
+  withPlatformTransactionAsync: (_db: unknown, operation: (db: typeof mockDatabase) => Promise<void>) => operation(mockDatabase),
+}));
+
+const userId = 'offline-test-user';
+const deck = { id: 'test-deck', name: 'Test', totalCards: 0 };
+const makeSnapshot = (progressCursor: string, dailyNewCards: number): OfflineStudyBootstrap => ({
+  schemaVersion: 1, userId, deck, decks: [deck], vocabularyRevision: STUDY_VOCABULARY_REVISION,
+  identities: [], sources: [], favoriteWords: [], favoriteCardIds: [], introducedTodayCardIds: [],
+  dateKey: '2026-12-06', dayBoundary: 'beijing-04', progress: {}, progressCursor,
+  preferences: {
+    dailyNewCards, studyLevels: [], memoryNotesEnabled: false, schedulerVersion: 'legacy', preferredSourceCode: 'default',
+  },
+});
+
+beforeEach(async () => {
+  mockSnapshot = null;
+  mockQueue.clear();
+  jest.clearAllMocks();
+  await setStudySyncAccount(userId);
+});
+
+test('a late full snapshot cannot replace newer deck preferences', async () => {
+  const old = makeSnapshot('2026-12-06T11:00:00.000Z', 10);
+  const current = makeSnapshot('2026-12-06T11:01:00.000Z', 20);
+  await writeOfflineStudySnapshot(current, null, 0);
+  await writeOfflineStudySnapshot(old, null, 0);
+  expect(JSON.parse(mockSnapshot!)).toMatchObject({
+    progressCursor: current.progressCursor, preferences: { dailyNewCards: 20 },
+  });
+  expect(mockDatabase.runAsync.mock.calls.filter(([sql]) => sql.includes('INTO offline_study_state'))).toHaveLength(1);
+});
+
+test('a new preview instance clears old daily counters and retains a pending introduction', async () => {
+  await writeOfflineStudySnapshot({ ...makeSnapshot('2026-12-06T11:00:00.000Z', 10), progressScope: 'old-preview' }, null, 0);
+  mockDatabase.runAsync.mockClear();
+  mockQueue.set('pending-word', JSON.stringify({
+    eventId: 'pending-word', userId, deckId: deck.id, cardId: 51, isNew: true,
+    dateKey: '2026-12-06', lastReview: 100,
+  }));
+
+  await expect(writeOfflineStudySnapshot(
+    { ...makeSnapshot('2026-12-06T11:01:00.000Z', 10), progressScope: 'new-preview' }, null, 101,
+  )).resolves.toBe(true);
+
+  const writes = mockDatabase.runAsync.mock.calls;
+  expect(writes).toContainEqual([expect.stringContaining('DELETE FROM offline_study_introductions'), userId, deck.id, '2026-12-06']);
+  expect(writes).toContainEqual([expect.stringContaining('INSERT OR IGNORE INTO offline_study_introductions'), [userId, deck.id, '2026-12-06', 51]]);
+  expect(mockQueue.has('pending-word')).toBe(true);
+});
+
+test('a study snapshot clears an old favorite only for covered words and respects pending changes', () => {
+  const state = new FavoriteState();
+  state.receive({ ability: true, unrelated: true, pendingRemove: true }, 0);
+  const checkpoint = state.getSnapshot().revision;
+  state.mutate('duringread', true);
+  const identities = [
+    { word: 'ability', cardId: 1 }, { word: 'pendingadd', cardId: 2 }, { word: 'pendingremove', cardId: 3 },
+    { word: 'duringread', cardId: 4 },
+  ];
+  const words = studySnapshotFavoriteFlags(identities, [3], {
+    pendingadd: true, pendingremove: false, ...state.wordOverridesSince(checkpoint),
+  });
+  state.receive(words, checkpoint);
+  expect(state.getSnapshot().words).toEqual({
+    ability: false, unrelated: true, pendingadd: true, pendingremove: false, duringread: true,
+  });
+});
+
+test('previously queued cloze attempts finish locally without uploading a rating change', async () => {
+  const attempt = {
+    kind: 'cloze', eventId: 'cloze-test', reviewEventId: 'review-test', userId, deckId: deck.id,
+    word: 'ability', dateKey: '2026-12-06', occurredAt: 1, timezoneOffsetMinutes: 0,
+    matched: true, helped: false, revealed: false,
+  };
+  mockQueue.set(attempt.eventId, JSON.stringify(attempt));
+
+  await flushStudySyncQueue(true);
+
+  expect(mockSaveClozeOutcome).toHaveBeenCalledWith(attempt, { reason: 'unchanged' });
+  expect(mockSubmitStudyBatch).not.toHaveBeenCalled();
+  expect(mockQueue.size).toBe(0);
+  expect(mockDatabase.runAsync.mock.calls.some(([sql]) => sql.includes('offline_study_progress'))).toBe(false);
+});

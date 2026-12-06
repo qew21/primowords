@@ -1,3 +1,5 @@
+import { createHash, randomUUID } from 'node:crypto';
+
 const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本地账户', phone: null };
 const deck = { id: 'local-deck', name: '本地词库', totalCards: 3, tag: 'local' };
 const exampleRevision = 'bundled-quest-example-v5-voiced-quest-first';
@@ -5,11 +7,16 @@ const phraseLevels = new Set(['genshin_phrase_one', 'genshin_phrase_two']);
 const phraseProgress = new Map();
 const phraseReviewReceipts = new Set();
 const introducedPhraseDays = new Map();
+const wordProgress = new Map();
+const wordReviewReceipts = new Set();
+const introducedWordDays = new Map();
+const progressScope = randomUUID();
+let lastProgressCursor = 0;
 
 let state = {
   preferences: {
     preferredSourceCode: 'genshin', selectedDeckId: deck.id, dailyNewCards: 10, memoryNotesEnabled: true,
-    wordLevel: 'toefl', wordLevels: ['toefl'], studyLevels: ['toefl', 'genshin_phrase_one'], locale: 'zh', schedulerVersion: 'fsrs',
+    locale: 'zh', schedulerVersion: 'fsrs',
     sources: [{ id: 'genshin', code: 'genshin', name: '游戏例句' }],
     capabilities: { favorites: true, questArchive: true, questAccessVersion: 'public' },
   },
@@ -47,6 +54,20 @@ const localCards = [
     },
   };
 });
+
+const localCardLevels = new Map();
+
+export function configureLocalStudyLevels(wordLevels) {
+  for (const card of localCards) {
+    const levels = Object.entries(wordLevels)
+      .filter(([, words]) => Array.isArray(words) && words.includes(card.front))
+      .map(([level]) => level === 'coca20000' ? 'coca_20000' : level);
+    if (levels.length !== 1) throw new Error(`Expected one bundled level for demo word "${card.front}".`);
+    localCardLevels.set(card.id, levels[0]);
+  }
+  const levels = [...new Set(localCardLevels.values())];
+  Object.assign(state.preferences, { wordLevel: levels[0], wordLevels: levels, studyLevels: [...levels, 'genshin_phrase_one'] });
+}
 
 function writeJson(response, value, status = 200, method = 'GET') {
   const body = JSON.stringify(value);
@@ -88,7 +109,20 @@ function shiftDate(key, days) {
 function todayStudy(url) {
   const dateKey = url.searchParams.get('dateKey') || localDateKey();
   const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
-  const wordCards = state.preferences.studyLevels.includes('toefl') ? localCards : [];
+  const introducedToday = introducedWordDays.get(dateKey) ?? new Set();
+  const cards = localCards.flatMap(card => {
+    if (!state.preferences.studyLevels.includes(localCardLevels.get(card.id)) && !state.favoriteWords.includes(card.front)) return [];
+    const progress = wordProgress.get(card.id);
+    if (progress?.mastered) return [];
+    if (progress?.reviewCount > 0) {
+      if (progress.lastReview < Date.now() - 24 * 60 * 60 * 1000 && progress.nextReview < Date.now() + 24 * 60 * 60 * 1000) {
+        return [{ ...card, study: { ...card.study, queuePhase: progress.interval < 1 ? 'learning' : 'review', isFavorite: state.favoriteWords.includes(card.fields[0]) } }];
+      }
+      return [];
+    }
+    return [{ ...card, study: { ...card.study, queuePhase: 'new', isFavorite: state.favoriteWords.includes(card.front) } }];
+  });
+  const reviewCount = cards.filter(card => card.study.queuePhase !== 'new').length;
   return {
     dayBoundary: 'beijing-04', dateKey, deck,
     sources: state.preferences.sources,
@@ -97,10 +131,10 @@ function todayStudy(url) {
     memoryNotesEnabled: state.preferences.memoryNotesEnabled,
     schedulerVersion: state.preferences.schedulerVersion,
     studyLevels: state.preferences.studyLevels,
-    reviewCount: 0, newCount: wordCards.length,
+    reviewCount, newCount: cards.length - reviewCount,
     favoriteWords: state.favoriteWords,
-    cards: wordCards.map(card => ({ ...card, study: { ...card.study, isFavorite: state.favoriteWords.includes(card.fields[0]) } })),
-    progress: {},
+    cards,
+    progress: Object.fromEntries(wordProgress),
     ...(selectedLevels.length ? { phraseStudy: {
       dayBoundary: 'beijing-04',
       selectedLevels,
@@ -110,6 +144,97 @@ function todayStudy(url) {
       introducedTodayPhraseIds: [...(introducedPhraseDays.get(dateKey) ?? [])],
     } } : {}),
   };
+}
+
+function offlineStudyBootstrap(url, request) {
+  const dateKey = url.searchParams.get('dateKey') || localDateKey();
+  const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
+  const favoriteCardIds = localCards.filter(card => state.favoriteWords.includes(card.fields[0])).map(card => card.id);
+  const cursor = Math.max(Date.now(), lastProgressCursor + 1);
+  lastProgressCursor = cursor;
+  const previous = Date.parse(url.searchParams.get('progressCursor') ?? '');
+  const fullAt = Date.parse(url.searchParams.get('fullProgressAt') ?? '');
+  const progressDelta = url.searchParams.get('progressScope') === progressScope
+    && url.searchParams.get('phraseProgress') === String(selectedLevels.length > 0)
+    && fullAt <= previous && previous <= cursor && cursor - fullAt < 7 * 24 * 60 * 60_000;
+  const changed = item => !progressDelta || item.lastReview >= previous - 5 * 60_000;
+  const progress = Object.fromEntries([...wordProgress].filter(([, item]) => changed(item)));
+  const identityKey = createHash('sha256').update(JSON.stringify([progressScope, state.preferences.studyLevels, favoriteCardIds])).digest('hex');
+  const identitiesUnchanged = url.searchParams.get('identityKey') === identityKey;
+  const snapshot = {
+    schemaVersion: 1,
+    userId: localUser.id,
+    vocabularyRevision: request.headers['x-mobile-vocabulary-revision'] || 'local-content-revision',
+    identityKey,
+    progressScope,
+    progressCursor: new Date(cursor).toISOString(),
+    fullProgressAt: new Date(progressDelta ? fullAt : cursor).toISOString(),
+    deck,
+    decks: [deck],
+    identities: identitiesUnchanged ? [] : localCards.map(card => ({
+      word: card.fields[0],
+      cardId: card.id,
+      studyCardId: card.study.cardId,
+      cardOrd: card.cardOrd,
+      noteId: card.noteId,
+      modelId: card.modelId,
+      audio: card.audio ?? [],
+    })),
+    preferences: {
+      dailyNewCards: state.preferences.dailyNewCards,
+      memoryNotesEnabled: state.preferences.memoryNotesEnabled,
+      schedulerVersion: state.preferences.schedulerVersion,
+      studyLevels: state.preferences.studyLevels,
+      preferredSourceCode: state.preferences.preferredSourceCode,
+    },
+    sources: state.preferences.sources,
+    favoriteWords: state.favoriteWords,
+    favoriteCardIds,
+    introducedTodayCardIds: [...(introducedWordDays.get(dateKey) ?? [])],
+    dateKey,
+    dayBoundary: 'beijing-04',
+    ...(selectedLevels.length ? { phraseStudy: {
+      selectedLevels,
+      dailyNewCards: state.preferences.dailyNewCards,
+      schedulerVersion: state.preferences.schedulerVersion,
+      progress: [...phraseProgress.values()].filter(changed),
+      introducedTodayPhraseIds: [...(introducedPhraseDays.get(dateKey) ?? [])],
+    } } : {}),
+  };
+  return { snapshot, progress, progressDelta, identitiesUnchanged };
+}
+
+function recordLocalWordReview(event) {
+  if (typeof event.eventId !== 'string' || !event.eventId || event.userId !== localUser.id
+    || event.deckId !== deck.id || !Number.isSafeInteger(event.cardId) || !event.studyCardId
+    || !/^\d{4}-\d{2}-\d{2}$/.test(event.dateKey)
+    || !Number.isSafeInteger(event.reviewCount) || event.reviewCount < 1
+    || [event.easeFactor, event.intervalDays, event.lastReview, event.nextReview].some(value => !Number.isFinite(value))) {
+    return { status: 400, data: { error: '本地单词评分缺少有效进度，请重试。' } };
+  }
+  if (wordReviewReceipts.has(event.eventId)) return { status: 200, data: { duplicate: true } };
+  wordReviewReceipts.add(event.eventId);
+  const previous = wordProgress.get(event.cardId);
+  if (!previous || previous.lastReview <= event.lastReview) wordProgress.set(event.cardId, {
+    cardId: event.cardId,
+    easeFactor: event.easeFactor,
+    interval: event.intervalDays,
+    lastReview: event.lastReview,
+    nextReview: event.nextReview,
+    reviewCount: event.reviewCount,
+    difficulty: event.difficulty,
+    ...(event.mastered ? { mastered: true } : {}),
+    schedulerVersion: event.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy',
+    ...(event.fsrsState ? { fsrsState: event.fsrsState } : {}),
+  });
+  if (event.isNew) {
+    const introduced = introducedWordDays.get(event.dateKey) ?? new Set();
+    introduced.add(event.cardId);
+    introducedWordDays.set(event.dateKey, introduced);
+  }
+  state.reviewCount += 1;
+  state.todayReviewCount += 1;
+  return { status: 200, data: { duplicate: false } };
 }
 
 function recordLocalPhraseReview(event) {
@@ -185,21 +310,26 @@ export async function handleLocalApi(request, response, url) {
       const study = todayStudy(url);
       return writeJson(response, route.endsWith('bootstrap-lite') ? { decks: [deck], todayStudy: study, progress: {} } : study), true;
     }
+    if (route === '/api/mobile/study/offline-bootstrap-lite' && method === 'GET') {
+      return writeJson(response, offlineStudyBootstrap(url, request)), true;
+    }
     if (route === '/api/study/preferences' && method === 'GET') return writeJson(response, state.preferences), true;
     if (route === '/api/study/preferences' && method === 'POST') {
       state.preferences = { ...state.preferences, ...body };
       return writeJson(response, state.preferences), true;
     }
     if (route === '/api/stats' && method === 'GET') return writeJson(response, stats(Number(url.searchParams.get('period') || 90), url.searchParams.get('dateKey'))), true;
-    if (route === '/api/progress' && method === 'GET') return writeJson(response, { progress: {} }), true;
+    if (route === '/api/progress' && method === 'GET') return writeJson(response, { progress: Object.fromEntries(wordProgress) }), true;
     if (route === '/api/progress' && method === 'POST') return writeJson(response, { saved: true, local: true }), true;
+    if ((route === '/api/study/cloze' || (route === '/api/study/review' && body.kind === 'cloze')) && method === 'POST') {
+      return writeJson(response, { success: true, reason: 'unchanged' }), true;
+    }
     if (route === '/api/study/review' && method === 'POST') {
       if (Array.isArray(body.events)) {
         const results = body.events.map(event => {
           if (event.kind === 'phrase') return { eventId: event.eventId, ...recordLocalPhraseReview(event) };
-          state.reviewCount += 1;
-          state.todayReviewCount += 1;
-          return { eventId: event.eventId, status: 200, data: event.kind === 'cloze' ? { reason: 'unchanged' } : { duplicate: false } };
+          if (event.kind === 'cloze') return { eventId: event.eventId, status: 200, data: { reason: 'unchanged' } };
+          return { eventId: event.eventId, ...recordLocalWordReview(event) };
         });
         return writeJson(response, { results }), true;
       }

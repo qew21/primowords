@@ -4,7 +4,6 @@ import type { PhraseStudyProgress } from '../../shared/phrase-study';
 import { formatLocalDateKey } from './date-key';
 import { studyDateKey, STUDY_DAY_BOUNDARY, type StudyDayBoundary } from '../../shared/study-day';
 import type { StudyQueueSnapshot, StudySessionHistoryCard } from '../../shared/study-session';
-import type { StudyClozeAttempt, StudyClozeOutcome } from '../../shared/study-cloze';
 import { normalizeStudyLevels, PHRASE_LEVELS } from '../../shared/preferences';
 import { readStudyPreferencesCache } from './study-preferences-cache';
 
@@ -205,35 +204,6 @@ export async function clearStudyQueueCache(deckId: string): Promise<void> {
     await AsyncStorage.removeItem(ownedKey(`${QUEUE_PREFIX}${deckId}`));
   } catch {
     // Queue persistence failures must not block studying.
-  }
-}
-
-export async function applyClozeOutcomeToCache(attempt: StudyClozeAttempt, outcome: StudyClozeOutcome): Promise<void> {
-  if (!isStudyCacheAccount(attempt.userId)) return;
-  if (outcome.reason !== 'adjusted' || !outcome.difficulty) return;
-  const key = `${QUEUE_PREFIX}${attempt.deckId}`;
-  const queueTarget = ownedKey(key);
-  const todayTarget = ownedKey(`${TODAY_PREFIX}${attempt.deckId}`);
-  const raw = await readOwned(key);
-  if (raw === null) return; // The queue may have been intentionally cleared.
-  const entry = JSON.parse(raw) as CacheEntry<StudyQueueSnapshot<TodayStudyResponse['cards'][number]>>;
-  if (entry.localDate !== attempt.dateKey) return;
-  if (!entry.data || !Array.isArray(entry.data.history)) throw new Error('今日学习记录损坏，评分已保存，请返回学习页重试同步。');
-  if (!entry.data.history.some(item => item.reviewEventId === attempt.reviewEventId)) return;
-  entry.data.history = entry.data.history.map(item => item.reviewEventId === attempt.reviewEventId ? { ...item, latestDifficulty: outcome.difficulty! } : item);
-  await AsyncStorage.setItem(queueTarget, JSON.stringify(entry));
-  const todayKey = `${TODAY_PREFIX}${attempt.deckId}`;
-  const todayRaw = await readOwned(todayKey);
-  if (todayRaw !== null && outcome.progress) {
-    const today = JSON.parse(todayRaw) as CacheEntry<TodayStudyResponse>;
-    if (today.localDate !== attempt.dateKey) return;
-    if (!today.data?.progress) throw new Error('学习进度缓存损坏，评分已保存，请返回学习页重试同步。');
-    const corrected = outcome.progress;
-    const existing = today.data.progress[corrected.cardId];
-    if (!existing || existing.lastReview <= corrected.lastReview) {
-      today.data.progress[corrected.cardId] = corrected;
-      await AsyncStorage.setItem(todayTarget, JSON.stringify(today));
-    }
   }
 }
 
