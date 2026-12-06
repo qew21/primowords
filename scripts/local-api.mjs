@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本地账户', phone: null };
 const deck = { id: 'local-deck', name: '本地词库', totalCards: 3, tag: 'local' };
@@ -10,6 +10,8 @@ const introducedPhraseDays = new Map();
 const wordProgress = new Map();
 const wordReviewReceipts = new Set();
 const introducedWordDays = new Map();
+const progressScope = randomUUID();
+let lastProgressCursor = 0;
 
 let state = {
   preferences: {
@@ -148,20 +150,23 @@ function offlineStudyBootstrap(url, request) {
   const dateKey = url.searchParams.get('dateKey') || localDateKey();
   const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
   const favoriteCardIds = localCards.filter(card => state.favoriteWords.includes(card.fields[0])).map(card => card.id);
-  const cursor = Date.now();
+  const cursor = Math.max(Date.now(), lastProgressCursor + 1);
+  lastProgressCursor = cursor;
   const previous = Date.parse(url.searchParams.get('progressCursor') ?? '');
   const fullAt = Date.parse(url.searchParams.get('fullProgressAt') ?? '');
-  const progressDelta = url.searchParams.get('phraseProgress') === String(selectedLevels.length > 0)
+  const progressDelta = url.searchParams.get('progressScope') === progressScope
+    && url.searchParams.get('phraseProgress') === String(selectedLevels.length > 0)
     && fullAt <= previous && previous <= cursor && cursor - fullAt < 7 * 24 * 60 * 60_000;
   const changed = item => !progressDelta || item.lastReview >= previous - 5 * 60_000;
   const progress = Object.fromEntries([...wordProgress].filter(([, item]) => changed(item)));
-  const identityKey = createHash('sha256').update(JSON.stringify([state.preferences.studyLevels, favoriteCardIds])).digest('hex');
+  const identityKey = createHash('sha256').update(JSON.stringify([progressScope, state.preferences.studyLevels, favoriteCardIds])).digest('hex');
   const identitiesUnchanged = url.searchParams.get('identityKey') === identityKey;
   const snapshot = {
     schemaVersion: 1,
     userId: localUser.id,
     vocabularyRevision: request.headers['x-mobile-vocabulary-revision'] || 'local-content-revision',
     identityKey,
+    progressScope,
     progressCursor: new Date(cursor).toISOString(),
     fullProgressAt: new Date(progressDelta ? fullAt : cursor).toISOString(),
     deck,
@@ -316,14 +321,15 @@ export async function handleLocalApi(request, response, url) {
     if (route === '/api/stats' && method === 'GET') return writeJson(response, stats(Number(url.searchParams.get('period') || 90), url.searchParams.get('dateKey'))), true;
     if (route === '/api/progress' && method === 'GET') return writeJson(response, { progress: Object.fromEntries(wordProgress) }), true;
     if (route === '/api/progress' && method === 'POST') return writeJson(response, { saved: true, local: true }), true;
+    if ((route === '/api/study/cloze' || (route === '/api/study/review' && body.kind === 'cloze')) && method === 'POST') {
+      return writeJson(response, { success: true, reason: 'unchanged' }), true;
+    }
     if (route === '/api/study/review' && method === 'POST') {
       if (Array.isArray(body.events)) {
         const results = body.events.map(event => {
           if (event.kind === 'phrase') return { eventId: event.eventId, ...recordLocalPhraseReview(event) };
-          if (event.kind !== 'cloze') return { eventId: event.eventId, ...recordLocalWordReview(event) };
-          state.reviewCount += 1;
-          state.todayReviewCount += 1;
-          return { eventId: event.eventId, status: 200, data: event.kind === 'cloze' ? { reason: 'unchanged' } : { duplicate: false } };
+          if (event.kind === 'cloze') return { eventId: event.eventId, status: 200, data: { reason: 'unchanged' } };
+          return { eventId: event.eventId, ...recordLocalWordReview(event) };
         });
         return writeJson(response, { results }), true;
       }

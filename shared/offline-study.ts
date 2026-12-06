@@ -44,6 +44,7 @@ export type OfflineStudySnapshot = {
   userId: string;
   vocabularyRevision: string;
   identityKey?: string;
+  progressScope?: string;
   progressCursor?: string;
   fullProgressAt?: string;
   deck: { id: string; name: string; totalCards: number; tag?: string | null };

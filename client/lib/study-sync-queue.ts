@@ -447,9 +447,10 @@ export async function readOfflineStudyCacheVersion(userId: string, deckId: strin
   return runStorageExclusive(async () => {
     const db = await getDatabase();
     return db.getFirstAsync<{
-      identityKey: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
+      identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
     }>(
       `SELECT json_extract(payload, '$.identityKey') AS identityKey,
+        json_extract(payload, '$.progressScope') AS progressScope,
         json_extract(payload, '$.progressCursor') AS progressCursor,
         json_extract(payload, '$.fullProgressAt') AS fullProgressAt,
         CASE WHEN json_type(payload, '$.phraseStudy') = 'object' THEN 1 ELSE 0 END AS hasPhraseProgress
@@ -464,14 +465,17 @@ export async function writeOfflineStudySnapshot(
   snapshot: OfflineStudyBootstrap,
   cached: Awaited<ReturnType<typeof readOfflineStudyCacheVersion>>,
   startedAt: number,
-): Promise<void> {
+): Promise<boolean> {
   if (!snapshot) throw new Error('离线学习快照缺失，本机记录未覆盖。');
   if (snapshot.userId !== syncAccount) throw new Error('离线学习记录属于其他账号，请重新登录后同步。');
   if (!Number.isFinite(Date.parse(snapshot.progressCursor ?? ''))) {
     throw new Error('离线学习快照缺少有效版本，本机记录未覆盖。');
   }
+  if (snapshot.progressScope !== undefined && (typeof snapshot.progressScope !== 'string' || !snapshot.progressScope.trim())) {
+    throw new Error('离线学习快照的数据来源无效，本机记录未覆盖。');
+  }
   const { progress, progressDelta, identitiesUnchanged, ...incoming } = snapshot;
-  await runStorageExclusive(async () => {
+  return runStorageExclusive(async () => {
     const owner = syncAccount;
     if (owner !== snapshot.userId) throw new Error('离线学习账号已切换，请重试。');
     if (progressDelta || identitiesUnchanged) {
@@ -480,8 +484,9 @@ export async function writeOfflineStudySnapshot(
         `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, owner, snapshot.deck.id,
       );
       const saved: OfflineStudySnapshot | null = base ? JSON.parse(base.payload) : null;
-      if (isOlderOfflineSnapshot(saved, snapshot)) return;
+      if (isOlderOfflineSnapshot(saved, snapshot)) return false;
       if (!saved || saved.vocabularyRevision !== snapshot.vocabularyRevision
+        || saved.progressScope !== snapshot.progressScope
         || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor))
         || (identitiesUnchanged && (!cached?.identityKey || saved.identityKey !== cached.identityKey || snapshot.identityKey !== saved.identityKey))) {
         throw new Error('离线学习快照已变化，请重新同步。');
@@ -491,7 +496,7 @@ export async function writeOfflineStudySnapshot(
         incoming.favoriteCardIds = saved.favoriteCardIds;
       }
     }
-    await persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt);
+    return persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt);
   });
 }
 
@@ -556,15 +561,21 @@ async function persistOfflineStudySnapshot(
   const pending = [...queued, ...failed.map(item => item.payload)];
   const pendingWords = new Map<number, number>();
   const pendingPhrases = new Map<string, number>();
+  const pendingWordIntroductions = new Set<number>();
+  const pendingPhraseIntroductions = new Set<string>();
   for (const event of pending) {
     if (!('deckId' in event) || event.deckId !== snapshot.deck.id) continue;
     if ('kind' in event && event.kind === 'phrase') {
       pendingPhrases.set(event.phraseId, Math.max(event.occurredAt, pendingPhrases.get(event.phraseId) ?? 0));
+      if (event.isNew && event.dateKey === snapshot.dateKey) pendingPhraseIntroductions.add(event.phraseId);
     } else if (!('kind' in event)) {
       pendingWords.set(event.cardId, Math.max(event.lastReview, pendingWords.get(event.cardId) ?? 0));
+      if (event.isNew && event.dateKey === snapshot.dateKey) pendingWordIntroductions.add(event.cardId);
     }
   }
+    let previewScopeChanged = false;
     await runDatabaseTransaction('保存离线学习快照', async (txn) => {
+      previewScopeChanged = false;
       const row = await txn.getFirstAsync<{ payload: string }>(
         `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, snapshot.userId, snapshot.deck.id,
       );
@@ -572,9 +583,11 @@ async function persistOfflineStudySnapshot(
       if (isOlderOfflineSnapshot(current, snapshot)) return;
       if ((progressDelta && current?.progressCursor !== cached?.progressCursor)
         || (identitiesUnchanged && current?.identityKey !== cached?.identityKey)
-        || ((progressDelta || identitiesUnchanged) && current?.vocabularyRevision !== snapshot.vocabularyRevision)) {
+        || ((progressDelta || identitiesUnchanged) && (current?.vocabularyRevision !== snapshot.vocabularyRevision
+          || current?.progressScope !== snapshot.progressScope))) {
         throw new Error('离线学习快照已变化，请重新同步。');
       }
+      const resetIntroductions = Boolean(current && current.progressScope !== snapshot.progressScope);
       const [oldProgressRows, oldIntroductions, oldPhraseRows, oldPhraseIntroductions] = await Promise.all([
         txn.getAllAsync<{ payload: string }>(`SELECT payload FROM ${OFFLINE_PROGRESS_TABLE} WHERE user_id = ? AND deck_id = ?
           AND (json_extract(payload, '$.lastReview') >= ? OR card_id IN (SELECT value FROM json_each(?)))`,
@@ -585,6 +598,8 @@ async function persistOfflineStudySnapshot(
           snapshot.userId, snapshot.deck.id, startedAt, JSON.stringify([...pendingPhrases.keys()])),
         txn.getAllAsync<{ phrase_id: string }>(`SELECT phrase_id FROM ${OFFLINE_PHRASE_INTRODUCTIONS_TABLE} WHERE user_id = ? AND deck_id = ? AND date_key = ?`, snapshot.userId, snapshot.deck.id, snapshot.dateKey),
       ]);
+      const previousWordIntroductions = new Set(oldIntroductions.map(item => item.card_id));
+      const previousPhraseIntroductions = new Set(oldPhraseIntroductions.map(item => item.phrase_id));
       const mergedProgress = new Map(Object.values(progress).map(item => [item.cardId, item]));
       for (const row of oldProgressRows) {
         let previous: OfflineWordProgress;
@@ -595,11 +610,18 @@ async function persistOfflineStudySnapshot(
           throw new Error('现有离线单词进度格式无效，快照未覆盖，原同步记录已保留。');
         }
         const current = mergedProgress.get(previous.cardId);
-        // The server can adjust a review (e.g. after a cloze answer) without changing its timestamp.
         if ((previous.lastReview >= startedAt || pendingWords.get(previous.cardId) === previous.lastReview)
-          && (!current || previous.lastReview > current.lastReview)) mergedProgress.set(previous.cardId, previous);
+          && (!current || previous.lastReview > current.lastReview)) {
+          mergedProgress.set(previous.cardId, previous);
+          if (previous.lastReview >= startedAt && previousWordIntroductions.has(previous.cardId)) {
+            pendingWordIntroductions.add(previous.cardId);
+          }
+        }
       }
-      const mergedIntroductions = new Set([...snapshot.introducedTodayCardIds, ...oldIntroductions.map(item => item.card_id)]);
+      const mergedIntroductions = new Set([
+        ...snapshot.introducedTodayCardIds, ...pendingWordIntroductions,
+        ...(resetIntroductions ? [] : previousWordIntroductions),
+      ]);
       const mergedPhraseProgress = new Map((snapshot.phraseStudy?.progress ?? []).map(item => [item.phraseId, item]));
       for (const row of oldPhraseRows) {
         let previous: import('../../shared/phrase-study').PhraseStudyProgress;
@@ -612,11 +634,17 @@ async function persistOfflineStudySnapshot(
         }
         const current = mergedPhraseProgress.get(previous.phraseId);
         if ((previous.lastReview >= startedAt || pendingPhrases.get(previous.phraseId) === previous.lastReview)
-          && (!current || previous.lastReview > current.lastReview)) mergedPhraseProgress.set(previous.phraseId, previous);
+          && (!current || previous.lastReview > current.lastReview)) {
+          mergedPhraseProgress.set(previous.phraseId, previous);
+          if (previous.lastReview >= startedAt && previousPhraseIntroductions.has(previous.phraseId)) {
+            pendingPhraseIntroductions.add(previous.phraseId);
+          }
+        }
       }
       const mergedPhraseIntroductions = new Set([
         ...(snapshot.phraseStudy?.introducedTodayPhraseIds ?? []),
-        ...oldPhraseIntroductions.map(item => item.phrase_id),
+        ...pendingPhraseIntroductions,
+        ...(resetIntroductions ? [] : previousPhraseIntroductions),
       ]);
       await txn.runAsync(
         `INSERT OR REPLACE INTO ${OFFLINE_STATE_TABLE} (user_id, deck_id, payload) VALUES (?, ?, ?)`,
@@ -625,6 +653,12 @@ async function persistOfflineStudySnapshot(
       if (!progressDelta) {
         for (const table of [OFFLINE_PROGRESS_TABLE, OFFLINE_PHRASES_TABLE]) {
           await txn.runAsync(`DELETE FROM ${table} WHERE user_id = ? AND deck_id = ?`, snapshot.userId, snapshot.deck.id);
+        }
+      }
+      if (resetIntroductions) {
+        for (const table of [OFFLINE_INTRODUCTIONS_TABLE, OFFLINE_PHRASE_INTRODUCTIONS_TABLE]) {
+          await txn.runAsync(`DELETE FROM ${table} WHERE user_id = ? AND deck_id = ? AND date_key = ?`,
+            snapshot.userId, snapshot.deck.id, snapshot.dateKey);
         }
       }
       const progressRows = [...mergedProgress.values()];
@@ -666,13 +700,16 @@ async function persistOfflineStudySnapshot(
           values,
         );
       }
+      previewScopeChanged = resetIntroductions;
     });
+    return previewScopeChanged;
 }
 
 export async function readOfflineStudySnapshot(userId: string, deckId: string, dateKey: string): Promise<OfflineStudyBootstrap | null> {
   if (syncAccount !== userId) throw new Error('离线学习记录属于其他账号，请重新登录后同步。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) throw new Error('学习日期无效，请检查设备时间。');
   return runStorageExclusive(async () => {
+    if (syncAccount !== userId) throw new Error('离线学习账号已切换，请重试。');
     const db = await getDatabase();
     const row = await withStorageRetries(
       () => db.getFirstAsync<{ payload: string }>(
@@ -739,6 +776,7 @@ export async function readOfflineStudySnapshot(userId: string, deckId: string, d
       }
       phraseProgress.set(value.phraseId, value);
     }
+    if (syncAccount !== userId) throw new Error('离线学习账号已切换，请重试。');
     return {
       ...snapshot,
       dateKey,

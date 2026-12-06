@@ -84,8 +84,8 @@ import { isExcludedGenshinQuestId } from '../../../shared/excluded-genshin-quest
 import { findBundledStudyCharacterVoiceExample, lookupLocalCharacterVoiceName } from '../../lib/character-voice-store';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useTabBack } from '../../hooks/useTabBack';
-import { favoriteState } from '../../lib/favorite-sync';
-import { favoriteWordKey, updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
+import { favoriteState, hydrateFavorites, persistFavorites, readPendingStudyFavoriteOverrides } from '../../lib/favorite-sync';
+import { favoriteWordKey, studySnapshotFavoriteFlags, updateQueueFavorites, updateStudyFavorite } from '../../lib/favorite-state';
 import { subscribeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import {
   answerStudyQueueCard,
@@ -128,32 +128,50 @@ function isOfflineTransportFailure(error: unknown) {
   return error instanceof Error && /暂时无法连接服务器|连接服务器超时|network request failed|failed to fetch/iu.test(error.message);
 }
 
-type PreparedStudy = { response: TodayStudyResponse; decks: DeckSummary[] | null };
+type PreviewQueueVersion = { previewScope?: string; resetPreviewQueue?: boolean };
+type PreparedStudy = { response: TodayStudyResponse; decks: DeckSummary[] | null } & PreviewQueueVersion;
 
 async function refreshOfflineSnapshot(deckId?: string) {
   const user = await getStoredUser();
   if (!user?.id) throw new Error('请登录后准备离线学习资料。');
+  await hydrateFavorites();
   const cached = deckId ? await readOfflineStudyCacheVersion(user.id, deckId) : null;
+  const favoriteRevision = favoriteState.getSnapshot().revision;
   const startedAt = Date.now();
   const bootstrap = await fetchOfflineStudyBootstrap(deckId, cached);
-  await writeOfflineStudySnapshot(bootstrap, cached, startedAt);
-  return bootstrap;
+  const resetPreviewQueue = await writeOfflineStudySnapshot(bootstrap, cached, startedAt);
+  return { bootstrap, favoriteRevision, resetPreviewQueue };
 }
 
-async function buildSavedOfflineStudy(deckId: string | undefined, options: OfflineStudyBuildOptions = {}): Promise<PreparedStudy> {
+async function buildSavedOfflineStudy(
+  deckId: string | undefined, options: OfflineStudyBuildOptions = {}, favoriteRevision?: number,
+): Promise<PreparedStudy> {
   const user = await getStoredUser();
   if (!user?.id) throw new Error('离线学习需要已登录账号，请联网登录后准备学习资料。');
   const selectedDeckId = deckId || await AsyncStorage.getItem(SELECTED_DECK_KEY);
   if (!selectedDeckId) throw new Error('本机没有已准备的词库选择；请联网打开一次学习页后再离线使用。');
   const dateKey = options.dateKey ?? studyDateKey(new Date());
-  const bootstrap = await readOfflineStudySnapshot(user.id, selectedDeckId, dateKey);
+  const { bootstrap, favoriteOverrides } = await readPreparedOfflineStudy(user.id, selectedDeckId, dateKey, favoriteRevision);
   if (!bootstrap) throw new Error('本机还没有这套词库的离线学习资料；请联网打开一次学习页后再离线使用。');
   const { response } = buildOfflineTodayStudy(bootstrap, {
     ...options,
     dateKey,
-    favoriteOverrides: favoriteState.getSnapshot().words,
+    favoriteOverrides,
   });
-  return { response, decks: bootstrap.decks };
+  return { response, decks: bootstrap.decks, previewScope: bootstrap.progressScope };
+}
+
+async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey: string, startedAtRevision?: number) {
+  await hydrateFavorites();
+  const favoriteRevision = startedAtRevision ?? favoriteState.getSnapshot().revision;
+  const pending = await readPendingStudyFavoriteOverrides();
+  const bootstrap = await readOfflineStudySnapshot(userId, deckId, dateKey);
+  const favoriteOverrides = { ...pending, ...favoriteState.wordOverridesSince(favoriteRevision) };
+  if (bootstrap) {
+    favoriteState.receive(studySnapshotFavoriteFlags(bootstrap.identities, bootstrap.favoriteCardIds, favoriteOverrides), favoriteRevision);
+    void persistFavorites().catch(error => recordAppLog('warn', ['[offline-study] 保存收藏状态失败', error]));
+  }
+  return { bootstrap, favoriteOverrides };
 }
 
 async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildOptions = {}): Promise<PreparedStudy> {
@@ -166,8 +184,9 @@ async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildO
     throw error;
   }
   try {
-    const bootstrap = await refreshOfflineSnapshot(deckId);
-    return buildSavedOfflineStudy(bootstrap.deck.id, options);
+    const { bootstrap, favoriteRevision, resetPreviewQueue } = await refreshOfflineSnapshot(deckId);
+    const prepared = await buildSavedOfflineStudy(bootstrap.deck.id, resetPreviewQueue ? {} : options, favoriteRevision);
+    return { ...prepared, resetPreviewQueue };
   } catch (error) {
     if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
     if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
@@ -184,11 +203,15 @@ async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildO
   }
 }
 
-function studyQueuePreparationRevision(filterExamples: boolean) {
+function previewQueueSuffix(scope?: string) {
+  return scope ? `:preview-scope:${scope}` : '';
+}
+
+function studyQueuePreparationRevision(filterExamples: boolean, previewScope?: string) {
   return [Constants.expoConfig?.version, Constants.nativeBuildVersion, LOCAL_EXAMPLE_REVISION,
     STUDY_VOCABULARY_REVISION, STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION,
     STUDY_CHARACTER_VOICE_REVISION, filterExamples,
-    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':');
+    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':') + previewQueueSuffix(previewScope);
 }
 
 type CachedStudyQueue = {
@@ -977,6 +1000,7 @@ function MainContent() {
     extraNewCards = 0,
     timing?: StudyPreparationTiming,
     cachedQueue?: CachedStudyQueue,
+    preview?: PreviewQueueVersion,
   ) => {
     if (requestId !== openDeckRequestIdRef.current) return;
     const dateKey = studyDateKey();
@@ -997,11 +1021,13 @@ function MainContent() {
     }
     timing?.add('queuePreparation', vocabularyStarted);
     const readQueue = () => Promise.all([
-      readStudyQueueCache<StudyQueueCard>(response.deck.id), getFilterNonGenshinExamples(),
+      preview?.resetPreviewQueue ? Promise.resolve(null) : readStudyQueueCache<StudyQueueCard>(response.deck.id), getFilterNonGenshinExamples(),
     ]);
-    const [storedQueue, filterNonGenshinExamples] = cachedQueue
+    const [loadedQueue, filterNonGenshinExamples] = cachedQueue
       ? [cachedQueue.snapshot, cachedQueue.filterExamples] as const
       : await (timing ? timing.measure('cacheRead', readQueue) : readQueue());
+    const storedQueue = preview?.previewScope && !loadedQueue?.preparationRevision?.endsWith(previewQueueSuffix(preview.previewScope))
+      ? null : loadedQueue;
     filterNonGenshinExamplesRef.current = filterNonGenshinExamples;
     if (requestId !== openDeckRequestIdRef.current) return;
     const matchedDeck = deckOptions.find((item) => item.id === response.deck.id) || {
@@ -1147,7 +1173,7 @@ function MainContent() {
       }
     }
     timing?.add('queuePreparation', queueStarted);
-    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples);
+    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples, preview?.previewScope);
     const writePreparedSession = async () => {
       if (normalizedResponse.dateKey !== studyDateKey()) throw new Error('已到北京时间凌晨 4 点，请重新准备今日学习内容。');
       await writeTodayStudyCache(normalizedResponse);
@@ -1246,7 +1272,8 @@ function MainContent() {
       availableDecksRef.current = prepared.decks;
       await writeDecksCache(prepared.decks);
     }
-    await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress, allowAdditionalCards, 0, timing);
+    await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
+      allowAdditionalCards, 0, timing, undefined, prepared);
   }, [applyStudyResponse]);
 
   const reloadDeck = useCallback(async () => {
@@ -1316,8 +1343,9 @@ function MainContent() {
         ...(fullQueue?.history?.map(item => item.card.id) ?? []),
       ]);
       const prepared = await prepareStudyResponse(deck.id, { extraNewCards: 10, excludedCardIds });
-      const result = await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress, true, 10);
-      if (result && result.addedNewCount < 10) setExtraStudyMessage(`本次追加了 ${result.addedNewCount} 个新内容，当前所选范围未返回更多符合条件的项目。`);
+      const result = await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
+        true, prepared.resetPreviewQueue ? 0 : 10, undefined, undefined, prepared);
+      if (result && !prepared.resetPreviewQueue && result.addedNewCount < 10) setExtraStudyMessage(`本次追加了 ${result.addedNewCount} 个新内容，当前所选范围未返回更多符合条件的项目。`);
     } catch (caught) {
       recordAppLog('warn', ['[study-extra] failed', caught instanceof Error ? caught.message : String(caught)]);
       setExtraStudyMessage(caught instanceof Error ? caught.message : '暂时无法追加学习内容，请重试。');
@@ -1364,7 +1392,11 @@ function MainContent() {
           }
         }
         if (!active || requestId !== openDeckRequestIdRef.current) return;
-        if (cachedDecks.length > 0) {
+        // An online preview checks the server instance before resuming yesterday's
+        // server state. The offline path can still open an already prepared queue.
+        const checkPreviewInstance = Platform.OS === 'web' && publicClientConfig.localMode
+          && typeof navigator !== 'undefined' && navigator.onLine !== false;
+        if (cachedDecks.length > 0 && !checkPreviewInstance) {
           setAvailableDecks(cachedDecks);
           const cachedDeck = cachedDecks.find((item) => item.id === storedDeckId) || cachedDecks[0];
           const [cachedStudy, snapshot, filterExamples] = await timing.measure('cacheRead', () => Promise.all([
@@ -1373,7 +1405,11 @@ function MainContent() {
             getFilterNonGenshinExamples(),
           ]));
           if (!active || requestId !== openDeckRequestIdRef.current) return;
-          if (cachedStudy) {
+          const localUser = publicClientConfig.localMode ? await getStoredUser() : null;
+          const previewScope = localUser
+            ? (await readOfflineStudyCacheVersion(localUser.id, cachedDeck.id))?.progressScope ?? undefined : undefined;
+          if (!active || requestId !== openDeckRequestIdRef.current) return;
+          if (cachedStudy && (!previewScope || snapshot?.preparationRevision?.endsWith(previewQueueSuffix(previewScope)))) {
             if (cachedStudy.deck.id !== cachedDeck.id) throw new Error('本机今日学习缓存与词库不匹配，请刷新后重试。');
             timing.afterLayout(() => {
               if (!active || requestId !== openDeckRequestIdRef.current) return;
@@ -1393,7 +1429,10 @@ function MainContent() {
                   if (PERF_DEBUG_ENABLED) elapsed.favoriteSync = Math.round(performance.now() - syncStarted);
                 });
               const offlinePreparationPromise = Promise.all([studySyncPromise, favoriteSyncPromise]).then(async () => {
-                await refreshOfflineSnapshot(cachedDeck.id);
+                const { bootstrap, favoriteRevision } = await refreshOfflineSnapshot(cachedDeck.id);
+                if (active && requestId === openDeckRequestIdRef.current) {
+                  await readPreparedOfflineStudy(bootstrap.userId, bootstrap.deck.id, bootstrap.dateKey, favoriteRevision);
+                }
               }).catch(error => {
                 if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
                   recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; keeping the current queue']);
@@ -1411,12 +1450,13 @@ function MainContent() {
               });
             });
             if (snapshot && cachedStudy.dateKey === snapshot.dateKey && cachedStudy.dayBoundary === STUDY_DAY_BOUNDARY
-              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples)) {
+              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples, previewScope)) {
               timing.path = 'saved_queue';
               await resumeSavedQueue(cachedStudy, cachedDeck, snapshot, filterExamples, requestId, timing);
             } else {
               timing.path = 'rebuild_cache';
-              await applyStudyResponse(cachedStudy, cachedDecks, requestId, cachedStudy.progress, false, 0, timing, { snapshot, filterExamples });
+              await applyStudyResponse(cachedStudy, cachedDecks, requestId, cachedStudy.progress,
+                false, 0, timing, { snapshot, filterExamples }, { previewScope });
             }
             if (!active || requestId !== openDeckRequestIdRef.current) return;
             return;
@@ -1431,7 +1471,8 @@ function MainContent() {
         availableDecksRef.current = decks;
         await timing.measure('diskWrite', () => writeDecksCache(decks));
         if (!active || requestId !== openDeckRequestIdRef.current) return;
-        await applyStudyResponse(prepared.response, decks, requestId, prepared.response.progress, false, 0, timing);
+        await applyStudyResponse(prepared.response, decks, requestId, prepared.response.progress,
+          false, 0, timing, undefined, prepared);
       } catch (err) {
         timing.finish('failed');
         if (active && requestId === openDeckRequestIdRef.current) {

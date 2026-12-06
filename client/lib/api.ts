@@ -840,13 +840,13 @@ export class ApiResponseError extends Error {
 
 export async function fetchOfflineStudyBootstrap(
   deckId?: string,
-  cached?: { identityKey: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
+  cached?: { identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
 ): Promise<OfflineStudyBootstrap> {
-  const checkpoint = await beginFavoriteRead();
   const dateKey = studyDateKey(new Date());
   const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
   if (deckId) query.set('deckId', deckId);
   if (cached?.identityKey) query.set('identityKey', cached.identityKey);
+  if (cached?.progressScope) query.set('progressScope', cached.progressScope);
   if (cached?.progressCursor && cached.fullProgressAt) {
     query.set('progressCursor', cached.progressCursor);
     query.set('fullProgressAt', cached.fullProgressAt);
@@ -865,7 +865,6 @@ export async function fetchOfflineStudyBootstrap(
   }
   const user = await getStoredUser();
   if (!user?.id || data.snapshot.userId !== user.id) throw new Error('离线学习资料属于其他账号，已停止写入。');
-  receiveFavorites(Object.fromEntries(data.snapshot.favoriteWords.map(word => [favoriteWordKey(word), true])), checkpoint);
   void reportMobileClientPresence(user.id).catch(error => recordAppLog('warn', ['[client-presence] could not report bootstrap account', error]));
   return { ...data.snapshot, progress: data.progress, progressDelta: data.progressDelta, identitiesUnchanged: data.identitiesUnchanged };
 }

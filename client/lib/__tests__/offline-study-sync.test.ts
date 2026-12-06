@@ -1,6 +1,7 @@
 import { flushStudySyncQueue, setStudySyncAccount, writeOfflineStudySnapshot } from '../study-sync-queue';
 import { STUDY_VOCABULARY_REVISION } from '../study-vocabulary-revision.generated';
 import type { OfflineStudyBootstrap } from '../../../shared/offline-study';
+import { FavoriteState, studySnapshotFavoriteFlags } from '../favorite-state';
 
 let mockSnapshot: string | null = null;
 const mockQueue = new Map<string, string>();
@@ -15,9 +16,9 @@ const mockDatabase = {
   }),
   getAllAsync: jest.fn(async (sql: string) =>
     sql.includes('FROM study_sync_queue') ? [...mockQueue.values()].map(payload => ({ payload })) : []),
-  runAsync: jest.fn(async (sql: string, ...params: string[]) => {
-    if (sql.includes('INSERT OR REPLACE INTO offline_study_state')) mockSnapshot = params[2];
-    if (sql.includes('DELETE FROM study_sync_queue')) mockQueue.delete(params[0]);
+  runAsync: jest.fn(async (sql: string, ...params: unknown[]) => {
+    if (sql.includes('INSERT OR REPLACE INTO offline_study_state')) mockSnapshot = String(params[2]);
+    if (sql.includes('DELETE FROM study_sync_queue')) mockQueue.delete(String(params[0]));
   }),
 };
 
@@ -30,6 +31,7 @@ jest.mock('../study-cloze-state', () => ({
   saveClozeOutcome: (attempt: unknown, outcome: unknown) => mockSaveClozeOutcome(attempt, outcome),
 }));
 jest.mock('../quest-cache', () => ({ clearNativeQuestCaches: jest.fn() }));
+jest.mock('../../../shared/ghosun-knowledge', () => ({ canonicalKnowledgeWord: (word: string) => word.toLowerCase() }));
 jest.mock('../web-sqlite', () => ({ openAppDatabaseAsync: () => Promise.resolve(mockDatabase) }));
 jest.mock('../sqlite-transaction', () => ({
   withPlatformTransactionAsync: (_db: unknown, operation: (db: typeof mockDatabase) => Promise<void>) => operation(mockDatabase),
@@ -62,6 +64,42 @@ test('a late full snapshot cannot replace newer deck preferences', async () => {
     progressCursor: current.progressCursor, preferences: { dailyNewCards: 20 },
   });
   expect(mockDatabase.runAsync.mock.calls.filter(([sql]) => sql.includes('INTO offline_study_state'))).toHaveLength(1);
+});
+
+test('a new preview instance clears old daily counters and retains a pending introduction', async () => {
+  await writeOfflineStudySnapshot({ ...makeSnapshot('2026-12-06T11:00:00.000Z', 10), progressScope: 'old-preview' }, null, 0);
+  mockDatabase.runAsync.mockClear();
+  mockQueue.set('pending-word', JSON.stringify({
+    eventId: 'pending-word', userId, deckId: deck.id, cardId: 51, isNew: true,
+    dateKey: '2026-12-06', lastReview: 100,
+  }));
+
+  await expect(writeOfflineStudySnapshot(
+    { ...makeSnapshot('2026-12-06T11:01:00.000Z', 10), progressScope: 'new-preview' }, null, 101,
+  )).resolves.toBe(true);
+
+  const writes = mockDatabase.runAsync.mock.calls;
+  expect(writes).toContainEqual([expect.stringContaining('DELETE FROM offline_study_introductions'), userId, deck.id, '2026-12-06']);
+  expect(writes).toContainEqual([expect.stringContaining('INSERT OR IGNORE INTO offline_study_introductions'), [userId, deck.id, '2026-12-06', 51]]);
+  expect(mockQueue.has('pending-word')).toBe(true);
+});
+
+test('a study snapshot clears an old favorite only for covered words and respects pending changes', () => {
+  const state = new FavoriteState();
+  state.receive({ ability: true, unrelated: true, pendingRemove: true }, 0);
+  const checkpoint = state.getSnapshot().revision;
+  state.mutate('duringread', true);
+  const identities = [
+    { word: 'ability', cardId: 1 }, { word: 'pendingadd', cardId: 2 }, { word: 'pendingremove', cardId: 3 },
+    { word: 'duringread', cardId: 4 },
+  ];
+  const words = studySnapshotFavoriteFlags(identities, [3], {
+    pendingadd: true, pendingremove: false, ...state.wordOverridesSince(checkpoint),
+  });
+  state.receive(words, checkpoint);
+  expect(state.getSnapshot().words).toEqual({
+    ability: false, unrelated: true, pendingadd: true, pendingremove: false, duringread: true,
+  });
 });
 
 test('previously queued cloze attempts finish locally without uploading a rating change', async () => {
