@@ -467,6 +467,9 @@ export async function writeOfflineStudySnapshot(
 ): Promise<void> {
   if (!snapshot) throw new Error('离线学习快照缺失，本机记录未覆盖。');
   if (snapshot.userId !== syncAccount) throw new Error('离线学习记录属于其他账号，请重新登录后同步。');
+  if (!Number.isFinite(Date.parse(snapshot.progressCursor ?? ''))) {
+    throw new Error('离线学习快照缺少有效版本，本机记录未覆盖。');
+  }
   const { progress, progressDelta, identitiesUnchanged, ...incoming } = snapshot;
   await runStorageExclusive(async () => {
     const owner = syncAccount;
@@ -477,6 +480,7 @@ export async function writeOfflineStudySnapshot(
         `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, owner, snapshot.deck.id,
       );
       const saved: OfflineStudySnapshot | null = base ? JSON.parse(base.payload) : null;
+      if (isOlderOfflineSnapshot(saved, snapshot)) return;
       if (!saved || saved.vocabularyRevision !== snapshot.vocabularyRevision
         || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor))
         || (identitiesUnchanged && (!cached?.identityKey || saved.identityKey !== cached.identityKey || snapshot.identityKey !== saved.identityKey))) {
@@ -487,14 +491,20 @@ export async function writeOfflineStudySnapshot(
         incoming.favoriteCardIds = saved.favoriteCardIds;
       }
     }
-    await persistOfflineStudySnapshot(incoming, progress, progressDelta === true, startedAt);
+    await persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt);
   });
 }
 
+function isOlderOfflineSnapshot(saved: OfflineStudySnapshot | null, incoming: OfflineStudySnapshot) {
+  return saved?.vocabularyRevision === incoming.vocabularyRevision
+    && Date.parse(saved.progressCursor ?? '') >= Date.parse(incoming.progressCursor ?? '');
+}
+
 async function persistOfflineStudySnapshot(
-  snapshot: OfflineStudySnapshot, progress: Record<number, OfflineWordProgress>, progressDelta: boolean, startedAt: number,
+  snapshot: OfflineStudySnapshot, progress: Record<number, OfflineWordProgress>, progressDelta: boolean,
+  identitiesUnchanged: boolean, cached: Awaited<ReturnType<typeof readOfflineStudyCacheVersion>>, startedAt: number,
 ) {
-  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || !snapshot.vocabularyRevision
+  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_VOCABULARY_REVISION
     || !Array.isArray(snapshot.identities)
     || !Array.isArray(snapshot.favoriteWords) || snapshot.favoriteWords.some(word => typeof word !== 'string')
     || !Array.isArray(snapshot.favoriteCardIds) || !Array.isArray(snapshot.decks)
@@ -555,6 +565,16 @@ async function persistOfflineStudySnapshot(
     }
   }
     await runDatabaseTransaction('保存离线学习快照', async (txn) => {
+      const row = await txn.getFirstAsync<{ payload: string }>(
+        `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, snapshot.userId, snapshot.deck.id,
+      );
+      const current = row ? JSON.parse(row.payload) as OfflineStudySnapshot : null;
+      if (isOlderOfflineSnapshot(current, snapshot)) return;
+      if ((progressDelta && current?.progressCursor !== cached?.progressCursor)
+        || (identitiesUnchanged && current?.identityKey !== cached?.identityKey)
+        || ((progressDelta || identitiesUnchanged) && current?.vocabularyRevision !== snapshot.vocabularyRevision)) {
+        throw new Error('离线学习快照已变化，请重新同步。');
+      }
       const [oldProgressRows, oldIntroductions, oldPhraseRows, oldPhraseIntroductions] = await Promise.all([
         txn.getAllAsync<{ payload: string }>(`SELECT payload FROM ${OFFLINE_PROGRESS_TABLE} WHERE user_id = ? AND deck_id = ?
           AND (json_extract(payload, '$.lastReview') >= ? OR card_id IN (SELECT value FROM json_each(?)))`,
@@ -943,24 +963,27 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
     const batch = queue.slice(0, STUDY_SYNC_BATCH_SIZE);
     try {
       if (owner !== syncAccount) return getStudySyncStatus();
-      const results = await submitStudyBatch(batch);
+      const serverBatch = batch.filter(event => !('kind' in event) || event.kind !== 'cloze');
+      // Older versions may have queued these as score corrections. Complete
+      // them as local practice so an older backend cannot change a rating.
+      for (const event of batch) {
+        if (!('kind' in event) || event.kind !== 'cloze') continue;
+        await saveClozeOutcome(event, { reason: 'unchanged' });
+        if (owner !== syncAccount) return getStudySyncStatus();
+        await runStorageExclusive(() => removeSyncedItem(event.eventId));
+      }
+      const results = serverBatch.length ? await submitStudyBatch(serverBatch) : [];
       if (owner !== syncAccount) return getStudySyncStatus();
       for (let index = 0; index < results.length; index++) {
-        const result = results[index], event = batch[index];
+        const result = results[index], event = serverBatch[index];
         if (result.status >= 200 && result.status < 300) {
-          if ('kind' in event && event.kind === 'cloze') {
-            const outcome = result.data as import('../../shared/study-cloze').StudyClozeOutcome;
-            if (!['adjusted', 'assisted', 'unchanged', 'already-attempted', 'superseded', 'legacy'].includes(outcome.reason)) throw new Error('填空评分确认无效，记录已保留。');
-            await saveClozeOutcome(event, outcome);
-            if (owner !== syncAccount) return getStudySyncStatus();
-          }
           await runStorageExclusive(() => removeSyncedItem(event.eventId));
           syncedAny = true;
         } else if ([400, 404].includes(result.status)) {
           if (!await runStorageExclusive(() => moveToDeadLetters(event.eventId, result.status, result.data.error || 'Permanent sync error'))) throw new Error('失败记录存储已满，待同步记录已保留。');
         } else throw Object.assign(new Error(result.data.error || '学习同步尚未完成'), { status: result.status });
       }
-      if (results.length < batch.length) throw new Error('部分学习记录尚未确认，已保留待同步记录。');
+      if (results.length < serverBatch.length) throw new Error('部分学习记录尚未确认，已保留待同步记录。');
       remaining -= batch.length;
       await runStorageExclusive(() => setMetadata('failureCount', '0', owner));
       await runStorageExclusive(() => setMetadata('nextRetryAt', '0', owner));

@@ -8,6 +8,10 @@
 
 运行方式见仓库根目录 `README.md`。本地内容读取失败或版本不匹配时，页面会显示可操作的错误，不会回退为空数据。
 
+## 本地预览断网重开
+
+本地预览首次在线打开时，Service Worker 会准备当前导出版本的页面、脚本和随包内容。浏览器保留站点数据时，可以在断网后重新打开已经准备过学习资料的词库。首次登录和准备词库需要在线；API 响应不进入静态资源缓存。
+
 ## 浏览器 SQLite 多标签兼容
 
 Expo SQLite 16.0.10 默认的 OPFS `AccessHandlePoolVFS` 会独占文件访问句柄，同一来源下第二个 Web 窗口无法同时打开同一数据库。Web 使用的 `study-sync-v1.db` 和 `reading-progress-v1.db` 通过项目内的 `openAppDatabaseAsync` 切换到支持 Web Locks 的协作式 OPFS VFS；原生 App 仍直接使用 Expo SQLite 默认实现。首次切换时，在跨标签锁内检查旧库完整性，将表结构、记录、索引、触发器和 SQLite 版本元数据复制到新 VFS，并再次执行完整性校验。旧 VFS 文件保留作恢复副本，迁移未全部完成时不会写入完成标记，下次启动会从旧副本重新执行。

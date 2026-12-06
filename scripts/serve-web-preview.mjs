@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,7 @@ const webRoot = path.join(workspaceRoot, 'web');
 const outputRoot = path.join(webRoot, 'dist');
 const indexPath = path.join(outputRoot, 'index.html');
 const MINIMUM_PRE14_QUEST_COUNT = 445;
+const offlineWorkerPath = '/offline-preview-worker.js';
 const host = process.env.WEB_PREVIEW_HOST?.trim() || '127.0.0.1';
 const port = Number(process.env.WEB_PREVIEW_PORT?.trim() || 4173);
 const contentTypes = new Map([
@@ -76,8 +78,43 @@ if (webEnvironment.localMode) {
   }
 }
 
+const offlineRegistration = `<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('${offlineWorkerPath}').then(registration => {
+    const observe = worker => {
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'redundant' && !registration.active) {
+          console.error('Offline preview assets could not be prepared. Reopen the preview while online to retry.');
+        }
+      });
+    };
+    observe(registration.installing);
+    registration.addEventListener('updatefound', () => observe(registration.installing));
+  }).catch(error => console.error('Offline preview setup failed:', error));
+}
+</script>`;
+
+async function offlinePreviewWorker() {
+  const worker = await fs.readFile(new URL('./offline-preview-worker.js', import.meta.url), 'utf8');
+  const html = await fs.readFile(indexPath);
+  const files = await fs.readdir(outputRoot, { recursive: true, withFileTypes: true });
+  const urls = ['/', ...files.filter(file => file.isFile()).map(file =>
+    path.relative(outputRoot, path.join(file.parentPath, file.name)).split(path.sep)
+  ).filter(parts =>
+    ['_expo', 'assets', 'local-content', 'local-study-audio'].includes(parts[0]) && !parts.at(-1).endsWith('.map')
+  ).map(parts => '/' + parts.map(encodeURIComponent).join('/')).sort()];
+  const revision = createHash('sha256').update(worker).update(html)
+    .update(JSON.stringify([webEnvironment.contentRevision, urls])).digest('hex').slice(0, 20);
+  return `const offlinePreview = ${JSON.stringify({ revision, urls })};\n${worker}`;
+}
+
+const workerSource = webEnvironment.localMode ? await offlinePreviewWorker() : null;
 async function sendFile(response, filename, requestPath) {
-  const body = await fs.readFile(filename);
+  let body = await fs.readFile(filename);
+  if (workerSource && filename === indexPath) {
+    body = Buffer.from(body.toString('utf8').replace('</body>', `${offlineRegistration}</body>`));
+  }
   response.writeHead(200, {
     'Cache-Control': 'no-cache',
     'Content-Length': body.byteLength,
@@ -118,6 +155,15 @@ const server = createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' });
     response.end('Method not allowed');
+    return;
+  }
+  if (pathname === offlineWorkerPath && workerSource) {
+    response.writeHead(200, {
+      'Cache-Control': 'no-store',
+      'Content-Type': 'text/javascript; charset=utf-8',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    response.end(workerSource);
     return;
   }
 

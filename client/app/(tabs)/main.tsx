@@ -56,7 +56,6 @@ import {
   writeTodayStudyCache,
 } from '../../lib/study-cache';
 import { calculateCardProgress, createStudyReviewPayload, loadProgress } from '../../lib/progress';
-import { subscribeClozeCorrections } from '../../lib/study-cloze-state';
 import { getTranslation, defaultLocale } from '../../lib/i18n';
 import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
 import { publicClientConfig } from '../../lib/public-client-config';
@@ -673,24 +672,6 @@ function MainContent() {
   const [progressMap, setProgressMap] = useState<Map<number, CardProgress>>(new Map());
   const [phraseProgressMap, setPhraseProgressMap] = useState<Map<string, PhraseStudyProgress>>(new Map());
   const [phraseCatalogModule, setPhraseCatalogModule] = useState<PhraseCatalogModule | null>(null);
-  useEffect(() => subscribeClozeCorrections(({ attempt, outcome }) => {
-    if (attempt.deckId !== deck?.id || outcome.reason !== 'adjusted' || !outcome.progress) return;
-    if (attempt.dateKey !== sessionDateRef.current || !unfilteredStudyQueueRef.current?.history.some(item => item.reviewEventId === attempt.reviewEventId)) return;
-    const corrected = outcome.progress;
-    setProgressMap(previous => {
-      const existing = previous.get(corrected.cardId);
-      if (existing && (existing.mastered || existing.lastReview > corrected.lastReview)) return previous;
-      return new Map(previous).set(corrected.cardId, corrected);
-    });
-    const update = (items: Array<StudySessionHistoryCard<StudyQueueCard>>) => items.map(item => item.reviewEventId === attempt.reviewEventId ? { ...item, latestDifficulty: corrected.difficulty } : item);
-    setStudyHistory(update);
-    if (unfilteredStudyQueueRef.current) unfilteredStudyQueueRef.current.history = update(unfilteredStudyQueueRef.current.history);
-    setStudyNavigation(previous => {
-      const index = previous.visits.map(visit => visit.card.id === corrected.cardId && Boolean(visit.rating)).lastIndexOf(true);
-      if (index < 0) return previous;
-      return { ...previous, visits: previous.visits.map((visit, position) => position === index ? { ...visit, rating: corrected.difficulty } : visit) };
-    });
-  }), [deck?.id]);
   const [showBack, setShowBack] = useState(false);
   const [expandedExampleVisit, setExpandedExampleVisit] = useState<number | null>(null);
   const [expandedQueue, setExpandedQueue] = useState<QueueSummaryKey | null>(null);
