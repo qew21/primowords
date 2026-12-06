@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,7 +23,13 @@ import { borderRadius, spacing, type ThemePalette } from '../theme';
 const ATTACHED: StoryScope = { kind: 'attached' };
 type Panel = 'history' | 'scope' | 'scope-update' | 'preference';
 type Recent = { anchor: StoryAnchor; title: string; version: string };
-type PendingSave = { thread: string; id: string; turn: StoryTurn; scope: StoryScope; anchor: Recent | null };
+type PendingSave = {
+  thread: string;
+  id: string;
+  turn: StoryTurn;
+  threadScope: StoryScope;
+  threadAnchor: StoryAnchor | null;
+};
 
 function formatError(error: unknown, fallback: string) {
   return error instanceof Error ? error.message : fallback;
@@ -127,6 +133,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const [preference, setPreference] = useState('');
   const [preferenceDraft, setPreferenceDraft] = useState('');
   const [threads, setThreads] = useState<StoryThread[]>([]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [thread, setThread] = useState(randomUUID);
   const [turns, setTurns] = useState<StoryTurn[]>([]);
   const [scope, setScope] = useState<StoryScope>(ATTACHED);
@@ -231,12 +238,15 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     void (async () => {
       const played = (await readAccountQuestPlaybackHistory(account)).filter(item => item.version && versions.includes(item.version));
       const records = [...reading.records.values()];
-      const lastRead = records.filter(entry => entry.reader?.itemId && entry.mode === 'read')
-        .sort((a, b) => b.updatedAt - a.updatedAt);
+      const lastRead = records.flatMap(entry => {
+        const itemId = entry.reader?.itemId;
+        const readAt = entry.lastReadAt ?? (entry.mode === 'read' ? entry.updatedAt : undefined);
+        return itemId && readAt !== undefined ? [{ questId: Number(entry.id), itemId, readAt }] : [];
+      }).sort((a, b) => b.readAt - a.readAt);
       const lastListen = records.filter(entry => entry.mode === 'listen' && entry.audio?.itemId).sort((a, b) => b.updatedAt - a.updatedAt);
       const listened: StoryAnchor[] = played.map(entry => ({ questId: entry.questId!, itemId: entry.itemId!, origin: 'listen' }));
-      const read: StoryAnchor[] = lastRead.map(entry => ({ questId: Number(entry.id), itemId: entry.reader!.itemId!, origin: 'read' }));
-      if (!listened.length) listened.push(...lastListen.map(entry => ({ questId: Number(entry.id), itemId: entry.audio!.itemId!, origin: 'listen' as const })));
+      const read: StoryAnchor[] = lastRead.map(({ questId, itemId }) => ({ questId, itemId, origin: 'read' }));
+      const listenProgress: StoryAnchor[] = lastListen.map(entry => ({ questId: Number(entry.id), itemId: entry.audio!.itemId!, origin: 'listen' }));
       const firstAvailable = async (entries: StoryAnchor[]) => {
         for (const item of entries.slice(0, 5)) {
           if (!active) break;
@@ -245,7 +255,10 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         }
         return null;
       };
-      const choices = await Promise.all([firstAvailable(listened), firstAvailable(read)]);
+      const choices = await Promise.all([
+        firstAvailable(listened).then(item => item ?? firstAvailable(listenProgress)),
+        firstAvailable(read),
+      ]);
       if (active) setRecent(choices.filter((entry): entry is Recent => entry !== null));
     })().catch(error => { if (active) setRecentError(formatError(error, '读取最近听读记录失败。')); });
     return () => { active = false; };
@@ -298,21 +311,24 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     } finally { setChanging(false); }
   }
 
-  function deleteThread(entry: StoryThread) {
-    Alert.alert('删除对话', `删除「${entry.title}」及该对话的工具记录？`, [
-      { text: '取消', style: 'cancel' },
-      { text: '删除', style: 'destructive', onPress: () => {
-        setChanging(true);
-        void removeStoryThread(account, entry.id).then(() => {
-          setThreads(current => current.filter(item => item.id !== entry.id));
-          if (entry.id === thread) startNew();
-        }).catch(error => setPanelError(formatError(error, '删除对话失败。'))).finally(() => setChanging(false));
-      } },
-    ]);
+  async function deleteThread(id: string) {
+    if (changing || confirmDeleteId !== id) return;
+    setChanging(true);
+    setPanelError('');
+    try {
+      await removeStoryThread(account, id);
+      setThreads(current => current.filter(item => item.id !== id));
+      setConfirmDeleteId(null);
+      if (id === thread) startNew();
+    } catch (error) {
+      setPanelError(formatError(error, '删除对话失败。'));
+    } finally {
+      setChanging(false);
+    }
   }
 
   async function saveTurn(draft: PendingSave) {
-    await appendStoryTurn(account, draft.thread, draft.id, draft.scope, draft.anchor?.anchor ?? null, draft.turn);
+    await appendStoryTurn(account, draft.thread, draft.id, draft.threadScope, draft.threadAnchor, draft.turn);
     if (!mounted.current) return;
     scrollToLatest.current = true;
     setTurns(current => replaceTurn(current, draft.turn));
@@ -326,7 +342,8 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
 
   async function performTurn(draft: PendingSave, settings: NonNullable<Awaited<ReturnType<typeof readDialogueAiSettings>>>, previous: StoryTurn[], controller: AbortController) {
     const questionText = draft.turn.question;
-    const turnAnchor = draft.turn.anchor ?? draft.anchor?.anchor ?? null;
+    const turnScope = draft.turn.scope ?? draft.threadScope;
+    const turnAnchor = draft.turn.anchor ?? null;
     const createdAt = draft.turn.createdAt ?? Date.now();
     let timedOut = false;
     const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 90_000);
@@ -337,7 +354,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     scrollToLatest.current = true;
     try {
       const turn = await runStoryTurn({
-        access: access!, settings, question: questionText, scope: draft.scope, anchor: turnAnchor, previous, preference,
+        access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, preference,
         signal: controller.signal, turnId: draft.id, createdAt,
         onStep: name => setStep(`${toolNames[name] ?? '校验工具'}…`),
       });
@@ -356,7 +373,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         : controller.signal.aborted ? '本轮已停止或请求中断，可以重试。'
           : formatError(error, '本轮对话失败，可以重试。');
       const failedTurn = createFailedStoryTurn({
-        id: draft.id, question: questionText, scope: draft.scope, anchor: turnAnchor, error: failure,
+        id: draft.id, question: questionText, scope: turnScope, anchor: turnAnchor, error: failure,
         model: settings.model, createdAt, diagnostics: storyTurnDiagnostics(error),
       });
       const failedDraft = { ...draft, turn: failedTurn };
@@ -411,46 +428,56 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       const id = randomUUID();
       const createdAt = Date.now();
       const turn = createPendingStoryTurn({ id, question: prompt, scope: turnScope, anchor: anchor?.anchor ?? null, model: settings.model, createdAt });
-      await performTurn({ thread, id, turn, scope: turnScope, anchor }, settings, turns.filter(isStoryTurnComplete), controller);
+      await performTurn({ thread, id, turn, threadScope: turnScope, threadAnchor: anchor?.anchor ?? null },
+        settings, turns.filter(isStoryTurnComplete), controller);
     } catch (error) {
       if (error instanceof DeepSeekCredentialError) router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } });
       else setError(formatError(error, '本轮对话失败，请重试。'));
     } finally {
-      request.current = null;
-      if (mounted.current) { setChanging(false); setPendingQuestion(''); }
+      if (request.current === controller) {
+        request.current = null;
+        if (mounted.current) { setChanging(false); setPendingQuestion(''); }
+      }
     }
   }
 
   async function retryTurn(turn: StoryTurn) {
     if (busy || request.current || !access || unsaved) return;
-    const turnScope = turn.scope ?? scope;
-    const turnAnchor = turn.anchor ?? (turn.anchorItemId && anchor?.anchor.itemId === turn.anchorItemId ? anchor.anchor : null);
-    const selectedAnchor = await describeAnchor(turnAnchor, versions);
-    if (turnScope.kind === 'attached' && !selectedAnchor) {
-      setError('这条失败消息的原剧情引用已不可用，请重新选择对白后再试。');
-      return;
-    }
+    const controller = new AbortController();
+    request.current = controller;
     setChanging(true);
+    const turnScope = turn.scope ?? scope;
+    const turnAnchor = turn.anchor === undefined && turn.anchorItemId === anchor?.anchor.itemId ? anchor?.anchor ?? null : turn.anchor ?? null;
     try {
+      const selectedAnchor = await describeAnchor(turnAnchor, versions);
+      if (controller.signal.aborted) return;
+      if (turnScope.kind === 'attached' && !selectedAnchor) {
+        setError('这条失败消息的原剧情引用已不可用，请重新选择对白后再试。');
+        return;
+      }
       let settings;
       try { settings = await readDialogueAiSettings(); }
-      catch { router.push({ pathname: '/ai-settings', params: { section: 'dialogue' } }); return; }
+      catch {
+        if (!controller.signal.aborted) router.push({ pathname: '/ai-settings', params: { section: 'dialogue' } });
+        return;
+      }
+      if (controller.signal.aborted) return;
       if (!settings) { router.push({ pathname: '/ai-settings', params: { section: 'dialogue' } }); return; }
       const index = turns.findIndex(item => item.id === turn.id);
       if (index < 0) { setError('找不到要重试的消息，请重新打开这条对话。'); return; }
       const id = turn.id || randomUUID();
       const createdAt = turn.createdAt ?? Date.now();
       const pending = createPendingStoryTurn({ id, question: turn.question, scope: turnScope, anchor: turnAnchor, model: settings.model, createdAt });
-      const controller = new AbortController();
-      request.current = controller;
       setChanging(false);
-      await performTurn({ thread, id, turn: pending, scope: turnScope, anchor: selectedAnchor }, settings,
+      await performTurn({ thread, id, turn: pending, threadScope: scope, threadAnchor: anchor?.anchor ?? null }, settings,
         turns.slice(0, index).filter(isStoryTurnComplete), controller);
     } catch (error) {
-      setError(formatError(error, '重试失败，请稍后再试。'));
+      if (!controller.signal.aborted) setError(formatError(error, '重试失败，请稍后再试。'));
     } finally {
-      request.current = null;
-      if (mounted.current) { setChanging(false); setPendingQuestion(''); }
+      if (request.current === controller) {
+        request.current = null;
+        if (mounted.current) { setChanging(false); setPendingQuestion(''); }
+      }
     }
   }
 
@@ -469,7 +496,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     </Pressable>;
   }
 
-  const showPanel = (next: Panel) => { setPanelError(''); setPanel(next); };
+  const showPanel = (next: Panel) => { setPanelError(''); setConfirmDeleteId(null); setPanel(next); };
   async function acknowledgeScopeUpdate(updateToLatest: boolean) {
     const update = pendingStoryScopeUpdate(versions, scopePreference);
     if (!update || demoMode || !scopePreference) return;
@@ -624,10 +651,16 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             {panel === 'history' ? threads.length ? threads.map(entry => <View key={entry.id} style={styles.card}>
               <Text style={styles.label}>{entry.title}</Text>
               <Text style={styles.hint}>{new Date(entry.updatedAt).toLocaleString()}</Text>
-              <View style={styles.row}>
+              {confirmDeleteId === entry.id ? <>
+                <Text accessibilityLiveRegion="polite" style={styles.error}>删除「{entry.title}」及该对话的工具记录？</Text>
+                <View style={styles.row}>
+                  {action('取消', () => { setConfirmDeleteId(null); setPanelError(''); }, false, changing)}
+                  {action('确认删除', () => void deleteThread(entry.id), false, changing)}
+                </View>
+              </> : <View style={styles.row}>
                 {action(entry.id === thread ? '当前对话' : '继续对话', () => void openThread(entry.id), false, changing || entry.id === thread)}
-                {action('删除', () => deleteThread(entry), false, changing)}
-              </View>
+                {action('删除', () => { setConfirmDeleteId(entry.id); setPanelError(''); }, false, changing)}
+              </View>}
             </View>) : <Text style={styles.hint}>发送第一条消息后，对话就会出现在这里。</Text> : null}
             {panel === 'scope' ? <>
               <Text style={styles.hint}>选择已确认的剧情版本，或使用一条最近听读记录。更晚的版本不会进入检索。</Text>

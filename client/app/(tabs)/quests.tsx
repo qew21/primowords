@@ -2537,7 +2537,8 @@ function QuestsContent() {
       void recordPlaybackHistory({
         id: `quest:${quest.id}`, kind: 'quest', title: quest.title.zh || quest.title.en,
         subtitle: `${quest.version} · ${questTypeNames[quest.type] ?? quest.type} · ${line.index + 1}`,
-        playedAt: Date.now(), questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
+        playedAt: Date.now(), accountId: progressAccount ?? undefined,
+        questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
       });
     } else if (line.questId === detail?.id) {
       rememberPlaybackDialogue(line.index);
@@ -2752,6 +2753,7 @@ function QuestsContent() {
             title: detail.title.zh || detail.title.en,
             subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
             playedAt: Date.now(),
+            accountId: progressAccount ?? undefined,
             questId: detail.id,
             version: detail.version,
             itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
