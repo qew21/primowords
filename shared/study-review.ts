@@ -19,6 +19,7 @@ export type StudyReviewPayload = {
   dateKey: string;
   dayBoundary?: import('./study-day').StudyDayBoundary;
   schedulerVersion?: 'legacy' | 'fsrs';
+  fsrsState?: import('./fsrs-scheduling').PersistedFsrsState | null;
 };
 
 export function createStudyReviewEventId(now = Date.now(), random = Math.random()): string {

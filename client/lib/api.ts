@@ -25,6 +25,7 @@ import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceListResponse, type SavedSentenceRef, type SavedSentenceSource } from '../../shared/saved-sentences';
 import type { VoiceLanguagePreference } from './voice-preferences';
 import type { StudyReviewPayload } from '../../shared/study-review';
+import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
 import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
 import { setStudyActivityAccount } from './study-activity-queue';
@@ -93,6 +94,12 @@ type StudyBootstrapApiResponse = ApiErrorResponse & {
     reviewCount: number;
     difficulty: 'again' | 'hard' | 'good' | 'easy' | null;
   }>;
+};
+type OfflineStudyBootstrapApiResponse = ApiErrorResponse & {
+  snapshot: Omit<OfflineStudyBootstrap, 'progress'>;
+  progress: OfflineStudyBootstrap['progress'];
+  progressDelta?: boolean;
+  identitiesUnchanged?: boolean;
 };
 type StudyPreferencesApiResponse = Partial<StudyPreferences> & ApiErrorResponse;
 type SavedMemoryNote = { id: string; content: string; isPublic: boolean; updatedAt: string };
@@ -829,6 +836,38 @@ export class ApiResponseError extends Error {
     super(message);
     this.name = 'ApiResponseError';
   }
+}
+
+export async function fetchOfflineStudyBootstrap(
+  deckId?: string,
+  cached?: { identityKey: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
+): Promise<OfflineStudyBootstrap> {
+  const checkpoint = await beginFavoriteRead();
+  const dateKey = studyDateKey(new Date());
+  const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
+  if (deckId) query.set('deckId', deckId);
+  if (cached?.identityKey) query.set('identityKey', cached.identityKey);
+  if (cached?.progressCursor && cached.fullProgressAt) {
+    query.set('progressCursor', cached.progressCursor);
+    query.set('fullProgressAt', cached.fullProgressAt);
+    query.set('phraseProgress', String(Boolean(cached.hasPhraseProgress)));
+  }
+  const response = await apiFetch(`/api/mobile/study/offline-bootstrap-lite?${query.toString()}`, { timeoutMs: 15_000 });
+  if ([404, 405].includes(response.status)) {
+    throw new ApiResponseError('服务器暂未提供离线学习接口。', response.status);
+  }
+  const data = await readApiResponse<OfflineStudyBootstrapApiResponse>(response);
+  if (!response.ok) throw new ApiResponseError(data.error || 'Failed to prepare offline study data', response.status);
+  if (!data.snapshot || data.snapshot.dayBoundary !== STUDY_DAY_BOUNDARY || data.snapshot.dateKey !== dateKey
+    || !Array.isArray(data.snapshot.favoriteWords) || !Array.isArray(data.snapshot.favoriteCardIds)
+    || !data.progress || typeof data.progress !== 'object' || Array.isArray(data.progress)) {
+    throw new Error('服务器返回的离线学习资料格式无效，未覆盖本机数据。');
+  }
+  const user = await getStoredUser();
+  if (!user?.id || data.snapshot.userId !== user.id) throw new Error('离线学习资料属于其他账号，已停止写入。');
+  receiveFavorites(Object.fromEntries(data.snapshot.favoriteWords.map(word => [favoriteWordKey(word), true])), checkpoint);
+  void reportMobileClientPresence(user.id).catch(error => recordAppLog('warn', ['[client-presence] could not report bootstrap account', error]));
+  return { ...data.snapshot, progress: data.progress, progressDelta: data.progressDelta, identitiesUnchanged: data.identitiesUnchanged };
 }
 
 export async function sendRegistrationCode(

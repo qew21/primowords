@@ -5,6 +5,8 @@ export type PhraseStudyReviewPayload = {
   kind: 'phrase';
   eventId: string;
   userId: string;
+  /** Local offline progress is partitioned by the active deck. */
+  deckId?: string;
   phraseId: string;
   difficulty: 'again' | 'hard' | 'good' | 'easy';
   phase: 'new' | 'learning' | 'review' | 'relearning';
@@ -15,6 +17,7 @@ export type PhraseStudyReviewPayload = {
   dateKey: string;
   dayBoundary?: import('./study-day').StudyDayBoundary;
   schedulerVersion: 'legacy' | 'fsrs';
+  localPhraseProgress?: PhraseStudyProgress;
 };
 
 export type PhraseStudyProgress = {

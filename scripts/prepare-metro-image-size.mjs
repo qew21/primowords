@@ -6,7 +6,23 @@ const fromWeb = createRequire(new URL('../web/package.json', import.meta.url));
 const metroPackage = fromWeb.resolve('metro/package.json');
 const fromMetro = createRequire(metroPackage);
 const metro = fromMetro('./package.json');
-const imageSizePackage = path.resolve(path.dirname(fromMetro.resolve('image-size')), '../../package.json');
+const imageSizeEntry = fromMetro.resolve('image-size');
+let imageSizeDirectory = path.dirname(imageSizeEntry);
+let imageSizePackage = '';
+while (imageSizeDirectory !== path.dirname(imageSizeDirectory)) {
+  const candidate = path.join(imageSizeDirectory, 'package.json');
+  try {
+    const packageValue = JSON.parse(await fs.readFile(candidate, 'utf8'));
+    if (packageValue.name === 'image-size') {
+      imageSizePackage = candidate;
+      break;
+    }
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  imageSizeDirectory = path.dirname(imageSizeDirectory);
+}
+if (!imageSizePackage) throw new Error('Could not locate the resolved image-size package manifest.');
 const imageSize = JSON.parse(await fs.readFile(imageSizePackage, 'utf8'));
 if (metro.version !== '0.83.3' || imageSize.version !== '2.0.3') {
   throw new Error('Review the Metro image-size compatibility patch after changing either dependency.');

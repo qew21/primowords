@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleLocalApi } from './local-api.mjs';
+import { configureLocalStudyLevels, handleLocalApi } from './local-api.mjs';
 import { getWebEnvironment, loadWebEnvironment } from './web-environment.mjs';
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,9 +52,10 @@ if (webEnvironment.localMode) {
   ];
   try {
     await Promise.all(requiredFiles.map((filename) => fs.access(filename)));
-    const [manifest, catalog] = await Promise.all([
+    const [manifest, catalog, wordLevels] = await Promise.all([
       fs.readFile(path.join(contentRoot, 'manifest.json'), 'utf8').then(JSON.parse),
       fs.readFile(path.join(contentRoot, 'catalog.json'), 'utf8').then(JSON.parse),
+      fs.readFile(requiredFiles[0], 'utf8').then(JSON.parse),
     ]);
     if (manifest.revision !== webEnvironment.contentRevision
       || manifest.latestSnapshot !== catalog.latestSnapshot
@@ -65,6 +66,7 @@ if (webEnvironment.localMode) {
       || catalog.quests.some((quest) => !isAtOrBefore14(quest.version))) {
       throw new Error('Local content must contain only a matching task catalog through version 1.4.0.');
     }
+    configureLocalStudyLevels(wordLevels);
   } catch (error) {
     throw new Error(
       `Local content is missing, mismatched, or includes a task newer than 1.4.0: ${contentRoot}. `
