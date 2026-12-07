@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import qrcode from 'qrcode-generator';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import siteConfig from '../../shared/public-site-config.json';
@@ -12,14 +12,23 @@ import type { SentenceContext } from './SentenceWordPanel';
 
 const QR_MODULE_SIZE = 1.25;
 const QR_QUIET_ZONE = 4;
+const USE_QR_IMAGE = (Platform.OS as string) === 'harmony';
+type PosterCodeStatus = 'loading' | 'ready' | 'error';
 
-function PosterCode({ url }: { url: string }) {
-  const { size, runs } = useMemo(() => {
+function PosterCode({ url, onStatus }: { url: string; onStatus: (status: PosterCodeStatus) => void }) {
+  const { edge, uri, runs } = useMemo(() => {
     const code = qrcode(0, 'M');
     code.addData(url);
     code.make();
     const size = code.getModuleCount();
+    const edge = (size + QR_QUIET_ZONE * 2) * QR_MODULE_SIZE;
     const runs: { row: number; start: number; length: number }[] = [];
+    // Harmony lays out individual rectangles at fractional pixel boundaries.
+    // A single bitmap preserves the QR grid through preview and PNG capture.
+    if (USE_QR_IMAGE) {
+      const cellSize = 4;
+      return { edge, uri: code.createDataURL(cellSize, QR_QUIET_ZONE * cellSize), runs };
+    }
     for (let row = 0; row < size; row += 1) {
       let start = -1;
       for (let column = 0; column <= size; column += 1) {
@@ -31,9 +40,11 @@ function PosterCode({ url }: { url: string }) {
         }
       }
     }
-    return { size, runs };
+    return { edge, uri: null, runs };
   }, [url]);
-  const edge = (size + QR_QUIET_ZONE * 2) * QR_MODULE_SIZE;
+  if (uri) return <Image accessibilityLabel="查看原句的二维码" source={{ uri }}
+    onLoad={() => onStatus('ready')} onError={() => onStatus('error')}
+    style={{ width: edge, height: edge, backgroundColor: '#fff' }} />;
   return <View accessibilityLabel="查看原句的二维码" style={{ width: edge, height: edge, backgroundColor: '#fff' }}>
     {runs.map(({ row, start, length }) => <View key={`${row}:${start}`} style={{
       position: 'absolute',
@@ -56,6 +67,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   const [details, setDetails] = useState<(SavedSentenceContent & { hasAudio: boolean }) | null>(null);
   const [loading, setLoading] = useState(Boolean(source));
   const [busy, setBusy] = useState(false);
+  const [qrStatus, setQrStatus] = useState<PosterCodeStatus>('loading');
   const [sourceError, setSourceError] = useState('');
   const [exportError, setExportError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -98,6 +110,8 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   const titleEn = quest?.title.en.trim();
   const seriesZh = quest?.seriesTitle?.zh.trim();
   const seriesEn = quest?.seriesTitle?.en.trim();
+  const qrLoading = USE_QR_IMAGE && Boolean(source && details) && qrStatus === 'loading';
+  const previewError = sourceError || (USE_QR_IMAGE && qrStatus === 'error' ? '二维码生成失败，请重试。' : '');
   return <View style={styles.preview}>
     <View style={styles.toolbar}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ 返回</Text></Pressable>
@@ -121,7 +135,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
             {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
           </View>
           <View style={styles.scan}>
-            <PosterCode url={sharedSentenceUrl(source)} />
+            <PosterCode key={attempt} url={sharedSentenceUrl(source)} onStatus={setQrStatus} />
             <View style={styles.scanCaption}>
               <Ionicons
                 name={details.hasAudio ? 'volume-medium-outline' : 'volume-mute-outline'}
@@ -135,10 +149,13 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
         </View> : null}
       </View>
     </ScrollView>
-    {loading || busy ? <ActivityIndicator accessibilityLabel={loading ? '正在读取出处' : '正在生成图片'} /> : null}
-    {sourceError || exportError ? <Text accessibilityRole="alert" style={styles.error}>{sourceError || exportError}</Text> : null}
-    {sourceError ? <Pressable accessibilityRole="button" style={styles.primary} onPress={() => setAttempt(value => value + 1)}><Text style={styles.primaryText}>重试生成预览</Text></Pressable>
-      : <Pressable accessibilityRole="button" disabled={busy || loading} style={[styles.primary, (busy || loading) && styles.disabled]} onPress={() => void send()}>
+    {loading || qrLoading || busy ? <ActivityIndicator accessibilityLabel={loading ? '正在读取出处' : '正在生成图片'} /> : null}
+    {previewError || exportError ? <Text accessibilityRole="alert" style={styles.error}>{previewError || exportError}</Text> : null}
+    {previewError ? <Pressable accessibilityRole="button" style={styles.primary} onPress={() => {
+      setQrStatus('loading');
+      setAttempt(value => value + 1);
+    }}><Text style={styles.primaryText}>重试生成预览</Text></Pressable>
+      : <Pressable accessibilityRole="button" disabled={busy || loading || qrLoading} style={[styles.primary, (busy || loading || qrLoading) && styles.disabled]} onPress={() => void send()}>
         <Text style={styles.primaryText}>{Platform.OS === 'web' ? '下载图片' : '分享图片'}</Text>
       </Pressable>}
   </View>;
