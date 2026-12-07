@@ -1,5 +1,6 @@
+import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
-import { Platform, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { Alert, Platform, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +21,15 @@ export function AppBottomNav({ active }: { active: NavKey }) {
 
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const desktop = useDesktopWeb();
+  const { navigation } = useWebDesktopPreferences();
+  const toggleLabel = navigation ? '隐藏主导航' : '显示主导航';
+  const toggle = desktop ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={toggleLabel}
+    onPress={() => {
+      try { updateWebDesktopPreferences({ navigation: !navigation }); }
+      catch { Alert.alert('无法保存浏览器偏好'); }
+    }} style={styles.toggle}><Ionicons name={navigation ? 'chevron-down-outline' : 'chevron-up-outline'} size={18} color={colors.foreground} /><Text style={styles.label}>{toggleLabel}</Text></TouchableOpacity> : null;
+  if (desktop && !navigation) return <View style={styles.collapsed}>{toggle}</View>;
   return (
     // Own the bottom inset so the same surface continues behind the gesture bar.
     <View style={styles.shell}>
@@ -41,12 +51,15 @@ export function AppBottomNav({ active }: { active: NavKey }) {
             </TouchableOpacity>
           );
         })}
+        {toggle}
       </View>
     </View>
   );
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  collapsed: { alignItems: 'flex-end', paddingHorizontal: spacing.md, backgroundColor: colors.surface },
+  toggle: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center', paddingHorizontal: spacing.sm, minHeight: 36 },
   shell: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,

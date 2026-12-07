@@ -705,6 +705,24 @@ async function persistOfflineStudySnapshot(
     return previewScopeChanged;
 }
 
+export async function readOfflineStudyNotes(userId: string, deckId: string) {
+  return runStorageExclusive(async () => {
+    if (syncAccount !== userId) return null;
+    const db = await getDatabase();
+    const row = await db.getFirstAsync<{ payload: string }>(
+      `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, userId, deckId,
+    );
+    if (!row) return null;
+    const snapshot: OfflineStudySnapshot = JSON.parse(row.payload);
+    if (snapshot.userId !== userId || snapshot.deck?.id !== deckId || !Array.isArray(snapshot.identities)
+      || snapshot.vocabularyRevision !== STUDY_VOCABULARY_REVISION) {
+      throw new Error('本机笔记快照无效，请重新同步学习资料。');
+    }
+    if (!snapshot.preferences.memoryNotesEnabled) return null;
+    return new Map(snapshot.identities.map(card => [card.word, card.myComment?.content ?? null]));
+  });
+}
+
 export async function readOfflineStudySnapshot(userId: string, deckId: string, dateKey: string): Promise<OfflineStudyBootstrap | null> {
   if (syncAccount !== userId) throw new Error('离线学习记录属于其他账号，请重新登录后同步。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) throw new Error('学习日期无效，请检查设备时间。');

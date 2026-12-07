@@ -1,3 +1,4 @@
+import { readWebDesktopPreferences } from './web-desktop';
 // Keep credentials in the platform-appropriate store. React Native exposes a
 // `window` compatibility object in development, so checking for `window` alone
 // is not sufficient to distinguish it from a browser.
@@ -786,6 +787,7 @@ export async function getProgress(
 export async function fetchTodayStudy(deckId?: string, options: { extraNewCards?: number } = {}): Promise<TodayStudyResponse> {
   const checkpoint = await beginFavoriteRead();
   const query = new URLSearchParams({ dateKey: studyDateKey(new Date()), exampleMode: 'local', dayBoundary: STUDY_DAY_BOUNDARY });
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (options.extraNewCards && options.extraNewCards > 0) {
     query.set('extraNewCards', String(Math.floor(options.extraNewCards)));
@@ -819,6 +821,7 @@ export async function fetchStudyBootstrap(deckId?: string): Promise<{
 }> {
   const checkpoint = await beginFavoriteRead();
   const query = new URLSearchParams({ dateKey: studyDateKey(new Date()), exampleMode: 'local', dayBoundary: STUDY_DAY_BOUNDARY });
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   const response = await apiFetch(`/api/mobile/study/bootstrap-lite?${query.toString()}`);
   const data = await readApiResponse<StudyBootstrapApiResponse>(response);
@@ -844,6 +847,7 @@ export async function fetchOfflineStudyBootstrap(
 ): Promise<OfflineStudyBootstrap> {
   const dateKey = studyDateKey(new Date());
   const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (cached?.identityKey) query.set('identityKey', cached.identityKey);
   if (cached?.progressScope) query.set('progressScope', cached.progressScope);

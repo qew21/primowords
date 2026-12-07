@@ -1,3 +1,4 @@
+import { desktopShortcut, useDesktopWeb } from '../lib/web-desktop';
 import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { ActivityIndicator, AppState, InteractionManager, Platform, Text, TouchableOpacity, View } from 'react-native';
@@ -47,12 +48,28 @@ function runNativeStorageMaintenance() {
 function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
+  const desktop = useDesktopWeb();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
   const [webSessionReady, setWebSessionReady] = useState(!usesWebCookieSession);
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
+
+  useEffect(() => {
+    if (!desktop || !webAuthenticated) return;
+    const routes = { study: '/main', quests: '/quests', stats: '/stats', settings: '/settings' } as const;
+    function navigateShortcut(event: KeyboardEvent) {
+      if (pathname === '/keyboard-shortcuts') return;
+      const action = desktopShortcut(event, ['study', 'quests', 'stats', 'settings']);
+      if (!action || !(action in routes)) return;
+      event.preventDefault();
+      const route = routes[action as keyof typeof routes];
+      if (pathname !== route) router.navigate(route);
+    }
+    window.addEventListener('keydown', navigateShortcut);
+    return () => window.removeEventListener('keydown', navigateShortcut);
+  }, [desktop, pathname, router, webAuthenticated]);
 
   useEffect(() => subscribeToAuthExpired(() => {
     if (!publicReadOnly) router.replace('/login');
@@ -142,6 +159,9 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
           <Stack.Screen name="login" />
           <Stack.Protected guard={Platform.OS === 'web'}>
             <Stack.Screen name="shared-sentence" options={PUSHED_SCREEN_OPTIONS} />
+          </Stack.Protected>
+          <Stack.Protected guard={Platform.OS === 'web' && webAuthenticated}>
+            <Stack.Screen name="keyboard-shortcuts" options={PUSHED_SCREEN_OPTIONS} />
           </Stack.Protected>
           <Stack.Screen name="legal" options={PUSHED_SCREEN_OPTIONS} />
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>

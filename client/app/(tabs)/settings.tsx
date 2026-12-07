@@ -1,3 +1,4 @@
+import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -100,6 +101,8 @@ export default function SettingsScreen() {
 function SettingsContent() {
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
+  const webPreferences = useWebDesktopPreferences();
+  const desktop = useDesktopWeb();
   const { colors } = useAppTheme();
 
   const router = useRouter();
@@ -129,7 +132,8 @@ function SettingsContent() {
   const [savingNewWordOrder, setSavingNewWordOrder] = useState(false);
   const [levelDraft, setLevelDraft] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
   const [dailyNewCards, setDailyNewCards] = useState('20');
-  const [memoryNotesEnabled, setMemoryNotesEnabled] = useState(false);
+  const [accountNotesEnabled, setMemoryNotesEnabled] = useState(false);
+  const memoryNotesEnabled = Platform.OS === 'web' ? webPreferences.notes : accountNotesEnabled;
   const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState(false);
   const [savingOxfordDefinitions, setSavingOxfordDefinitions] = useState(false);
   const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode>('four');
@@ -342,6 +346,11 @@ function SettingsContent() {
     schedulerVersion?: 'legacy' | 'fsrs';
     memoryNotesEnabled?: boolean;
   }) => {
+    if (Platform.OS === 'web' && next.memoryNotesEnabled !== undefined) {
+      try { updateWebDesktopPreferences({ notes: next.memoryNotesEnabled }); }
+      catch { Alert.alert(locale === 'zh' ? '无法保存浏览器偏好' : 'Could not save browser preference'); }
+      return;
+    }
     const cacheRevision = beginStudyPreferencesCacheUpdate();
     setSaving(true);
     try {
@@ -1002,6 +1011,10 @@ function SettingsContent() {
               </TouchableOpacity>
             </View> : null}
           </View>
+          {desktop ? <View style={styles.group}>
+            <SettingRow title={locale === 'zh' ? '键盘快捷键' : 'Keyboard shortcuts'}
+              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })} last />
+          </View> : null}
           <Text style={styles.subsectionLabel}>{locale === 'zh' ? '帮助与记录' : 'HELP & HISTORY'}</Text>
           <View style={styles.group}>
             <SettingRow

@@ -1,3 +1,5 @@
+import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
+import { useIsFocused } from '@react-navigation/native';
 import { ensureShortPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { withLocalStudyProgress } from '../../lib/study-cache';
 import { clearStudyWidgetCard, getLastStudyWidgetRatingEventId, getPendingStudyWidgetRatingEventId, getPendingStudyWidgetRatingRecoveryInfo, publishStudyWidgetCard } from '../../lib/study-widget-native';
@@ -576,6 +578,8 @@ function MainContent() {
   useTabBack(undefined, defaultLocale);
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
+  const focused = useIsFocused();
+  const webPreferences = useWebDesktopPreferences();
   const { colors } = useAppTheme();
 
 
@@ -1852,41 +1856,21 @@ function MainContent() {
   nextActionRef.current = showNextCard;
 
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
+    if (Platform.OS !== 'web' || !focused || !currentCard || memoryEditorOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || !currentCard || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (target instanceof HTMLElement
-        && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        previousActionRef.current();
-        return;
-      }
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        nextActionRef.current();
-        return;
-      }
-      if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        setShowBack((value) => !value);
-        return;
-      }
-      const difficultyByKey: Record<string, Difficulty> = {
-        '1': 'again',
-        '2': 'hard',
-        '3': 'good',
-        '4': 'easy',
-      };
-      const difficulty = difficultyByKey[event.key];
-      if (!difficulty) return;
+      const action = desktopShortcut(event, ['flip', 'previous', 'next', 'again', 'hard', 'good', 'easy']);
+      if (!action || savingRating) return;
+      if (action !== 'flip' && action !== 'previous' && action !== 'next'
+        && (!showBack || currentRating || (difficultyMode === 'two' && (action === 'hard' || action === 'easy')))) return;
       event.preventDefault();
-      void difficultyActionRef.current(difficulty);
+      if (action === 'flip') setShowBack(value => !value);
+      else if (action === 'previous') previousActionRef.current();
+      else if (action === 'next') nextActionRef.current();
+      else void difficultyActionRef.current(action);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentCard]);
+  }, [currentCard, currentRating, difficultyMode, focused, memoryEditorOpen, savingRating, showBack]);
 
   const handleSaveMemory = async () => {
     if (currentCard?.study.kind === 'phrase') return;
@@ -2442,7 +2426,7 @@ function MainContent() {
                       {currentCard.study.builtInMnemonics.map((item, index) => <StudyMnemonic key={`${currentCard.id}-mnemonic-${index}`} note={item} />)}
                     </View>
                   )}
-                  {!isPhraseCard && MEMORY_METHODS_ENABLED && todayStudy?.memoryNotesEnabled === true && <View style={[styles.blockCard, styles.memoryCard]}>
+                  {!isPhraseCard && MEMORY_METHODS_ENABLED && (Platform.OS === 'web' ? webPreferences.notes : todayStudy?.memoryNotesEnabled === true) && <View style={[styles.blockCard, styles.memoryCard]}>
                     <View style={styles.memoryHeader}>
                       <Text style={styles.blockLabel}>{t('study.memoryNoteTitle')}</Text>
                     </View>
