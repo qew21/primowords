@@ -42,7 +42,7 @@ function PosterCode({ url, onStatus }: { url: string; onStatus: (status: PosterC
     }
     return { edge, uri: null, runs };
   }, [url]);
-  if (uri) return <Image accessibilityLabel="查看原句的二维码" source={{ uri }}
+  if (uri) return <Image alt="查看原句的二维码" accessibilityLabel="查看原句的二维码" source={{ uri }}
     onLoad={() => onStatus('ready')} onError={() => onStatus('error')}
     style={{ width: edge, height: edge, backgroundColor: '#fff' }} />;
   return <View accessibilityLabel="查看原句的二维码" style={{ width: edge, height: edge, backgroundColor: '#fff' }}>
