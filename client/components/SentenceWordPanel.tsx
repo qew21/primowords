@@ -22,6 +22,8 @@ import { FavoriteIcon } from './FavoriteIcon';
 import { readOneHandedMode } from '../lib/one-handed-mode';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
+import { canExportSentencePoster } from '../lib/export-sentence-poster';
+import { SentencePosterPreview } from './SentencePosterPreview';
 
 export type SentenceContext = {
   en: string;
@@ -74,6 +76,7 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
   const [word, setWord] = useState<string | null>(() => initialWordPartIndex >= 0 ? parts[initialWordPartIndex]?.word ?? null : null);
   const [changes, setChanges] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
   const busyRef = useRef(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -113,13 +116,13 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
     catch { setError('复制失败，请重试'); }
   };
   const selectedWords = selected.flatMap((index) => parts[index]?.word ? [parts[index].word!] : []);
-  const savedSentenceSource = sentence.savedSource ?? (sentence.quest ? {
+  const savedSentenceSource = useMemo(() => sentence.savedSource ?? (sentence.quest ? {
     kind: 'quest' as const,
     questId: sentence.quest.questId,
     version: sentence.quest.version,
     section: sentence.quest.section,
     itemId: sentence.quest.itemId,
-  } : null);
+  } : null), [sentence.quest, sentence.savedSource]);
   const savedSentenceKey = savedSentenceSource ? savedSentenceSourceKey(savedSentenceSource) : null;
   const savedContentNoun = savedSentenceSource?.kind === 'gameText' ? '片段' : '句子';
   const isSentenceSaved = savedSentenceKey ? Boolean(savedSentenceSnapshot.sentences[savedSentenceKey]) : false;
@@ -271,10 +274,12 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
-  return <Modal visible transparent animationType="none" onRequestClose={close}>
+  const closePanel = posterOpen ? () => setPosterOpen(false) : close;
+  return <Modal visible transparent animationType="none" onRequestClose={closePanel}>
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel="关闭选词面板" style={StyleSheet.absoluteFill} onPress={close} />
+      <Pressable accessibilityLabel={posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+        {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : <>
         <View style={styles.row}>
           <Text style={styles.title}>{title}</Text>
           <View style={styles.actions}>
@@ -289,6 +294,10 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
               onPress={() => void toggleSavedSentence()}
               style={[styles.iconButton, busy && styles.disabled]}
             ><FavoriteIcon selected={isSentenceSaved} /></TouchableOpacity> : null}
+            {canExportSentencePoster && bilingualText ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="分享句子图片" disabled={busy}
+              onPress={() => setPosterOpen(true)} style={[styles.iconButton, busy && styles.disabled]}>
+              <Ionicons name="share-social-outline" size={21} color={colors.primary} />
+            </TouchableOpacity> : null}
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
           </View>
         </View>
@@ -310,6 +319,7 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>
         </View>
         {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
+        </>}
       </View>
     </View>
   </Modal>;
@@ -319,7 +329,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: '#0006', justifyContent: 'flex-end' },
   sheet: { height: '94%', backgroundColor: colors.surface, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontSize: 20, fontWeight: '600', color: colors.foreground },
+  title: { flexShrink: 1, fontSize: 20, fontWeight: '600', color: colors.foreground },
   hint: { fontSize: 13, color: colors.mutedForeground },
   content: { flex: 1, minHeight: 0, gap: spacing.md },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },

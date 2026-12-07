@@ -13,6 +13,7 @@ import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
+import { SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
 
 installAppLogger();
 
@@ -43,7 +44,7 @@ function runNativeStorageMaintenance() {
   return nativeStorageMaintenance;
 }
 
-function AppNavigation() {
+function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
@@ -54,13 +55,16 @@ function AppNavigation() {
   const startupFinished = pathname !== '/' && pathname !== '/index';
 
   useEffect(() => subscribeToAuthExpired(() => {
-    router.replace('/login');
-  }), [router]);
+    if (!publicReadOnly) router.replace('/login');
+  }), [publicReadOnly, router]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     let active = true;
-    const unsubscribe = subscribeToAuthState(setWebAuthenticated);
+    const unsubscribe = subscribeToAuthState((authenticated) => {
+      setWebAuthenticated(authenticated);
+      setWebSessionReady(true);
+    });
     const check = () => {
       void restoreAuthentication().then(authenticated => {
         if (!active) return;
@@ -71,7 +75,7 @@ function AppNavigation() {
         if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
       });
     };
-    if (usesWebCookieSession) check();
+    if (usesWebCookieSession && !publicReadOnly) check();
     const onStorage = (event: StorageEvent) => {
       if (usesWebCookieSession) {
         // Recreate the page and study stores when another tab changes the account.
@@ -88,18 +92,19 @@ function AppNavigation() {
       unsubscribe();
       window.removeEventListener('storage', onStorage);
     };
-  }, [webSessionAttempt]);
+  }, [publicReadOnly, webSessionAttempt]);
 
   useEffect(() => {
+    if (publicReadOnly) return;
     void clearLegacyVoicedOnlyPreference().catch((error) => {
       console.warn('[study-preferences] failed to clear obsolete voiced-only setting', error);
     });
-  }, []);
+  }, [publicReadOnly]);
 
   useEffect(() => {
     // Index owns preparation and its visible progress, including first-time login.
     // Defer optional cache cleanup until the startup screen has finished.
-    if (!startupFinished) return;
+    if (!startupFinished || publicReadOnly) return;
     const pruneCaches = () => {
       void pruneKnownAudioCachesInBackground().catch((error) => {
         console.warn('[audio-cache] deferred cleanup failed', error);
@@ -114,9 +119,9 @@ function AppNavigation() {
       task.cancel();
       subscription.remove();
     };
-  }, [startupFinished]);
+  }, [publicReadOnly, startupFinished]);
 
-  if (!webSessionReady) return (
+  if (!webSessionReady && !publicReadOnly) return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
       {webSessionError ? <>
         <Text accessibilityRole="alert">{webSessionError}</Text>
@@ -135,6 +140,9 @@ function AppNavigation() {
             <Stack.Screen name="index" />
           </Stack.Protected>
           <Stack.Screen name="login" />
+          <Stack.Protected guard={Platform.OS === 'web'}>
+            <Stack.Screen name="shared-sentence" options={PUSHED_SCREEN_OPTIONS} />
+          </Stack.Protected>
           <Stack.Screen name="legal" options={PUSHED_SCREEN_OPTIONS} />
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>
             <Stack.Screen name="notifications" options={PUSHED_SCREEN_OPTIONS} />
@@ -153,7 +161,9 @@ function AppNavigation() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><AppThemeProvider><PrivacyGate>
-    <UpdateProvider><AppNavigation /></UpdateProvider>
+  const pathname = usePathname();
+  const publicReadOnly = Platform.OS === 'web' && pathname === SHARED_SENTENCE_PATH;
+  return <SafeAreaProvider><AppThemeProvider><PrivacyGate publicReadOnly={publicReadOnly}>
+    <UpdateProvider><AppNavigation publicReadOnly={publicReadOnly} /></UpdateProvider>
   </PrivacyGate></AppThemeProvider></SafeAreaProvider>;
 }

@@ -1,0 +1,33 @@
+import { parseSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceSource } from '../../shared/saved-sentences';
+import siteConfig from '../../shared/public-site-config.json';
+
+export const SHARED_SENTENCE_PATH = '/shared-sentence' as const;
+
+export function sharedSentenceParams(source: SavedSentenceSource) {
+  return { kind: source.kind, source: savedSentenceSourceKey(source) };
+}
+
+export function readSharedSentenceParams(kind: unknown, source: unknown): SavedSentenceSource | null {
+  if (typeof kind !== 'string' || typeof source !== 'string' || source.length > 1600) return null;
+  return parseSavedSentenceSource(kind, source);
+}
+
+export function sharedSentenceUrl(source: SavedSentenceSource) {
+  const params = new URLSearchParams(sharedSentenceParams(source));
+  return new URL(`${SHARED_SENTENCE_PATH}?${params}`, siteConfig.webOrigin).href;
+}
+
+export function sharedSentenceReaderTarget(source: SavedSentenceSource) {
+  if (source.kind === 'gameText') {
+    return { pathname: '/game-text' as const, params: { sourceKey: savedSentenceSourceKey(source) } };
+  }
+  if (source.kind === 'quest') {
+    return { pathname: '/quests' as const, params: {
+      questId: String(source.questId), questVersion: source.version, section: source.section, itemId: source.itemId,
+    } };
+  }
+  return { pathname: '/quests' as const, params: {
+    characterId: source.characterId, voiceLineId: source.lineId,
+    voiceKind: source.kind === 'battleVoice' ? 'battle' : 'character',
+  } };
+}

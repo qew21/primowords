@@ -10,7 +10,7 @@ import { LegalDocumentView } from './LegalDocumentView';
 
 // Keep startup preparation, update requests and all account screens unmounted
 // until this installation has explicitly accepted the current bundled policy.
-export function PrivacyGate({ children }: { children: ReactNode }) {
+export function PrivacyGate({ children, publicReadOnly = false }: { children: ReactNode; publicReadOnly?: boolean }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
@@ -22,6 +22,7 @@ export function PrivacyGate({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (publicReadOnly) return;
     let active = true;
     void hasCurrentPrivacyConsent().then((accepted) => {
       if (active) setState(accepted ? 'accepted' : 'prompt');
@@ -31,7 +32,7 @@ export function PrivacyGate({ children }: { children: ReactNode }) {
       setState('prompt');
     });
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt, publicReadOnly]);
 
   useEffect(() => {
     if (!reading) return;
@@ -56,7 +57,7 @@ export function PrivacyGate({ children }: { children: ReactNode }) {
     }
   };
 
-  if (state === 'accepted') return children;
+  if (publicReadOnly || state === 'accepted') return children;
   if (reading) return <LegalDocumentView locale="zh" type="privacy" onBack={() => setReading(false)} />;
   return <View style={styles.screen}>
     <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}>
