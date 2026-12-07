@@ -7,6 +7,7 @@ import { getAvailableQuestAudioIds } from '../lib/quest-audio-availability';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderTarget } from '../lib/shared-sentence';
 import { publicClientConfig } from '../lib/public-client-config';
+import { hasCurrentPrivacyConsent } from '../lib/privacy-consent';
 
 type Action = 'save' | 'reader';
 const actionLabel = { save: '收藏这句', reader: '查看完整出处' };
@@ -76,7 +77,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
     setBusy(true);
     setActionError('');
     try {
-      if (!await restoreAuthentication()) {
+      if (!await hasCurrentPrivacyConsent() || !await restoreAuthentication()) {
         setPrompt(action);
         return;
       }
