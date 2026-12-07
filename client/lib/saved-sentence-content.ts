@@ -1,5 +1,6 @@
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import type { AppLocale } from '../../shared/preferences';
+import type { QuestLocalizedText } from '../types/genshin';
 import { readLocalQuestDetail, readLocalGameSettingText } from './quest-content-store';
 import { resolveGameTextFragment } from '../../shared/game-text-fragments';
 import { readLocalCharacterVoice } from './character-voice-store';
@@ -12,6 +13,7 @@ export type SavedSentenceContent = {
   zh: string;
   title: string;
   speaker?: string;
+  quest?: { version: string; title: QuestLocalizedText; seriesTitle?: QuestLocalizedText };
   dialogId?: number | null;
   voiceAudioAvailable?: boolean;
 };
@@ -28,7 +30,12 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
   if (source.kind === 'quest') {
     const detail = await readLocalQuestDetail(source.questId);
     if (!detail) return null;
-    const title = stripQuestRuby(locale === 'zh' ? detail.title.zh || detail.title.en : detail.title.en || detail.title.zh);
+    const quest = {
+      version: detail.version,
+      title: stripLocalizedQuestRuby(detail.title),
+      seriesTitle: detail.seriesTitle && stripLocalizedQuestRuby(detail.seriesTitle),
+    };
+    const title = locale === 'zh' ? quest.title.zh || quest.title.en : quest.title.en || quest.title.zh;
     if (source.section === 'dialogue') {
       const line = detail.dialogue.find((item) => String(item.id) === source.itemId);
       if (!line) return null;
@@ -36,6 +43,7 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
         en: formatQuestDisplayText(line.text.en, 'en'),
         zh: formatQuestDisplayText(line.text.zh, 'zh'),
         title,
+        quest,
         speaker: (() => {
           const english = line.role.en || line.fallbackRole || line.role.zh;
           const chinese = line.role.zh || line.role.en || line.fallbackRole;
@@ -57,6 +65,7 @@ export async function resolveSavedSentenceContent(source: SavedSentenceSource, l
       en: formatQuestDisplayText(step.text.en, 'en'),
       zh: formatQuestDisplayText(step.text.zh, 'zh'),
       title,
+      quest,
     };
   }
 

@@ -7,6 +7,9 @@ import { sharedSentenceUrl } from '../lib/shared-sentence';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import type { SentenceContext } from './SentenceWordPanel';
 
+const QR_MODULE_SIZE = 1.25;
+const QR_QUIET_ZONE = 4;
+
 function PosterCode({ url }: { url: string }) {
   const { size, runs } = useMemo(() => {
     const code = qrcode(0, 'M');
@@ -27,12 +30,15 @@ function PosterCode({ url }: { url: string }) {
     }
     return { size, runs };
   }, [url]);
-  const unit = 2;
-  const edge = (size + 8) * unit;
+  const edge = (size + QR_QUIET_ZONE * 2) * QR_MODULE_SIZE;
   return <View accessibilityLabel="查看原句的二维码" style={{ width: edge, height: edge, backgroundColor: '#fff' }}>
     {runs.map(({ row, start, length }) => <View key={`${row}:${start}`} style={{
-      position: 'absolute', top: (row + 4) * unit, left: (start + 4) * unit,
-      height: unit, width: length * unit, backgroundColor: '#000',
+      position: 'absolute',
+      top: (row + QR_QUIET_ZONE) * QR_MODULE_SIZE,
+      left: (start + QR_QUIET_ZONE) * QR_MODULE_SIZE,
+      height: QR_MODULE_SIZE,
+      width: length * QR_MODULE_SIZE,
+      backgroundColor: '#000',
     }} />)}
   </View>;
 }
@@ -81,6 +87,10 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   };
 
   const text = details ?? sentence;
+  const quest = details?.quest;
+  const titleEn = quest?.title.en.trim();
+  const seriesZh = quest?.seriesTitle?.zh.trim();
+  const seriesEn = quest?.seriesTitle?.en.trim();
   return <View style={styles.preview}>
     <View style={styles.toolbar}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ 返回</Text></Pressable>
@@ -94,12 +104,18 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
         {text.zh ? <Text style={[styles.translation, !text.en && styles.original]}>{text.zh}</Text> : null}
         {source && details ? <View style={styles.footer}>
           <View style={styles.source}>
+            {quest ? <Text style={styles.version}>版本 {quest.version}</Text> : null}
             <Text style={styles.sourceTitle}>{details.title}</Text>
+            {titleEn && titleEn !== details.title.trim() ? <Text style={styles.sourceTitleEn}>{titleEn}</Text> : null}
+            {seriesZh || seriesEn ? <View style={styles.series}>
+              <Text style={styles.caption}>系列 · {seriesZh || seriesEn}</Text>
+              {seriesZh && seriesEn && seriesZh !== seriesEn ? <Text style={styles.caption}>{seriesEn}</Text> : null}
+            </View> : null}
             {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
           </View>
           <View style={styles.scan}>
             <PosterCode url={sharedSentenceUrl(source)} />
-            <Text style={styles.caption}>扫码查看原句</Text>
+            <Text style={styles.scanLabel}>扫码看原句</Text>
           </View>
         </View> : null}
       </View>
@@ -126,11 +142,15 @@ const styles = StyleSheet.create({
   brand: { color: '#196659', fontSize: 13, fontWeight: '700' },
   original: { color: '#193d36', fontSize: 24, lineHeight: 33, fontWeight: '700' },
   translation: { color: '#40584d', fontSize: 17, lineHeight: 27 },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14, borderTopWidth: 1, borderTopColor: '#b6c7b9', paddingTop: 16 },
-  source: { flexGrow: 1, flexBasis: 110, gap: 5 },
-  sourceTitle: { color: '#193d36', fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12, borderTopWidth: 1, borderTopColor: '#b6c7b9', paddingTop: 14 },
+  source: { flexGrow: 1, flexBasis: 112, gap: 3 },
+  version: { color: '#196659', fontSize: 10, lineHeight: 14, fontWeight: '700' },
+  sourceTitle: { color: '#193d36', fontSize: 15, lineHeight: 21, fontWeight: '700' },
+  sourceTitleEn: { color: '#193d36', fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  series: { marginTop: 3, gap: 1 },
   caption: { color: '#40584d', fontSize: 12, lineHeight: 17 },
-  scan: { alignItems: 'center', flexShrink: 0, marginLeft: 'auto', gap: 5 },
+  scan: { alignItems: 'center', flexShrink: 0, marginLeft: 'auto', gap: 3 },
+  scanLabel: { color: '#40584d', fontSize: 9, lineHeight: 13 },
   primary: { alignSelf: 'center', minHeight: 44, minWidth: 160, paddingHorizontal: 15, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#196659' },
   primaryText: { color: '#fff', fontWeight: '700' },
   disabled: { opacity: 0.48 },
