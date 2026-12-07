@@ -1,10 +1,10 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { restoreAuthentication, updateSavedSentence } from '../lib/api';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
-import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderTarget } from '../lib/shared-sentence';
+import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref } from '../lib/shared-sentence';
 import { resolveSharedSentenceAudioUrl } from '../lib/shared-sentence-audio';
 import { hasCurrentPrivacyConsent } from '../lib/privacy-consent';
 
@@ -19,7 +19,6 @@ export default function SharedSentenceScreen() {
 }
 
 function SharedSentence({ source }: { source: SavedSentenceSource }) {
-  const router = useRouter();
   const [attempt, setAttempt] = useState(0);
   const [content, setContent] = useState<SavedSentenceContent | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -71,7 +70,8 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
         setPrompt(action);
         return;
       }
-      if (action === 'reader') router.push(sharedSentenceReaderTarget(source));
+      // Open the exact reader URL after the protected stack initializes.
+      if (action === 'reader') window.location.assign(sharedSentenceReaderHref(source));
       else {
         await updateSavedSentence('add', source);
         setSaved(true);
@@ -146,7 +146,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
             <Pressable accessibilityRole="button" style={styles.button} onPress={() => {
               setPrompt(null);
               // A new document keeps the return query intact while the privacy gate mounts.
-              window.location.assign(`/login?${new URLSearchParams(sharedSentenceParams(source))}`);
+              window.location.assign(`/login?${new URLSearchParams({ ...sharedSentenceParams(source), shareAction: prompt })}`);
             }}><Text style={styles.buttonText}>去登录</Text></Pressable>
           </View>
         </View>

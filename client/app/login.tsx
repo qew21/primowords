@@ -7,7 +7,7 @@ import appIcon from '../assets/icon.png';
 import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setStoredUser, setToken } from '../lib/api';
 import { getTranslation, defaultLocale } from '../lib/i18n';
 import { publicClientConfig } from '../lib/public-client-config';
-import { readSharedSentenceParams, sharedSentenceParams, SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
+import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref, SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,7 +24,7 @@ export default function Login() {
   const { colors } = useAppTheme();
 
   const router = useRouter();
-  const { kind, source } = useLocalSearchParams<{ kind?: string; source?: string }>();
+  const { kind, source, shareAction } = useLocalSearchParams<{ kind?: string; source?: string; shareAction?: string }>();
   const returnSentence = Platform.OS === 'web' ? readSharedSentenceParams(kind, source) : null;
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -222,7 +222,8 @@ export default function Login() {
 
   const navigateAfterAuthentication = () => {
     if (Platform.OS === 'web') {
-      if (returnSentence) router.replace({ pathname: SHARED_SENTENCE_PATH, params: sharedSentenceParams(returnSentence) });
+      if (returnSentence && shareAction === 'reader') window.location.replace(sharedSentenceReaderHref(returnSentence));
+      else if (returnSentence) router.replace({ pathname: SHARED_SENTENCE_PATH, params: sharedSentenceParams(returnSentence) });
       else router.replace('/main');
       return;
     }

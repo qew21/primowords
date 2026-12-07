@@ -17,17 +17,18 @@ export function sharedSentenceUrl(source: SavedSentenceSource) {
   return new URL(`${SHARED_SENTENCE_PATH}?${params}`, siteConfig.webOrigin).href;
 }
 
-export function sharedSentenceReaderTarget(source: SavedSentenceSource) {
+export function sharedSentenceReaderHref(source: SavedSentenceSource) {
   if (source.kind === 'gameText') {
-    return { pathname: '/game-text' as const, params: { sourceKey: savedSentenceSourceKey(source) } };
+    return `/game-text?${new URLSearchParams({ sourceKey: savedSentenceSourceKey(source) })}`;
   }
   if (source.kind === 'quest') {
-    return { pathname: '/quests' as const, params: {
+    return `/quests?${new URLSearchParams({
       questId: String(source.questId), questVersion: source.version, section: source.section, itemId: source.itemId,
-    } };
+      ...(source.section === 'steps' ? { showStep: '1' } : {}),
+    })}`;
   }
-  return { pathname: '/quests' as const, params: {
+  return `/quests?${new URLSearchParams({
     characterId: source.characterId, voiceLineId: source.lineId,
     voiceKind: source.kind === 'battleVoice' ? 'battle' : 'character',
-  } };
+  })}`;
 }

@@ -489,7 +489,7 @@ function QuestsContent() {
 
 
   const favoriteSnapshot = useFavorites();
-  const routeParams = useLocalSearchParams<{ questId?: string; questVersion?: string; section?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const routeParams = useLocalSearchParams<{ questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
   const gameSettingsBackRef = useRef<(() => boolean) | null>(null);
   const router = useRouter();
   const navigation = useNavigation();
@@ -660,6 +660,8 @@ function QuestsContent() {
   const [wordsOpen, setWordsOpen] = useState(false);
   const [speedOpen, setSpeedOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [sharedStepIndex, setSharedStepIndex] = useState<number | null>(null);
+  const stepSheetScrollRef = useRef<ScrollView>(null);
   const [versionOpen, setVersionOpen] = useState(false);
   const [offlineStatus, setOfflineStatus] = useState<QuestOfflineStatus | null>(null);
   const continuedToStudy = useRef(false);
@@ -1946,6 +1948,10 @@ function QuestsContent() {
         perfLog(`route-open:${questId}:state-ready`, startedAt);
         setSection('dialogue');
         if (target && playbackTargetIndex >= 0) setPendingWordTarget({ section: 'dialogue', index: playbackTargetIndex });
+        if (target?.section === 'steps' && routeParams.showStep === '1') {
+          setSharedStepIndex(target.index);
+          setStepsOpen(true);
+        }
         setError(target ? null : '已打开任务，但没有找到对应原句');
       } catch (caught) {
         if (currentRouteRequest === detailRouteRequestIdRef.current) setError(caught instanceof Error ? caught.message : '任务正文加载失败');
@@ -1953,7 +1959,7 @@ function QuestsContent() {
         if (currentRouteRequest === detailRouteRequestIdRef.current) setDetailLoading(false);
       }
     })();
-  }, [activeStepIndex, archiveAccess, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, taskTypeFilter, version]);
+  }, [activeStepIndex, archiveAccess, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.showStep, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, taskTypeFilter, version]);
 
   useEffect(() => {
     perfLog('quests:mounted');
@@ -3217,7 +3223,7 @@ function QuestsContent() {
       <View style={styles.readerDock}>
         <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage === 'ja-JP', Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
         <View style={styles.readerDockActions}>
-          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => setStepsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
+          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
           {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
         </View>
       </View>
@@ -3252,13 +3258,23 @@ function QuestsContent() {
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setStepsOpen(false)} />
           <View style={[styles.stepSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sheetHandle} />
-            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>任务步骤</Text><Text style={styles.sheetSubtitle}>当前第 {activeStepIndex + 1} 步</Text></View><TouchableOpacity onPress={() => setStepsOpen(false)} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity></View>
-            <FlatList
-              data={detail.steps}
-              keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={styles.stepSheetList}
-              renderItem={({ item, index }) => <TouchableOpacity onPress={() => { setStepsOpen(false); jumpToStep(index); }} style={[styles.stepSheetRow, activeStepIndex === index && styles.stepSheetRowActive]}><View style={[styles.stepSheetNumber, activeStepIndex === index && styles.stepSheetNumberActive]}><Text style={[styles.stepSheetNumberText, activeStepIndex === index && styles.stepChipTextActive]}>{index + 1}</Text></View><Text style={[styles.stepSheetText, activeStepIndex === index && styles.stepSheetTextActive]}>{taskLanguage === 'both' && voiceLanguage === 'ja-JP' ? [formatQuestDisplayText(item.text.ja || item.text.en || item.text.zh, item.text.ja ? 'ja' : item.text.en ? 'en' : 'zh'), formatQuestDisplayText(item.text.zh, 'zh')].filter((value, position, values) => value && values.indexOf(value) === position).join('\n') : localizedValue(item.text, taskLanguage, voiceLanguage)}</Text></TouchableOpacity>}
-            />
+            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>任务步骤</Text><Text style={styles.sheetSubtitle}>当前第 {(sharedStepIndex ?? activeStepIndex) + 1} 步</Text></View><TouchableOpacity onPress={() => setStepsOpen(false)} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity></View>
+            <ScrollView ref={stepSheetScrollRef} style={{ flex: 1 }} contentContainerStyle={styles.stepSheetList}>
+              {detail.steps.map((item, index) => {
+                const selected = (sharedStepIndex ?? activeStepIndex) === index;
+                const label = taskLanguage === 'both' && voiceLanguage === 'ja-JP'
+                  ? [formatQuestDisplayText(item.text.ja || item.text.en || item.text.zh, item.text.ja ? 'ja' : item.text.en ? 'en' : 'zh'), formatQuestDisplayText(item.text.zh, 'zh')].filter((value, position, values) => value && values.indexOf(value) === position).join('\n')
+                  : localizedValue(item.text, taskLanguage, voiceLanguage);
+                return <TouchableOpacity
+                  key={item.id}
+                  onLayout={sharedStepIndex === index ? ({ nativeEvent }) => {
+                    stepSheetScrollRef.current?.scrollTo({ y: nativeEvent.layout.y, animated: false });
+                  } : undefined}
+                  onPress={() => { setStepsOpen(false); jumpToStep(index); }}
+                  style={[styles.stepSheetRow, selected && styles.stepSheetRowActive]}
+                ><View style={[styles.stepSheetNumber, selected && styles.stepSheetNumberActive]}><Text style={[styles.stepSheetNumberText, selected && styles.stepChipTextActive]}>{index + 1}</Text></View><Text style={[styles.stepSheetText, selected && styles.stepSheetTextActive]}>{label}</Text></TouchableOpacity>;
+              })}
+            </ScrollView>
           </View>
         </View>
       </Modal>
