@@ -44,7 +44,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   const [target, setTarget] = useState<WordTarget | null>(null);
   const [definition, setDefinition] = useState<{ word: string; text: string | null } | null>(null);
   const [notes, setNotes] = useState<Map<string, string | null> | null>();
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<{ word: string; mode: 'definition' | 'notes'; message: string } | null>(null);
   const [preferenceError, setPreferenceError] = useState('');
   const popup = useRef<HTMLDivElement>(null);
   const mode = preferences.notes ? preferences.preview : 'definition';
@@ -112,7 +112,6 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   }, []);
 
   useEffect(() => {
-    setError('');
     if (!word || mode !== 'definition') return;
     let active = true;
     void initializeWebContentStudyData('lexical').then(() => {
@@ -120,7 +119,11 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
       const key = canonicalKnowledgeWord(word);
       const exact = lookupQuestVocabularyDefinition(word);
       setDefinition({ word, text: exact.definition ?? lookupQuestVocabularyDefinition(key).definition });
-    }).catch(() => { if (active) setError(english ? 'Could not read the local dictionary. Reopen this page to retry.' : '本地词典读取失败，请重新打开页面。'); });
+      setFailure(null);
+    }).catch(() => {
+      if (active) setFailure({ word, mode, message: english
+        ? 'Could not read the local dictionary. Reopen this page to retry.' : '本地词典读取失败，请重新打开页面。' });
+    });
     return () => { active = false; };
   }, [english, mode, word]);
 
@@ -129,8 +132,15 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
     let active = true;
     void Promise.all([getStoredUser(), AsyncStorage.getItem('selectedDeckId')]).then(([user, deck]) =>
       user?.id && deck ? readOfflineStudyNotes(user.id, deck) : null,
-    ).then(value => { if (active) setNotes(value); })
-      .catch(() => { if (active) setError(english ? 'Could not read notes. Open Study to sync again.' : '本机笔记读取失败，请重新打开学习页同步。'); });
+    ).then(value => {
+      if (active) {
+        setNotes(value);
+        setFailure(null);
+      }
+    }).catch(() => {
+      if (active) setFailure({ word, mode, message: english
+        ? 'Could not read notes. Open Study to sync again.' : '本机笔记读取失败，请重新打开学习页同步。' });
+    });
     return () => { active = false; };
   }, [english, mode, notes, word]);
 
@@ -139,6 +149,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   const above = window.innerHeight - target.rect.bottom < 220;
   const left = Math.min(Math.max(12, target.rect.left), window.innerWidth - width - 12);
   const note = notes?.get(canonicalKnowledgeWord(word));
+  const error = failure?.mode === mode && failure.word === word ? failure.message : null;
   const content = error || (mode === 'notes'
     ? notes === undefined ? (english ? 'Loading notes…' : '正在读取笔记…')
       : notes === null ? (english ? 'Notes have not synced. Open Study to sync.' : '笔记尚未同步，请先打开学习页。')
