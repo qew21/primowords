@@ -36,6 +36,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
   const [attempt, setAttempt] = useState(0);
   const [content, setContent] = useState<SavedSentenceContent | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(true);
   const [contentError, setContentError] = useState('');
   const [audioError, setAudioError] = useState('');
@@ -44,6 +45,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
   const [prompt, setPrompt] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
   const actionPending = useRef(false);
+  const audio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     let current = true;
@@ -51,6 +53,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
     setContentError('');
     setAudioError('');
     setAudioUrl(null);
+    setPlaying(false);
     void resolveSavedSentenceContent(source).then(async (result) => {
       if (!current) return;
       if (!result || (!result.en.trim() && !result.zh.trim())) throw new Error('这句台词已不可用，请从原出处重新分享。');
@@ -94,6 +97,18 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
     }
   };
 
+  const toggleAudio = async () => {
+    const player = audio.current;
+    if (!player) return;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    setAudioError('');
+    try { await player.play(); }
+    catch { setAudioError('原声播放失败，请检查网络后重试。'); }
+  };
+
   return <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
     <View style={styles.card}>
       <Text style={styles.brand}>原语单词</Text>
@@ -104,19 +119,27 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
         {content.speaker ? <Text style={styles.speaker}>{content.speaker}</Text> : null}
         {content.en ? <Text style={styles.original}>{content.en}</Text> : null}
         {content.zh ? <Text style={styles.translation}>{content.zh}</Text> : null}
-        {audioUrl ? createElement('audio', {
-          key: audioUrl,
-          src: audioUrl,
-          controls: true,
-          preload: 'none',
-          'aria-label': '播放原声',
-          style: { width: '100%' },
-          onPlay: () => setAudioError(''),
-          onError: () => setAudioError('原声播放失败，请检查网络后重试。'),
-        }) : null}
+        {audioUrl ? <>
+          {createElement('audio', {
+            key: audioUrl,
+            ref: audio,
+            src: audioUrl,
+            preload: 'none',
+            onPlaying: () => setPlaying(true),
+            onPause: () => setPlaying(false),
+            onEnded: () => setPlaying(false),
+            onError: () => {
+              setPlaying(false);
+              setAudioError('原声播放失败，请检查网络后重试。');
+            },
+          })}
+          <Pressable accessibilityRole="button" onPress={() => void toggleAudio()} style={styles.play}>
+            <Text style={styles.buttonText}>{playing ? '暂停原声' : '播放原声'}</Text>
+          </Pressable>
+        </> : null}
         <View style={styles.actions}>
-          <Pressable accessibilityRole="button" disabled={busy || saved} onPress={() => void act('save')} style={styles.button}>
-            <Text style={styles.buttonText}>{saved ? '已收藏' : actionLabel.save}</Text>
+          <Pressable accessibilityRole="button" disabled={busy || saved} onPress={() => void act('save')} style={styles.secondary}>
+            <Text style={styles.secondaryText}>{saved ? '已收藏' : actionLabel.save}</Text>
           </Pressable>
           <Pressable accessibilityRole="button" disabled={busy} onPress={() => void act('reader')} style={styles.secondary}>
             <Text style={styles.secondaryText}>{actionLabel.reader}</Text>
@@ -135,7 +158,8 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
             <Pressable accessibilityRole="button" onPress={() => setPrompt(null)} style={styles.secondary}><Text style={styles.secondaryText}>取消</Text></Pressable>
             <Pressable accessibilityRole="button" style={styles.button} onPress={() => {
               setPrompt(null);
-              router.push({ pathname: '/login', params: sharedSentenceParams(source) });
+              // A new document keeps the return query intact while the privacy gate mounts.
+              window.location.assign(`/login?${new URLSearchParams(sharedSentenceParams(source))}`);
             }}><Text style={styles.buttonText}>去登录</Text></Pressable>
           </View>
         </View>
@@ -155,6 +179,7 @@ const styles = StyleSheet.create({
   translation: { color: '#344c45', fontSize: 19, lineHeight: 30 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   button: { backgroundColor: '#196659', paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 12 },
+  play: { backgroundColor: '#196659', minHeight: 48, paddingHorizontal: 18, justifyContent: 'center', alignSelf: 'flex-start', borderRadius: 12 },
   buttonText: { color: '#fff', fontWeight: '600' },
   secondary: { backgroundColor: '#e5eee6', paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', borderRadius: 12 },
   secondaryText: { color: '#134a40', fontWeight: '600' },
