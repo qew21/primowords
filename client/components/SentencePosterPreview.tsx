@@ -92,13 +92,15 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
         <Text style={styles.brand}>原语单词</Text>
         {text.en ? <Text style={styles.original}>{text.en}</Text> : null}
         {text.zh ? <Text style={[styles.translation, !text.en && styles.original]}>{text.zh}</Text> : null}
-        {details ? <View style={styles.source}>
-          <Text style={styles.sourceTitle}>{details.title}</Text>
-          {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
-        </View> : null}
-        {source && details ? <View style={styles.scan}>
-          <PosterCode url={sharedSentenceUrl(source)} />
-          <Text style={styles.caption}>扫码查看原句</Text>
+        {source && details ? <View style={styles.footer}>
+          <View style={styles.source}>
+            <Text style={styles.sourceTitle}>{details.title}</Text>
+            {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
+          </View>
+          <View style={styles.scan}>
+            <PosterCode url={sharedSentenceUrl(source)} />
+            <Text style={styles.caption}>扫码查看原句</Text>
+          </View>
         </View> : null}
       </View>
     </ScrollView>
@@ -124,10 +126,11 @@ const styles = StyleSheet.create({
   brand: { color: '#196659', fontSize: 13, fontWeight: '700' },
   original: { color: '#193d36', fontSize: 24, lineHeight: 33, fontWeight: '700' },
   translation: { color: '#40584d', fontSize: 17, lineHeight: 27 },
-  source: { borderTopWidth: 1, borderTopColor: '#b6c7b9', paddingTop: 14, gap: 4 },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 14, borderTopWidth: 1, borderTopColor: '#b6c7b9', paddingTop: 16 },
+  source: { flexGrow: 1, flexBasis: 110, gap: 5 },
   sourceTitle: { color: '#193d36', fontSize: 15, lineHeight: 22, fontWeight: '700' },
   caption: { color: '#40584d', fontSize: 12, lineHeight: 17 },
-  scan: { alignItems: 'center', alignSelf: 'flex-end', maxWidth: '100%', gap: 5 },
+  scan: { alignItems: 'center', flexShrink: 0, marginLeft: 'auto', gap: 5 },
   primary: { alignSelf: 'center', minHeight: 44, minWidth: 160, paddingHorizontal: 15, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#196659' },
   primaryText: { color: '#fff', fontWeight: '700' },
   disabled: { opacity: 0.48 },
