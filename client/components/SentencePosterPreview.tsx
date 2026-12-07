@@ -104,7 +104,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
       <Text accessibilityRole="header" style={styles.heading}>预览分享图片</Text>
     </View>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.canvas}>
-      <View ref={poster} collapsable={false} style={styles.poster}>
+      <View ref={poster} nativeID="sentence-share-poster" collapsable={false} style={styles.poster}>
         <View style={styles.rule} />
         <Text style={styles.brand}>{siteConfig.productNameZh}{'  '}{siteConfig.productNameEn}</Text>
         <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{primaryText}</Text>
