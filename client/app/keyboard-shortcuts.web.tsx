@@ -10,7 +10,7 @@ const labels = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '
 export default function KeyboardShortcutsScreen() {
   const { locale } = useLocalSearchParams<{ locale?: string }>();
   const english = locale === 'en';
-  const back = useSafeBack();
+  const back = useSafeBack(undefined, '/settings');
   const { colors } = useAppTheme();
   const preferences = useWebDesktopPreferences();
   const buttonStyle = { color: colors.foreground, background: colors.surface, border: `1px solid ${colors.border}`,
