@@ -1,6 +1,7 @@
 import type { CardProgress } from '../types/anki';
 import { studyDayEnd, studyDayStart } from '../../shared/study-day';
 import { newCardQuotaForRequest } from '../../shared/study-session';
+import { isOfflineStudyCardId } from '../../shared/offline-study';
 
 type WordCard = {
   /** Existing Anki identity within this deck, including cards imported before generated IDs. */
@@ -51,7 +52,7 @@ export function selectLocalWordQueue<TCard extends WordCard>({
     for (const card of source) {
       const studyCardId = identities.get(card.id);
       const ankiId = idsByStudyCard.get(card.studyCardId);
-      if (!Number.isSafeInteger(card.id) || card.id <= 0 || !card.studyCardId.trim()
+      if (!isOfflineStudyCardId(card.id) || !card.studyCardId.trim()
         || sourceIds.has(card.id)
         || (studyCardId !== undefined && studyCardId !== card.studyCardId)
         || (ankiId !== undefined && ankiId !== card.id)) {

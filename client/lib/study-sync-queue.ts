@@ -6,7 +6,7 @@ import { withPlatformTransactionAsync } from './sqlite-transaction';
 import { submitStudyBatch } from './api';
 import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload } from '../../shared/study-sync';
 import type { PhraseStudyReviewPayload } from '../../shared/phrase-study';
-import type { OfflineStudyBootstrap, OfflineStudySnapshot, OfflineWordProgress } from '../../shared/offline-study';
+import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudySnapshot, type OfflineWordProgress } from '../../shared/offline-study';
 import { pruneStaleClozeAttemptReceipts, saveClozeOutcome } from './study-cloze-state';
 import { clearNativeQuestCaches } from './quest-cache';
 import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
@@ -525,7 +525,7 @@ async function persistOfflineStudySnapshot(
   const studyCardIds = new Set<string>();
   for (const card of snapshot.identities) {
     const word = typeof card?.word === 'string' ? card.word.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ') : '';
-    if (!word || !Number.isSafeInteger(card.cardId) || card.cardId <= 0
+    if (!word || !isOfflineStudyCardId(card.cardId)
       || typeof card.studyCardId !== 'string' || !card.studyCardId.trim()
       || !Number.isSafeInteger(card.cardOrd) || !Array.isArray(card.audio)
       || card.audio.some(filename => typeof filename !== 'string')

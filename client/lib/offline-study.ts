@@ -1,5 +1,5 @@
 import type { CardProgress, DeckSummary, TodayStudyResponse } from '../types/anki';
-import type { OfflineStudyBootstrap, OfflineStudyIdentity } from '../../shared/offline-study';
+import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudyIdentity } from '../../shared/offline-study';
 import { wordLevelsFromStudyLevels, normalizeStudyLevels } from '../../shared/preferences';
 import { STUDY_DAY_BOUNDARY, studyDateKey } from '../../shared/study-day';
 import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
@@ -37,7 +37,7 @@ function validateBootstrap(bootstrap: OfflineStudyBootstrap, dateKey: string) {
   const studyIds = new Set<string>();
   for (const card of bootstrap.identities) {
     if (!card || typeof card.word !== 'string' || !normalizeWord(card.word)
-      || !Number.isSafeInteger(card.cardId) || card.cardId <= 0
+      || !isOfflineStudyCardId(card.cardId)
       || typeof card.studyCardId !== 'string' || !card.studyCardId.trim()
       || !Number.isSafeInteger(card.cardOrd) || !Number.isSafeInteger(card.noteId) || !Number.isSafeInteger(card.modelId)
       || !Array.isArray(card.audio) || card.audio.some(filename => typeof filename !== 'string')

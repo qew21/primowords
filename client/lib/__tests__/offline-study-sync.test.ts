@@ -2,6 +2,7 @@ import { flushStudySyncQueue, setStudySyncAccount, writeOfflineStudySnapshot } f
 import { STUDY_VOCABULARY_REVISION } from '../study-vocabulary-revision.generated';
 import type { OfflineStudyBootstrap } from '../../../shared/offline-study';
 import { FavoriteState, studySnapshotFavoriteFlags } from '../favorite-state';
+import { buildOfflineTodayStudy } from '../offline-study';
 
 let mockSnapshot: string | null = null;
 const mockQueue = new Map<string, string>();
@@ -64,6 +65,23 @@ test('a late full snapshot cannot replace newer deck preferences', async () => {
     progressCursor: current.progressCursor, preferences: { dailyNewCards: 20 },
   });
   expect(mockDatabase.runAsync.mock.calls.filter(([sql]) => sql.includes('INTO offline_study_state'))).toHaveLength(1);
+});
+
+test('a negative quest favorite card ID survives offline preparation and queue creation', async () => {
+  const snapshot = makeSnapshot('2026-12-06T11:01:00.000Z', 20);
+  const card = { word: 'ability', cardId: -12345, studyCardId: 'quest-favorite-card', cardOrd: 0, noteId: 0, modelId: 0, audio: [] };
+  snapshot.identities = [card];
+  snapshot.favoriteCardIds = [card.cardId];
+  snapshot.favoriteWords = [card.word];
+
+  await writeOfflineStudySnapshot(snapshot, null, 0);
+  const saved = JSON.parse(mockSnapshot!) as OfflineStudyBootstrap;
+  expect(saved.favoriteCardIds).toEqual([card.cardId]);
+  const { response } = buildOfflineTodayStudy({ ...saved, progress: {} }, { dateKey: snapshot.dateKey });
+  expect(response.cards.map(item => item.id)).toContain(card.cardId);
+
+  const invalid = { ...snapshot, progressCursor: '2026-12-06T11:02:00.000Z', identities: [{ ...card, cardId: 0 }] };
+  await expect(writeOfflineStudySnapshot(invalid, null, 0)).rejects.toThrow('缺失或重复');
 });
 
 test('a new preview instance clears old daily counters and retains a pending introduction', async () => {
