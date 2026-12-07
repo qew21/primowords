@@ -2,27 +2,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
-import { getBattleVoiceAudioUrl, getCharacterVoiceAudioUrl, getQuestAudioUrl, restoreAuthentication, updateSavedSentence } from '../lib/api';
-import { getAvailableQuestAudioIds } from '../lib/quest-audio-availability';
+import { restoreAuthentication, updateSavedSentence } from '../lib/api';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderTarget } from '../lib/shared-sentence';
-import { publicClientConfig } from '../lib/public-client-config';
+import { resolveSharedSentenceAudioUrl } from '../lib/shared-sentence-audio';
 import { hasCurrentPrivacyConsent } from '../lib/privacy-consent';
 
 type Action = 'save' | 'reader';
 const actionLabel = { save: '收藏这句', reader: '查看完整出处' };
-
-async function sharedAudioUrl(source: SavedSentenceSource, content: SavedSentenceContent) {
-  if (publicClientConfig.localMode) return null;
-  if (source.kind === 'quest' && content.dialogId) {
-    const available = await getAvailableQuestAudioIds(source.questId, [content.dialogId], 'en-US');
-    return available.has(content.dialogId) ? getQuestAudioUrl(content.dialogId, 'en-US') : null;
-  }
-  if (!content.voiceAudioAvailable) return null;
-  if (source.kind === 'characterVoice') return getCharacterVoiceAudioUrl(source.characterId, source.lineId, 'en-US');
-  if (source.kind === 'battleVoice') return getBattleVoiceAudioUrl(source.characterId, source.lineId, 'en-US');
-  return null;
-}
 
 export default function SharedSentenceScreen() {
   const { kind, source } = useLocalSearchParams<{ kind?: string; source?: string }>();
@@ -60,7 +47,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
       setContent(result);
       setLoading(false);
       try {
-        const url = await sharedAudioUrl(source, result);
+        const url = await resolveSharedSentenceAudioUrl(source, result);
         if (current) setAudioUrl(url);
       } catch (error: unknown) {
         if (current) setAudioError(error instanceof Error ? error.message : '无法读取原声，请重试。');

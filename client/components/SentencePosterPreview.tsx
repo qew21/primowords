@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import qrcode from 'qrcode-generator';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { exportSentencePoster } from '../lib/export-sentence-poster';
 import { sharedSentenceUrl } from '../lib/shared-sentence';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
+import { resolveSharedSentenceAudioUrl } from '../lib/shared-sentence-audio';
 import type { SentenceContext } from './SentenceWordPanel';
 
 const QR_MODULE_SIZE = 1.25;
@@ -50,7 +52,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
 }) {
   const poster = useRef<View>(null);
   const exportPending = useRef(false);
-  const [details, setDetails] = useState<SavedSentenceContent | null>(null);
+  const [details, setDetails] = useState<(SavedSentenceContent & { hasAudio: boolean }) | null>(null);
   const [loading, setLoading] = useState(Boolean(source));
   const [busy, setBusy] = useState(false);
   const [sourceError, setSourceError] = useState('');
@@ -62,9 +64,11 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     let current = true;
     setLoading(true);
     setSourceError('');
-    void resolveSavedSentenceContent(source).then((result) => {
+    void resolveSavedSentenceContent(source).then(async (result) => {
       if (!result || (!result.en.trim() && !result.zh.trim())) throw new Error('找不到这句的原始出处。');
-      if (current) setDetails(result);
+      if (!current) return;
+      const audioUrl = await resolveSharedSentenceAudioUrl(source, result);
+      if (current) setDetails({ ...result, hasAudio: Boolean(audioUrl) });
     }).catch((error: unknown) => {
       if (current) setSourceError(error instanceof Error ? error.message : '无法读取出处，请重试。');
     }).finally(() => { if (current) setLoading(false); });
@@ -87,6 +91,8 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   };
 
   const text = details ?? sentence;
+  const primaryText = text.en || text.zh;
+  const longPrimaryText = primaryText.length > (text.en ? 110 : 55);
   const quest = details?.quest;
   const titleEn = quest?.title.en.trim();
   const seriesZh = quest?.seriesTitle?.zh.trim();
@@ -100,29 +106,37 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
       <View ref={poster} collapsable={false} style={styles.poster}>
         <View style={styles.rule} />
         <Text style={styles.brand}>原语单词</Text>
-        {text.en ? <Text style={styles.original}>{text.en}</Text> : null}
-        {text.zh ? <Text style={[styles.translation, !text.en && styles.original]}>{text.zh}</Text> : null}
+        <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{primaryText}</Text>
+        {text.en && text.zh ? <Text style={styles.translation}>{text.zh}</Text> : null}
         {source && details ? <View style={styles.footer}>
           <View style={styles.source}>
-            {quest ? <Text style={styles.version}>版本 {quest.version}</Text> : null}
+            {quest ? <Text style={styles.version}>{quest.version.replace(/^≤\s*/, '')}</Text> : null}
             <Text style={styles.sourceTitle}>{details.title}</Text>
             {titleEn && titleEn !== details.title.trim() ? <Text style={styles.sourceTitleEn}>{titleEn}</Text> : null}
             {seriesZh || seriesEn ? <View style={styles.series}>
-              <Text style={styles.caption}>系列 · {seriesZh || seriesEn}</Text>
+              <Text style={styles.caption}>{seriesZh || seriesEn}</Text>
               {seriesZh && seriesEn && seriesZh !== seriesEn ? <Text style={styles.caption}>{seriesEn}</Text> : null}
             </View> : null}
             {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
           </View>
           <View style={styles.scan}>
             <PosterCode url={sharedSentenceUrl(source)} />
-            <Text style={styles.scanLabel}>扫码看原句</Text>
+            <View style={styles.scanCaption}>
+              <Ionicons
+                name={details.hasAudio ? 'volume-medium-outline' : 'volume-mute-outline'}
+                accessibilityLabel={details.hasAudio ? '有原声' : '无原声'}
+                size={12}
+                color="#40584d"
+              />
+              <Text style={styles.scanLabel}>{details.hasAudio ? '扫码听原声' : '扫码看原句'}</Text>
+            </View>
           </View>
         </View> : null}
       </View>
     </ScrollView>
     {loading || busy ? <ActivityIndicator accessibilityLabel={loading ? '正在读取出处' : '正在生成图片'} /> : null}
     {sourceError || exportError ? <Text accessibilityRole="alert" style={styles.error}>{sourceError || exportError}</Text> : null}
-    {sourceError ? <Pressable accessibilityRole="button" style={styles.primary} onPress={() => setAttempt(value => value + 1)}><Text style={styles.primaryText}>重新读取出处</Text></Pressable>
+    {sourceError ? <Pressable accessibilityRole="button" style={styles.primary} onPress={() => setAttempt(value => value + 1)}><Text style={styles.primaryText}>重试生成预览</Text></Pressable>
       : <Pressable accessibilityRole="button" disabled={busy || loading} style={[styles.primary, (busy || loading) && styles.disabled]} onPress={() => void send()}>
         <Text style={styles.primaryText}>{Platform.OS === 'web' ? '下载图片' : '分享图片'}</Text>
       </Pressable>}
@@ -137,20 +151,22 @@ const styles = StyleSheet.create({
   heading: { color: '#193d36', fontSize: 17, fontWeight: '700' },
   scroll: { flex: 1 },
   canvas: { alignItems: 'center' },
-  poster: { backgroundColor: '#fffdf5', width: '100%', maxWidth: 480, padding: 25, gap: 16 },
+  poster: { backgroundColor: '#fffdf5', width: '100%', maxWidth: 480, padding: 20, gap: 12 },
   rule: { width: 44, height: 4, backgroundColor: '#196659' },
-  brand: { color: '#196659', fontSize: 13, fontWeight: '700' },
+  brand: { color: '#196659', fontSize: 10, lineHeight: 14, fontWeight: '700' },
   original: { color: '#193d36', fontSize: 24, lineHeight: 33, fontWeight: '700' },
-  translation: { color: '#40584d', fontSize: 17, lineHeight: 27 },
+  originalLong: { fontSize: 20, lineHeight: 28, fontWeight: '600' },
+  translation: { color: '#40584d', fontSize: 13, lineHeight: 21 },
   footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 12, borderTopWidth: 1, borderTopColor: '#b6c7b9', paddingTop: 14 },
-  source: { flexGrow: 1, flexBasis: 112, gap: 3 },
+  source: { flexGrow: 1, flexBasis: 100, gap: 3 },
   version: { color: '#196659', fontSize: 10, lineHeight: 14, fontWeight: '700' },
-  sourceTitle: { color: '#193d36', fontSize: 15, lineHeight: 21, fontWeight: '700' },
-  sourceTitleEn: { color: '#193d36', fontSize: 12, lineHeight: 17, fontWeight: '600' },
+  sourceTitle: { color: '#193d36', fontSize: 11, lineHeight: 15, fontWeight: '700' },
+  sourceTitleEn: { color: '#193d36', fontSize: 10, lineHeight: 14, fontWeight: '600' },
   series: { marginTop: 3, gap: 1 },
-  caption: { color: '#40584d', fontSize: 12, lineHeight: 17 },
+  caption: { color: '#40584d', fontSize: 10, lineHeight: 14 },
   scan: { alignItems: 'center', flexShrink: 0, marginLeft: 'auto', gap: 3 },
   scanLabel: { color: '#40584d', fontSize: 9, lineHeight: 13 },
+  scanCaption: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   primary: { alignSelf: 'center', minHeight: 44, minWidth: 160, paddingHorizontal: 15, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#196659' },
   primaryText: { color: '#fff', fontWeight: '700' },
   disabled: { opacity: 0.48 },
