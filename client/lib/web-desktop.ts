@@ -14,12 +14,11 @@ export const desktopActions = {
   stats: { label: '前往数据', en: 'Go to statistics', keys: ['Shift+D'] },
   settings: { label: '前往我的', en: 'Go to account', keys: ['Shift+M'] },
   play: { label: '播放或暂停任务语音', en: 'Play or pause task audio', keys: ['Shift+P'] },
-  sidebar: { label: '显示或隐藏阅读侧栏', en: 'Toggle reader sidebar', keys: ['Shift+B'] },
 } as const;
 
 export type DesktopAction = keyof typeof desktopActions;
 type Bindings = Partial<Record<DesktopAction, string | null>>;
-const defaults = { sidebar: true, readerTitle: true, navigation: true, notes: true, preview: 'definition' as 'definition' | 'notes', bindings: {} as Bindings };
+const defaults = { notes: true, preview: 'definition' as 'definition' | 'notes', bindings: {} as Bindings };
 const storageKey = 'primowords.web-desktop.v1';
 const listeners = new Set<() => void>();
 let cachedRaw: string | null | undefined;
@@ -38,9 +37,6 @@ export function readWebDesktopPreferences() {
     }
     cachedRaw = raw;
     cached = {
-      sidebar: value?.sidebar !== false,
-      readerTitle: value?.readerTitle !== false,
-      navigation: value?.navigation !== false,
       notes: value?.notes !== false,
       preview: value?.preview === 'notes' ? 'notes' : 'definition',
       bindings,

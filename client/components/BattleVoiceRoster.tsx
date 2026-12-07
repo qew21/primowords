@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { useBattleVoiceCatalog } from '../hooks/useBattleVoiceCatalog';
@@ -22,7 +23,7 @@ export function BattleVoiceRoster({ header, onBack, onSelect, japaneseEnabled }:
       <View style={styles.heading}>
         <View style={styles.headingTop}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}>
-            <Text style={styles.backText}>‹</Text>
+            <ReaderControlIcon kind="back" size={22} color={colors.foreground} />
           </TouchableOpacity>
           <View style={styles.headingCopy}>
             <Text style={styles.title}>{japaneseEnabled ? '战斗语音' : 'Battle Voices'}</Text>
@@ -59,7 +60,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   heading: { paddingHorizontal: spacing.xs, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.sm },
   headingTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  backText: { marginTop: -3, color: colors.foreground, fontSize: 28 },
   headingCopy: { flex: 1, gap: 2 },
   title: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
   subtitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs },

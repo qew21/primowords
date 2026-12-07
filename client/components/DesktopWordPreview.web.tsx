@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { canonicalKnowledgeWord } from '../../shared/ghosun-knowledge';
 import { getStoredUser } from '../lib/api';
+import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
 import { lookupQuestVocabularyDefinition } from '../lib/sentence-tools';
 import { readOfflineStudyNotes } from '../lib/study-sync-queue';
 import { initializeWebContentStudyData } from '../lib/web-content-study-data';
@@ -12,16 +13,18 @@ import { useAppTheme } from './AppThemeProvider';
 type WordTarget = { node: Node; start: number; word: string; rect: DOMRect };
 const tokenPattern = /[A-Za-z]+(?:['’‐‑‒–—−-][A-Za-z]+)*/g;
 
-function wordUnderPointer(event: PointerEvent): WordTarget | null {
-  const element = event.target;
+type PointerPosition = { clientX: number; clientY: number };
+
+function wordUnderPointer({ clientX, clientY }: PointerPosition): WordTarget | null {
+  const element = document.elementFromPoint(clientX, clientY);
   if (!(element instanceof Element)) return null;
   const text = element.closest('[data-word-preview-text]');
   if (!text?.closest('[data-word-preview-reader]')) return null;
   const caretDocument = document as Document & {
     caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
   };
-  const position = caretDocument.caretPositionFromPoint?.(event.clientX, event.clientY);
-  const range = position ? null : document.caretRangeFromPoint?.(event.clientX, event.clientY);
+  const position = caretDocument.caretPositionFromPoint?.(clientX, clientY);
+  const range = position ? null : document.caretRangeFromPoint?.(clientX, clientY);
   const node = position?.offsetNode ?? range?.startContainer;
   const offset = position?.offset ?? range?.startOffset;
   if (!node || node.nodeType !== Node.TEXT_NODE || !text.contains(node) || offset === undefined) return null;
@@ -31,8 +34,8 @@ function wordUnderPointer(event: PointerEvent): WordTarget | null {
     const token = document.createRange();
     token.setStart(node, start);
     token.setEnd(node, start + match[0].length);
-    const rect = Array.from(token.getClientRects()).find(box => event.clientX >= box.left && event.clientX <= box.right
-      && event.clientY >= box.top && event.clientY <= box.bottom);
+    const rect = Array.from(token.getClientRects()).find(box => clientX >= box.left && clientX <= box.right
+      && clientY >= box.top && clientY <= box.bottom);
     if (rect) return { node, start, word: match[0], rect };
   }
   return null;
@@ -42,7 +45,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   const { colors } = useAppTheme();
   const preferences = useWebDesktopPreferences();
   const [target, setTarget] = useState<WordTarget | null>(null);
-  const [definition, setDefinition] = useState<{ word: string; text: string | null } | null>(null);
+  const [definition, setDefinition] = useState<{ word: string; text: string | null; term: LocalGenshinTerm | null } | null>(null);
   const [notes, setNotes] = useState<Map<string, string | null> | null>();
   const [failure, setFailure] = useState<{ word: string; mode: 'definition' | 'notes'; message: string } | null>(null);
   const [preferenceError, setPreferenceError] = useState('');
@@ -59,53 +62,79 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
       opened = false;
       setTarget(null);
     };
-    function move(event: PointerEvent) {
-      if (event.target instanceof Node && popup.current?.contains(event.target)) {
-        clearTimeout(timer);
-        return;
-      }
-      if (event.pointerType === 'touch' || event.buttons || window.getSelection()?.toString()) {
-        close();
-        return;
-      }
-      const next = wordUnderPointer(event);
+    let pointer: PointerPosition | null = null;
+    function previewAt(position: PointerPosition, ctrlHeld: boolean) {
+      const next = ctrlHeld || opened ? wordUnderPointer(position) : null;
       if (next && candidate?.node === next.node && candidate.start === next.start) {
         if (opened) clearTimeout(timer);
         return;
       }
       clearTimeout(timer);
+      if (opened && (!ctrlHeld || !next)) {
+        timer = setTimeout(close, 180);
+        return;
+      }
       if (opened) {
-        if (!next) {
-          timer = setTimeout(close, 180);
-          return;
-        }
         setTarget(null);
         opened = false;
       }
       candidate = next;
-      if (next) timer = setTimeout(() => {
+      if (next && ctrlHeld) timer = setTimeout(() => {
         opened = next.node.isConnected;
         if (opened) setTarget(next);
       }, 350);
     }
+    function move(event: PointerEvent) {
+      if (event.pointerType === 'touch' || event.buttons || window.getSelection()?.toString()) {
+        pointer = null;
+        if (!(event.target instanceof Node && popup.current?.contains(event.target))) close();
+        return;
+      }
+      pointer = { clientX: event.clientX, clientY: event.clientY };
+      if (event.target instanceof Node && popup.current?.contains(event.target)) {
+        clearTimeout(timer);
+        return;
+      }
+      previewAt(pointer, event.ctrlKey && !event.altKey && !event.metaKey);
+    }
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape' && opened) { event.preventDefault(); close(); }
+      if (event.key === 'Escape' && opened) {
+        event.preventDefault();
+        close();
+      } else if (event.key === 'Control' && !event.repeat && !event.altKey && !event.metaKey
+        && pointer && !window.getSelection()?.toString()
+        && !popup.current?.contains(document.elementFromPoint(pointer.clientX, pointer.clientY))) {
+        previewAt(pointer, true);
+      }
+    }
+    function onKeyUp(event: KeyboardEvent) {
+      if (!event.ctrlKey && !opened) close();
+    }
+    function onPointerOut(event: PointerEvent) {
+      if (!event.relatedTarget) {
+        pointer = null;
+        close();
+      }
     }
     function onScroll(event: Event) {
       if (!(event.target instanceof Node) || !popup.current?.contains(event.target)) close();
     }
     document.addEventListener('pointermove', move);
+    document.addEventListener('pointerout', onPointerOut);
     document.addEventListener('pointerdown', onScroll);
     document.addEventListener('scroll', onScroll, true);
     document.addEventListener('keydown', onKey);
+    document.addEventListener('keyup', onKeyUp);
     window.addEventListener('resize', close);
     window.addEventListener('blur', close);
     return () => {
       clearTimeout(timer);
       document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerout', onPointerOut);
       document.removeEventListener('pointerdown', onScroll);
       document.removeEventListener('scroll', onScroll, true);
       document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('resize', close);
       window.removeEventListener('blur', close);
     };
@@ -114,11 +143,14 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   useEffect(() => {
     if (!word || mode !== 'definition') return;
     let active = true;
-    void initializeWebContentStudyData('lexical').then(() => {
+    void initializeWebContentStudyData('lexical').then(async () => {
       if (!active) return;
       const key = canonicalKnowledgeWord(word);
       const exact = lookupQuestVocabularyDefinition(word);
-      setDefinition({ word, text: exact.definition ?? lookupQuestVocabularyDefinition(key).definition });
+      const text = exact.definition ?? lookupQuestVocabularyDefinition(key).definition;
+      const term = text === null ? await lookupLocalGenshinTerm(word) : null;
+      if (!active) return;
+      setDefinition({ word, text: text ?? term?.zh ?? null, term });
       setFailure(null);
     }).catch(() => {
       if (active) setFailure({ word, mode, message: english
@@ -149,6 +181,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   const above = window.innerHeight - target.rect.bottom < 220;
   const left = Math.min(Math.max(12, target.rect.left), window.innerWidth - width - 12);
   const note = notes?.get(canonicalKnowledgeWord(word));
+  const term = mode === 'definition' && definition?.word === word ? definition.term : null;
   const error = failure?.mode === mode && failure.word === word ? failure.message : null;
   const content = error || (mode === 'notes'
     ? notes === undefined ? (english ? 'Loading notes…' : '正在读取笔记…')
@@ -174,6 +207,10 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
         }}>{tab === 'definition' ? (english ? 'Definition' : '释义') : (english ? 'My notes' : '我的笔记')}</button>)}
     </div> : null}
     <div style={{ whiteSpace: 'pre-wrap' }}>{content}</div>
+    {term && !error ? <div style={{ marginTop: 8, color: colors.mutedForeground, fontSize: 12 }}>
+      <span>{english ? 'Genshin Impact term' : '原神专有名词'}</span>
+      {term.notesZh ? <div>{term.notesZh}</div> : null}
+    </div> : null}
     {preferenceError ? <div role="status">{preferenceError}</div> : null}
   </div>, document.body);
 }

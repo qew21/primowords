@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -77,9 +78,11 @@ function SettingRow({
   last?: boolean;
 }) {
   const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
 
   return (
     <TouchableOpacity
+      accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={!onPress}
       activeOpacity={0.72}
@@ -88,7 +91,7 @@ function SettingRow({
       <Text style={[styles.settingTitle, destructive && styles.destructiveText]}>{title}</Text>
       <View style={styles.settingValueWrap}>
         {!!detail && <Text style={styles.settingDetail}>{detail}</Text>}
-        {!!onPress && <Text style={[styles.chevron, destructive && styles.destructiveText]}>›</Text>}
+        {!!onPress && <ReaderControlIcon kind="forward" size={18} color={destructive ? colors.error : colors.mutedForeground} />}
       </View>
     </TouchableOpacity>
   );
@@ -697,7 +700,7 @@ function SettingsContent() {
             {announcementState.unreadCount > 0 && <View style={styles.notificationDot} />}
             <View style={styles.profileManage}>
               <Text style={styles.profileManageText}>{locale === 'zh' ? '账户管理' : 'Manage'}</Text>
-              <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+              <ReaderControlIcon kind="forward" size={17} color={colors.primary} />
             </View>
           </View>
         </TouchableOpacity>
@@ -1011,16 +1014,16 @@ function SettingsContent() {
               </TouchableOpacity>
             </View> : null}
           </View>
-          {desktop ? <View style={styles.group}>
-            <SettingRow title={locale === 'zh' ? '键盘快捷键' : 'Keyboard shortcuts'}
-              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })} last />
-          </View> : null}
           <Text style={styles.subsectionLabel}>{locale === 'zh' ? '帮助与记录' : 'HELP & HISTORY'}</Text>
           <View style={styles.group}>
             <SettingRow
               title={locale === 'zh' ? '使用帮助' : 'Help'}
               onPress={() => router.push({ pathname: '/help', params: { locale } })}
             />
+            {desktop ? <SettingRow
+              title={locale === 'zh' ? '键盘快捷键' : 'Keyboard shortcuts'}
+              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })}
+            /> : null}
             <SettingRow
               title={locale === 'zh' ? '播放历史' : 'Playback history'}
               onPress={() => router.push({ pathname: '/history', params: { locale } })}
@@ -1408,7 +1411,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   studyWordHighlightRecoveryText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   settingValueWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   settingDetail: { maxWidth: 160, flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.sm },
-  chevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },
   destructiveText: { color: colors.error },
   optionList: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   optionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

@@ -1,5 +1,6 @@
+import { ReaderControlIcon } from '../components/ReaderControlIcon';
 import { useState } from 'react';
-import { useThemeStyles } from '../components/AppThemeProvider';
+import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ function firstParam(value: string | string[] | undefined) {
 
 export default function HelpScreen() {
   const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
 
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
@@ -32,7 +34,7 @@ export default function HelpScreen() {
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}>
-          <Text style={styles.backIcon}>‹</Text>
+          <ReaderControlIcon kind="back" size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={styles.title}>{locale === 'zh' ? '使用帮助' : 'Help'}</Text>
         <View style={styles.headerSpacer} />
@@ -83,7 +85,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full },
-  backIcon: { marginTop: -4, color: colors.foreground, fontSize: 36 },
   title: { flex: 1, color: colors.foreground, textAlign: 'center', fontSize: typography.sizes.lg, fontWeight: typography.weights.semibold },
   headerSpacer: { width: 44 },
   content: { padding: spacing.lg, paddingBottom: spacing['3xl'], gap: spacing.md },

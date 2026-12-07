@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from '../components/ReaderControlIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useAppTheme } from '../components/AppThemeProvider';
@@ -33,9 +34,12 @@ export default function KeyboardShortcutsScreen() {
 
   return <main data-shortcut-editor style={{ overflow: 'auto', flex: 1, background: colors.background, color: colors.foreground }}>
     <div style={{ maxWidth: 800, margin: '0 auto', padding: '24px 20px 40px' }}>
-      <button type="button" style={buttonStyle} onClick={back}>{english ? '← Back' : '‹ 返回'}</button>
+      <button type="button" style={{ ...buttonStyle, display: 'inline-flex', alignItems: 'center', gap: 6 }} onClick={back}>
+        <ReaderControlIcon kind="back" size={17} color={colors.foreground} />{english ? 'Back' : '返回'}
+      </button>
       <h1>{english ? 'Keyboard shortcuts' : '键盘快捷键'}</h1>
       <p>{english ? 'Select a shortcut and press a new key. Navigation uses Shift and a letter. Changes are saved in this browser.' : '选择一个快捷键后按下新按键。导航快捷键使用 Shift 加字母，设置保存在当前浏览器。'}</p>
+      <p>{english ? 'Look up a word in task dialogue: hold Ctrl and hover over the word. Release Ctrl to use the open popup.' : '任务对话查词：按住 Ctrl，将鼠标停在单词上。浮窗打开后可以松开 Ctrl，切换释义和笔记。'}</p>
       <p role="status" style={{ minHeight: 22, color: colors.primary }}>{message}</p>
       {actions.map(action => <div key={action} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, borderBottom: `1px solid ${colors.border}`, padding: '12px 0' }}>
         <strong style={{ flex: '1 1 170px' }}>{actionLabel(action)}</strong>

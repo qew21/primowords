@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DisclosureChevron } from './DisclosureChevron';
 import { SelectionSheet, SelectionOption } from './SelectionSheet';
@@ -190,7 +191,7 @@ export function GameSettingTextReaderPanel({
     {header}
     <View style={[styles.bookHeader, styles.stickyBookHeader]}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={backLabel ?? `返回${copy.label}列表`} onPress={onBack} style={styles.backButton}>
-        <Text style={styles.backText}>‹</Text>
+        <ReaderControlIcon kind="back" size={22} color={colors.foreground} />
       </TouchableOpacity>
       <View style={styles.titleBlock}>
         <Text style={styles.eyebrow}>{copy.label}正文 · {copy.labelEn}</Text>
@@ -280,7 +281,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   bookHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, padding: spacing.lg, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   stickyBookHeader: { marginHorizontal: spacing.md, marginTop: spacing.md },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  backText: { marginTop: -3, color: colors.foreground, fontSize: 28 },
   titleBlock: { flex: 1, gap: spacing.xs },
   eyebrow: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold, letterSpacing: 0.8 },
   title: { color: colors.foreground, fontSize: typography.sizes.lg, lineHeight: 26, fontWeight: typography.weights.bold },

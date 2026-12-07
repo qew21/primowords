@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
@@ -224,6 +225,7 @@ function SearchResultFilterSheet({
   onDismiss: () => void;
 }) {
   const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
   const [draftFilters, setDraftFilters] = useState<GameContentFilterKey[]>(filters);
   const [draftAudioOnly, setDraftAudioOnly] = useState(audioOnly);
   const questOptions: Array<{ key: GameContentFilterKey; label: string }> = [
@@ -260,7 +262,7 @@ function SearchResultFilterSheet({
       <View style={styles.sheetHandle} />
       <View style={styles.sheetHeader}>
         <View style={styles.sheetTitleCopy}><Text style={styles.sheetTitle}>筛选搜索结果</Text><Text style={styles.sheetSubtitle}>默认优先显示有配音的主线与传说任务</Text></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选" onPress={onDismiss} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选" onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.filterScrollContent}>
         <Text style={styles.filterSectionTitle}>任务类型</Text>
@@ -320,7 +322,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   sheetTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: '700' },
   sheetSubtitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   closeButton: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  closeButtonText: { color: colors.mutedForeground, fontSize: typography.sizes.xl, lineHeight: 26 },
   filterScrollContent: { paddingTop: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
   filterSectionTitle: { marginTop: spacing.sm, marginBottom: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: '700' },
   filterChipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

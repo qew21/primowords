@@ -1,7 +1,7 @@
+import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { useIsFocused } from '@react-navigation/native';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
-import { desktopShortcut, updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
+import { desktopShortcut, useDesktopWeb } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { type Ref, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -491,12 +491,7 @@ function QuestsContent() {
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const desktop = useDesktopWeb();
-  const desktopPreferences = useWebDesktopPreferences();
   const readerFocused = useIsFocused();
-  const toggleReaderPanel = useCallback((panel: 'sidebar' | 'readerTitle') => {
-    try { updateWebDesktopPreferences({ [panel]: !desktopPreferences[panel] }); }
-    catch { Alert.alert('无法保存浏览器偏好'); }
-  }, [desktopPreferences]);
   const { colors } = useAppTheme();
 
 
@@ -901,7 +896,8 @@ function QuestsContent() {
   const taskLanguage = voiceReaderDisplayLanguage(language, voiceLanguage === 'ja-JP', Boolean(detail?.hasAudio));
   const readerData = useMemo<ReaderItem[]>(() => detail?.dialogue ?? [], [detail]);
   const { width: readerWidth, fontScale: readerFontScale } = useWindowDimensions();
-  const readerGeometry = `${detail?.id ?? ''}:${taskLanguage}:${voiceLanguage}:${readerFontSize}:${readerWidth}:${readerFontScale}`;
+  const desktopReaderWidth = desktop ? Math.min(1680, Math.max(1080, Math.round(readerWidth * 0.76))) : null;
+  const readerGeometry = `${detail?.id ?? ''}:${taskLanguage}:${voiceLanguage}:${readerFontSize}:${readerWidth}:${readerFontScale}${desktopReaderWidth === null ? '' : `:wide-${desktopReaderWidth}`}`;
   useEffect(() => { setRevealedBlindLineId(null); }, [detail?.id, detail?.version, taskLanguage, voiceLanguage]);
   const toggleBlindLineText = useCallback((itemId: string) => {
     setRevealedBlindLineId((current) => current === itemId ? null : itemId);
@@ -3139,44 +3135,28 @@ function QuestsContent() {
     : null;
   useEffect(() => {
     if (!desktop || !readerFocused || !detail || wordsOpen || stepsOpen || speedOpen || sentenceContext) return;
+    if (!versionPlayback && !playableDialogue.length) return;
     function onKeyDown(event: KeyboardEvent) {
-      const action = desktopShortcut(event, ['sidebar', 'play']);
-      if (action === 'sidebar') {
-        event.preventDefault();
-        toggleReaderPanel('sidebar');
-      } else if (action === 'play' && (versionPlayback || playableDialogue.length)) {
-        event.preventDefault();
-        if (versionPlayback) toggleVersionPlayback();
-        else toggleAutoPlay();
-      }
+      if (desktopShortcut(event, ['play']) !== 'play') return;
+      event.preventDefault();
+      if (versionPlayback) toggleVersionPlayback();
+      else toggleAutoPlay();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [desktop, detail, playableDialogue.length, readerFocused, sentenceContext, speedOpen, stepsOpen, toggleAutoPlay, toggleReaderPanel, toggleVersionPlayback, versionPlayback, wordsOpen]);
+  }, [desktop, detail, playableDialogue.length, readerFocused, sentenceContext, speedOpen, stepsOpen, toggleAutoPlay, toggleVersionPlayback, versionPlayback, wordsOpen]);
 
   let readerView = detailLoading ? <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.detailTopBar}>
-      <TouchableOpacity accessibilityLabel="返回" onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
     </View>
     <View style={[styles.center, { flex: 1 }]}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在展开任务档案…</Text></View>
   </View> : null;
   if (detail) {
-    const readerDock = <View style={[styles.readerDock, desktop && styles.desktopDock]}>
-        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage === 'ja-JP', Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
-        <View style={styles.readerDockActions}>
-          {!desktop && detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
-          {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
-        </View>
-      </View>;
     readerView = <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={[styles.detailTopBar, desktop && styles.desktopTopBar, desktop && !desktopPreferences.readerTitle && styles.desktopCompactTopBar]}>
-        <TouchableOpacity onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
-        <View style={styles.detailTopText}>{(!desktop || desktopPreferences.readerTitle) ? <><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{detail.title.zh || detail.title.en}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeNames[detail.type] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></> : null}</View>
-        {desktop ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={desktopPreferences.readerTitle ? (locale === 'zh' ? '隐藏标题' : 'Hide title') : (locale === 'zh' ? '显示标题' : 'Show title')}
-          onPress={() => toggleReaderPanel('readerTitle')} style={styles.desktopPanelButton}>
-          <Ionicons name="remove-outline" size={17} color={colors.foreground} />
-          <Text style={styles.desktopPanelLabel}>{desktopPreferences.readerTitle ? (locale === 'zh' ? '隐藏标题' : 'Hide title') : (locale === 'zh' ? '显示标题' : 'Show title')}</Text>
-        </TouchableOpacity> : null}
+      <View style={styles.detailTopBar}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
+        <View style={styles.detailTopText}><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{detail.title.zh || detail.title.en}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeNames[detail.type] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></View>
         {playableDialogue.length && autoPlayIndex === null && !versionPlayback ? <View style={styles.autoPlayControls}>
           <TouchableOpacity
             accessibilityLabel="Start continuous task voice playback"
@@ -3189,8 +3169,7 @@ function QuestsContent() {
             /><Text style={styles.detailPlayButtonText}>{locale === 'zh' ? '播放' : 'Play'}</Text></TouchableOpacity>
         </View> : null}
       </View>
-      <View style={desktop ? styles.desktopReaderFrame : styles.readerFrame}>
-      <View ref={readerViewportRef} collapsable={false} style={{ flex: 1, minWidth: 0 }}
+      <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}
         {...(desktop ? { dataSet: { wordPreviewReader: '' } } : {})}>
       <Animated.View style={[styles.readerListSurface, { opacity: readerTargetOpacity }]}>
       <QuestReaderList
@@ -3200,14 +3179,19 @@ function QuestsContent() {
         startIndex={routeParams.itemId && pendingWordTarget?.section === 'dialogue' && pendingWordTarget.index >= 24
           ? pendingWordTarget.index - 4 : 0}
         estimateLayout={() => {
-          const width = desktop ? 896 - 2 * (spacing.xl - spacing.md)
-            : tabletLayout ? Math.min(readerWidth, 1080) - 2 * (spacing['3xl'] - spacing.md) : readerWidth;
+          const width = tabletLayout || desktop
+            ? (desktopReaderWidth ?? Math.min(readerWidth, 1080)) - 2 * (spacing['3xl'] - spacing.md)
+            : readerWidth;
           return estimateQuestDialogueLayouts(detail.dialogue, taskLanguage, width, voiceLanguage, readerFontSize * readerFontScale)
             .map((row) => ({ ...row, length: row.length + layoutSpacing.group, offset: row.offset + row.index * layoutSpacing.group }));
         }}
         data={readerData}
         keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={[styles.readerContent, tabletLayout && styles.tabletReaderContent, desktop && styles.desktopReaderContent]}
+        contentContainerStyle={[
+          styles.readerContent,
+          (tabletLayout || desktop) && styles.tabletReaderContent,
+          desktopReaderWidth !== null && { maxWidth: desktopReaderWidth },
+        ]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<View style={styles.detailHero}>
           <View style={styles.metaRow}><Text style={styles.versionBadge}>{detail.version}</Text><Text style={styles.typeBadge}>{questTypeNames[detail.type] ?? detail.type}</Text><Text style={styles.questId}>#{detail.id}</Text>{detail.hasAudio ? <Text accessibilityLabel="有配音" style={styles.questAudioGlyph}>♪</Text> : null}</View>
@@ -3259,35 +3243,20 @@ function QuestsContent() {
         <ActivityIndicator color={colors.primary} />
       </View> : null}
       </View>
-      {desktop ? <View style={[styles.desktopSidebar, !desktopPreferences.sidebar && styles.desktopSidebarCollapsed]} accessibilityLabel={locale === 'zh' ? '阅读侧栏' : 'Reader sidebar'}>
-        <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: desktopPreferences.sidebar }}
-          accessibilityLabel={desktopPreferences.sidebar ? (locale === 'zh' ? '隐藏阅读侧栏' : 'Hide reader sidebar') : (locale === 'zh' ? '显示阅读侧栏' : 'Show reader sidebar')}
-          style={styles.desktopPanelButton} onPress={() => toggleReaderPanel('sidebar')}>
-          <Ionicons name={desktopPreferences.sidebar ? 'chevron-forward-outline' : 'chevron-back-outline'} size={18} color={colors.foreground} />
-          {desktopPreferences.sidebar ? <Text style={styles.desktopPanelLabel}>{locale === 'zh' ? '阅读工具' : 'Reading tools'}</Text> : null}
-        </TouchableOpacity>
-        {desktopPreferences.sidebar ? <>
-          {readerDock}
-          {detail.steps.length ? <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.desktopStepList}>
-            <Text style={styles.desktopPanelLabel}>{locale === 'zh' ? '任务步骤' : 'Quest steps'} · {activeStepIndex + 1}/{detail.steps.length}</Text>
-            {detail.steps.map((step, index) => <TouchableOpacity key={step.id} accessibilityRole="button"
-              accessibilityState={{ selected: index === activeStepIndex }}
-              onPress={() => jumpToStep(index)} style={[styles.stepSheetRow, index === activeStepIndex && styles.stepSheetRowActive]}>
-              <View style={styles.stepSheetNumber}><Text style={styles.stepSheetNumberText}>{index + 1}</Text></View>
-              <Text numberOfLines={3} style={styles.stepSheetText}>{taskLanguage === 'none' ? `步骤 ${index + 1}` : localizedValue(step.text, taskLanguage, voiceLanguage)}</Text>
-            </TouchableOpacity>)}
-          </ScrollView> : null}
-        </> : null}
-      </View> : null}
-      </View>
       {desktop && readerFocused && !sentenceContext && !wordsOpen && !stepsOpen && !speedOpen
         ? <DesktopWordPreview key={detail.id} english={locale !== 'zh'} /> : null}
       {audioError ? <Text style={styles.audioError}>{audioError}</Text> : null}
-      <View style={[styles.readerBottomSurface, desktop && styles.desktopBottom, { paddingBottom: insets.bottom }]}>
+      <View style={[styles.readerBottomSurface, { paddingBottom: insets.bottom }]}>
       {readerFollowPaused && playingAudioId !== null ? <View style={styles.readerFollowBar}>
         <PlaybackFollowButton label={locale === 'zh' ? '回到当前播放' : 'Back to playing line'} onPress={returnToPlayingDialogue} />
       </View> : null}
-      {!desktop ? readerDock : null}
+      <View style={styles.readerDock}>
+        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage === 'ja-JP', Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
+        <View style={styles.readerDockActions}>
+          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
+          {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
+        </View>
+      </View>
       {sentenceContext ? <SentenceWordPanel
         sentence={sentenceContext}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
@@ -3301,7 +3270,7 @@ function QuestsContent() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '播放速度' : 'Playback speed'}</Text><Text style={styles.sheetSubtitle}>{locale === 'zh' ? '应用于连续播放和逐句播放' : 'Applies to continuous and single-line playback'}</Text></View>
-              <TouchableOpacity onPress={() => setSpeedOpen(false)} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放速度" onPress={() => setSpeedOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             <View style={styles.speedOptions}>
               {QUEST_AUDIO_RATES.map((rate) => <TouchableOpacity
@@ -3319,7 +3288,7 @@ function QuestsContent() {
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setStepsOpen(false)} />
           <View style={[styles.stepSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sheetHandle} />
-            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>任务步骤</Text><Text style={styles.sheetSubtitle}>当前第 {(sharedStepIndex ?? activeStepIndex) + 1} 步</Text></View><TouchableOpacity onPress={() => setStepsOpen(false)} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity></View>
+            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>任务步骤</Text><Text style={styles.sheetSubtitle}>当前第 {(sharedStepIndex ?? activeStepIndex) + 1} 步</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭任务步骤" onPress={() => setStepsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
             <ScrollView ref={stepSheetScrollRef} style={{ flex: 1 }} contentContainerStyle={styles.stepSheetList}>
               {detail.steps.map((item, index) => {
                 const selected = (sharedStepIndex ?? activeStepIndex) === index;
@@ -3346,7 +3315,7 @@ function QuestsContent() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '词汇清单' : 'Vocabulary'}</Text><Text style={styles.sheetSubtitle}>{wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]).join('、')} · {visibleWords.length} {locale === 'zh' ? '词' : 'words'}</Text></View>
-              <TouchableOpacity onPress={() => setWordsOpen(false)} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭任务词汇" onPress={() => setWordsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {wordStudyError ? <Text style={styles.wordStudyError}>{wordStudyError}</Text> : null}
             <FlatList
@@ -3607,6 +3576,7 @@ function QuestFilterSheet({
 }) {
   const styles = useThemeStyles(createStyles);
 
+  const { colors } = useAppTheme();
   const [draftType, setDraftType] = useState<QuestTaskType | 'all'>(taskType);
   const [draftSeries, setDraftSeries] = useState<string[]>(seriesKeys);
   const visibleSeries = filters.series.filter((item) => draftType === 'all' || item.type === draftType);
@@ -3630,7 +3600,7 @@ function QuestFilterSheet({
       <View style={styles.sheetHandle} />
       <View style={styles.sheetHeader}>
         <View><Text style={styles.sheetTitle}>筛选任务</Text><Text style={styles.sheetSubtitle}>仅影响当前版本</Text></View>
-        <TouchableOpacity onPress={onDismiss} style={styles.closeButton}><Text style={styles.closeButtonText}>×</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选任务" onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
         <Text style={styles.filterSectionTitle}>任务类型</Text>
@@ -3801,7 +3771,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   versionSectionLabel: { paddingHorizontal: spacing.xs, paddingVertical: spacing.sm, color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.bold, letterSpacing: 1 },
   detailTopBar: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
   backButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  backText: { marginTop: -3, color: colors.foreground, fontSize: 34 },
   detailTopText: { flex: 1, minWidth: 0, paddingHorizontal: spacing.md },
   detailTopTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
   detailTopMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
@@ -3823,18 +3792,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   autoPlayControls: { flexShrink: 0, marginRight: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   detailPlayButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primary },
   detailPlayButtonText: { color: '#fff', fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
-  readerFrame: { flex: 1 },
-  desktopReaderFrame: { flex: 1, width: '100%', maxWidth: 1232, flexDirection: 'row', alignSelf: 'center' },
-  desktopReaderContent: { maxWidth: 896, paddingHorizontal: spacing.xl },
-  desktopTopBar: { width: '100%', maxWidth: 1232, alignSelf: 'center', gap: spacing.sm },
-  desktopCompactTopBar: { minHeight: 44 },
-  desktopSidebar: { width: 264, backgroundColor: colors.surface, borderLeftWidth: 1, borderLeftColor: colors.border },
-  desktopSidebarCollapsed: { width: 46, backgroundColor: colors.background },
-  desktopPanelButton: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm },
-  desktopPanelLabel: { color: colors.foreground, fontWeight: typography.weights.semibold, fontSize: 13 },
-  desktopDock: { justifyContent: 'flex-start', alignItems: 'flex-start', paddingHorizontal: spacing.sm },
-  desktopStepList: { padding: spacing.sm, gap: spacing.xs },
-  desktopBottom: { width: '100%', maxWidth: 1232, alignSelf: 'center' },
   readerContent: { padding: spacing.md, paddingBottom: spacing.xl },
   tabletReaderContent: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: spacing['3xl'], paddingTop: spacing.xl },
   detailHero: { marginBottom: layoutSpacing.group, padding: spacing.xl, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
@@ -3938,7 +3895,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   sheetTitle: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
   sheetSubtitle: { marginTop: 2, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   closeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  closeButtonText: { color: colors.mutedForeground, fontSize: typography.sizes.xl },
   wordList: { paddingBottom: spacing.xl },
   wordFlatList: { flex: 1 },
   wordCard: { borderBottomWidth: 1, borderBottomColor: colors.border },

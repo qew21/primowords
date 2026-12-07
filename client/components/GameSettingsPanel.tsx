@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import {
@@ -213,7 +214,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
     {showEntries ? (
       <View style={styles.resultHeader}>
         <View style={styles.resultTitleRow}>
-          <TouchableOpacity accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
           <View>
             <Text style={styles.resultTitle}>{selectedCategory ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : '搜索结果'}</Text>
             <Text style={styles.resultSubtitle}>{selectedCategory ? secondaryCategoryLabel(selectedCategory) : japaneseEnabled ? '検索結果' : 'Search results'}</Text>
@@ -312,7 +313,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   resultHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs, marginBottom: spacing.sm },
   resultTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  backText: { marginTop: -3, color: colors.foreground, fontSize: 28 },
   resultTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
   resultSubtitle: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   resultActions: { alignItems: 'flex-end', gap: spacing.xs },

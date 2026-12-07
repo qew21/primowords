@@ -1,3 +1,4 @@
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -699,7 +700,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const listHeader = useMemo(() => <>
     {header}
     <View style={styles.heading}>
-      <TouchableOpacity onPress={onBack} style={styles.back}><Text style={styles.backText}>‹</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回" onPress={onBack} style={styles.back}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
       <View style={styles.headingText}>
         <Text style={styles.title} numberOfLines={1}>{character ? localizedCharacterName(character, language, japaneseEnabled) : (voiceKind === 'battle' ? '战斗语音' : '角色语音')}</Text>
         <Text style={styles.subtitle} numberOfLines={1}>{[japaneseEnabled && language === 'both' ? null : character?.name.en, character ? `${character.lines.length} ${voiceKind === 'battle' ? `条战斗语音${character.lines.some((line) => !line.audio) ? ` · ${character.lines.filter((line) => !line.audio).length}条无音频` : ''}` : '条语音'}` : null].filter(Boolean).join(' · ')}</Text>
@@ -707,7 +708,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       <TouchableOpacity onPress={togglePlayback} style={styles.playAll}><Text style={styles.playAllText}>{activeIndex !== null && status.playing ? '暂停播放' : activeIndex !== null || savedIndex > 0 ? '继续播放' : '播放全部'}</Text></TouchableOpacity>
     </View>
     {error ? <Text style={styles.error}>{error}</Text> : null}
-  </>, [activeIndex, character, error, header, japaneseEnabled, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
+  </>, [activeIndex, character, colors.foreground, error, header, japaneseEnabled, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
   const listEmpty = useMemo(() => <View style={styles.center}><Text style={styles.muted}>{voiceKind === 'battle' ? '暂无已收录的战斗台词' : '暂无角色语音'}</Text></View>, [styles, voiceKind]);
   const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
     if (voiceLayoutRef.current?.key !== voiceGeometry) return;
@@ -787,7 +788,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     </View>
     {voiceFollowPaused && activeIndex !== null ? <PlaybackFollowButton onPress={() => resumeVoiceFollowing()} /> : null}</View>
     <View style={styles.playerBody}><View style={styles.playerText}><Text style={styles.playerTitle} numberOfLines={1}>{localizedSectionName(character.lines[playerIndex]!, language, japaneseEnabled)}</Text><Text style={styles.playerMeta}>{activeIndex === null ? '准备播放' : `${playerIndex + 1} / ${character.lines.length}`}</Text></View>
-      <View style={styles.playerControls}><TouchableOpacity onPress={() => movePlayback(-1)} style={styles.playerSkip}><Text>‹</Text></TouchableOpacity><TouchableOpacity accessibilityLabel="播放速度" onPress={() => setRateOpen(true)} style={styles.playerRate}><Text style={styles.playerRateText}>{playbackRate}×</Text></TouchableOpacity><TouchableOpacity onPress={togglePlayback} style={styles.playerToggle}><PlaybackIcon state={status.playing ? 'pause' : 'play'} size={15} color={colors.primaryForeground} /></TouchableOpacity><TouchableOpacity onPress={() => movePlayback(1)} style={styles.playerSkip}><Text>›</Text></TouchableOpacity><TouchableOpacity onPress={stopAudio} style={styles.playerClose}><Text>×</Text></TouchableOpacity></View>
+      <View style={styles.playerControls}><TouchableOpacity accessibilityRole="button" accessibilityLabel="上一句" onPress={() => movePlayback(-1)} style={styles.playerSkip}><ReaderControlIcon kind="back" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityLabel="播放速度" onPress={() => setRateOpen(true)} style={styles.playerRate}><Text style={styles.playerRateText}>{playbackRate}×</Text></TouchableOpacity><TouchableOpacity onPress={togglePlayback} style={styles.playerToggle}><PlaybackIcon state={status.playing ? 'pause' : 'play'} size={15} color={colors.primaryForeground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="下一句" onPress={() => movePlayback(1)} style={styles.playerSkip}><ReaderControlIcon kind="forward" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放器" onPress={stopAudio} style={styles.playerClose}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
     </View>
   </View> : null}
   <Modal visible={rateOpen} transparent animationType="fade" onRequestClose={() => setRateOpen(false)}>
@@ -807,7 +808,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   content: { padding: spacing.md, gap: spacing.md },
   heading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   back: { width: 38, height: 38, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.muted },
-  backText: { fontSize: 28, color: colors.foreground, marginTop: -3 },
   headingText: { flex: 1, minWidth: 0 }, title: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold }, subtitle: { color: colors.mutedForeground, marginTop: 2 },
   playAll: { flexShrink: 0, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: 9, backgroundColor: colors.primarySoft }, playAllText: { color: colors.primaryDark, fontWeight: typography.weights.semibold, fontSize: typography.sizes.xs },
   card: { padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, cardTarget: { borderColor: colors.accent, backgroundColor: colors.primarySoft }, cardActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
