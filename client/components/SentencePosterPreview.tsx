@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import qrcode from 'qrcode-generator';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import siteConfig from '../../shared/public-site-config.json';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { exportSentencePoster } from '../lib/export-sentence-poster';
 import { sharedSentenceUrl } from '../lib/shared-sentence';
@@ -105,7 +106,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     <ScrollView style={styles.scroll} contentContainerStyle={styles.canvas}>
       <View ref={poster} collapsable={false} style={styles.poster}>
         <View style={styles.rule} />
-        <Text style={styles.brand}>原语单词</Text>
+        <Text style={styles.brand}>{siteConfig.productNameZh}{'  '}{siteConfig.productNameEn}</Text>
         <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{primaryText}</Text>
         {text.en && text.zh ? <Text style={styles.translation}>{text.zh}</Text> : null}
         {source && details ? <View style={styles.footer}>
