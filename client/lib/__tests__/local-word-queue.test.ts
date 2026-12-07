@@ -52,6 +52,31 @@ test('an explicit append skips queued cards and ignores the normal daily quota',
   expect(result.cards.map(({ card }) => card.id)).toEqual([3, 4]);
 });
 
+test('ranks eligible new words before taking the quota and keeps review and favorite priority', () => {
+  const result = selectLocalWordQueue({
+    dateKey,
+    catalog: [1, 2, 3, 4, 5, 6, 7].map(card),
+    favorites: [card(1), card(4)],
+    progress: new Map([[2, record(2)]]),
+    introducedToday: new Set([6]),
+    dailyNewCards: 2,
+    extraNewCards: 3,
+    excludedCardIds: new Set([5]),
+    compareNewCards: (left, right) => right.id - left.id,
+  });
+  expect(result.cards.map(({ card: item, phase }) => [item.id, phase])).toEqual([
+    [2, 'review'], [4, 'new'], [1, 'new'], [7, 'new'],
+  ]);
+});
+
+test('replanning preserves the number of unstarted words already scheduled', () => {
+  const result = selectLocalWordQueue({
+    dateKey, catalog: [1, 2, 3].map(card), favorites: [], progress: new Map(), introducedToday: new Set(),
+    dailyNewCards: 1, minimumNewCards: 2, compareNewCards: (a, b) => b.id - a.id,
+  });
+  expect(result.cards.map(({ card: item }) => item.id)).toEqual([3, 2]);
+});
+
 test('surfaces inconsistent or duplicate legacy identities and malformed progress', () => {
   const input = {
     dateKey, favorites: [card(1)], progress: new Map<number, CardProgress>(),

@@ -6,12 +6,15 @@ import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated
 import { favoriteWordKey } from './favorite-state';
 import { readBundledWordCatalog } from './vocabulary-catalog';
 import { selectLocalWordQueue } from './local-word-queue';
+import { createNewWordComparator, type NewWordOrder } from './new-word-order';
 
 export type OfflineStudyBuildOptions = {
   dateKey?: string;
   extraNewCards?: number;
   excludedCardIds?: ReadonlySet<number>;
   favoriteOverrides?: Readonly<Record<string, boolean>>;
+  newWordOrder?: NewWordOrder;
+  minimumNewCards?: number;
 };
 
 function normalizeWord(value: string) {
@@ -138,6 +141,7 @@ export function buildOfflineTodayStudy(
     .filter(identity => activeWords.has(normalizeWord(identity.word)))
     .map(identity => ({ ...identity, id: identity.cardId }));
   const progress = toCardProgress(bootstrap);
+  const newWordOrder = options.newWordOrder ?? 'original';
   const selected = selectLocalWordQueue({
     dateKey,
     catalog,
@@ -146,7 +150,10 @@ export function buildOfflineTodayStudy(
     introducedToday: new Set(bootstrap.introducedTodayCardIds),
     dailyNewCards: bootstrap.preferences.dailyNewCards,
     extraNewCards: options.extraNewCards ?? 0,
+    minimumNewCards: options.minimumNewCards,
     excludedCardIds: options.excludedCardIds,
+    compareNewCards: newWordOrder === 'original' ? undefined
+      : createNewWordComparator(newWordOrder, `${bootstrap.userId}\0${bootstrap.deck.id}`),
   });
   const cards = selected.cards.map(item => cardFromIdentity(item.card, item.phase, isFavorite(item.card)));
   const favoriteWords = new Map<string, string>();
@@ -165,6 +172,7 @@ export function buildOfflineTodayStudy(
     sources: bootstrap.sources.map(source => ({ ...source })),
     preferredSourceCode: bootstrap.preferences.preferredSourceCode,
     dailyNewCards: bootstrap.preferences.dailyNewCards,
+    newWordOrder,
     memoryNotesEnabled: bootstrap.preferences.memoryNotesEnabled,
     schedulerVersion: bootstrap.preferences.schedulerVersion,
     studyLevels,

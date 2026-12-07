@@ -27,14 +27,17 @@ type WordQueueInput<TCard extends WordCard> = {
   extraNewCards?: number;
   /** Cards already in the open queue during an explicit append. */
   excludedCardIds?: ReadonlySet<number>;
+  compareNewCards?: (left: TCard, right: TCard) => number;
+  minimumNewCards?: number;
 };
 
 export function selectLocalWordQueue<TCard extends WordCard>({
   dateKey, catalog, favorites, progress, introducedToday, dailyNewCards,
-  extraNewCards = 0, excludedCardIds,
+  extraNewCards = 0, excludedCardIds, compareNewCards, minimumNewCards = 0,
 }: WordQueueInput<TCard>) {
   if (!Number.isSafeInteger(dailyNewCards) || dailyNewCards < 1
-    || !Number.isSafeInteger(extraNewCards) || extraNewCards < 0) {
+    || !Number.isSafeInteger(extraNewCards) || extraNewCards < 0
+    || !Number.isSafeInteger(minimumNewCards) || minimumNewCards < 0) {
     throw new Error('新学额度无效，请重新同步学习设置。');
   }
 
@@ -44,9 +47,10 @@ export function selectLocalWordQueue<TCard extends WordCard>({
   const idsByStudyCard = new Map<string, number>();
   const due: Array<SelectedWordCard<TCard>> = [];
   const fresh: Array<SelectedWordCard<TCard>> = [];
-  const maxNew = extraNewCards || dailyNewCards;
+  const maxNew = Math.max(extraNewCards || dailyNewCards, minimumNewCards);
 
-  // Visit every identity once per source, without per-card database calls or sorting.
+  const favoriteIds = new Set(favorites.map(card => card.id));
+  // Keep due cards in their existing order and rank eligible new cards before applying the quota.
   for (const source of [favorites, catalog]) {
     const sourceIds = new Set<number>();
     for (const card of source) {
@@ -75,14 +79,18 @@ export function selectLocalWordQueue<TCard extends WordCard>({
         if (record.lastReview < dayStart && record.nextReview < dayEnd) {
           due.push({ card, phase: record.interval < 1 ? 'learning' : 'review' });
         }
-      } else if (fresh.length < maxNew) {
+      } else if (!introducedToday.has(card.id) && (compareNewCards || fresh.length < maxNew)) {
         // A zero-review reset fence is still retained in progress for synchronization.
         fresh.push({ card, phase: 'new' });
       }
     }
   }
 
-  const newQuota = newCardQuotaForRequest(dailyNewCards, introducedToday.size, extraNewCards, due.length);
+  const newQuota = Math.max(newCardQuotaForRequest(dailyNewCards, introducedToday.size, extraNewCards, due.length), minimumNewCards);
+  if (compareNewCards) {
+    fresh.sort((a, b) => Number(favoriteIds.has(b.card.id)) - Number(favoriteIds.has(a.card.id))
+      || compareNewCards(a.card, b.card));
+  }
   const newCards = fresh.slice(0, newQuota);
   return { cards: [...due, ...newCards], reviewCount: due.length, newCount: newCards.length };
 }

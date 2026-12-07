@@ -3,6 +3,7 @@ import { STUDY_VOCABULARY_REVISION } from '../study-vocabulary-revision.generate
 import type { OfflineStudyBootstrap } from '../../../shared/offline-study';
 import { FavoriteState, studySnapshotFavoriteFlags } from '../favorite-state';
 import { buildOfflineTodayStudy } from '../offline-study';
+import { createNewWordComparator } from '../new-word-order';
 
 let mockSnapshot: string | null = null;
 const mockQueue = new Map<string, string>();
@@ -82,6 +83,32 @@ test('a negative quest favorite card ID survives offline preparation and queue c
 
   const invalid = { ...snapshot, progressCursor: '2026-12-06T11:02:00.000Z', identities: [{ ...card, cardId: 0 }] };
   await expect(writeOfflineStudySnapshot(invalid, null, 0)).rejects.toThrow('缺失或重复');
+});
+
+test('word ordering uses COCA rank, alphabetization, and a stable random order', () => {
+  const cards = ['word-without-a-coca-rank', 'zebra', 'school'].map(word => ({ word, studyCardId: word }));
+  expect([...cards].sort(createNewWordComparator('frequency', 'deck')).map(card => card.word))
+    .toEqual(['school', 'zebra', 'word-without-a-coca-rank']);
+  expect([...cards].sort(createNewWordComparator('alphabetical', 'deck')).map(card => card.word))
+    .toEqual(['school', 'word-without-a-coca-rank', 'zebra']);
+  expect([...cards].sort(createNewWordComparator('random', 'deck')))
+    .toEqual([...cards].reverse().sort(createNewWordComparator('random', 'deck')));
+});
+
+test('the offline queue ranks across selected levels and keeps the order for extra cards', () => {
+  const snapshot = makeSnapshot('2026-12-06T11:01:00.000Z', 1);
+  snapshot.preferences.studyLevels = ['junior', 'senior'];
+  snapshot.identities = ['zebra', 'vulnerability', 'abacus'].map((word, index) => ({
+    word, cardId: index + 1, studyCardId: word, cardOrd: 0, noteId: 0, modelId: 0, audio: [],
+  }));
+  const dateKey = snapshot.dateKey;
+  expect(buildOfflineTodayStudy(snapshot, { dateKey, newWordOrder: 'frequency' }).response.cards.map(card => card.front))
+    .toEqual(['vulnerability']);
+  expect(buildOfflineTodayStudy(snapshot, { dateKey, newWordOrder: 'alphabetical' }).response.cards.map(card => card.front))
+    .toEqual(['abacus']);
+  expect(buildOfflineTodayStudy(snapshot, {
+    dateKey, newWordOrder: 'frequency', extraNewCards: 2, excludedCardIds: new Set([2]),
+  }).response.cards.map(card => card.front)).toEqual(['zebra', 'abacus']);
 });
 
 test('a new preview instance clears old daily counters and retains a pending introduction', async () => {

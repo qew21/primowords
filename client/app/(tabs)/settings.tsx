@@ -13,6 +13,7 @@ import { useTabBack } from '../../hooks/useTabBack';
 import { FeedbackModal } from '../../components/FeedbackModal';
 import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
 import { WebContentDataGate } from '../../components/WebContentDataGate';
+import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
 import {
@@ -51,6 +52,15 @@ import { wordLevelCounts } from '../../../shared/word-levels';
 import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
 import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
 import { getWebContentLexicalData } from '../../lib/web-content-study-data';
+import { getNewWordOrder, setNewWordOrder } from '../../lib/study-preferences';
+import { NEW_WORD_ORDERS, type NewWordOrder } from '../../lib/new-word-order';
+
+const NEW_WORD_ORDER_LABELS: Record<NewWordOrder, Record<AppLocale, string>> = {
+  original: { zh: '原顺序', en: 'Original order' },
+  frequency: { zh: '常用词优先', en: 'Most frequent first' },
+  alphabetical: { zh: '字母顺序', en: 'Alphabetical' },
+  random: { zh: '随机', en: 'Random' },
+};
 
 function SettingRow({
   title,
@@ -114,6 +124,9 @@ function SettingsContent() {
   const [questStudyWordHighlightsError, setQuestStudyWordHighlightsError] = useState<string | null>(null);
   const [savingQuestStudyWordHighlights, setSavingQuestStudyWordHighlights] = useState(false);
   const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
+  const [newWordOrder, setNewWordOrderState] = useState<NewWordOrder | null>(null);
+  const [newWordOrderOpen, setNewWordOrderOpen] = useState(false);
+  const [savingNewWordOrder, setSavingNewWordOrder] = useState(false);
   const [levelDraft, setLevelDraft] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
   const [dailyNewCards, setDailyNewCards] = useState('20');
   const [memoryNotesEnabled, setMemoryNotesEnabled] = useState(false);
@@ -157,6 +170,30 @@ function SettingsContent() {
     return true;
   }, [accountMenuInPage, accountOpen, closeAccountMenu]);
   useTabBack(closeAccountMenuOnBack, locale);
+
+  useEffect(() => {
+    let active = true;
+    void getNewWordOrder().then(order => {
+      if (active) setNewWordOrderState(current => current ?? order);
+    }).catch(error => {
+      if (active) Alert.alert('新词顺序', error instanceof Error ? error.message : '读取新词顺序失败，请重新选择。');
+    });
+    return () => { active = false; };
+  }, []);
+
+  const chooseNewWordOrder = async (order: NewWordOrder) => {
+    if (savingNewWordOrder) return;
+    setSavingNewWordOrder(true);
+    try {
+      await setNewWordOrder(order);
+      setNewWordOrderState(order);
+      setNewWordOrderOpen(false);
+    } catch (error) {
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', error instanceof Error ? error.message : undefined);
+    } finally {
+      setSavingNewWordOrder(false);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeAutoplaySleepTimer(setAutoplaySleepTimer);
@@ -667,6 +704,11 @@ function SettingsContent() {
             detail={locale === 'zh' ? `已选 ${studyLevels.length} 个级别` : `${studyLevels.length} levels selected`}
             onPress={openLevelPicker}
           />
+          <SettingRow
+            title={locale === 'zh' ? '新词顺序' : 'New word order'}
+            detail={newWordOrder ? NEW_WORD_ORDER_LABELS[newWordOrder][locale] : undefined}
+            onPress={() => setNewWordOrderOpen(true)}
+          />
           <View style={styles.settingRow}>
             <View style={styles.dailyCopy}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '过滤非原神例句' : 'Filter non-Genshin examples'}</Text>
@@ -1019,6 +1061,18 @@ function SettingsContent() {
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
       </ScrollView>
+      <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
+        <SelectionSheet title={locale === 'zh' ? '新词顺序' : 'New word order'} onClose={() => setNewWordOrderOpen(false)}>
+          <Text style={styles.levelPickerSubtitle}>{locale === 'zh'
+            ? '适用于尚未学习的单词，收藏词仍优先。'
+            : 'Applies to unstarted words. Favorites still come first.'}</Text>
+          {NEW_WORD_ORDERS.map(order => (
+            <SelectionOption key={order} title={NEW_WORD_ORDER_LABELS[order][locale]}
+              detail={order === 'frequency' ? (locale === 'zh' ? '按 COCA 词频排名' : 'By COCA frequency rank') : undefined}
+              selected={order === newWordOrder} onPress={() => void chooseNewWordOrder(order)} />
+          ))}
+        </SelectionSheet>
+      </Modal>
       <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
         <View style={styles.levelPickerBackdrop}>
           <View style={[styles.levelPickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
