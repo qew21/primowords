@@ -1,5 +1,6 @@
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, ActivityIndicator, StyleSheet, Animated, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,9 +11,11 @@ import { initializeQuestAudioAvailability } from '../lib/quest-audio-availabilit
 import { initializePlaybackAudioMode } from '../lib/playback-audio-mode';
 import { INITIAL_STARTUP_PROGRESS, STARTUP_STEPS, questStartupProgress, type StartupProgress } from '../lib/startup-progress';
 import { yieldToStartupUi } from '../lib/startup-yield';
-import { STUDY_TIPS } from '../lib/study-tips';
+import { nextStartupHelp } from '../lib/help-content';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
 import siteConfig from '../../shared/public-site-config.json';
+
+const STARTUP_HELP_KEY = 'startupHelp:lastShown:v1';
 
 export default function Index() {
   const styles = useThemeStyles(createStyles);
@@ -20,13 +23,22 @@ export default function Index() {
 
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [tip] = useState(() => STUDY_TIPS[Math.floor(Math.random() * STUDY_TIPS.length)]);
+  const [help, setHelp] = useState<ReturnType<typeof nextStartupHelp> | null>(null);
+  const recordedHelp = useRef(false);
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [scaleAnim] = useState(() => new Animated.Value(0.8));
   const [progress, setProgress] = useState<StartupProgress>(INITIAL_STARTUP_PROGRESS);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void AsyncStorage.getItem(STARTUP_HELP_KEY).then(id => {
+      if (active) setHelp(nextStartupHelp(id));
+    }).catch(error => console.warn('[startup-help] could not read the last displayed item', error));
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (startupError) return;
@@ -138,11 +150,16 @@ export default function Index() {
           </View>
         </Animated.View>
 
-        <View style={styles.tipCard}>
-          <Text style={styles.tipLabel}>学习小技巧 · TIPS</Text>
-          <Text style={styles.tipTitle}>{tip.title}</Text>
-          <Text style={styles.tipText}>{tip.text}</Text>
-        </View>
+        {help ? <View style={styles.helpCard} onLayout={() => {
+          if (recordedHelp.current) return;
+          recordedHelp.current = true;
+          void AsyncStorage.setItem(STARTUP_HELP_KEY, help.id)
+            .catch(error => console.warn('[startup-help] could not record the displayed item', error));
+        }}>
+          <Text style={styles.helpLabel}>使用帮助</Text>
+          <Text style={styles.helpTitle}>{help.zh.title}</Text>
+          <Text style={styles.helpText}>{help.zh.text}</Text>
+        </View> : null}
       </ScrollView>
     </View>
   );
@@ -194,7 +211,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   errorText: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 23 },
   retryButton: { alignSelf: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.primary, borderRadius: borderRadius.full },
   retryText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  tipCard: {
+  helpCard: {
     width: '100%',
     maxWidth: 420,
     marginTop: spacing.xl,
@@ -204,20 +221,20 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  tipLabel: {
+  helpLabel: {
     fontSize: typography.sizes.xs,
     fontWeight: typography.weights.semibold,
     color: colors.primary,
     marginBottom: spacing.md,
   },
-  tipTitle: {
+  helpTitle: {
     fontSize: typography.sizes.base,
     fontWeight: typography.weights.semibold,
     color: colors.foreground,
     lineHeight: 24,
     marginBottom: spacing.sm,
   },
-  tipText: {
+  helpText: {
     fontSize: typography.sizes.sm,
     lineHeight: 24,
     color: colors.mutedForeground,

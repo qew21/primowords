@@ -5,13 +5,13 @@ import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_APP_LOCALE, type AppLocale } from '../../shared/preferences';
 import { PROFILE_HELP } from '../lib/profile-help';
-import { STUDY_TIPS, STUDY_TIPS_EN } from '../lib/study-tips';
+import { LEARNING_HELP } from '../lib/help-content';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useSafeBack } from '../hooks/useSafeBack';
 
 const HELP_TABS = [
+  { id: 'study', title: { zh: '学习与功能', en: 'Study and features' } },
   { id: 'profile', title: { zh: '我的', en: 'My account' } },
-  { id: 'study', title: { zh: '学习技巧', en: 'Study tips' } },
 ] as const;
 
 function firstParam(value: string | string[] | undefined) {
@@ -25,7 +25,7 @@ export default function HelpScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ locale?: string }>();
   const locale: AppLocale = firstParam(params.locale) === 'en' ? 'en' : DEFAULT_APP_LOCALE;
-  const [section, setSection] = useState<'profile' | 'study'>('profile');
+  const [section, setSection] = useState<'profile' | 'study'>('study');
   const showProfile = section === 'profile';
 
   return (
@@ -65,10 +65,10 @@ export default function HelpScreen() {
               </View>
             </View>
           ))
-          : STUDY_TIPS.map((tip) => {
-            const { title, text } = locale === 'zh' ? tip : STUDY_TIPS_EN[tip.id];
+          : LEARNING_HELP.map((item) => {
+            const { title, text } = item[locale];
             return (
-              <View key={tip.id} style={[styles.card, styles.row]}>
+              <View key={item.id} style={[styles.card, styles.row]}>
                 <Text style={styles.cardTitle}>{title}</Text>
                 <Text style={styles.cardText}>{text}</Text>
               </View>
