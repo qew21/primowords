@@ -70,9 +70,9 @@ export default function Index() {
       let wordAudioMs = 0;
       // Paint the startup screen before any local preparation begins.
       await yieldToStartupUi();
-      const authenticated = await restoreAuthentication();
       if (cancelled) return;
-      if (Platform.OS !== 'web') {
+      const prepareNativeContent = async () => {
+        if (Platform.OS === 'web') return;
         const questStartedAt = performance.now();
         setProgress((current) => ({ ...current, step: 1, message: '正在检查本地任务内容…' }));
         const offline = await getQuestOfflineStatus((state) => {
@@ -88,9 +88,9 @@ export default function Index() {
         if (cancelled) return;
         setProgress((current) => ({ step: 2, operation: current.operation, message: '正在完成启动检查…' }));
         await yieldToStartupUi();
-        await initializeQuestAudioAvailability();
-        await initializePlaybackAudioMode();
-      }
+        await Promise.all([initializeQuestAudioAvailability(), initializePlaybackAudioMode()]);
+      };
+      const [authenticated] = await Promise.all([restoreAuthentication(), prepareNativeContent()]);
       if (cancelled) return;
       setProgress((current) => ({ step: 2, operation: current.operation, message: '准备完成，正在进入应用…' }));
       await yieldToStartupUi();

@@ -663,7 +663,7 @@ function QuestsContent() {
   const [error, setError] = useState<string | null>(null);
   const [rawDetail, setDetail] = useState<QuestDetail | null>(null);
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
-  const korean = useKoreanReaderLocales(Boolean(rawDetail) && voiceLanguage === 'ko-KR');
+  const korean = useKoreanReaderLocales('quest', rawDetail ? String(rawDetail.id) : undefined, voiceLanguage === 'ko-KR');
   const detail = useMemo(() => rawDetail && korean.data ? addKoreanQuestText(rawDetail, korean.data) : rawDetail, [rawDetail, korean.data]);
   const { ready: progressReady, account: progressAccount, record: questProgress, beginReading, read: recordReading, finishedAudio } = useContinuousProgress('quest', detail?.id ?? '');
   const questProgressRef = useRef(questProgress);
@@ -2200,7 +2200,7 @@ function QuestsContent() {
 
   useEffect(() => {
     const queue = iosQueueRef.current;
-    if (!queue || queue.readerQuestId !== detail?.id || queue.language !== audioLanguage) {
+    if (!queue || queue.readerQuestId !== rawDetail?.id || queue.language !== audioLanguage) {
       resetVoicePlayer('quest-detail-changed', versionAutoplayPendingRef.current);
       setPlayingAudioId(null);
       setAutoPlayIndex(null);
@@ -2209,38 +2209,34 @@ function QuestsContent() {
     setAudioAvailabilityQuestId(null);
     setSpeedOpen(false);
     setAudioError(null);
-    if (!detail) {
+    if (!rawDetail) {
       setAvailableAudioIds(new Set());
       return;
     }
     let active = true;
-    const dialogIds = detail.dialogue.flatMap((item) => {
+    const dialogIds = rawDetail.dialogue.flatMap((item) => {
       const dialogId = getQuestDialogId(item);
       return dialogId ? [dialogId] : [];
     });
     const audioStartedAt = Date.now();
-    void getAvailableQuestAudioIds(detail.id, dialogIds, audioLanguage).then((availableIds) => {
-      perfLog(`audio-availability:${detail.id}:done ids=${availableIds.size}`, audioStartedAt);
+    void getAvailableQuestAudioIds(rawDetail.id, dialogIds, audioLanguage).then((availableIds) => {
+      perfLog(`audio-availability:${rawDetail.id}:done ids=${availableIds.size}`, audioStartedAt);
       if (active) {
         setAvailableAudioIds(availableIds);
-        setAudioAvailabilityQuestId(detail.id);
+        setAudioAvailabilityQuestId(rawDetail.id);
       }
     }).catch((caught) => {
-      console.warn('[quest-audio] availability lookup failed', { questId: detail.id, caught });
+      console.warn('[quest-audio] availability lookup failed', { questId: rawDetail.id, caught });
       if (active) {
         setAvailableAudioIds(new Set());
-        if (Platform.OS === 'web') {
-          versionAutoplayPendingRef.current = false;
-          pendingRouteAutoplayRef.current = null;
-          setVersionPlayback(null);
-          setAudioError(caught instanceof Error ? caught.message : '任务配音索引加载失败，请重新打开任务重试。');
-        } else {
-          setAudioAvailabilityQuestId(detail.id);
-        }
+        versionAutoplayPendingRef.current = false;
+        pendingRouteAutoplayRef.current = null;
+        setVersionPlayback(null);
+        setAudioError(caught instanceof Error ? caught.message : '任务配音索引加载失败，请重新打开任务重试。');
       }
     });
     return () => { active = false; };
-  }, [detail, resetVoicePlayer, audioLanguage]);
+  }, [rawDetail, resetVoicePlayer, audioLanguage]);
 
   useEffect(() => {
     if (!detail) return;
@@ -2960,7 +2956,7 @@ function QuestsContent() {
   }, [openQuestTextWordPanel]);
 
   useEffect(() => {
-    if (!detail || !progressReady) return;
+    if (!detail || korean.pending || !progressReady) return;
     const routeQuestId = Number.parseInt(routeParams.questId ?? '', 10);
     if (routeParams.itemId && routeQuestId === detail.id) return;
     if (selectedSearchMatch) return;
@@ -2985,7 +2981,7 @@ function QuestsContent() {
           setPendingReaderRestore({ questId: detail.id, offset: Math.max(0, Number(saved.offset) || 0) });
         }
     }
-  }, [detail, progressAccount, progressReady, routeParams.itemId, routeParams.questId, selectedSearchMatch]);
+  }, [detail, korean.pending, progressAccount, progressReady, routeParams.itemId, routeParams.questId, selectedSearchMatch]);
 
   useEffect(() => { if (!detail) restoredProgressRef.current = ''; }, [detail]);
 
@@ -3040,7 +3036,7 @@ function QuestsContent() {
   }, [handleReaderScroll]);
 
   useEffect(() => {
-    if (!pendingWordTarget || pendingWordTarget.section !== section) return;
+    if (korean.pending || !pendingWordTarget || pendingWordTarget.section !== section) return;
     cancelScrollCorrection();
     const request = scrollRequestRef.current;
     readerTargetLockRef.current = true;
@@ -3059,7 +3055,7 @@ function QuestsContent() {
       setPendingWordTarget(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [cancelScrollCorrection, detail, pendingWordTarget, readerData.length, readerTargetOpacity, scrollReaderTarget, section]);
+  }, [cancelScrollCorrection, detail, korean.pending, pendingWordTarget, readerData.length, readerTargetOpacity, scrollReaderTarget, section]);
 
   const stepTargets = useMemo(() => {
     if (!detail) return [];
@@ -3182,7 +3178,7 @@ function QuestsContent() {
       <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}
         {...(desktop ? { dataSet: { wordPreviewReader: '' } } : {})}>
       <Animated.View style={[styles.readerListSurface, { opacity: readerTargetOpacity }]}>
-      <QuestReaderList
+      {korean.pending ? <View style={[styles.center, { flex: 1 }]}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在读取本地韩文…</Text></View> : <QuestReaderList
         ref={readerListRef}
         key={readerGeometry}
         estimatedOffsetsRef={readerUsesEstimatedOffsetsRef}
@@ -3247,7 +3243,7 @@ function QuestsContent() {
         windowSize={11}
         removeClippedSubviews={false}
         ListEmptyComponent={<Text style={styles.emptyText}>没有符合筛选条件的台词</Text>}
-      />
+      />}
       </Animated.View>
       {readerFailedTarget !== null ? <TouchableOpacity onPress={() => scrollReaderTarget(readerFailedTarget, false, true)}><Text style={styles.emptyText}>台词定位未完成，点击重试</Text></TouchableOpacity> : null}
       {readerTargetSettling ? <View pointerEvents="none" style={styles.readerSettlingOverlay}>

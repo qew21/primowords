@@ -1,6 +1,8 @@
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
-import type { ReaderAssetName } from './reader-locales';
+import type { KoreanReaderKind, KoreanReaderScope, ReaderAssetName } from './reader-locales';
+
+export const readKoreanReaderScope: ((kind: KoreanReaderKind, id: string) => Promise<KoreanReaderScope | null>) | undefined = undefined;
 
 export async function readReaderAsset(name: ReaderAssetName) {
   /* eslint-disable @typescript-eslint/no-require-imports -- Metro needs literal asset paths. */

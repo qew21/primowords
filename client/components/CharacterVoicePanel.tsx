@@ -207,13 +207,13 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
   const [sourceCharacter, setCharacter] = useState<CharacterVoice | null>(null);
-  const korean = useKoreanReaderLocales(foreignVoiceLanguage === 'ko-KR');
+  const korean = useKoreanReaderLocales(voiceKind, sourceCharacter?.id, foreignVoiceLanguage === 'ko-KR');
   const audioLanguage = readerAudioLanguage(preferredLanguage, foreignVoiceLanguage);
   const usesRemoteVoice = !publicClientConfig.localMode || Boolean(publicClientConfig.gameVoiceOrigin);
   const indexedVoice = useBundledVoiceAudioIds(voiceKind, audioLanguage, usesRemoteVoice);
   const character = useMemo(() => {
     if (!sourceCharacter) return null;
-    const localized = korean.data ? addKoreanVoiceText(sourceCharacter, voiceKind, korean.data) : sourceCharacter;
+    const localized = korean.data ? addKoreanVoiceText(sourceCharacter, korean.data) : sourceCharacter;
     if (!usesRemoteVoice) return localized;
     return { ...localized, lines: localized.lines.map((line) => ({ ...line, audioAvailable: indexedVoice.ids?.has(line.id) ?? false })) };
   }, [sourceCharacter, voiceKind, korean.data, usesRemoteVoice, indexedVoice.ids]);

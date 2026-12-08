@@ -1,6 +1,6 @@
 import type { GameVoiceLanguage } from './voice-preferences';
 import { useCallback, useEffect, useState } from 'react';
-import { readReaderAsset } from './reader-locale-asset';
+import { readReaderAsset, readKoreanReaderScope } from './reader-locale-asset';
 import { gunzipSync, strFromU8 } from 'fflate';
 import type { CharacterVoice, QuestDetail } from '../types/genshin';
 
@@ -11,6 +11,9 @@ type ReaderLocales = {
   dialogues: Record<string, Record<string, LineText>>;
   voices: Record<'character' | 'battle', Record<string, [name: string, lines: Record<string, LineText>]>>;
 };
+export type KoreanReaderKind = 'quest' | 'character' | 'battle';
+export type KoreanReaderScope = [ReaderLocales['quests'][string] | null, Record<string, LineText>]
+  | ReaderLocales['voices']['character'][string];
 
 let loading: Promise<ReaderLocales> | undefined;
 const indexes = new Map<GameVoiceLanguage, ReadonlySet<number>>();
@@ -33,6 +36,14 @@ function readReaderLocales() {
     throw error;
   });
   return loading;
+}
+
+async function readKoreanScopeFromArchive(kind: KoreanReaderKind, id: string): Promise<KoreanReaderScope | null> {
+  const data = await readReaderLocales();
+  if (kind !== 'quest') return data.voices[kind][id] ?? null;
+  const header = data.quests[id];
+  const lines = data.dialogues[id];
+  return header || lines ? [header ?? null, lines ?? {}] : null;
 }
 
 type VoiceKind = 'character' | 'battle';
@@ -91,30 +102,30 @@ export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLang
   return { ...(enabled && loaded?.key === key ? loaded : undefined), retry };
 }
 
-export function useKoreanReaderLocales(enabled: boolean) {
-  const [data, setData] = useState<ReaderLocales | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export function useKoreanReaderLocales(kind: KoreanReaderKind, id: string | undefined, enabled: boolean) {
+  const key = enabled && id ? `${kind}:${id}` : null;
+  const [loaded, setLoaded] = useState<{ key: string; data?: KoreanReaderScope | null; error?: string }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!enabled) return;
+    if (!key || !id) return;
     let active = true;
-    void readReaderLocales().then((value) => {
-      if (active) setData(value);
-    }).catch(() => {
-      if (active) setError('韩文文本加载失败，请重试。');
+    void (readKoreanReaderScope ?? readKoreanScopeFromArchive)(kind, id).then((data) => {
+      if (active) setLoaded({ key, data });
+    }).catch((error: unknown) => {
+      if (active) setLoaded({ key, error: error instanceof Error ? error.message : '韩文文本加载失败，请重试。' });
     });
     return () => { active = false; };
-  }, [enabled, attempt]);
+  }, [attempt, id, key, kind]);
   const retry = useCallback(() => {
-    setError(null);
+    setLoaded(undefined);
     setAttempt((value) => value + 1);
   }, []);
-  return { data: enabled ? data : null, error: enabled ? error : null, retry };
+  const current = loaded?.key === key ? loaded : undefined;
+  return { data: current?.data, error: current?.error, pending: Boolean(key && !current), retry };
 }
 
-export function addKoreanQuestText(detail: QuestDetail, data: ReaderLocales): QuestDetail {
-  const header = data.quests[detail.id];
-  const lines = data.dialogues[detail.id];
+export function addKoreanQuestText(detail: QuestDetail, [header, lines]: KoreanReaderScope): QuestDetail {
+  if (typeof header === 'string') throw new Error('韩文任务文本格式无效。');
   return {
     ...detail,
     title: { ...detail.title, ko: header?.[0] },
@@ -127,13 +138,13 @@ export function addKoreanQuestText(detail: QuestDetail, data: ReaderLocales): Qu
   };
 }
 
-export function addKoreanVoiceText(voice: CharacterVoice, kind: 'character' | 'battle', data: ReaderLocales): CharacterVoice {
-  const character = data.voices[kind][voice.id];
+export function addKoreanVoiceText(voice: CharacterVoice, [name, lines]: KoreanReaderScope): CharacterVoice {
+  if (typeof name !== 'string') throw new Error('韩文角色文本格式无效。');
   return {
     ...voice,
-    name: { ...voice.name, ko: character?.[0] },
+    name: { ...voice.name, ko: name },
     lines: voice.lines.map((line) => {
-      const text = character?.[1][line.id];
+      const text = lines[line.id];
       return { ...line, ko: text?.[0], sectionKo: text?.[1] };
     }),
   };
