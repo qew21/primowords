@@ -33,17 +33,23 @@ function readReaderLocales() {
   return loading;
 }
 
-let audioIndexLoading: Promise<Record<GameVoiceLanguage, number[]>> | undefined;
+type VoiceKind = 'character' | 'battle';
+type AudioIndexes = {
+  schemaVersion: 1;
+  quests: Record<GameVoiceLanguage, number[]>;
+  voices: Record<VoiceKind, Record<GameVoiceLanguage, string[]>>;
+};
+let audioIndexLoading: Promise<AudioIndexes> | undefined;
 
-export async function bundledLocalizedAudioIds(language: GameVoiceLanguage) {
-  const existing = indexes.get(language);
-  if (existing) return existing;
+function readAudioIndexes() {
   audioIndexLoading ??= readJsonAsset(require('../assets/genshin-localized-audio-ids-v1.json.gz')).then((data) => {
-    const values = data as Record<GameVoiceLanguage, number[]>;
+    const values = data as AudioIndexes;
+    if (values?.schemaVersion !== 1) throw new Error('语音索引版本无效，请更新应用。');
     for (const locale of ['en-US', 'ja-JP', 'zh-CN', 'ko-KR'] as const) {
-      const ids = values?.[locale];
-      if (!ids?.length || !ids.every((id, index) => Number.isSafeInteger(id) && id > (ids[index - 1] ?? 0))) {
-        throw new Error(`${locale} 任务语音索引无效，请更新应用。`);
+      const ids = values.quests?.[locale];
+      if (!ids?.length || !ids.every((id, index) => Number.isSafeInteger(id) && id > (ids[index - 1] ?? 0))
+        || !values.voices?.character?.[locale]?.length || !values.voices.battle?.[locale]?.length) {
+        throw new Error(`${locale} 语音索引无效，请更新应用。`);
       }
     }
     return values;
@@ -51,9 +57,36 @@ export async function bundledLocalizedAudioIds(language: GameVoiceLanguage) {
     audioIndexLoading = undefined;
     throw error;
   });
-  const result = new Set((await audioIndexLoading)[language]);
+  return audioIndexLoading;
+}
+
+export async function bundledLocalizedAudioIds(language: GameVoiceLanguage) {
+  const existing = indexes.get(language);
+  if (existing) return existing;
+  const result = new Set((await readAudioIndexes()).quests[language]);
   indexes.set(language, result);
   return result;
+}
+
+export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLanguage, enabled: boolean) {
+  const key = `${kind}:${language}`;
+  const [loaded, setLoaded] = useState<{ key: string; ids?: ReadonlySet<string>; error?: string }>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    void readAudioIndexes().then((data) => {
+      if (active) setLoaded({ key, ids: new Set(data.voices[kind][language]) });
+    }).catch((caught) => {
+      if (active) setLoaded({ key, error: caught instanceof Error ? caught.message : '语音索引读取失败。' });
+    });
+    return () => { active = false; };
+  }, [attempt, enabled, key, kind, language]);
+  const retry = useCallback(() => {
+    setLoaded(undefined);
+    setAttempt((value) => value + 1);
+  }, []);
+  return { ...(enabled && loaded?.key === key ? loaded : undefined), retry };
 }
 
 export function useKoreanReaderLocales(enabled: boolean) {

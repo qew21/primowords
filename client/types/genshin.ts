@@ -270,6 +270,7 @@ export type CharacterVoiceLine = {
   ja?: string;
   ko?: string;
   audio: string;
+  audioAvailable?: boolean;
 };
 
 export type CharacterVoice = {

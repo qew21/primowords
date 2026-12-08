@@ -14,7 +14,8 @@ import { readLocalBattleVoice } from '../lib/battle-voice-store';
 import { stripLocalizedQuestRuby } from '../lib/quest-text-format';
 import { normalizeSentenceWord } from '../lib/sentence-tools';
 import { voiceLanguageOption, type VoiceLanguagePreference } from '../lib/voice-preferences';
-import { addKoreanVoiceText, useKoreanReaderLocales } from '../lib/reader-locales';
+import { publicClientConfig } from '../lib/public-client-config';
+import { addKoreanVoiceText, useBundledVoiceAudioIds, useKoreanReaderLocales } from '../lib/reader-locales';
 import { readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../lib/reader-language';
 import { recordPlaybackHistory } from '../lib/playback-history';
 import type { CharacterVoice } from '../types/genshin';
@@ -60,6 +61,8 @@ function text(line: CharacterVoiceLine, mode: LanguageMode, voiceLanguage: Voice
     : primary === 'ja' ? line.ja || '日文文本缺失' : line[primary] || (primary === 'en' ? '英文文本缺失' : '中文文本缺失');
   return mode === 'both' ? [value, line.zh].filter(Boolean).join('\n') : value;
 }
+
+const hasVoiceAudio = (line: CharacterVoiceLine | undefined) => Boolean(line?.audioAvailable ?? line?.audio);
 
 const getVoiceLineKey = (line: CharacterVoiceLine) => line.id;
 
@@ -154,7 +157,7 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
       {language === 'none'
         ? <View style={styles.lineHeading}>
           <Text style={styles.key}>{`第 ${index + 1} 句`}</Text>
-          {item.audio ? <TouchableOpacity
+          {hasVoiceAudio(item) ? <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguageOption(foreignVoiceLanguage).chineseLabel}语音文本`}
             accessibilityState={{ expanded: blindTextRevealed }}
@@ -163,7 +166,7 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
           ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${voiceLanguageOption(foreignVoiceLanguage).chineseLabel}`}</Text></TouchableOpacity> : null}
         </View>
         : <Text style={styles.key}>{localizedSectionName(item, language, foreignVoiceLanguage)}</Text>}
-      {item.audio
+      {hasVoiceAudio(item)
         ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={isActive && isPlaying ? '暂停语音' : '播放语音'} onPress={() => onPlay(index)} style={styles.play}>
           <PlaybackIcon state={isActive && isPlaying ? 'pause' : 'play'} size={13} color={colors.primaryForeground} />
         </TouchableOpacity>
@@ -205,15 +208,21 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const status = useAudioPlayerStatus(player);
   const [sourceCharacter, setCharacter] = useState<CharacterVoice | null>(null);
   const korean = useKoreanReaderLocales(foreignVoiceLanguage === 'ko-KR');
-  const character = useMemo(() => sourceCharacter && korean.data
-    ? addKoreanVoiceText(sourceCharacter, voiceKind, korean.data) : sourceCharacter, [sourceCharacter, voiceKind, korean.data]);
-  const hasAudio = Boolean(character?.lines.some((line) => line.audio));
+  const audioLanguage = readerAudioLanguage(preferredLanguage, foreignVoiceLanguage);
+  const usesRemoteVoice = !publicClientConfig.localMode || Boolean(publicClientConfig.gameVoiceOrigin);
+  const indexedVoice = useBundledVoiceAudioIds(voiceKind, audioLanguage, usesRemoteVoice);
+  const character = useMemo(() => {
+    if (!sourceCharacter) return null;
+    const localized = korean.data ? addKoreanVoiceText(sourceCharacter, voiceKind, korean.data) : sourceCharacter;
+    if (!usesRemoteVoice) return localized;
+    return { ...localized, lines: localized.lines.map((line) => ({ ...line, audioAvailable: indexedVoice.ids?.has(line.id) ?? false })) };
+  }, [sourceCharacter, voiceKind, korean.data, usesRemoteVoice, indexedVoice.ids]);
+  const hasAudio = Boolean(character?.lines.some(hasVoiceAudio));
   const language = voiceReaderDisplayLanguage(preferredLanguage, foreignVoiceLanguage, hasAudio);
   const [pendingLanguageRestore, setPendingLanguageRestore] = useState<PendingLanguageRestore | null>(null);
   const [languageRestoreFailed, setLanguageRestoreFailed] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [savedIndex, setSavedIndex] = useState(0);
-  const audioLanguage = readerAudioLanguage(language, foreignVoiceLanguage);
   const [autoPlay, setAutoPlay] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentence, setSentence] = useState<SentenceContext | null>(null);
@@ -539,7 +548,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const findPlayableIndex = useCallback((start: number, direction: -1 | 1 = 1) => {
     if (!character) return null;
     for (let index = start; index >= 0 && index < character.lines.length; index += direction) {
-      if (character.lines[index]?.audio) return index;
+      if (hasVoiceAudio(character.lines[index])) return index;
     }
     return null;
   }, [character]);
@@ -554,7 +563,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       }
     }
     const line = character.lines[index];
-    if (!line?.audio) {
+    if (!line || !hasVoiceAudio(line)) {
       setError('这条语音目前只有游戏文本，尚无可播放音频。');
       setActiveIndex(null);
       activeIndexRef.current = null;
@@ -696,14 +705,15 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     <View style={styles.heading}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回" onPress={onBack} style={styles.back}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
       <View style={styles.headingText}>
-        {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text style={styles.muted}>{korean.error}</Text></TouchableOpacity> : null}
+        {indexedVoice.error ? <TouchableOpacity accessibilityRole="button" onPress={indexedVoice.retry}><Text style={styles.muted}>{indexedVoice.error} 点击重试</Text></TouchableOpacity> : null}
+      {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text style={styles.muted}>{korean.error}</Text></TouchableOpacity> : null}
       <Text style={styles.title} numberOfLines={1}>{character ? localizedCharacterName(character, language, foreignVoiceLanguage) : (voiceKind === 'battle' ? '战斗语音' : '角色语音')}</Text>
-        <Text style={styles.subtitle} numberOfLines={1}>{[foreignVoiceLanguage !== 'en-US' && language === 'both' ? null : character?.name.en, character ? `${character.lines.length} ${voiceKind === 'battle' ? `条战斗语音${character.lines.some((line) => !line.audio) ? ` · ${character.lines.filter((line) => !line.audio).length}条无音频` : ''}` : '条语音'}` : null].filter(Boolean).join(' · ')}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>{[foreignVoiceLanguage !== 'en-US' && language === 'both' ? null : character?.name.en, character ? `${character.lines.length} ${voiceKind === 'battle' ? `条战斗语音${character.lines.some((line) => !hasVoiceAudio(line)) ? ` · ${character.lines.filter((line) => !hasVoiceAudio(line)).length}条无音频` : ''}` : '条语音'}` : null].filter(Boolean).join(' · ')}</Text>
       </View>
       <TouchableOpacity onPress={togglePlayback} style={styles.playAll}><Text style={styles.playAllText}>{activeIndex !== null && status.playing ? '暂停播放' : activeIndex !== null || savedIndex > 0 ? '继续播放' : '播放全部'}</Text></TouchableOpacity>
     </View>
     {error ? <Text style={styles.error}>{error}</Text> : null}
-  </>, [activeIndex, character, colors.foreground, error, header, foreignVoiceLanguage, korean.error, korean.retry, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
+  </>, [activeIndex, character, colors.foreground, error, header, foreignVoiceLanguage, indexedVoice.error, indexedVoice.retry, korean.error, korean.retry, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
   const listEmpty = useMemo(() => <View style={styles.center}><Text style={styles.muted}>{voiceKind === 'battle' ? '暂无已收录的战斗台词' : '暂无角色语音'}</Text></View>, [styles, voiceKind]);
   const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
     if (voiceLayoutRef.current?.key !== voiceGeometry) return;
