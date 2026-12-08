@@ -56,12 +56,8 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
-  const [initialQuestReturn, setInitialQuestReturn] = useState(() => Platform.OS === 'web' && typeof window !== 'undefined'
+  const [initialQuestReturn, setInitialQuestReturn] = useState(() => Platform.OS === 'web' && !webAuthenticated && typeof window !== 'undefined'
     ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined);
-
-  useEffect(() => {
-    if (Platform.OS === 'web' && webAuthenticated) setInitialQuestReturn(undefined);
-  }, [webAuthenticated]);
 
   useEffect(() => {
     if (!desktop || !webAuthenticated) return;
@@ -89,16 +85,17 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     let active = true;
-    const unsubscribe = subscribeToAuthState((authenticated) => {
+    const updateAuthentication = (authenticated: boolean) => {
+      if (authenticated) setInitialQuestReturn(undefined);
       setWebAuthenticated(authenticated);
       setWebSessionReady(true);
-    });
+    };
+    const unsubscribe = subscribeToAuthState(updateAuthentication);
     const check = () => {
       void restoreAuthentication().then(authenticated => {
         if (!active) return;
         setWebSessionError(null);
-        setWebAuthenticated(authenticated);
-        setWebSessionReady(true);
+        updateAuthentication(authenticated);
       }).catch((error: unknown) => {
         if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
       });
