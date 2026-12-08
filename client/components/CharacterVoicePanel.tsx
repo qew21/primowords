@@ -247,14 +247,14 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const voiceLayoutRef = useRef<CharacterVoiceLayout | null>(null);
   if (voiceLayoutRef.current === null) voiceLayoutRef.current = createCharacterVoiceLayout(voiceGeometry);
   const appliedVoiceGeometryRef = useRef(voiceGeometry);
-  const onViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: Array<{ index: number | null; isViewable?: boolean }> }) => {
+  const onViewableItemsChanged = useCallback<NonNullable<FlatListProps<CharacterVoice['lines'][number]>['onViewableItemsChanged']>>(({ viewableItems }) => {
     if (voiceLayoutRef.current?.key !== voiceGeometry || languageRestoreInProgressRef.current) return;
     const firstVisible = viewableItems.find((item) => item.isViewable !== false && item.index !== null);
     if (firstVisible?.index !== null && firstVisible?.index !== undefined) {
       visibleVoiceIndexRef.current = firstVisible.index;
-      languageAnchorLineIdRef.current = character?.lines[firstVisible.index]?.id ?? languageAnchorLineIdRef.current;
+      languageAnchorLineIdRef.current = firstVisible.item.id;
     }
-  }, [character, voiceGeometry]);
+  }, [voiceGeometry]);
 
   const scrollToVoice = useCallback((index: number, animated = true) => {
     if (languageRestoreInProgressRef.current) return;

@@ -20,6 +20,8 @@ async function readJsonAsset(moduleId: number): Promise<unknown> {
 }
 
 function readReaderLocales() {
+  // Metro requires a static asset reference and loads it only when Korean is selected.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   loading ??= readJsonAsset(require('../assets/genshin-reader-locales-v1.json.gz')).then((value) => {
     const data = value as ReaderLocales;
     if (data?.schemaVersion !== 1 || !data.quests || !data.dialogues || !data.voices?.character || !data.voices.battle) {
@@ -42,6 +44,7 @@ type AudioIndexes = {
 let audioIndexLoading: Promise<AudioIndexes> | undefined;
 
 function readAudioIndexes() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   audioIndexLoading ??= readJsonAsset(require('../assets/genshin-localized-audio-ids-v1.json.gz')).then((data) => {
     const values = data as AudioIndexes;
     if (values?.schemaVersion !== 1) throw new Error('语音索引版本无效，请更新应用。');
