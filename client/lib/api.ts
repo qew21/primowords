@@ -297,6 +297,7 @@ export async function getToken(): Promise<string | null> {
   if (!tokenRead) {
     const revision = tokenRevision;
     const work = (async () => {
+      const startedAt = performance.now();
       const token = await SecureStore.getItemAsync('authToken');
       if (token) {
         const raw = await SecureStore.getItemAsync('authUser');
@@ -306,8 +307,15 @@ export async function getToken(): Promise<string | null> {
           if (typeof user.id !== 'string' || !user.id) throw new Error('本地账号资料无效，请重新登录。');
           setStudyCacheAccount(user.id, true);
           setReadingProgressAccount(user.id);
+          const queuesStartedAt = performance.now();
           await setStudySyncAccount(user.id, true);
+          const studyQueueLoadedAt = performance.now();
           await setStudyActivityAccount(user.id, true);
+          if (Platform.OS === 'android') console.info(`[startup-account] ${JSON.stringify({
+            secureStoreMs: queuesStartedAt - startedAt,
+            studyQueueMs: studyQueueLoadedAt - queuesStartedAt,
+            activityQueueMs: performance.now() - studyQueueLoadedAt,
+          })}`);
           if (revision !== tokenRevision) return tokenCache ?? null;
           setFavoriteAccount(user.id);
           setSavedSentenceAccount(user.id);

@@ -46,6 +46,34 @@ async function readKoreanScopeFromArchive(kind: KoreanReaderKind, id: string): P
   return header || lines ? [header ?? null, lines ?? {}] : null;
 }
 
+const koreanScopes = new Map<string, Promise<KoreanReaderScope | null>>();
+
+function loadKoreanReaderScope(kind: KoreanReaderKind, id: string) {
+  if (!readKoreanReaderScope) return readKoreanScopeFromArchive(kind, id);
+  const key = `${kind}:${id}`;
+  const cached = koreanScopes.get(key);
+  if (cached) {
+    koreanScopes.delete(key);
+    koreanScopes.set(key, cached);
+    return cached;
+  }
+  const request = readKoreanReaderScope(kind, id).catch((error: unknown) => {
+    if (koreanScopes.get(key) === request) koreanScopes.delete(key);
+    throw error;
+  });
+  koreanScopes.set(key, request);
+  if (koreanScopes.size > 12) koreanScopes.delete(koreanScopes.keys().next().value!);
+  return request;
+}
+
+export function prefetchKoreanQuest(questId: number) {
+  if (readKoreanReaderScope) {
+    // The reader owns failure feedback and retry. A speculative failure must
+    // only evict the cached request, including if the user closes the quest.
+    void loadKoreanReaderScope('quest', String(questId)).catch(() => undefined);
+  }
+}
+
 type VoiceKind = 'character' | 'battle';
 type AudioIndexes = {
   schemaVersion: 1;
@@ -109,7 +137,7 @@ export function useKoreanReaderLocales(kind: KoreanReaderKind, id: string | unde
   useEffect(() => {
     if (!key || !id) return;
     let active = true;
-    void (readKoreanReaderScope ?? readKoreanScopeFromArchive)(kind, id).then((data) => {
+    void loadKoreanReaderScope(kind, id).then((data) => {
       if (active) setLoaded({ key, data });
     }).catch((error: unknown) => {
       if (active) setLoaded({ key, error: error instanceof Error ? error.message : '韩文文本加载失败，请重试。' });

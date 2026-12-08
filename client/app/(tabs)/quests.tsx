@@ -31,7 +31,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import { addKoreanQuestText, useKoreanReaderLocales } from '../../lib/reader-locales';
+import { addKoreanQuestText, prefetchKoreanQuest, useKoreanReaderLocales } from '../../lib/reader-locales';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { fetchQuestCatalog, fetchQuestDetail, fetchStudyPreferences, getStoredUser, updateQuestWordStudy, type StudyPreferences } from '../../lib/api';
@@ -122,7 +122,7 @@ type LanguageMode = ReaderLanguageMode;
 type ContentMode = 'settings' | 'quests';
 type ReaderSection = 'dialogue' | 'steps';
 type ReaderItem = QuestDetail['dialogue'][number] | QuestDetail['steps'][number];
-type PendingReaderTarget = QuestWordTarget;
+type PendingReaderTarget = QuestWordTarget & { restore?: true };
 type QuestBrowseSnapshot = {
   version: string | null;
   contentMode: ContentMode;
@@ -668,6 +668,10 @@ function QuestsContent() {
   const { ready: progressReady, account: progressAccount, record: questProgress, beginReading, read: recordReading, finishedAudio } = useContinuousProgress('quest', detail?.id ?? '');
   const questProgressRef = useRef(questProgress);
   questProgressRef.current = questProgress;
+  const savedPosition = questProgress?.mode === 'listen' ? questProgress.audio ?? questProgress.reader : questProgress?.reader ?? questProgress?.audio;
+  const savedDialogueIndex = useMemo(() => detail && savedPosition
+    ? resolveQuestDialoguePosition(detail, savedPosition.itemId, savedPosition.index, savedPosition.orderRevision) : -1,
+  [detail, savedPosition]);
   const restoredProgressRef = useRef('');
   const [detailLoading, setDetailLoading] = useState(false);
   const [language, setLanguage] = useState<LanguageMode>('both');
@@ -1580,6 +1584,7 @@ function QuestsContent() {
   const openQuest = useCallback(async (summary: QuestSummary, fromVersionPlayback = false, stillPlaying?: () => boolean) => {
     const currentRequest = ++detailRouteRequestIdRef.current;
     if (isExcludedGenshinQuestId(summary.id)) return false;
+    if (voiceLanguage === 'ko-KR') prefetchKoreanQuest(summary.id);
     setOpenDetailError(null);
     const startedAt = Date.now();
     perfLog(`open:${summary.id}:start`);
@@ -1651,7 +1656,7 @@ function QuestsContent() {
       perfLog(`open:${summary.id}:finished`, startedAt);
       if (currentRequest === detailRouteRequestIdRef.current) setDetailLoading(false);
     }
-  }, [resetReaderForQuestChange]);
+  }, [resetReaderForQuestChange, voiceLanguage]);
 
   const openVersionQuest = useCallback((queue: QuestSummary[], questIndex: number, targetVersion: string) => {
     const target = queue[questIndex];
@@ -1901,6 +1906,7 @@ function QuestsContent() {
     void (async () => {
       const startedAt = Date.now();
       perfLog(`route-open:${questId}:start`);
+      if (voiceLanguage === 'ko-KR') prefetchKoreanQuest(questId);
       resetReaderForQuestChange();
       setDetail(null);
       setPendingWordTarget(null);
@@ -2964,16 +2970,9 @@ function QuestsContent() {
     if (restoredProgressRef.current === identity) return;
     restoredProgressRef.current = identity;
     setPendingReaderRestore(null);
-    const record = questProgressRef.current;
-    const saved = record?.mode === 'listen' ? record.audio ?? record.reader : record?.reader ?? record?.audio;
+    const saved = savedPosition;
     if (saved && !readerUserScrollRef.current && !readerTargetLockRef.current) {
-        const index = resolveQuestDialoguePosition(
-          detail,
-          saved.itemId,
-          saved.index,
-          saved.orderRevision,
-        );
-        if (index >= 0) setPendingWordTarget({ section: 'dialogue', index });
+        if (savedDialogueIndex >= 0) setPendingWordTarget((pending) => pending ?? { section: 'dialogue', index: savedDialogueIndex, restore: true });
         else if ((!saved.orderRevision
           ? !detail.dialogueOrderChangedFromPrevious && !hasLegacyQuestDialogueOrder(detail)
           : saved.orderRevision === detail.dialogueOrderRevision)
@@ -2981,7 +2980,7 @@ function QuestsContent() {
           setPendingReaderRestore({ questId: detail.id, offset: Math.max(0, Number(saved.offset) || 0) });
         }
     }
-  }, [detail, korean.pending, progressAccount, progressReady, routeParams.itemId, routeParams.questId, selectedSearchMatch]);
+  }, [detail, korean.pending, progressAccount, progressReady, routeParams.itemId, routeParams.questId, savedDialogueIndex, savedPosition, selectedSearchMatch]);
 
   useEffect(() => { if (!detail) restoredProgressRef.current = ''; }, [detail]);
 
@@ -3040,9 +3039,12 @@ function QuestsContent() {
     cancelScrollCorrection();
     const request = scrollRequestRef.current;
     readerTargetLockRef.current = true;
-    readerTargetOpacity.stopAnimation();
-    readerTargetOpacity.setValue(0);
-    setReaderTargetSettling(true);
+    const restore = pendingWordTarget.restore === true;
+    if (!restore) {
+      readerTargetOpacity.stopAnimation();
+      readerTargetOpacity.setValue(0);
+      setReaderTargetSettling(true);
+    }
     const targetIndex = pendingWordTarget.index;
     const frame = requestAnimationFrame(() => {
       if (request !== scrollRequestRef.current) return;
@@ -3050,7 +3052,7 @@ function QuestsContent() {
       // clears the manual-scroll guard; skipping it here left the fade overlay
       // spinning forever after a previous gesture or quest switch.
       if (shouldApplyReaderNavigation(true, readerUserScrollRef.current, readerTargetLockRef.current)) {
-        scrollReaderTarget(targetIndex, false, true);
+        scrollReaderTarget(targetIndex, false, !restore);
       }
       setPendingWordTarget(null);
     });
@@ -3182,8 +3184,10 @@ function QuestsContent() {
         ref={readerListRef}
         key={readerGeometry}
         estimatedOffsetsRef={readerUsesEstimatedOffsetsRef}
-        startIndex={routeParams.itemId && pendingWordTarget?.section === 'dialogue' && pendingWordTarget.index >= 24
-          ? pendingWordTarget.index - 4 : 0}
+        startIndex={Platform.OS === 'web' ? 0 : Math.max(0, (
+          pendingWordTarget?.section === 'dialogue' ? pendingWordTarget.index
+            : !routeParams.itemId && !selectedSearchMatch && progressReady ? savedDialogueIndex : -1
+        ) - 3)}
         estimateLayout={() => {
           const width = tabletLayout || desktop
             ? (desktopReaderWidth ?? Math.min(readerWidth, 1080)) - 2 * (spacing['3xl'] - spacing.md)

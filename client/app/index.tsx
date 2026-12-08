@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, ActivityIndicator, StyleSheet, Animated, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { restoreAuthentication } from '../lib/api';
 import { getQuestOfflineStatus } from '../lib/quest-content-store';
 import { initializeBundledWordAudio } from '../lib/bundled-word-audio.generated';
@@ -66,35 +67,43 @@ export default function Index() {
     let cancelled = false;
     const prepare = async () => {
       const startedAt = performance.now();
-      let questMs = 0;
-      let wordAudioMs = 0;
+      const timing: Record<string, number> = {};
+      if (Platform.OS === 'android') {
+        const diagnostics = requireOptionalNativeModule<{ getProcessElapsedMs?: () => number }>('BundledContent');
+        const elapsed = diagnostics?.getProcessElapsedMs?.();
+        if (elapsed !== undefined) timing.nativeToStartupScreenMs = elapsed;
+      }
+      async function measure<T>(label: string, run: () => Promise<T>): Promise<T> {
+        const start = performance.now();
+        try { return await run(); }
+        finally { timing[label] = performance.now() - start; }
+      }
       // Paint the startup screen before any local preparation begins.
       await yieldToStartupUi();
       if (cancelled) return;
       const prepareNativeContent = async () => {
         if (Platform.OS === 'web') return;
-        const questStartedAt = performance.now();
         setProgress((current) => ({ ...current, step: 1, message: '正在检查本地任务内容…' }));
-        const offline = await getQuestOfflineStatus((state) => {
+        const offline = await measure('questMs', () => getQuestOfflineStatus((state) => {
           if (!cancelled) setProgress((current) => questStartupProgress(current, state));
-        });
+        }));
         if (!offline.complete) throw new Error('本地任务内容校验未通过，请重试');
-        questMs = performance.now() - questStartedAt;
         if (cancelled) return;
         // Word audio is required before entry, but has no separate startup stage.
-        const wordAudioStartedAt = performance.now();
-        await initializeBundledWordAudio();
-        wordAudioMs = performance.now() - wordAudioStartedAt;
+        await measure('wordAudioMs', initializeBundledWordAudio);
         if (cancelled) return;
         setProgress((current) => ({ step: 2, operation: current.operation, message: '正在完成启动检查…' }));
         await yieldToStartupUi();
-        await Promise.all([initializeQuestAudioAvailability(), initializePlaybackAudioMode()]);
+        await Promise.all([
+          measure('questAudioIndexMs', initializeQuestAudioAvailability),
+          measure('playbackModeMs', initializePlaybackAudioMode),
+        ]);
       };
-      const [authenticated] = await Promise.all([restoreAuthentication(), prepareNativeContent()]);
+      const [authenticated] = await Promise.all([measure('authenticationMs', restoreAuthentication), prepareNativeContent()]);
       if (cancelled) return;
       setProgress((current) => ({ step: 2, operation: current.operation, message: '准备完成，正在进入应用…' }));
       await yieldToStartupUi();
-      console.info(`[startup] ${JSON.stringify({ elapsedMs: performance.now() - startedAt, questMs, wordAudioMs })}`);
+      console.info(`[startup] ${JSON.stringify({ ...timing, elapsedMs: performance.now() - startedAt })}`);
       if (!cancelled) router.replace(authenticated ? '/main' : '/login');
     };
     void prepare().catch((error: unknown) => {
