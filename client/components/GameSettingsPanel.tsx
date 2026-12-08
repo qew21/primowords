@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { searchLocalGameSettings } from '../lib/quest-content-store';
-import { gameSettingAction, gameSettingsParentView, isGameSettingReaderCategory, type GameSettingsView } from '../lib/game-settings-navigation';
+import { CHARACTER_WITHOUT_VOICE_PROFILE_IDS, gameSettingAction, gameSettingsParentView, isGameSettingReaderCategory, type GameSettingsView } from '../lib/game-settings-navigation';
 import { GameContentSearchField } from './GameContentSearchField';
 import type { ReaderLanguageMode } from '../lib/reader-language';
 import { CharacterVoicePanel } from './CharacterVoicePanel';
@@ -55,13 +55,6 @@ function primaryCategoryLabel(category: GameSettingCategory, japaneseEnabled: bo
 function secondaryCategoryLabel(category: GameSettingCategory) {
   return category.code === 'characters' ? '角色语音' : category.labelZh;
 }
-// These formal avatar records do not have a standalone VO_friendship profile catalog.
-// They may still have quest or gameplay voice lines, so this only filters the character page.
-const CHARACTER_VOICE_UNAVAILABLE_IDS = new Set([
-  '10000005', '10000007', '10000075', '10000117', '10000118',
-  '10000134', '10000135', '10000901', '10000902', '10000998', '10000999',
-]);
-
 export function GameSettingsPanel({ header, category, setCategory, query, setQuery, language, onLanguageChange, renderSearchResults, hideSearchField = false, onCatalogVisibilityChange, languageReady, foreignVoiceLanguage, backHandlerRef, onBack, onCharacterBack, returnToSource = false, initialCharacterId, initialVoiceKind = 'character', initialVoiceIndex, initialVoiceLineId, initialWord }: {
   header: React.ReactElement;
   category: GameSettingCategoryCode | null;
@@ -118,6 +111,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
         // category, even when the user opened a category list first.
         category: query.trim() ? null : category,
         query: query.trim(),
+        excludedEntryIds: query.trim() ? undefined : CHARACTER_WITHOUT_VOICE_PROFILE_IDS,
         page: nextPage,
         pageSize: 40,
       };
@@ -265,7 +259,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   </>;
 
   return <FlatList
-    data={showEntries ? (category === 'characters' ? entries.filter((item) => !CHARACTER_VOICE_UNAVAILABLE_IDS.has(item.id.replace(/^characters:/, ''))) : entries) : []}
+    data={showEntries ? entries : []}
     keyExtractor={(item) => item.id}
     contentContainerStyle={styles.content}
     ListHeaderComponent={listHeader}
