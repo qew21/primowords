@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { getQuestAudioUrl } from './api';
 import { recordAppLog } from './app-logger';
 import { pruneAudioCacheInBackground } from './audio-cache-eviction';
-import type { VoiceLanguagePreference } from './voice-preferences';
+import type { GameVoiceLanguage } from './voice-preferences';
 
 const pendingDownloads = new Map<string, Promise<string>>();
 const QUEST_AUDIO_DOWNLOAD_TIMEOUT_MS = 20_000;
@@ -20,13 +20,13 @@ function withDownloadTimeout<T>(promise: Promise<T>, dialogId: number, timeoutMs
   });
 }
 
-function cachedFile(dialogId: number, language: VoiceLanguagePreference) {
+function cachedFile(dialogId: number, language: GameVoiceLanguage) {
   const directory = new Directory(Paths.cache, language === 'en-US' ? 'quest-audio-v1' : `quest-audio-v1-${language}`);
   if (!directory.exists) directory.create({ intermediates: true, idempotent: true });
   return new File(directory, `${dialogId}.mp3`);
 }
 
-async function downloadQuestAudio(dialogId: number, language: VoiceLanguagePreference, target: File, timeoutMs: number) {
+async function downloadQuestAudio(dialogId: number, language: GameVoiceLanguage, target: File, timeoutMs: number) {
   const startedAt = Date.now();
   recordAppLog('info', ['[quest-audio] download started', { dialogId }]);
   try {
@@ -52,7 +52,7 @@ async function downloadQuestAudio(dialogId: number, language: VoiceLanguagePrefe
 
 export async function getCachedQuestAudioUri(
   dialogId: number,
-  language: VoiceLanguagePreference = 'en-US',
+  language: GameVoiceLanguage = 'en-US',
   timeoutMs = QUEST_AUDIO_DOWNLOAD_TIMEOUT_MS,
 ): Promise<string> {
   if (Platform.OS === 'web') return getQuestAudioUrl(dialogId, language);

@@ -31,6 +31,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { addKoreanQuestText, useKoreanReaderLocales } from '../../lib/reader-locales';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { fetchQuestCatalog, fetchQuestDetail, fetchStudyPreferences, getStoredUser, updateQuestWordStudy, type StudyPreferences } from '../../lib/api';
@@ -87,7 +88,7 @@ import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStu
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
-import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
+import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
 import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
@@ -109,7 +110,7 @@ import {
   type QuestOfflineStatus,
 } from '../../lib/quest-content-store';
 import { questSearchTermVariants } from '../../lib/quest-search';
-import { readReaderLanguagePreference, saveReaderLanguagePreference, subscribeReaderLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../../lib/reader-language';
+import { readReaderLanguagePreference, saveReaderLanguagePreference, subscribeReaderLanguage, readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../../lib/reader-language';
 import { useContinuousProgress } from '../../hooks/useReadingProgress';
 import { saveReadingProgress } from '../../lib/reading-progress';
 import { ReadingProgressIndicator } from '../../components/ReadingProgressIndicator';
@@ -198,6 +199,7 @@ function isDialogue(item: ReaderItem): item is QuestDetail['dialogue'][number] {
 
 function localizedValue(value: QuestLocalizedText | undefined, language: LanguageMode, voiceLanguage: VoiceLanguagePreference = 'en-US') {
   if (!value) return '';
+  if (language === 'ko' || (language === 'both' && voiceLanguage === 'ko-KR')) return value.ko ? formatQuestDisplayText(value.ko, 'ko') : '';
   if (language === 'ja' || (language === 'both' && voiceLanguage === 'ja-JP')) {
     const displayLanguage = value.ja ? 'ja' : value.en ? 'en' : 'zh';
     return formatQuestDisplayText(value.ja || value.en || value.zh, displayLanguage);
@@ -216,6 +218,7 @@ function questSeriesLabel(item: Pick<QuestSummary, 'seriesTitle' | 'chapterNumbe
 
 function readerPrimaryValue(value: QuestLocalizedText | undefined, language: LanguageMode, voiceLanguage: VoiceLanguagePreference) {
   if (!value) return '';
+  if (language === 'ko' || (language === 'both' && voiceLanguage === 'ko-KR')) return value.ko || (language === 'both' ? value.zh : '韩文文本缺失');
   if (language === 'zh') return formatQuestDisplayText(value.zh || value.en, value.zh ? 'zh' : 'en');
   if (language === 'ja' || (language === 'both' && voiceLanguage === 'ja-JP')) {
     const displayLanguage = value.ja ? 'ja' : value.en ? 'en' : 'zh';
@@ -298,7 +301,7 @@ function LocalizedBlock({ value, mode: selectedMode, voiceLanguage = 'en-US', se
 }) {
   const styles = useThemeStyles(createStyles);
 
-  const mode = voiceReaderDisplayLanguage(selectedMode, voiceLanguage === 'ja-JP', false);
+  const mode = voiceReaderDisplayLanguage(selectedMode, voiceLanguage, false);
   const highlight = searchQuery ?? selectedWord;
   const metrics = readerFontSize ? getQuestReaderTextMetrics(readerFontSize) : null;
   const scaledPrimaryStyle = metrics
@@ -307,6 +310,12 @@ function LocalizedBlock({ value, mode: selectedMode, voiceLanguage = 'en-US', se
   const translationStyle = metrics
     ? [styles.translationText, { fontSize: metrics.translationFontSize, lineHeight: metrics.translationLineHeight }]
     : styles.translationText;
+  const koreanLine = <HighlightedText text={value.ko || '韩文文本缺失'} word={highlight} style={scaledPrimaryStyle} language="ko" />;
+  if (mode === 'ko') return koreanLine;
+  if (mode === 'both' && voiceLanguage === 'ko-KR') return <View style={styles.bilingualBlock}>
+    {koreanLine}
+    <HighlightedText text={value.zh} word={searchQuery} style={translationStyle} language="zh" />
+  </View>;
   if (mode === 'zh') return <HighlightedText text={value.zh || value.en} word={highlight} studyWords={studyWords} onStudyWordPress={onStudyWordPress} style={scaledPrimaryStyle} language={value.zh ? 'zh' : 'en'} />;
   if (mode === 'en') return <HighlightedText text={value.en || value.zh} word={highlight} studyWords={studyWords} onStudyWordPress={onStudyWordPress} style={scaledPrimaryStyle} language={value.en ? 'en' : 'zh'} />;
   if (mode === 'ja') return <HighlightedText text={value.ja || value.en || value.zh} word={highlight} studyWords={studyWords} onStudyWordPress={onStudyWordPress} style={scaledPrimaryStyle} language={value.ja ? 'ja' : value.en ? 'en' : 'zh'} />;
@@ -373,6 +382,9 @@ function roleLabel(role: QuestLocalizedText, fallback: string, language: Languag
   const en = role.en || fallback;
   const zh = role.zh || en;
   if (language === 'ja') return role.ja || en || zh;
+  if (language === 'ko' || (language === 'both' && voiceLanguage === 'ko-KR')) {
+    return [role.ko, language === 'both' ? zh : ''].filter(Boolean).join(' · ') || zh || en;
+  }
   if (language === 'both' && voiceLanguage === 'ja-JP') return `${role.ja || en || zh}${role.ja && zh ? ` (${zh})` : ''}`;
   return language === 'zh' ? `${zh} (${en})` : `${en} (${zh})`;
 }
@@ -401,7 +413,7 @@ type QuestReaderRowProps = {
 };
 const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voiceLanguage, blindTextRevealed, selectedWord, studyWords, selectedSearchQuery, selectedItemId, playingAudioId, locale, availableAudioIds, playableDialogue, readerFontSize, handleDialogueLongPress, handleStudyWordPress, onToggleBlindText, playFromDialogue, playDialogueAudio }: QuestReaderRowProps) {
   const styles = useThemeStyles(createStyles);
-  const usesBrowserSpeech = Platform.OS === 'web' && publicClientConfig.localMode;
+  const usesBrowserSpeech = Platform.OS === 'web' && publicClientConfig.localMode && !publicClientConfig.gameVoiceOrigin;
 
 
   if (isDialogue(item)) {
@@ -425,11 +437,11 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
           <View style={styles.roleActions}>
             {language === 'none' && dialogId != null && availableAudioIds.has(dialogId) ? <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguage === 'ja-JP' ? '日语' : '英文'}语音文本`}
+              accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}语音文本`}
               accessibilityState={{ expanded: blindTextRevealed }}
               onPress={() => onToggleBlindText(itemId)}
               style={styles.blindRevealButton}
-            ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${voiceLanguage === 'ja-JP' ? '日语' : '英文'}`}</Text></TouchableOpacity> : null}
+            ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}`}</Text></TouchableOpacity> : null}
             {(() => {
               const playbackIndex = findPlayableDialoguePosition(playableDialogue, index);
               if (selectedItemId === itemId && playbackIndex >= 0) {
@@ -452,7 +464,7 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
         </View> : null}
         {language !== 'none'
           ? <LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('dialogue', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} />
-          : blindTextRevealed ? <LocalizedBlock value={item.text} mode={voiceLanguage === 'ja-JP' ? 'ja' : 'en'} voiceLanguage={voiceLanguage} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('dialogue', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} /> : null}
+          : blindTextRevealed ? <LocalizedBlock value={item.text} mode={voiceLanguageOption(voiceLanguage).text} voiceLanguage={voiceLanguage} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('dialogue', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} /> : null}
       </View>
     </Pressable>;
   }
@@ -608,7 +620,7 @@ function QuestsContent() {
   });
   const pendingRouteAudioResumeRef = useRef<{ dialogId: number; seconds: number } | null>(null);
   const questAudioSessionRef = useRef<'short' | 'continuous' | null>(null);
-  const iosQueueRef = useRef<{ token: number; lines: QuestQueueLine[]; position: number; readerQuestId: number; presentedQuestId: number; language: VoiceLanguagePreference } | null>(null);
+  const iosQueueRef = useRef<{ token: number; lines: QuestQueueLine[]; position: number; readerQuestId: number; presentedQuestId: number; language: GameVoiceLanguage } | null>(null);
   const iosQueueDeadlineRef = useRef<number | null>(null);
   const pendingRouteAutoplayRef = useRef<{ dialogueIndex: number } | null>(null);
   const completedRouteDialogIdRef = useRef<number | null>(null);
@@ -649,19 +661,21 @@ function QuestsContent() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [detail, setDetail] = useState<QuestDetail | null>(null);
+  const [rawDetail, setDetail] = useState<QuestDetail | null>(null);
+  const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
+  const korean = useKoreanReaderLocales(Boolean(rawDetail) && voiceLanguage === 'ko-KR');
+  const detail = useMemo(() => rawDetail && korean.data ? addKoreanQuestText(rawDetail, korean.data) : rawDetail, [rawDetail, korean.data]);
   const { ready: progressReady, account: progressAccount, record: questProgress, beginReading, read: recordReading, finishedAudio } = useContinuousProgress('quest', detail?.id ?? '');
   const questProgressRef = useRef(questProgress);
   questProgressRef.current = questProgress;
   const restoredProgressRef = useRef('');
   const [detailLoading, setDetailLoading] = useState(false);
-  const [language, setLanguage] = useState<LanguageMode>('en');
+  const [language, setLanguage] = useState<LanguageMode>('both');
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
   const [locale, setLocale] = useState<AppLocale>('zh');
   const localeRef = useRef(locale);
   localeRef.current = locale;
-  const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
   const [readerFontSize, setReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
   const [section, setSection] = useState<ReaderSection>('dialogue');
   const [wordsOpen, setWordsOpen] = useState(false);
@@ -715,7 +729,7 @@ function QuestsContent() {
   const versionResumeCheckpointRef = useRef<VersionPlaybackCheckpoint | null>(null);
   const audioRequestIdRef = useRef(0);
   const audioStartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const usesLocalSpeech = Platform.OS === 'web' && publicClientConfig.localMode;
+  const usesLocalSpeech = Platform.OS === 'web' && publicClientConfig.localMode && !publicClientConfig.gameVoiceOrigin;
   const cancelLocalSpeechRef = useRef<(() => void) | null>(null);
   const playDialogueAudioRef = useRef<((dialogId: number, dialogueIndex: number, restart?: boolean) => Promise<void>) | null>(null);
   const playAutoDialogueAtRef = useRef<((index: number, newAutoplaySession?: boolean) => Promise<void>) | null>(null);
@@ -893,7 +907,9 @@ function QuestsContent() {
     () => new Set(playableDialogue.map((item) => item.index)),
     [playableDialogue],
   );
-  const taskLanguage = voiceReaderDisplayLanguage(language, voiceLanguage === 'ja-JP', Boolean(detail?.hasAudio));
+  const taskLanguage = voiceReaderDisplayLanguage(language, voiceLanguage, Boolean(detail?.hasAudio));
+  const audioLanguage = readerAudioLanguage(taskLanguage, voiceLanguage);
+  const audioTextLanguage = audioLanguage === 'zh-CN' ? 'zh' : voiceLanguageOption(voiceLanguage).text;
   const readerData = useMemo<ReaderItem[]>(() => detail?.dialogue ?? [], [detail]);
   const { width: readerWidth, fontScale: readerFontScale } = useWindowDimensions();
   const desktopReaderWidth = desktop ? Math.min(1680, Math.max(1080, Math.round(readerWidth * 0.76))) : null;
@@ -1991,9 +2007,7 @@ function QuestsContent() {
 
   const applyVoiceLanguage = useCallback((nextVoiceLanguage: VoiceLanguagePreference) => {
     setVoiceLanguage(nextVoiceLanguage);
-    if (nextVoiceLanguage !== 'ja-JP') {
-      setLanguage((current) => current === 'ja' ? 'en' : current);
-    }
+
   }, []);
 
   useEffect(() => subscribeQuestReaderFontSize(setReaderFontSize), []);
@@ -2067,9 +2081,7 @@ function QuestsContent() {
     ]).then(([storedVoiceLanguage, storedLanguage]) => {
       if (!active) return;
       applyVoiceLanguage(storedVoiceLanguage);
-      if (readerLanguageRevisionRef.current === readerLanguageRevisionAtRead
-        && (storedLanguage === 'en' || storedLanguage === 'zh' || storedLanguage === 'both' || storedLanguage === 'none'
-          || (storedLanguage === 'ja' && storedVoiceLanguage === 'ja-JP'))) {
+      if (readerLanguageRevisionRef.current === readerLanguageRevisionAtRead && storedLanguage) {
         setLanguage(storedLanguage);
       }
       setReaderLanguageHydrated(true);
@@ -2135,10 +2147,9 @@ function QuestsContent() {
   useEffect(() => subscribeVoiceLanguage(applyVoiceLanguage), [applyVoiceLanguage]);
 
   useEffect(() => subscribeReaderLanguage((nextLanguage) => {
-    if (nextLanguage === 'ja' && voiceLanguage !== 'ja-JP') return;
     readerLanguageRevisionRef.current++;
     setLanguage(nextLanguage);
-  }), [voiceLanguage]);
+  }), []);
 
   useEffect(() => {
     setAudioError(null);
@@ -2159,7 +2170,6 @@ function QuestsContent() {
   }, [progressAccount, version]);
 
   const chooseLanguage = useCallback((nextLanguage: LanguageMode) => {
-    if (nextLanguage === 'ja' && voiceLanguage !== 'ja-JP') return;
     if (nextLanguage === language && readerLanguageHydrated) return;
     cancelScrollCorrection();
     // The semantic reading anchor survives geometry changes. Paused audio and
@@ -2180,7 +2190,7 @@ function QuestsContent() {
       recordAppLog('error', ['[reader-language] 无法保存阅读语言', caught]);
       Alert.alert('阅读语言未能保存', '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。');
     });
-  }, [cancelScrollCorrection, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity, voiceLanguage]);
+  }, [cancelScrollCorrection, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
 
 
   useEffect(() => {
@@ -2190,7 +2200,7 @@ function QuestsContent() {
 
   useEffect(() => {
     const queue = iosQueueRef.current;
-    if (!queue || queue.readerQuestId !== detail?.id || queue.language !== voiceLanguage) {
+    if (!queue || queue.readerQuestId !== detail?.id || queue.language !== audioLanguage) {
       resetVoicePlayer('quest-detail-changed', versionAutoplayPendingRef.current);
       setPlayingAudioId(null);
       setAutoPlayIndex(null);
@@ -2209,7 +2219,7 @@ function QuestsContent() {
       return dialogId ? [dialogId] : [];
     });
     const audioStartedAt = Date.now();
-    void getAvailableQuestAudioIds(detail.id, dialogIds, voiceLanguage).then((availableIds) => {
+    void getAvailableQuestAudioIds(detail.id, dialogIds, audioLanguage).then((availableIds) => {
       perfLog(`audio-availability:${detail.id}:done ids=${availableIds.size}`, audioStartedAt);
       if (active) {
         setAvailableAudioIds(availableIds);
@@ -2230,7 +2240,7 @@ function QuestsContent() {
       }
     });
     return () => { active = false; };
-  }, [detail, resetVoicePlayer, voiceLanguage]);
+  }, [detail, resetVoicePlayer, audioLanguage]);
 
   useEffect(() => {
     if (!detail) return;
@@ -2293,20 +2303,20 @@ function QuestsContent() {
       let localSpeechText: string | null = null;
       if (usesLocalSpeech) {
         const dialogue = detail?.dialogue[target.index];
-        localSpeechText = (voiceLanguage === 'ja-JP' ? dialogue?.text.ja : dialogue?.text.en)?.trim() ?? null;
+        localSpeechText = dialogue?.text[audioTextLanguage]?.trim() ?? null;
         if (!localSpeechText) throw new Error('当前台词缺少所选语言的文本。');
       } else if (Platform.OS === 'ios') {
         if (!detail) throw new Error('当前任务正文不可用，请重新打开任务后重试。');
         const player = getIOSQuestQueuePlayer(voicePlayer);
         const lines = await prepareIOSQuestQueue({
-          detail, lines: playableDialogue, start: index, language: voiceLanguage,
+          detail, lines: playableDialogue, start: index, language: audioLanguage,
           followingQuests: versionPlayback?.quests[versionPlayback.questIndex]?.id === detail.id
             ? versionPlayback.quests.slice(versionPlayback.questIndex + 1) : [],
           isCurrent: () => requestId === audioRequestIdRef.current && questScreenFocusedRef.current,
         });
         if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current) return;
         player.loadQuestQueue(lines.map((line) => line.uri), requestId);
-        iosQueueRef.current = { token: requestId, lines, position: 0, readerQuestId: detail.id, presentedQuestId: detail.id, language: voiceLanguage };
+        iosQueueRef.current = { token: requestId, lines, position: 0, readerQuestId: detail.id, presentedQuestId: detail.id, language: audioLanguage };
         player.setQuestQueueDeadline(iosQueueDeadlineRef.current);
         voicePlayer.setPlaybackRate(playbackRate, 'high');
         const pendingResume = pendingRouteAudioResumeRef.current;
@@ -2316,7 +2326,7 @@ function QuestsContent() {
           if (requestId !== audioRequestIdRef.current) return;
         }
       } else {
-        const uri = await getCachedQuestAudioUri(target.dialogId, voiceLanguage);
+        const uri = await getCachedQuestAudioUri(target.dialogId, audioLanguage);
         if (requestId !== audioRequestIdRef.current) return;
         voicePlayer.replace({ uri });
         voicePlayer.setPlaybackRate(playbackRate, 'high');
@@ -2371,7 +2381,7 @@ function QuestsContent() {
       }
       followPlaybackTarget(target.index);
       if (localSpeechText && !pauseForWordLookup) {
-        cancelLocalSpeechRef.current = startLocalQuestSpeech(localSpeechText, voiceLanguage, playbackRate, {
+        cancelLocalSpeechRef.current = startLocalQuestSpeech(localSpeechText, audioLanguage, playbackRate, {
           onDone: () => {
             if (requestId !== audioRequestIdRef.current) return;
             cancelLocalSpeechRef.current = null;
@@ -2416,7 +2426,7 @@ function QuestsContent() {
         : current);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, voiceLanguage]);
+  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, audioLanguage, audioTextLanguage]);
   playAutoDialogueAtRef.current = playAutoDialogueAt;
 
   useEffect(() => {
@@ -2727,9 +2737,9 @@ function QuestsContent() {
     try {
       if (usesLocalSpeech) {
         const dialogue = detail?.dialogue[dialogueIndex];
-        const speechText = voiceLanguage === 'ja-JP' ? dialogue?.text.ja : dialogue?.text.en;
+        const speechText = dialogue?.text[audioTextLanguage];
         if (!speechText?.trim()) throw new Error('当前台词缺少所选语言的文本。');
-        cancelLocalSpeechRef.current = startLocalQuestSpeech(speechText, voiceLanguage, playbackRate, {
+        cancelLocalSpeechRef.current = startLocalQuestSpeech(speechText, audioLanguage, playbackRate, {
           onDone: () => {
             if (requestId !== audioRequestIdRef.current) return;
             cancelLocalSpeechRef.current = null;
@@ -2770,7 +2780,7 @@ function QuestsContent() {
         }
         return;
       }
-      const uri = await getCachedQuestAudioUri(dialogId, voiceLanguage);
+      const uri = await getCachedQuestAudioUri(dialogId, audioLanguage);
       if (requestId !== audioRequestIdRef.current) return;
       voicePlayer.replace({ uri });
       voicePlayer.setPlaybackRate(playbackRate, 'high');
@@ -2802,7 +2812,7 @@ function QuestsContent() {
       setPlayingAudioId(null);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, voiceLanguage]);
+  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
   const playFromDialogue = useCallback((dialogueIndex: number) => {
     const sourceDialogId = detail?.dialogue[dialogueIndex] ? getQuestDialogId(detail.dialogue[dialogueIndex]) : null;
@@ -3195,7 +3205,8 @@ function QuestsContent() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<View style={styles.detailHero}>
           <View style={styles.metaRow}><Text style={styles.versionBadge}>{detail.version}</Text><Text style={styles.typeBadge}>{questTypeNames[detail.type] ?? detail.type}</Text><Text style={styles.questId}>#{detail.id}</Text>{detail.hasAudio ? <Text accessibilityLabel="有配音" style={styles.questAudioGlyph}>♪</Text> : null}</View>
-          <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'zh' ? 'zh' : taskLanguage === 'ja' || (taskLanguage === 'both' && voiceLanguage === 'ja-JP') ? 'ja' : 'en'} />
+          <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'both' || taskLanguage === 'none' ? voiceLanguageOption(voiceLanguage).text : taskLanguage} />
+          {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text>{korean.error}</Text></TouchableOpacity> : null}
           <LocalizedBlock value={detail.description} mode={taskLanguage} voiceLanguage={voiceLanguage} searchQuery={selectedSearchQuery} primaryStyle={styles.descriptionText} />
           {taskLanguage !== 'none' && readerSearchMetadataMatch ? <SearchMatchSnippet match={readerSearchMetadataMatch} /> : null}
         </View>}
@@ -3251,7 +3262,7 @@ function QuestsContent() {
         <PlaybackFollowButton label={locale === 'zh' ? '回到当前播放' : 'Back to playing line'} onPress={returnToPlayingDialogue} />
       </View> : null}
       <View style={styles.readerDock}>
-        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage === 'ja-JP', Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
+        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage, Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
         <View style={styles.readerDockActions}>
           {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
           {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
@@ -3406,7 +3417,7 @@ function QuestsContent() {
         language={language}
         onLanguageChange={chooseLanguage}
         renderSearchResults={(header, onOpenSetting, onOpenVoice) => <GameContentSearchResults header={header} query={query.trim()} sessionRef={gameSearchSessionRef} onOpenSetting={onOpenSetting} onOpenVoice={onOpenVoice} onOpenQuest={(summary) => { void openQuest(summary); }} archiveAccess={Boolean(archiveAccess)} favoritesAccess={favoritesAccess} accessThroughVersion={effectiveQuestAccessVersion} filters={gameSearchFilters} audioOnly={gameSearchAudioOnly} onApplyFilters={(nextFilters, nextAudioOnly) => { setGameSearchFilters(nextFilters); setGameSearchAudioOnly(nextAudioOnly); }} />}
-        japaneseEnabled={voiceLanguage === 'ja-JP'}
+        foreignVoiceLanguage={voiceLanguage}
         languageReady={readerLanguageHydrated}
         backHandlerRef={gameSettingsBackRef}
         onBack={goBack}

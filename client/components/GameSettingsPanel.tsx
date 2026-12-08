@@ -1,3 +1,4 @@
+import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
@@ -61,7 +62,7 @@ const CHARACTER_VOICE_UNAVAILABLE_IDS = new Set([
   '10000134', '10000135', '10000901', '10000902', '10000998', '10000999',
 ]);
 
-export function GameSettingsPanel({ header, category, setCategory, query, setQuery, language, onLanguageChange, renderSearchResults, hideSearchField = false, onCatalogVisibilityChange, languageReady, japaneseEnabled, backHandlerRef, onBack, onCharacterBack, returnToSource = false, initialCharacterId, initialVoiceKind = 'character', initialVoiceIndex, initialVoiceLineId, initialWord }: {
+export function GameSettingsPanel({ header, category, setCategory, query, setQuery, language, onLanguageChange, renderSearchResults, hideSearchField = false, onCatalogVisibilityChange, languageReady, foreignVoiceLanguage, backHandlerRef, onBack, onCharacterBack, returnToSource = false, initialCharacterId, initialVoiceKind = 'character', initialVoiceIndex, initialVoiceLineId, initialWord }: {
   header: React.ReactElement;
   category: GameSettingCategoryCode | null;
   setCategory: (category: GameSettingCategoryCode | null) => void;
@@ -73,7 +74,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   hideSearchField?: boolean;
   onCatalogVisibilityChange?: (visible: boolean) => void;
   languageReady: boolean;
-  japaneseEnabled: boolean;
+  foreignVoiceLanguage: VoiceLanguagePreference;
   backHandlerRef: MutableRefObject<(() => boolean) | null>;
   onBack: () => boolean;
   onCharacterBack?: () => void;
@@ -98,7 +99,8 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<GameSettingsView>({ kind: 'catalog' });
   useLayoutEffect(() => onCatalogVisibilityChange?.(view.kind === 'catalog'), [onCatalogVisibilityChange, view.kind]);
-  const displayLanguage = japaneseEnabled || language !== 'ja' ? language : 'en';
+  const japaneseEnabled = foreignVoiceLanguage === 'ja-JP';
+  const displayLanguage = language === 'ko' || (language === 'ja' && !japaneseEnabled) ? 'en' : language;
   const { catalog: battleVoices, error: battleVoiceError } = useBattleVoiceCatalog();
   const battleVoiceCount = battleVoices?.length ?? null;
 
@@ -184,7 +186,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   if (view.kind === 'entry') return <GameSettingNameReader key={view.entry.id} header={header} entry={view.entry} japaneseEnabled={japaneseEnabled} onBack={onBack} />;
 
   if (view.kind === 'voice') {
-    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={header} language={displayLanguage} languageReady={languageReady} japaneseEnabled={japaneseEnabled} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
+    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={header} language={language} languageReady={languageReady} foreignVoiceLanguage={foreignVoiceLanguage} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
   }
 
   if (view.kind === 'battle-roster') {

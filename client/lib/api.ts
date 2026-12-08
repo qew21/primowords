@@ -24,7 +24,7 @@ import type { AppLocale, StudyLevel, WordLevel } from '../../shared/preferences'
 import { DEFAULT_WORD_LEVEL, normalizeWordLevels, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceListResponse, type SavedSentenceRef, type SavedSentenceSource } from '../../shared/saved-sentences';
-import type { VoiceLanguagePreference } from './voice-preferences';
+import type { GameVoiceLanguage } from './voice-preferences';
 import type { StudyReviewPayload } from '../../shared/study-review';
 import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
@@ -1093,16 +1093,26 @@ export async function fetchQuestDetail(questId: number): Promise<QuestDetail> {
   return data as QuestDetail;
 }
 
-export function getQuestAudioUrl(dialogId: number, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/quest-audio/${dialogId}.mp3${language === 'en-US' ? '' : `?language=${language}`}`);
+function getGameVoiceUrl(path: string) {
+  const override = publicClientConfig.gameVoiceOrigin;
+  if (!override) return getApiUrl(path);
+  const origin = new URL(override);
+  if (!['http:', 'https:'].includes(origin.protocol) || origin.pathname !== '/' || origin.username || origin.password || origin.search || origin.hash) {
+    throw new Error('语音服务器地址必须是 HTTP(S) origin。');
+  }
+  return new URL(path, origin).href;
 }
 
-export function getCharacterVoiceAudioUrl(characterId: string, lineId: string, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/game/characters/${encodeURIComponent(characterId)}/audio/${encodeURIComponent(lineId)}?language=${language}`);
+export function getQuestAudioUrl(dialogId: number, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/quest-audio/${dialogId}.mp3${language === 'en-US' ? '' : `?language=${language}`}`);
 }
 
-export function getBattleVoiceAudioUrl(characterId: string, lineId: string, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/game/characters/${encodeURIComponent(characterId)}/battle-audio/${encodeURIComponent(lineId)}?language=${language}`);
+export function getCharacterVoiceAudioUrl(characterId: string, lineId: string, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/game/characters/${encodeURIComponent(characterId)}/audio/${encodeURIComponent(lineId)}?language=${language}`);
+}
+
+export function getBattleVoiceAudioUrl(characterId: string, lineId: string, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/game/characters/${encodeURIComponent(characterId)}/battle-audio/${encodeURIComponent(lineId)}?language=${language}`);
 }
 
 type FavoriteCatalog = {

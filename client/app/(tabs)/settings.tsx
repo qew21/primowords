@@ -32,7 +32,7 @@ import {
 } from '../../lib/api';
 import { readNotificationSummaryCache, writeNotificationSummaryCache } from '../../lib/notification-cache';
 import { beginStudyPreferencesCacheUpdate, isStudyPreferencesCacheFresh, readStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
-import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
+import { VOICE_LANGUAGE_OPTIONS, DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
 import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
 import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import type { NotificationSummary } from '../../types/notifications';
@@ -884,14 +884,16 @@ function SettingsContent() {
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情语音' : 'Dialogue voice'}</Text>
               <View style={styles.segment}>
-                {(['en-US', 'ja-JP'] as const).map((item) => (
+                {VOICE_LANGUAGE_OPTIONS.map(({ code: item, label }) => (
                   <TouchableOpacity
                     key={item}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: voiceLanguage === item }}
                     disabled={saving}
                     onPress={() => void updateVoiceLanguage(item)}
                     style={[styles.segmentButton, voiceLanguage === item && styles.segmentButtonActive]}
                   >
-                    <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{item === 'ja-JP' ? '日本語' : 'English'}</Text>
+                    <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

@@ -1,4 +1,5 @@
 export const publicClientConfig = {
+  gameVoiceOrigin: process.env.EXPO_PUBLIC_GAME_VOICE_API_URL?.trim() ?? '',
   // Expo statically inlines direct EXPO_PUBLIC_* references for web builds.
   // Dynamic process.env[name] access remains undefined in the exported bundle.
   apiOrigin: process.env.EXPO_PUBLIC_API_URL?.trim() ?? '',

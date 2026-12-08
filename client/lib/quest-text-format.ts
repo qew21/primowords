@@ -1,6 +1,6 @@
 import type { QuestLocalizedText } from '../types/genshin';
 
-export type QuestTextDisplayLanguage = 'en' | 'zh' | 'ja';
+export type QuestTextDisplayLanguage = 'en' | 'zh' | 'ja' | 'ko';
 
 type TravelerGender = 'male' | 'female';
 

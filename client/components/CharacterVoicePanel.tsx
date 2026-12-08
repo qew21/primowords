@@ -13,8 +13,9 @@ import { readLocalCharacterVoice } from '../lib/character-voice-store';
 import { readLocalBattleVoice } from '../lib/battle-voice-store';
 import { stripLocalizedQuestRuby } from '../lib/quest-text-format';
 import { normalizeSentenceWord } from '../lib/sentence-tools';
-import { getVoiceLanguagePreference, subscribeVoiceLanguage } from '../lib/voice-preferences';
-import { voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../lib/reader-language';
+import { voiceLanguageOption, type VoiceLanguagePreference } from '../lib/voice-preferences';
+import { addKoreanVoiceText, useKoreanReaderLocales } from '../lib/reader-locales';
+import { readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../lib/reader-language';
 import { recordPlaybackHistory } from '../lib/playback-history';
 import type { CharacterVoice } from '../types/genshin';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
@@ -50,34 +51,31 @@ function createCharacterVoiceLayout(key: string, viewportHeight = 0): CharacterV
 const PLAYBACK_RATE_KEY = 'genshinCharacterVoicePlaybackRate:v1';
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
-function text(line: { en: string; zh: string; ja?: string }, mode: LanguageMode, japaneseEnabled: boolean, voiceKind: 'character' | 'battle') {
+type CharacterVoiceLine = CharacterVoice['lines'][number];
+
+function text(line: CharacterVoiceLine, mode: LanguageMode, voiceLanguage: VoiceLanguagePreference) {
   if (mode === 'none') return '';
-  const en = voiceKind === 'battle' ? line.en || line.zh || line.ja || '' : line.en || line.zh;
-  const zh = voiceKind === 'battle' ? line.zh || line.en || line.ja || '' : line.zh || line.en;
-  if (mode === 'ja') return line.ja || '日本語の文字起こしはありません。';
-  if (mode === 'both') return japaneseEnabled
-    ? `${zh}\n${line.ja || '日本語の文字起こしはありません。'}`
-    : voiceKind === 'battle' && (!line.zh || line.zh === en) ? en : `${en}\n${zh}`;
-  return mode === 'zh' ? zh : en;
+  const primary = mode === 'both' ? voiceLanguageOption(voiceLanguage).text : mode;
+  const value = primary === 'ko' ? line.ko || '韩文文本缺失'
+    : primary === 'ja' ? line.ja || '日文文本缺失' : line[primary] || (primary === 'en' ? '英文文本缺失' : '中文文本缺失');
+  return mode === 'both' ? [value, line.zh].filter(Boolean).join('\n') : value;
 }
 
-type CharacterVoiceLine = CharacterVoice['lines'][number];
 const getVoiceLineKey = (line: CharacterVoiceLine) => line.id;
-const localizedCharacterName = (character: CharacterVoice, language: LanguageMode, japaneseEnabled: boolean) => (
-  language === 'ja'
-    ? character.name.ja || `日本語名未収録 · ${character.name.en}`
-    : language === 'both' && japaneseEnabled
-      ? `${character.name.zh || character.name.en} · ${character.name.ja || `日本語名未収録 · ${character.name.en}`}`
-      : language === 'zh' ? character.name.zh || character.name.en : character.name.en || character.name.zh
-);
-const localizedSectionName = (line: CharacterVoiceLine, language: LanguageMode, japaneseEnabled: boolean) => (
-  language === 'none' ? '语音' : language === 'ja'
-    ? line.sectionJa || `日本語カテゴリ未収録 · ${line.sectionEn}`
-    : language === 'en' ? line.sectionEn
-      : language === 'both' && japaneseEnabled
-        ? `${line.sectionZh} · ${line.sectionJa || `日本語カテゴリ未収録 · ${line.sectionEn}`}`
-        : line.sectionZh
-);
+
+function localizedCharacterName(character: CharacterVoice, language: LanguageMode, voiceLanguage: VoiceLanguagePreference) {
+  const foreign = voiceLanguageOption(voiceLanguage).text;
+  const primary = language === 'both' || language === 'none' ? foreign : language;
+  const name = character.name[primary] || character.name.zh || character.name.en;
+  return language === 'both' && character.name.zh && name !== character.name.zh ? `${name} · ${character.name.zh}` : name;
+}
+
+function localizedSectionName(line: CharacterVoiceLine, language: LanguageMode, voiceLanguage: VoiceLanguagePreference) {
+  if (language === 'none') return '语音';
+  const primary = language === 'both' ? voiceLanguageOption(voiceLanguage).text : language;
+  const name = { en: line.sectionEn, zh: line.sectionZh, ja: line.sectionJa, ko: line.sectionKo }[primary];
+  return language === 'both' && name && line.sectionZh !== name ? `${name} · ${line.sectionZh}` : name || line.sectionZh || line.sectionEn;
+}
 
 const CharacterVoiceRow = memo(function CharacterVoiceRow({
   item,
@@ -85,10 +83,8 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
   layoutRef,
   layoutKey,
   language,
-  japaneseEnabled,
-  audioLanguage,
+  foreignVoiceLanguage,
   blindTextRevealed,
-  voiceKind,
   isTarget,
   isActive,
   isPlaying,
@@ -103,10 +99,8 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
   layoutRef: MutableRefObject<CharacterVoiceLayout | null>;
   layoutKey: string;
   language: LanguageMode;
-  japaneseEnabled: boolean;
-  audioLanguage: 'en-US' | 'ja-JP';
+  foreignVoiceLanguage: VoiceLanguagePreference;
   blindTextRevealed: boolean;
-  voiceKind: 'character' | 'battle';
   isTarget: boolean;
   isActive: boolean;
   isPlaying: boolean;
@@ -162,13 +156,13 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
           <Text style={styles.key}>{`第 ${index + 1} 句`}</Text>
           {item.audio ? <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${audioLanguage === 'ja-JP' ? '日语' : '英文'}语音文本`}
+            accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguageOption(foreignVoiceLanguage).chineseLabel}语音文本`}
             accessibilityState={{ expanded: blindTextRevealed }}
             onPress={() => onToggleBlindText(item.id)}
             style={styles.blindRevealButton}
-          ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${audioLanguage === 'ja-JP' ? '日语' : '英文'}`}</Text></TouchableOpacity> : null}
+          ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${voiceLanguageOption(foreignVoiceLanguage).chineseLabel}`}</Text></TouchableOpacity> : null}
         </View>
-        : <Text style={styles.key}>{localizedSectionName(item, language, japaneseEnabled)}</Text>}
+        : <Text style={styles.key}>{localizedSectionName(item, language, foreignVoiceLanguage)}</Text>}
       {item.audio
         ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={isActive && isPlaying ? '暂停语音' : '播放语音'} onPress={() => onPlay(index)} style={styles.play}>
           <PlaybackIcon state={isActive && isPlaying ? 'pause' : 'play'} size={13} color={colors.primaryForeground} />
@@ -176,20 +170,20 @@ const CharacterVoiceRow = memo(function CharacterVoiceRow({
         : <Text style={styles.audioUnavailable}>音频未收录</Text>}
     </View>
     {language === 'none'
-      ? blindTextRevealed ? <Text style={styles.line}>{text(item, audioLanguage === 'ja-JP' ? 'ja' : 'en', japaneseEnabled, voiceKind)}</Text> : null
+      ? blindTextRevealed ? <Text style={styles.line}>{text(item, voiceLanguageOption(foreignVoiceLanguage).text, foreignVoiceLanguage)}</Text> : null
       : <TouchableOpacity onPress={() => onOpenSentence(item)}>
       <Text style={styles.line}>
-        {initialWord && isTarget && (language === 'en' || (language === 'both' && !japaneseEnabled))
+        {initialWord && isTarget && (language === 'en' || (language === 'both' && foreignVoiceLanguage === 'en-US'))
           ? <>{(item.en || item.zh).split(/([A-Za-z]+(?:['’][A-Za-z]+|[-‐‑‒–—−][A-Za-z]+)*)/g).map((part, partIndex) => normalizeSentenceWord(part) === normalizeSentenceWord(initialWord)
             ? <Text key={`${part}-${partIndex}`} style={styles.lineHighlight}>{part}</Text>
             : part)}{language === 'both' ? `\n${item.zh || item.en}` : ''}</>
-          : text(item, language, japaneseEnabled, voiceKind)}
+          : text(item, language, foreignVoiceLanguage)}
       </Text>
     </TouchableOpacity>}
   </View>;
 });
 
-export function CharacterVoicePanel({ characterId, header, onBack, language: preferredLanguage, languageReady, japaneseEnabled, onLanguageChange, initialIndex, initialLineId, initialWord, voiceKind = 'character' }: { characterId: string; header: React.ReactElement; onBack: () => void; language: LanguageMode; languageReady: boolean; japaneseEnabled: boolean; onLanguageChange: (language: LanguageMode) => void; initialIndex?: number; initialLineId?: string; initialWord?: string; voiceKind?: 'character' | 'battle' }) {
+export function CharacterVoicePanel({ characterId, header, onBack, language: preferredLanguage, languageReady, foreignVoiceLanguage, onLanguageChange, initialIndex, initialLineId, initialWord, voiceKind = 'character' }: { characterId: string; header: React.ReactElement; onBack: () => void; language: LanguageMode; languageReady: boolean; foreignVoiceLanguage: VoiceLanguagePreference; onLanguageChange: (language: LanguageMode) => void; initialIndex?: number; initialLineId?: string; initialWord?: string; voiceKind?: 'character' | 'battle' }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
@@ -209,14 +203,17 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   }, []));
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
-  const [character, setCharacter] = useState<CharacterVoice | null>(null);
+  const [sourceCharacter, setCharacter] = useState<CharacterVoice | null>(null);
+  const korean = useKoreanReaderLocales(foreignVoiceLanguage === 'ko-KR');
+  const character = useMemo(() => sourceCharacter && korean.data
+    ? addKoreanVoiceText(sourceCharacter, voiceKind, korean.data) : sourceCharacter, [sourceCharacter, voiceKind, korean.data]);
   const hasAudio = Boolean(character?.lines.some((line) => line.audio));
-  const language = voiceReaderDisplayLanguage(preferredLanguage, japaneseEnabled, hasAudio);
+  const language = voiceReaderDisplayLanguage(preferredLanguage, foreignVoiceLanguage, hasAudio);
   const [pendingLanguageRestore, setPendingLanguageRestore] = useState<PendingLanguageRestore | null>(null);
   const [languageRestoreFailed, setLanguageRestoreFailed] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [savedIndex, setSavedIndex] = useState(0);
-  const [voiceLanguage, setVoiceLanguage] = useState<'en-US' | 'ja-JP'>('en-US');
+  const audioLanguage = readerAudioLanguage(language, foreignVoiceLanguage);
   const [autoPlay, setAutoPlay] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentence, setSentence] = useState<SentenceContext | null>(null);
@@ -389,10 +386,9 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     }).catch(() => undefined);
   }, []);
   useEffect(() => {
-    void getVoiceLanguagePreference().then(setVoiceLanguage);
-    return subscribeVoiceLanguage(setVoiceLanguage);
-  }, []);
-  useEffect(() => { setRevealedBlindLineId(null); }, [language, voiceLanguage]);
+    setRevealedBlindLineId(null);
+    stopAudioRef.current();
+  }, [audioLanguage]);
   useEffect(() => { autoPlayRef.current = autoPlay; }, [autoPlay]);
   const initialTargetIndex = useMemo(() => {
     if (!character) return -1;
@@ -520,7 +516,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   }, [beginLanguageRestore, language]);
 
   const chooseLanguage = useCallback((next: LanguageMode) => {
-    if (next === language || (next === 'ja' && !japaneseEnabled)) return;
+    if (next === language) return;
     const fallbackIndex = activeIndex !== null
       ? activeIndex
       : initialTargetIndex >= 0 ? initialTargetIndex : savedIndex;
@@ -539,7 +535,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     }
     if (next === 'none') setSentence(null);
     onLanguageChange(next);
-  }, [activeIndex, beginLanguageRestore, character, initialTargetIndex, japaneseEnabled, language, onLanguageChange, pendingLanguageRestore, savedIndex]);
+  }, [activeIndex, beginLanguageRestore, character, initialTargetIndex, language, onLanguageChange, pendingLanguageRestore, savedIndex]);
   const findPlayableIndex = useCallback((start: number, direction: -1 | 1 = 1) => {
     if (!character) return null;
     for (let index = start; index >= 0 && index < character.lines.length; index += direction) {
@@ -576,23 +572,23 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       if (modeChange) await modeChange;
       if (!audioFocusedRef.current || requestId !== audioRequestIdRef.current) return;
       player.replace(voiceKind === 'battle'
-        ? getBattleVoiceAudioUrl(characterId, line.id, voiceLanguage)
-        : getCharacterVoiceAudioUrl(characterId, line.id, voiceLanguage));
+        ? getBattleVoiceAudioUrl(characterId, line.id, audioLanguage)
+        : getCharacterVoiceAudioUrl(characterId, line.id, audioLanguage));
       player.setPlaybackRate(playbackRate, 'high');
       player.play();
       if (!voiceUserScrollRef.current) scrollToVoice(index);
       void recordPlaybackHistory({
         id: `${voiceKind === 'battle' ? 'battle' : 'character'}:${characterId}`,
         kind: 'character',
-        title: localizedCharacterName(character, language, japaneseEnabled),
-        subtitle: `${localizedSectionName(line, language, japaneseEnabled)} · ${index + 1}`,
+        title: localizedCharacterName(character, language, foreignVoiceLanguage),
+        subtitle: `${localizedSectionName(line, language, foreignVoiceLanguage)} · ${index + 1}`,
         playedAt: Date.now(),
         characterId,
         voiceIndex: index,
         voiceKind,
       });
     } catch (caught) { setError(caught instanceof Error ? caught.message : '语音播放失败'); setActiveIndex(null); }
-  }, [character, japaneseEnabled, language, playbackRate, player, characterId, voiceLanguage, scrollToVoice, voiceKind]);
+  }, [character, foreignVoiceLanguage, language, playbackRate, player, characterId, audioLanguage, scrollToVoice, voiceKind]);
 
   const stopAudio = useCallback(() => {
     audioRequestIdRef.current += 1;
@@ -683,10 +679,8 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       layoutRef={voiceLayoutRef}
       layoutKey={voiceGeometry}
       language={language}
-      japaneseEnabled={japaneseEnabled}
-      audioLanguage={voiceLanguage}
+      foreignVoiceLanguage={foreignVoiceLanguage}
       blindTextRevealed={revealedBlindLineId === item.id}
-      voiceKind={voiceKind}
       isTarget={index === initialTargetIndex}
       isActive={activeIndex === index}
       isPlaying={activeIndex === index && status.playing}
@@ -696,19 +690,20 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       onOpenSentence={openSentence}
       onToggleBlindText={toggleBlindText}
     />
-  ), [activeIndex, handleLinePlayback, initialTargetIndex, initialWord, japaneseEnabled, language, openSentence, revealedBlindLineId, status.playing, styles, toggleBlindText, voiceGeometry, voiceKind, voiceLanguage]);
+  ), [activeIndex, handleLinePlayback, initialTargetIndex, initialWord, foreignVoiceLanguage, language, openSentence, revealedBlindLineId, status.playing, styles, toggleBlindText, voiceGeometry]);
   const listHeader = useMemo(() => <>
     {header}
     <View style={styles.heading}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回" onPress={onBack} style={styles.back}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
       <View style={styles.headingText}>
-        <Text style={styles.title} numberOfLines={1}>{character ? localizedCharacterName(character, language, japaneseEnabled) : (voiceKind === 'battle' ? '战斗语音' : '角色语音')}</Text>
-        <Text style={styles.subtitle} numberOfLines={1}>{[japaneseEnabled && language === 'both' ? null : character?.name.en, character ? `${character.lines.length} ${voiceKind === 'battle' ? `条战斗语音${character.lines.some((line) => !line.audio) ? ` · ${character.lines.filter((line) => !line.audio).length}条无音频` : ''}` : '条语音'}` : null].filter(Boolean).join(' · ')}</Text>
+        {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text style={styles.muted}>{korean.error}</Text></TouchableOpacity> : null}
+      <Text style={styles.title} numberOfLines={1}>{character ? localizedCharacterName(character, language, foreignVoiceLanguage) : (voiceKind === 'battle' ? '战斗语音' : '角色语音')}</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>{[foreignVoiceLanguage !== 'en-US' && language === 'both' ? null : character?.name.en, character ? `${character.lines.length} ${voiceKind === 'battle' ? `条战斗语音${character.lines.some((line) => !line.audio) ? ` · ${character.lines.filter((line) => !line.audio).length}条无音频` : ''}` : '条语音'}` : null].filter(Boolean).join(' · ')}</Text>
       </View>
       <TouchableOpacity onPress={togglePlayback} style={styles.playAll}><Text style={styles.playAllText}>{activeIndex !== null && status.playing ? '暂停播放' : activeIndex !== null || savedIndex > 0 ? '继续播放' : '播放全部'}</Text></TouchableOpacity>
     </View>
     {error ? <Text style={styles.error}>{error}</Text> : null}
-  </>, [activeIndex, character, colors.foreground, error, header, japaneseEnabled, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
+  </>, [activeIndex, character, colors.foreground, error, header, foreignVoiceLanguage, korean.error, korean.retry, language, onBack, savedIndex, status.playing, styles, togglePlayback, voiceKind]);
   const listEmpty = useMemo(() => <View style={styles.center}><Text style={styles.muted}>{voiceKind === 'battle' ? '暂无已收录的战斗台词' : '暂无角色语音'}</Text></View>, [styles, voiceKind]);
   const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
     if (voiceLayoutRef.current?.key !== voiceGeometry) return;
@@ -780,14 +775,14 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   {playerIndex !== null ? <View style={styles.player}>
     <View style={styles.playerProgressTrack}><View style={[styles.playerProgress, { width: `${status.duration ? Math.min(1, status.currentTime / status.duration) * 100 : 0}%` }]} /></View>
     <View style={styles.playerTools}><View style={styles.playerLanguage}>
-      {voiceReaderLanguageOptions(japaneseEnabled, hasAudio).map(({ mode, label }) => (
+      {voiceReaderLanguageOptions(foreignVoiceLanguage, hasAudio).map(({ mode, label }) => (
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: language === mode }} key={mode} onPress={() => chooseLanguage(mode)} style={[styles.playerLanguageButton, language === mode && styles.playerLanguageButtonActive]}>
           <Text style={[styles.playerLanguageText, language === mode && styles.playerLanguageTextActive]}>{label}</Text>
         </TouchableOpacity>
       ))}
     </View>
     {voiceFollowPaused && activeIndex !== null ? <PlaybackFollowButton onPress={() => resumeVoiceFollowing()} /> : null}</View>
-    <View style={styles.playerBody}><View style={styles.playerText}><Text style={styles.playerTitle} numberOfLines={1}>{localizedSectionName(character.lines[playerIndex]!, language, japaneseEnabled)}</Text><Text style={styles.playerMeta}>{activeIndex === null ? '准备播放' : `${playerIndex + 1} / ${character.lines.length}`}</Text></View>
+    <View style={styles.playerBody}><View style={styles.playerText}><Text style={styles.playerTitle} numberOfLines={1}>{localizedSectionName(character.lines[playerIndex]!, language, foreignVoiceLanguage)}</Text><Text style={styles.playerMeta}>{activeIndex === null ? '准备播放' : `${playerIndex + 1} / ${character.lines.length}`}</Text></View>
       <View style={styles.playerControls}><TouchableOpacity accessibilityRole="button" accessibilityLabel="上一句" onPress={() => movePlayback(-1)} style={styles.playerSkip}><ReaderControlIcon kind="back" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityLabel="播放速度" onPress={() => setRateOpen(true)} style={styles.playerRate}><Text style={styles.playerRateText}>{playbackRate}×</Text></TouchableOpacity><TouchableOpacity onPress={togglePlayback} style={styles.playerToggle}><PlaybackIcon state={status.playing ? 'pause' : 'play'} size={15} color={colors.primaryForeground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="下一句" onPress={() => movePlayback(1)} style={styles.playerSkip}><ReaderControlIcon kind="forward" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放器" onPress={stopAudio} style={styles.playerClose}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
     </View>
   </View> : null}

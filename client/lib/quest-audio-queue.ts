@@ -1,6 +1,6 @@
 import type { AudioPlayer, AudioStatus } from 'expo-audio';
 import type { QuestDetail, QuestSummary } from '../types/genshin';
-import type { VoiceLanguagePreference } from './voice-preferences';
+import type { GameVoiceLanguage } from './voice-preferences';
 import { getQuestAudioUrl } from './api';
 import { getQuestDialogId } from './quest-reader';
 import { readLocalQuestDetail } from './quest-content-store';
@@ -35,7 +35,7 @@ export function getIOSQuestQueuePlayer(player: AudioPlayer) {
   return queue as typeof queue & Required<Pick<typeof queue, 'loadQuestQueue' | 'clearQuestQueue' | 'setQuestQueueDeadline'>>;
 }
 
-function queueLines(detail: QuestDetail, lines: readonly PlaybackLine[], start: number, language: VoiceLanguagePreference): QuestQueueLine[] {
+function queueLines(detail: QuestDetail, lines: readonly PlaybackLine[], start: number, language: GameVoiceLanguage): QuestQueueLine[] {
   return lines.slice(start).map((line, position) => ({
     ...line,
     questId: detail.id,
@@ -52,7 +52,7 @@ export async function prepareIOSQuestQueue(input: {
   lines: readonly PlaybackLine[];
   start: number;
   followingQuests: readonly QuestSummary[];
-  language: VoiceLanguagePreference;
+  language: GameVoiceLanguage;
   isCurrent: () => boolean;
 }): Promise<QuestQueueLine[]> {
   const { detail, lines, start, followingQuests, language, isCurrent } = input;
