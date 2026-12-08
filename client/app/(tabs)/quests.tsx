@@ -1,5 +1,5 @@
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
-import { useIsFocused } from '@react-navigation/native';
+import { StackActions, useIsFocused } from '@react-navigation/native';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
 import { desktopShortcut, useDesktopWeb } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
@@ -86,6 +86,7 @@ import { useTabBack } from '../../hooks/useTabBack';
 import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../../lib/quest-audio-availability';
 import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStudyPreferencesCache, subscribeStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
+import { clearWebQuestLinkParams } from '../../lib/web-quest-link';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
@@ -145,6 +146,8 @@ type VersionPlaybackState = {
   questIndex: number;
   status: 'loading' | 'playing' | 'paused';
 };
+let webCatalogSelection: { summary: QuestSummary; itemId?: string } | undefined;
+
 const questTypeNames: Record<string, string> = { AQ: '主线任务', LQ: '传说任务', WQ: '世界任务', EQ: '活动任务', IQ: '委托任务', Unknown: '其他任务' };
 const questTypeLabels: Record<QuestTaskType | 'all', { zh: string; en: string }> = {
   all: { zh: '全部', en: 'All' },
@@ -508,7 +511,12 @@ function QuestsContent() {
 
 
   const favoriteSnapshot = useFavorites();
-  const routeParams = useLocalSearchParams<{ questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const webQuestRoute = Platform.OS === 'web' && routeParams.questId !== undefined && !routeParams.characterId;
+  const catalogSelection = webQuestRoute && !routeParams.openRequestId && !routeParams.returnToStudy && !routeParams.returnToHistory
+    && webCatalogSelection && String(webCatalogSelection.summary.id) === routeParams.questId
+    && webCatalogSelection.summary.version === routeParams.questVersion && webCatalogSelection.itemId === routeParams.itemId
+    ? webCatalogSelection : undefined;
   const gameSettingsBackRef = useRef<(() => boolean) | null>(null);
   const router = useRouter();
   const navigation = useNavigation();
@@ -518,6 +526,10 @@ function QuestsContent() {
   const catalogListRef = useRef<FlatList<QuestSummary>>(null);
   const catalogOffsetRef = useRef(0);
   const handledRouteTarget = useRef<string | null>(null);
+  const versionUrlQuestRef = useRef<number | null>(null);
+  const webRoutedDetailRef = useRef(false);
+  const [webRouteAttempt, setWebRouteAttempt] = useState(0);
+  const [webRouteError, setWebRouteError] = useState<string | null>(null);
   const handledCharacterRoute = useRef<string | null>(null);
   const returningFromCharacterStudyRef = useRef(false);
   const detailRouteRequestIdRef = useRef(0);
@@ -634,7 +646,15 @@ function QuestsContent() {
     });
     return () => { unsubscribe(); };
   }, [voicePlayer]);
-  const [query, setQuery] = useState('');
+  const catalogQueryFromUrl = Platform.OS === 'web' && typeof routeParams.q === 'string' ? routeParams.q : '';
+  const [query, setQuery] = useState(catalogQueryFromUrl);
+  const setCatalogQuery = useCallback((nextQuery: string) => {
+    setQuery(nextQuery);
+    if (Platform.OS === 'web') router.setParams({ q: nextQuery || undefined });
+  }, [router]);
+  useEffect(() => {
+    if (Platform.OS === 'web' && !webQuestRoute && !routeParams.characterId) setQuery(catalogQueryFromUrl);
+  }, [catalogQueryFromUrl, routeParams.characterId, webQuestRoute]);
   const gameSearchSessionRef = useRef<GameContentSearchSession | null>(null);
   const [gameSearchFilters, setGameSearchFilters] = useState<GameContentFilterKey[]>([]);
   const [gameSearchAudioOnly, setGameSearchAudioOnly] = useState(false);
@@ -1242,7 +1262,7 @@ function QuestsContent() {
   }, [restoreTemporaryBrowseSnapshot, routeParams.characterId, routeParams.returnToHistory, routeParams.returnToStudy, router]);
 
   const handleDetailBack = useCallback(() => {
-    if (!detail && !detailLoading) return false;
+    if (!detail && !detailLoading && !webQuestRoute) return false;
     if (readerClosingRef.current) return true;
     readerClosingRef.current = true;
     detailRouteRequestIdRef.current += 1;
@@ -1256,12 +1276,13 @@ function QuestsContent() {
       useNativeDriver: true,
     }).start(() => {
       setDetailLoading(false);
-      if (routeParams.returnToHistory === '1') {
+      if (routeParams.returnToHistory === '1' && (Platform.OS !== 'web' || router.canGoBack())) {
         readerClosingRef.current = false;
         router.back();
         return;
       }
       if (routeParams.returnToStudy === '1') {
+        webRoutedDetailRef.current = false;
         router.setParams({
           questId: undefined, questVersion: undefined, section: undefined, itemId: undefined,
           word: undefined, targetText: undefined, openRequestId: undefined,
@@ -1273,11 +1294,31 @@ function QuestsContent() {
         router.navigate('/main');
         return;
       }
+      if (webQuestRoute) {
+        if (catalogSelection && versionUrlQuestRef.current === null && window.history.length > 1) {
+          // Browser Forward can restore a deep link without its parent stack.
+          // This reader entry still has the original catalog entry behind it.
+          readerClosingRef.current = false;
+          window.history.back();
+          return;
+        }
+        const rootStack = navigation.getParent()?.getState();
+        if (versionUrlQuestRef.current === null && rootStack && rootStack.index > 0) {
+          readerClosingRef.current = false;
+          router.back();
+          return;
+        }
+        handledRouteTarget.current = null;
+        versionUrlQuestRef.current = null;
+        webRoutedDetailRef.current = false;
+        setWebRouteError(null);
+        router.setParams(clearWebQuestLinkParams);
+      }
       setDetail(null);
       readerClosingRef.current = false;
     });
     return true;
-  }, [detail, detailLoading, readerTransition, restoreTemporaryBrowseSnapshot, routeParams.returnToHistory, routeParams.returnToStudy, router, stopQuestAudio]);
+  }, [catalogSelection, detail, detailLoading, navigation, readerTransition, restoreTemporaryBrowseSnapshot, routeParams.returnToHistory, routeParams.returnToStudy, router, stopQuestAudio, webQuestRoute]);
   const handleBack = useCallback(() => {
     if (speedOpen) {
       setSpeedOpen(false);
@@ -1310,14 +1351,14 @@ function QuestsContent() {
       return true;
     }
     if (query.trim()) {
-      setQuery('');
+      setCatalogQuery('');
       return true;
     }
     return false;
-  }, [contentMode, filterOpen, handleCharacterBack, handleDetailBack, routeParams.characterId, routeParams.returnToStudy, settingsCategory, query, speedOpen, stepsOpen, versionOpen, wordsOpen]);
+  }, [contentMode, filterOpen, handleCharacterBack, handleDetailBack, routeParams.characterId, routeParams.returnToStudy, settingsCategory, query, setCatalogQuery, speedOpen, stepsOpen, versionOpen, wordsOpen]);
   const goBack = useTabBack(handleBack, locale);
 
-  const readerPresented = detailLoading || detail !== null;
+  const readerPresented = detailLoading || detail !== null || webQuestRoute;
   useEffect(() => {
     if (!readerPresented) return;
     readerClosingRef.current = false;
@@ -1334,10 +1375,10 @@ function QuestsContent() {
   useFocusEffect(useCallback(() => navigation.addListener('beforeRemove', (event) => {
     // A history detail is a pushed route; its edge swipe should pop directly
     // to history. Internal catalog views delegate to the same handler as Back.
-    if (routeParams.returnToHistory === '1') return;
+    if (routeParams.returnToHistory === '1' || webQuestRoute) return;
     if (!shouldCloseQuestDetailBeforeNavigation(true, event.data.action.type)) return;
     if (handleBack()) event.preventDefault();
-  }), [handleBack, navigation, routeParams.returnToHistory]));
+  }), [handleBack, navigation, routeParams.returnToHistory, webQuestRoute]));
 
   const closeTrackedSegment = useCallback((now: number) => {
     const startedAt = trackedSegmentStartedAtRef.current;
@@ -1620,6 +1661,11 @@ function QuestsContent() {
         else setActiveStepIndex(target.index);
       }
       setDetail(detailWithAudio);
+      if (Platform.OS === 'web' && fromVersionPlayback && versionUrlQuestRef.current !== summary.id) {
+        // Continuous playback replaces its current address as it advances.
+        versionUrlQuestRef.current = summary.id;
+        router.setParams({ ...clearWebQuestLinkParams, questId: String(summary.id), questVersion: summary.version });
+      }
     };
     const memoryCached = detailCache.current.get(summary.id);
     if (Platform.OS === 'web' && memoryCached) { perfLog(`open:${summary.id}:memory-cache`, startedAt); showDetail(memoryCached); return true; }
@@ -1656,7 +1702,31 @@ function QuestsContent() {
       perfLog(`open:${summary.id}:finished`, startedAt);
       if (currentRequest === detailRouteRequestIdRef.current) setDetailLoading(false);
     }
-  }, [resetReaderForQuestChange, voiceLanguage]);
+  }, [resetReaderForQuestChange, router, voiceLanguage]);
+
+  const openCatalogQuest = useCallback((summary: QuestSummary) => {
+    if (Platform.OS !== 'web') {
+      void openQuest(summary);
+      return;
+    }
+    if (isExcludedGenshinQuestId(summary.id)) return;
+    const match = summary.searchMatch;
+    const targetSection = match?.field === 'step' ? 'steps' : match?.section === 'dialogue' ? 'dialogue' : undefined;
+    const itemId = targetSection ? match?.itemId : undefined;
+    const params = {
+      questId: String(summary.id),
+      questVersion: summary.version,
+      ...(itemId && { itemId, section: targetSection, ...(targetSection === 'steps' && { showStep: '1' }) }),
+    };
+    const rootStack = navigation.getParent();
+    if (!rootStack) {
+      setOpenDetailError('无法打开任务阅读页，请刷新后重试。');
+      return;
+    }
+    webCatalogSelection = { summary, itemId };
+    // Keep the catalog and its current search mounted under the reader.
+    rootStack.dispatch({ ...StackActions.push('(tabs)', { screen: 'quests', params }), target: rootStack.getState().key });
+  }, [navigation, openQuest]);
 
   const openVersionQuest = useCallback((queue: QuestSummary[], questIndex: number, targetVersion: string) => {
     const target = queue[questIndex];
@@ -1859,11 +1929,34 @@ function QuestsContent() {
   }, [activeStepIndex, contentMode, detail, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.characterId, routeParams.returnToStudy, routeParams.voiceKind, routeParams.voiceIndex, routeParams.voiceLineId, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version]);
 
   useEffect(() => {
+    if (!webQuestRoute && webRoutedDetailRef.current) {
+      webRoutedDetailRef.current = false;
+      versionUrlQuestRef.current = null;
+      handledRouteTarget.current = null;
+      detailRouteRequestIdRef.current += 1;
+      setWebRouteError(null);
+      setDetailLoading(false);
+      setDetail(null);
+      setPendingWordTarget(null);
+      setStepsOpen(false);
+      stopQuestAudio();
+    }
     if (routeParams.characterId) return;
-    const questId = Number.parseInt(routeParams.questId ?? '', 10);
+    if (!routeParams.questId && !webQuestRoute) return;
+    if (webQuestRoute) webRoutedDetailRef.current = true;
+    const questId = webQuestRoute ? Number(routeParams.questId) : Number.parseInt(routeParams.questId ?? '', 10);
     const itemId = routeParams.itemId;
-    if (!Number.isSafeInteger(questId) || questId <= 0 || !itemId) return;
+    if (!Number.isSafeInteger(questId) || questId <= 0 || (webQuestRoute && !/^[0-9]+$/.test(routeParams.questId ?? ''))) {
+      if (webQuestRoute) setWebRouteError('任务链接中的编号无效。');
+      return;
+    }
+    if (!webQuestRoute && !itemId) return;
+    if (webQuestRoute && versionUrlQuestRef.current === questId && !itemId) return;
     if (isExcludedGenshinQuestId(questId)) {
+      if (webQuestRoute) {
+        setWebRouteError('此任务不在当前目录。');
+        return;
+      }
       detailRouteRequestIdRef.current += 1;
       handledRouteTarget.current = `${questId}:excluded`;
       resetReaderForQuestChange();
@@ -1877,10 +1970,15 @@ function QuestsContent() {
       });
       return;
     }
-    const targetKey = `${questId}:${routeParams.questVersion ?? ''}:${routeParams.section ?? 'dialogue'}:${itemId}:${routeParams.word ?? ''}:${routeParams.targetText ?? ''}:${routeParams.audioPositionSeconds ?? ''}:${routeParams.audioFinished ?? ''}:${routeParams.autoPlayExample ?? ''}:${routeParams.openRequestId ?? ''}`;
+    const targetKey = `${questId}:${routeParams.questVersion ?? ''}:${routeParams.section ?? 'dialogue'}:${itemId}:${routeParams.word ?? ''}:${routeParams.targetText ?? ''}:${routeParams.audioPositionSeconds ?? ''}:${routeParams.audioFinished ?? ''}:${routeParams.autoPlayExample ?? ''}:${routeParams.openRequestId ?? ''}${webQuestRoute ? `:${routeParams.showStep ?? ''}:${webRouteAttempt}` : ''}`;
     if (handledRouteTarget.current === targetKey) return;
     handledRouteTarget.current = targetKey;
     const currentRouteRequest = ++detailRouteRequestIdRef.current;
+    if (webQuestRoute) {
+      setWebRouteError(null);
+      stopQuestAudio();
+    }
+    const catalogSummary = catalogSelection?.summary;
 
     if (routeParams.returnToStudy === '1' && !temporaryBrowseSnapshotRef.current) {
       temporaryBrowseSnapshotRef.current = {
@@ -1933,7 +2031,9 @@ function QuestsContent() {
           const expectedLatestVersion = routeParams.questVersion ?? loaded.version;
           if ((!archiveAccess && loaded.version !== expectedLatestVersion)
             || (archiveAccess && loaded.version.localeCompare(effectiveQuestAccessVersion ?? loaded.version, undefined, { numeric: true }) > 0)) {
-            setError(`该内容不在当前目录，请查看最新版本 ${expectedLatestVersion}`);
+            const message = `该内容不在当前目录，请查看最新版本 ${expectedLatestVersion}`;
+            if (webQuestRoute) setWebRouteError(message);
+            else setError(message);
             return;
           }
         }
@@ -1945,7 +2045,7 @@ function QuestsContent() {
         if (currentRouteRequest !== detailRouteRequestIdRef.current) return;
         perfLog(`route-open:${questId}:cache-write:done`, startedAt);
         const targetSection: ReaderSection = routeParams.section === 'steps' ? 'steps' : 'dialogue';
-        const target = resolveQuestReaderTarget(loaded, targetSection, itemId, routeParams.targetText, routeParams.word);
+        const target = itemId ? resolveQuestReaderTarget(loaded, targetSection, itemId, routeParams.targetText, routeParams.word) : null;
         perfLog(`route-open:${questId}:target-resolved`, startedAt);
         const playbackTargetIndex = target
           ? target.section === 'dialogue' ? target.index : findStepDialogueIndex(loaded, target.index)
@@ -1964,32 +2064,42 @@ function QuestsContent() {
           ? { dialogueIndex: playbackTargetIndex }
           : null;
         completedRouteDialogIdRef.current = targetDialogId && resumeFromNextDialogue ? targetDialogId : null;
-        setContentMode('quests');
-        setQuery('');
-        setTaskTypeFilter('all');
-        setSeriesFilters([]);
-        setVersion(loaded.version);
+        if (!webQuestRoute) {
+          setContentMode('quests');
+          setQuery('');
+          setTaskTypeFilter('all');
+          setSeriesFilters([]);
+          setVersion(loaded.version);
+        }
         setSelectedWord(routeParams.word ? canonicalKnowledgeWord(routeParams.word) : null);
-        setSelectedSearchQuery(null);
-        setSelectedSearchMatch(null);
-        setSelectedItemId(resolvedItemId);
+        setSelectedSearchQuery(catalogSummary?.searchMatch?.query ?? null);
+        setSelectedSearchMatch(catalogSummary?.searchMatch ?? null);
+        setSelectedItemId(resolvedItemId ?? null);
         setPlaybackStartDialogueIndex(Math.max(0, playbackTargetIndex + (resumeFromNextDialogue ? 1 : 0)));
-        setDetail(loaded);
+        setDetail(loaded.hasAudio === undefined && catalogSummary?.hasAudio !== undefined
+          ? { ...loaded, hasAudio: catalogSummary.hasAudio }
+          : loaded);
         perfLog(`route-open:${questId}:state-ready`, startedAt);
         setSection('dialogue');
         if (target && playbackTargetIndex >= 0) setPendingWordTarget({ section: 'dialogue', index: playbackTargetIndex });
-        if (target?.section === 'steps' && routeParams.showStep === '1') {
+        if (target?.section === 'steps' && (webQuestRoute || routeParams.showStep === '1')) {
           setSharedStepIndex(target.index);
           setStepsOpen(true);
         }
-        setError(target ? null : '已打开任务，但没有找到对应原句');
+        const missingTarget = itemId && !target ? '已打开任务，但没有找到对应原句' : null;
+        if (webQuestRoute) setWebRouteError(missingTarget);
+        else setError(missingTarget);
       } catch (caught) {
-        if (currentRouteRequest === detailRouteRequestIdRef.current) setError(caught instanceof Error ? caught.message : '任务正文加载失败');
+        if (currentRouteRequest === detailRouteRequestIdRef.current) {
+          const message = caught instanceof Error ? caught.message : '任务正文加载失败';
+          if (webQuestRoute) setWebRouteError(message);
+          else setError(message);
+        }
       } finally {
         if (currentRouteRequest === detailRouteRequestIdRef.current) setDetailLoading(false);
       }
     })();
-  }, [activeStepIndex, archiveAccess, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.showStep, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, taskTypeFilter, version]);
+  }, [activeStepIndex, archiveAccess, catalogSelection, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.showStep, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version, webQuestRoute, webRouteAttempt]);
 
   useEffect(() => {
     perfLog('quests:mounted');
@@ -3154,11 +3264,18 @@ function QuestsContent() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [desktop, detail, playableDialogue.length, readerFocused, sentenceContext, speedOpen, stepsOpen, toggleAutoPlay, toggleVersionPlayback, versionPlayback, wordsOpen]);
 
-  let readerView = detailLoading ? <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+  let readerView = readerPresented ? <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.detailTopBar}>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
     </View>
-    <View style={[styles.center, { flex: 1 }]}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在展开任务档案…</Text></View>
+    <View style={[styles.center, { flex: 1 }]}>
+      {webQuestRoute && webRouteError ? <>
+        <Text accessibilityRole="alert" style={styles.emptyText}>{webRouteError}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setWebRouteAttempt((attempt) => attempt + 1)} style={styles.readerDockButton}>
+          <Text style={styles.readerDockButtonText}>重试</Text>
+        </TouchableOpacity>
+      </> : <><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在展开任务档案…</Text></>}
+    </View>
   </View> : null;
   if (detail) {
     readerView = <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -3241,11 +3358,26 @@ function QuestsContent() {
         }}
         scrollEventThrottle={16}
         CellRendererComponent={ReaderCell}
-        initialNumToRender={8}
+        // Keep the entire Web dialogue in the DOM for native browser Find.
+        initialNumToRender={Platform.OS === 'web' ? readerData.length : 8}
         maxToRenderPerBatch={readerTargetSettling ? 24 : 8}
         updateCellsBatchingPeriod={40}
         windowSize={11}
         removeClippedSubviews={false}
+        ListFooterComponent={Platform.OS === 'web' && taskLanguage !== 'none' && detail.steps.length > 0 ? <View>
+          <Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '任务步骤' : 'Quest steps'}</Text>
+          {detail.steps.map((step, index) => <View key={step.id} style={styles.webReaderStep}>
+            <QuestReaderRow
+              item={step} index={index} language={taskLanguage} voiceLanguage={voiceLanguage}
+              blindTextRevealed={false} selectedWord={selectedWord} studyWords={activeStudyWordSet}
+              selectedSearchQuery={selectedSearchQuery} selectedItemId={selectedItemId}
+              playingAudioId={playingAudioId} locale={locale} availableAudioIds={availableAudioIds}
+              playableDialogue={playableDialogue} readerFontSize={readerFontSize}
+              handleDialogueLongPress={handleDialogueLongPress} handleStudyWordPress={handleStudyWordPress}
+              onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
+            />
+          </View>)}
+        </View> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>没有符合筛选条件的台词</Text>}
       />}
       </Animated.View>
@@ -3256,6 +3388,7 @@ function QuestsContent() {
       </View>
       {desktop && readerFocused && !sentenceContext && !wordsOpen && !stepsOpen && !speedOpen
         ? <DesktopWordPreview key={detail.id} english={locale !== 'zh'} /> : null}
+      {webQuestRoute && webRouteError ? <Text accessibilityRole="alert" style={styles.audioError}>{webRouteError}</Text> : null}
       {audioError ? <Text style={styles.audioError}>{audioError}</Text> : null}
       <View style={[styles.readerBottomSurface, { paddingBottom: insets.bottom }]}>
       {readerFollowPaused && playingAudioId !== null ? <View style={styles.readerFollowBar}>
@@ -3416,7 +3549,7 @@ function QuestsContent() {
         setQuery={setQuery}
         language={language}
         onLanguageChange={chooseLanguage}
-        renderSearchResults={(header, onOpenSetting, onOpenVoice) => <GameContentSearchResults header={header} query={query.trim()} sessionRef={gameSearchSessionRef} onOpenSetting={onOpenSetting} onOpenVoice={onOpenVoice} onOpenQuest={(summary) => { void openQuest(summary); }} archiveAccess={Boolean(archiveAccess)} favoritesAccess={favoritesAccess} accessThroughVersion={effectiveQuestAccessVersion} filters={gameSearchFilters} audioOnly={gameSearchAudioOnly} onApplyFilters={(nextFilters, nextAudioOnly) => { setGameSearchFilters(nextFilters); setGameSearchAudioOnly(nextAudioOnly); }} />}
+        renderSearchResults={(header, onOpenSetting, onOpenVoice) => <GameContentSearchResults header={header} query={query.trim()} sessionRef={gameSearchSessionRef} onOpenSetting={onOpenSetting} onOpenVoice={onOpenVoice} onOpenQuest={openCatalogQuest} archiveAccess={Boolean(archiveAccess)} favoritesAccess={favoritesAccess} accessThroughVersion={effectiveQuestAccessVersion} filters={gameSearchFilters} audioOnly={gameSearchAudioOnly} onApplyFilters={(nextFilters, nextAudioOnly) => { setGameSearchFilters(nextFilters); setGameSearchAudioOnly(nextAudioOnly); }} />}
         foreignVoiceLanguage={voiceLanguage}
         languageReady={readerLanguageHydrated}
         backHandlerRef={gameSettingsBackRef}
@@ -3437,7 +3570,7 @@ function QuestsContent() {
     <View style={styles.commonCatalogControls}>
       {contentSelector}
       {!showSettings || settingsCatalogVisible ? <View style={styles.searchFilterRow}>
-        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setQuery} />
+        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery} />
         {!showSettings ? <TouchableOpacity accessibilityLabel="筛选任务" onPress={() => setFilterOpen(true)} activeOpacity={0.85} style={[styles.catalogFilterButton, (taskTypeFilter !== 'all' || seriesFilters.length > 0) && styles.catalogFilterButtonActive]}>
           <FilterGlyph active={taskTypeFilter !== 'all' || seriesFilters.length > 0} />
           {taskTypeFilter !== 'all' || seriesFilters.length > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{(taskTypeFilter !== 'all' ? 1 : 0) + seriesFilters.length}</Text></View> : null}
@@ -3454,7 +3587,7 @@ function QuestsContent() {
       keyExtractor={(item) => String(item.id)}
       contentContainerStyle={[styles.catalogContent, tabletLayout && styles.tabletCatalogContent]}
       ListHeaderComponent={catalogHeader}
-      renderItem={({ item }) => <TouchableOpacity onPress={() => void openQuest(item)} activeOpacity={0.86} style={styles.questCard}>
+      renderItem={({ item }) => <TouchableOpacity onPress={() => openCatalogQuest(item)} activeOpacity={0.86} style={styles.questCard}>
         <View style={styles.questCardTop}><View style={styles.questBadgeRow}><Text style={styles.questType}>{questTypeLabels[item.type]?.[language === 'en' ? 'en' : 'zh'] ?? item.type}</Text><Text style={styles.questDialogueMeta}>· {item.dialogueCount} 条台词</Text>{(item.partCount || 0) > 1 ? <Text style={styles.questPart}>第 {item.partIndex}/{item.partCount} 部分</Text> : null}</View><View style={styles.questCardRight}><ReadingProgressIndicator kind="quest" id={item.id} editable />{item.hasAudio ? <Text accessibilityLabel="有配音" style={styles.questAudioGlyph}>♪</Text> : null}<Text style={styles.questVersion}>v{item.version}</Text></View></View>
         <Text style={styles.questTitle}>{formatQuestDisplayText(item.title.zh || item.title.en || `任务 #${item.id}`, item.title.zh ? 'zh' : 'en')}</Text>
          {questSeriesLabel(item, language, voiceLanguage, Boolean(query.trim())) ? <Text style={styles.questSeries} numberOfLines={1}>{questSeriesLabel(item, language, voiceLanguage, Boolean(query.trim()))}</Text> : null}
@@ -3478,8 +3611,8 @@ function QuestsContent() {
         error={versionDirectory.error}
         onRetry={versionDirectory.retry}
         archiveAccess={archiveAccess === true}
-        onSelectSettings={() => { stopQuestAudio(); setDetail(null); setContentMode('settings'); setSettingsCategory(null); setQuery(''); setDirectoryRevision((current) => current + 1); setVersionOpen(false); }}
-        onSelectVersion={(nextVersion) => { stopQuestAudio(); setContentMode('quests'); setSettingsCategory(null); setQuery(''); setSeriesFilters([]); setVersion(nextVersion); setDirectoryRevision((current) => current + 1); setVersionOpen(false); }}
+        onSelectSettings={() => { stopQuestAudio(); setDetail(null); setContentMode('settings'); setSettingsCategory(null); setCatalogQuery(''); setDirectoryRevision((current) => current + 1); setVersionOpen(false); }}
+        onSelectVersion={(nextVersion) => { stopQuestAudio(); setContentMode('quests'); setSettingsCategory(null); setCatalogQuery(''); setSeriesFilters([]); setVersion(nextVersion); setDirectoryRevision((current) => current + 1); setVersionOpen(false); }}
         onDismiss={() => setVersionOpen(false)}
       />
     </Modal>
@@ -3864,6 +3997,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   highlight: { backgroundColor: colors.warningLight, color: colors.foreground },
   selectableWord: { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.primary },
   selectedSelectableWord: { backgroundColor: colors.primarySoft, color: colors.primaryDark, fontWeight: typography.weights.bold },
+  webReaderStep: { marginTop: spacing.sm },
   stepRow: { flexDirection: 'row', gap: layoutSpacing.card, padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   stepHighlighted: { backgroundColor: colors.warningLight, borderColor: colors.warning },
   stepNumber: { width: 32, height: 32, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },

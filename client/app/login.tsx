@@ -8,6 +8,7 @@ import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistratio
 import { getTranslation, defaultLocale } from '../lib/i18n';
 import { publicClientConfig } from '../lib/public-client-config';
 import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref, SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
+import { validateWebQuestLoginReturn } from '../lib/web-quest-link';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,7 +25,7 @@ export default function Login() {
   const { colors } = useAppTheme();
 
   const router = useRouter();
-  const { kind, source, shareAction } = useLocalSearchParams<{ kind?: string; source?: string; shareAction?: string }>();
+  const { kind, source, shareAction, questReturn } = useLocalSearchParams<{ kind?: string; source?: string; shareAction?: string; questReturn?: string }>();
   const returnSentence = Platform.OS === 'web' ? readSharedSentenceParams(kind, source) : null;
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
@@ -224,7 +225,11 @@ export default function Login() {
     if (Platform.OS === 'web') {
       if (returnSentence && shareAction === 'reader') window.location.replace(sharedSentenceReaderHref(returnSentence));
       else if (returnSentence) router.replace({ pathname: SHARED_SENTENCE_PATH, params: sharedSentenceParams(returnSentence) });
-      else router.replace('/main');
+      else {
+        const questHref = validateWebQuestLoginReturn(questReturn);
+        if (questHref) window.location.replace(questHref);
+        else router.replace('/main');
+      }
       return;
     }
     router.replace('/');

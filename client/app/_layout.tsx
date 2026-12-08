@@ -15,6 +15,7 @@ import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
 import { SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
+import { webQuestLoginReturn } from '../lib/web-quest-link';
 
 installAppLogger();
 
@@ -55,6 +56,12 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
+  const [initialQuestReturn, setInitialQuestReturn] = useState(() => Platform.OS === 'web' && typeof window !== 'undefined'
+    ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined);
+
+  useEffect(() => {
+    if (Platform.OS === 'web' && webAuthenticated) setInitialQuestReturn(undefined);
+  }, [webAuthenticated]);
 
   useEffect(() => {
     if (!desktop || !webAuthenticated) return;
@@ -72,7 +79,11 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   }, [desktop, pathname, router, webAuthenticated]);
 
   useEffect(() => subscribeToAuthExpired(() => {
-    if (!publicReadOnly) router.replace('/login');
+    if (publicReadOnly) return;
+    const questReturn = Platform.OS === 'web' && typeof window !== 'undefined'
+      ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined;
+    if (questReturn) router.replace({ pathname: '/login', params: { questReturn } });
+    else router.replace('/login');
   }), [publicReadOnly, router]);
 
   useEffect(() => {
@@ -156,7 +167,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>
             <Stack.Screen name="index" />
           </Stack.Protected>
-          <Stack.Screen name="login" />
+          <Stack.Screen name="login" initialParams={initialQuestReturn ? { questReturn: initialQuestReturn } : undefined} />
           <Stack.Protected guard={Platform.OS === 'web'}>
             <Stack.Screen name="shared-sentence" options={PUSHED_SCREEN_OPTIONS} />
           </Stack.Protected>

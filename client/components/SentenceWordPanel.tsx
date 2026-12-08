@@ -1,7 +1,7 @@
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -23,6 +23,7 @@ import { readOneHandedMode } from '../lib/one-handed-mode';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
 import { canExportSentencePoster } from '../lib/export-sentence-poster';
+import { sharedSentenceReaderHref } from '../lib/shared-sentence';
 import { SentencePosterPreview } from './SentencePosterPreview';
 
 export type SentenceContext = {
@@ -298,6 +299,11 @@ function SentenceWordPanelContent({ sentence, title = '例句选词', favorites 
               onPress={() => setPosterOpen(true)} style={[styles.iconButton, busy && styles.disabled]}>
               <Ionicons name="share-social-outline" size={21} color={colors.primary} />
             </TouchableOpacity> : null}
+            {Platform.OS === 'web' && savedSentenceSource?.kind === 'quest' ? <TouchableOpacity
+              accessibilityRole="button" accessibilityLabel="复制原句链接" disabled={busy}
+              onPress={() => void copy(new URL(sharedSentenceReaderHref(savedSentenceSource), window.location.origin).href)}
+              style={[styles.iconButton, busy && styles.disabled]}
+            ><Ionicons name="link-outline" size={21} color={colors.primary} /></TouchableOpacity> : null}
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
           </View>
         </View>
