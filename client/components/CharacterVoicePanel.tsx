@@ -216,7 +216,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     const localized = korean.data ? addKoreanVoiceText(sourceCharacter, korean.data) : sourceCharacter;
     if (!usesRemoteVoice) return localized;
     return { ...localized, lines: localized.lines.map((line) => ({ ...line, audioAvailable: indexedVoice.ids?.has(line.id) ?? false })) };
-  }, [sourceCharacter, voiceKind, korean.data, usesRemoteVoice, indexedVoice.ids]);
+  }, [sourceCharacter, korean.data, usesRemoteVoice, indexedVoice.ids]);
   const hasAudio = Boolean(character?.lines.some(hasVoiceAudio));
   const language = voiceReaderDisplayLanguage(preferredLanguage, foreignVoiceLanguage, hasAudio);
   const [pendingLanguageRestore, setPendingLanguageRestore] = useState<PendingLanguageRestore | null>(null);

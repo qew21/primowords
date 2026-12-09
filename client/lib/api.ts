@@ -35,7 +35,7 @@ import { setStudyCacheAccount, clearUnownedStudyCache, clearStudyCache, invalida
 import { setReadingProgressAccount } from './reading-progress';
 import { clearNotificationCaches, readNotificationSummaryCache, readNotificationListCache, isNotificationCacheFresh } from './notification-cache';
 import { studyDateKey, STUDY_DAY_BOUNDARY } from '../../shared/study-day';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 import { clearStudyWidgetCard } from './study-widget-native';
 import {
   enqueueFavoriteMutation,
@@ -157,7 +157,7 @@ function getMobileClientMetadata(): Promise<MobileClientMetadata> {
         platform: Platform.OS,
         channel: typeof channel === 'string' && channel ? channel : 'production',
         apiCapabilityVersion: CLIENT_API_CAPABILITY_VERSION,
-        vocabularyContentRevision: STUDY_VOCABULARY_REVISION,
+        vocabularyContentRevision: STUDY_API_VOCABULARY_REVISION,
       };
     })().catch((error) => {
       mobileClientMetadataPromise = null;

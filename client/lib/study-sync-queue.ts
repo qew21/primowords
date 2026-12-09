@@ -9,7 +9,7 @@ import type { PhraseStudyReviewPayload } from '../../shared/phrase-study';
 import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudySnapshot, type OfflineWordProgress } from '../../shared/offline-study';
 import { pruneStaleClozeAttemptReceipts, saveClozeOutcome } from './study-cloze-state';
 import { clearNativeQuestCaches } from './quest-cache';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 
 
 const DATABASE_NAME = 'study-sync-v1.db';
@@ -456,7 +456,7 @@ export async function readOfflineStudyCacheVersion(userId: string, deckId: strin
         CASE WHEN json_type(payload, '$.phraseStudy') = 'object' THEN 1 ELSE 0 END AS hasPhraseProgress
        FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?
        AND json_extract(payload, '$.vocabularyRevision') = ?`,
-      userId, deckId, STUDY_VOCABULARY_REVISION,
+      userId, deckId, STUDY_API_VOCABULARY_REVISION,
     );
   });
 }
@@ -509,7 +509,7 @@ async function persistOfflineStudySnapshot(
   snapshot: OfflineStudySnapshot, progress: Record<number, OfflineWordProgress>, progressDelta: boolean,
   identitiesUnchanged: boolean, cached: Awaited<ReturnType<typeof readOfflineStudyCacheVersion>>, startedAt: number,
 ) {
-  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_VOCABULARY_REVISION
+  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION
     || !Array.isArray(snapshot.identities)
     || !Array.isArray(snapshot.favoriteWords) || snapshot.favoriteWords.some(word => typeof word !== 'string')
     || !Array.isArray(snapshot.favoriteCardIds) || !Array.isArray(snapshot.decks)
@@ -715,7 +715,7 @@ export async function readOfflineStudyNotes(userId: string, deckId: string) {
     if (!row) return null;
     const snapshot: OfflineStudySnapshot = JSON.parse(row.payload);
     if (snapshot.userId !== userId || snapshot.deck?.id !== deckId || !Array.isArray(snapshot.identities)
-      || snapshot.vocabularyRevision !== STUDY_VOCABULARY_REVISION) {
+      || snapshot.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION) {
       throw new Error('本机笔记快照无效，请重新同步学习资料。');
     }
     if (!snapshot.preferences.memoryNotesEnabled) return null;

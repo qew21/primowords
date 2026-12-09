@@ -2099,7 +2099,7 @@ function QuestsContent() {
         if (currentRouteRequest === detailRouteRequestIdRef.current) setDetailLoading(false);
       }
     })();
-  }, [activeStepIndex, archiveAccess, catalogSelection, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.showStep, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version, webQuestRoute, webRouteAttempt]);
+  }, [activeStepIndex, archiveAccess, catalogSelection, contentMode, detail, effectiveQuestAccessVersion, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.audioFinished, routeParams.audioPositionSeconds, routeParams.autoPlayExample, routeParams.characterId, routeParams.itemId, routeParams.openRequestId, routeParams.questId, routeParams.questVersion, routeParams.returnToStudy, routeParams.section, routeParams.showStep, routeParams.targetText, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version, voiceLanguage, webQuestRoute, webRouteAttempt]);
 
   useEffect(() => {
     perfLog('quests:mounted');

@@ -2,7 +2,7 @@ import type { CardProgress, DeckSummary, TodayStudyResponse } from '../types/ank
 import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudyIdentity } from '../../shared/offline-study';
 import { wordLevelsFromStudyLevels, normalizeStudyLevels } from '../../shared/preferences';
 import { STUDY_DAY_BOUNDARY, studyDateKey } from '../../shared/study-day';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 import { favoriteWordKey } from './favorite-state';
 import { readBundledWordCatalog } from './vocabulary-catalog';
 import { selectLocalWordQueue } from './local-word-queue';
@@ -23,7 +23,7 @@ function normalizeWord(value: string) {
 
 function validateBootstrap(bootstrap: OfflineStudyBootstrap, dateKey: string) {
   if (!bootstrap || bootstrap.schemaVersion !== 1 || !bootstrap.userId
-    || bootstrap.vocabularyRevision !== STUDY_VOCABULARY_REVISION
+    || bootstrap.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION
     || bootstrap.dayBoundary !== STUDY_DAY_BOUNDARY
     || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)
     || !bootstrap.deck?.id || !Array.isArray(bootstrap.decks)
