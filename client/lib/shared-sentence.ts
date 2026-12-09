@@ -1,10 +1,15 @@
 import { parseSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceSource } from '../../shared/saved-sentences';
 import siteConfig from '../../shared/public-site-config.json';
+import { DEFAULT_SENTENCE_PRESENTATION, type SentencePresentation } from './sentence-presentation';
 
 export const SHARED_SENTENCE_PATH = '/shared-sentence' as const;
 
-export function sharedSentenceParams(source: SavedSentenceSource) {
-  return { kind: source.kind, source: savedSentenceSourceKey(source) };
+export function sharedSentenceParams(source: SavedSentenceSource, presentation: SentencePresentation = DEFAULT_SENTENCE_PRESENTATION) {
+  return {
+    kind: source.kind,
+    source: savedSentenceSourceKey(source),
+    ...(presentation !== DEFAULT_SENTENCE_PRESENTATION && { lang: presentation }),
+  };
 }
 
 export function readSharedSentenceParams(kind: unknown, source: unknown): SavedSentenceSource | null {
@@ -12,8 +17,8 @@ export function readSharedSentenceParams(kind: unknown, source: unknown): SavedS
   return parseSavedSentenceSource(kind, source);
 }
 
-export function sharedSentenceUrl(source: SavedSentenceSource) {
-  const params = new URLSearchParams(sharedSentenceParams(source));
+export function sharedSentenceUrl(source: SavedSentenceSource, presentation?: SentencePresentation) {
+  const params = new URLSearchParams(sharedSentenceParams(source, presentation));
   return new URL(`${SHARED_SENTENCE_PATH}?${params}`, siteConfig.webOrigin).href;
 }
 

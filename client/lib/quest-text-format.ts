@@ -86,12 +86,14 @@ export function stripLocalizedQuestRuby<T extends QuestLocalizedText>(text: T): 
   const en = stripQuestRuby(text.en);
   const zh = stripQuestRuby(text.zh);
   const ja = text.ja === undefined ? undefined : stripQuestRuby(text.ja);
-  if (en === text.en && zh === text.zh && ja === text.ja) return text;
-  return { ...text, en, zh, ...(ja === undefined ? {} : { ja }) };
+  const ko = text.ko === undefined ? undefined : stripQuestRuby(text.ko);
+  if (en === text.en && zh === text.zh && ja === text.ja && ko === text.ko) return text;
+  return { ...text, en, zh, ...(ja === undefined ? {} : { ja }), ...(ko === undefined ? {} : { ko }) };
 }
 
 export function formatQuestDisplayText(text: string, language: QuestTextDisplayLanguage) {
   return stripQuestRuby(text)
+    .replace(/^#/, '')
     .replace(/\{REGEX#UNICODE\[([\da-f]{4,6})\]\}/gi, (_token, code: string) => `[${code.toUpperCase()}]`)
     .replace(/\{(PLAYERAVATAR|MATEAVATAR)#SEXPRO\[([^\]]+)\]\}/g, (_token, actor: string, options: string) => formatSexproToken(actor, options, language));
 }

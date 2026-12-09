@@ -6,6 +6,7 @@ import siteConfig from '../../shared/public-site-config.json';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { exportSentencePoster } from '../lib/export-sentence-poster';
 import { sharedSentenceUrl } from '../lib/shared-sentence';
+import { DEFAULT_SENTENCE_PRESENTATION, presentSentence } from '../lib/sentence-presentation';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import { resolveSharedSentenceAudioUrl } from '../lib/shared-sentence-audio';
 import type { SentenceContext } from './SentenceWordPanel';
@@ -71,22 +72,23 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   const [sourceError, setSourceError] = useState('');
   const [exportError, setExportError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const presentation = sentence.presentation ?? DEFAULT_SENTENCE_PRESENTATION;
 
   useEffect(() => {
     if (!source) return;
     let current = true;
     setLoading(true);
     setSourceError('');
-    void resolveSavedSentenceContent(source).then(async (result) => {
-      if (!result || (!result.en.trim() && !result.zh.trim())) throw new Error('找不到这句的原始出处。');
+    void resolveSavedSentenceContent(source, 'zh', presentation).then(async (result) => {
+      if (!result || !presentSentence(result, presentation).primary) throw new Error('找不到这句所选语言的原文。');
       if (!current) return;
-      const audioUrl = await resolveSharedSentenceAudioUrl(source, result);
+      const audioUrl = await resolveSharedSentenceAudioUrl(source, result, presentation);
       if (current) setDetails({ ...result, hasAudio: Boolean(audioUrl) });
     }).catch((error: unknown) => {
       if (current) setSourceError(error instanceof Error ? error.message : '无法读取出处，请重试。');
     }).finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [attempt, source]);
+  }, [attempt, presentation, source]);
 
   const send = async () => {
     if (!poster.current || exportPending.current) return;
@@ -103,13 +105,13 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     }
   };
 
-  const text = details ?? sentence;
-  const primaryText = text.en || text.zh;
-  const longPrimaryText = primaryText.length > (text.en ? 110 : 55);
+  const display = presentSentence(details ?? sentence, presentation);
+  const longPrimaryText = display.primary.length > (display.language === 'en' ? 110 : 55);
   const quest = details?.quest;
-  const titleEn = quest?.title.en.trim();
+  const localized = display.language === 'ja' || display.language === 'ko';
+  const subtitle = localized ? quest?.title.zh.trim() : quest?.title.en.trim();
   const seriesZh = quest?.seriesTitle?.zh.trim();
-  const seriesEn = quest?.seriesTitle?.en.trim();
+  const seriesOriginal = localized ? quest?.seriesTitle?.[display.language]?.trim() : quest?.seriesTitle?.en.trim();
   const qrLoading = USE_QR_IMAGE && Boolean(source && details) && qrStatus === 'loading';
   const previewError = sourceError || (USE_QR_IMAGE && qrStatus === 'error' ? '二维码生成失败，请重试。' : '');
   return <View style={styles.preview}>
@@ -121,21 +123,21 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
       <View ref={poster} nativeID="sentence-share-poster" collapsable={false} style={styles.poster}>
         <View style={styles.rule} />
         <Text style={styles.brand}>{siteConfig.productNameZh}{'  '}{siteConfig.productNameEn}</Text>
-        <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{primaryText}</Text>
-        {text.en && text.zh ? <Text style={styles.translation}>{text.zh}</Text> : null}
+        <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{display.primary}</Text>
+        {display.translation ? <Text style={styles.translation}>{display.translation}</Text> : null}
         {source && details ? <View style={styles.footer}>
           <View style={styles.source}>
             {quest ? <Text style={styles.version}>{quest.version.replace(/^≤\s*/, '')}</Text> : null}
             <Text style={styles.sourceTitle}>{details.title}</Text>
-            {titleEn && titleEn !== details.title.trim() ? <Text style={styles.sourceTitleEn}>{titleEn}</Text> : null}
-            {seriesZh || seriesEn ? <View style={styles.series}>
-              <Text style={styles.caption}>{seriesZh || seriesEn}</Text>
-              {seriesZh && seriesEn && seriesZh !== seriesEn ? <Text style={styles.caption}>{seriesEn}</Text> : null}
+            {subtitle && subtitle !== details.title.trim() ? <Text style={styles.sourceTitleEn}>{subtitle}</Text> : null}
+            {seriesZh || seriesOriginal ? <View style={styles.series}>
+              <Text style={styles.caption}>{seriesZh || seriesOriginal}</Text>
+              {seriesZh && seriesOriginal && seriesZh !== seriesOriginal ? <Text style={styles.caption}>{seriesOriginal}</Text> : null}
             </View> : null}
             {details.speaker ? <Text style={styles.caption}>{details.speaker}</Text> : null}
           </View>
           <View style={styles.scan}>
-            <PosterCode key={attempt} url={sharedSentenceUrl(source)} onStatus={setQrStatus} />
+            <PosterCode key={attempt} url={sharedSentenceUrl(source, presentation)} onStatus={setQrStatus} />
             <View style={styles.scanCaption}>
               <Ionicons
                 name={details.hasAudio ? 'volume-medium-outline' : 'volume-mute-outline'}

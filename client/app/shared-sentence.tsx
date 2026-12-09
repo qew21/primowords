@@ -6,19 +6,21 @@ import { restoreAuthentication, updateSavedSentence } from '../lib/api';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref } from '../lib/shared-sentence';
 import { resolveSharedSentenceAudioUrl } from '../lib/shared-sentence-audio';
+import { presentSentence, readSentencePresentation, type SentencePresentation } from '../lib/sentence-presentation';
 import { hasCurrentPrivacyConsent } from '../lib/privacy-consent';
 
 type Action = 'save' | 'reader';
 const actionLabel = { save: '收藏这句', reader: '查看完整出处' };
 
 export default function SharedSentenceScreen() {
-  const { kind, source } = useLocalSearchParams<{ kind?: string; source?: string }>();
+  const { kind, source, lang } = useLocalSearchParams<{ kind?: string; source?: string; lang?: string }>();
+  const presentation = readSentencePresentation(lang);
   const target = useMemo(() => readSharedSentenceParams(kind, source), [kind, source]);
-  if (Platform.OS !== 'web' || !target) return <View style={styles.screen}><Text style={styles.error}>这条台词链接无效。</Text></View>;
-  return <SharedSentence key={source} source={target} />;
+  if (Platform.OS !== 'web' || !target || !presentation) return <View style={styles.screen}><Text style={styles.error}>这条台词链接无效。</Text></View>;
+  return <SharedSentence key={`${source}:${presentation}`} source={target} presentation={presentation} />;
 }
 
-function SharedSentence({ source }: { source: SavedSentenceSource }) {
+function SharedSentence({ source, presentation }: { source: SavedSentenceSource; presentation: SentencePresentation }) {
   const [attempt, setAttempt] = useState(0);
   const [content, setContent] = useState<SavedSentenceContent | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -40,13 +42,13 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
     setAudioError('');
     setAudioUrl(null);
     setPlaying(false);
-    void resolveSavedSentenceContent(source).then(async (result) => {
+    void resolveSavedSentenceContent(source, 'zh', presentation).then(async (result) => {
       if (!current) return;
-      if (!result || (!result.en.trim() && !result.zh.trim())) throw new Error('这句台词已不可用，请从原出处重新分享。');
+      if (!result || !presentSentence(result, presentation).primary) throw new Error('这句台词所选语言的文本不可用，请从原出处重新分享。');
       setContent(result);
       setLoading(false);
       try {
-        const url = await resolveSharedSentenceAudioUrl(source, result);
+        const url = await resolveSharedSentenceAudioUrl(source, result, presentation);
         if (current) setAudioUrl(url);
       } catch (error: unknown) {
         if (current) setAudioError(error instanceof Error ? error.message : '无法读取原声，请重试。');
@@ -58,7 +60,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
       }
     });
     return () => { current = false; };
-  }, [attempt, source]);
+  }, [attempt, presentation, source]);
 
   const act = async (action: Action) => {
     if (actionPending.current) return;
@@ -96,6 +98,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
     catch { setAudioError('原声播放失败，请检查网络后重试。'); }
   };
 
+  const display = content && presentSentence(content, presentation);
   return <ScrollView style={styles.screen} contentContainerStyle={styles.body}>
     <View style={styles.card}>
       <Text style={styles.brand}>原语单词</Text>
@@ -104,8 +107,8 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
       {content ? <>
         <Text accessibilityRole="header" style={styles.title}>{content.title}</Text>
         {content.speaker ? <Text style={styles.speaker}>{content.speaker}</Text> : null}
-        {content.en ? <Text style={styles.original}>{content.en}</Text> : null}
-        {content.zh ? <Text style={styles.translation}>{content.zh}</Text> : null}
+        {display?.primary ? <Text selectable style={styles.original}>{display.primary}</Text> : null}
+        {display?.translation ? <Text selectable style={styles.translation}>{display.translation}</Text> : null}
         {audioUrl ? <>
           {createElement('audio', {
             key: audioUrl,
@@ -146,7 +149,7 @@ function SharedSentence({ source }: { source: SavedSentenceSource }) {
             <Pressable accessibilityRole="button" style={styles.button} onPress={() => {
               setPrompt(null);
               // A new document keeps the return query intact while the privacy gate mounts.
-              window.location.assign(`/login?${new URLSearchParams({ ...sharedSentenceParams(source), shareAction: prompt })}`);
+              window.location.assign(`/login?${new URLSearchParams({ ...sharedSentenceParams(source, presentation), shareAction: prompt })}`);
             }}><Text style={styles.buttonText}>去登录</Text></Pressable>
           </View>
         </View>

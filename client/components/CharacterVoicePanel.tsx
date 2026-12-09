@@ -20,6 +20,7 @@ import { readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLang
 import { recordPlaybackHistory } from '../lib/playback-history';
 import type { CharacterVoice } from '../types/genshin';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
+import { readerSentencePresentation, sentenceVoiceLanguage } from '../lib/sentence-presentation';
 import { PlaybackIcon } from './PlaybackIcon';
 import { PlaybackFollowButton } from './PlaybackFollowButton';
 import { playbackFollowOffset, PLAYBACK_FOLLOW_POSITION, PLAYBACK_FOLLOW_TOLERANCE } from '../lib/playback-follow';
@@ -650,11 +651,25 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     else { resumeVoiceFollowing(null); setAutoPlay(false); void play(index); }
   }, [play, resumeVoiceFollowing, togglePlayback]);
 
+  const sentenceSource = sentence?.savedSource;
+  const sentenceLine = sentenceSource?.kind === 'characterVoice' || sentenceSource?.kind === 'battleVoice'
+    ? character?.lines.find((line) => line.id === sentenceSource.lineId) : undefined;
+  const sentencePlayback = sentence?.presentation && sentenceLine && sentenceVoiceLanguage(sentence.presentation) === audioLanguage
+    && hasVoiceAudio(sentenceLine)
+    ? { uri: voiceKind === 'battle'
+      ? getBattleVoiceAudioUrl(characterId, sentenceLine.id, audioLanguage)
+      : getCharacterVoiceAudioUrl(characterId, sentenceLine.id, audioLanguage) }
+    : undefined;
+
   const openSentence = useCallback((line: CharacterVoiceLine) => {
-    setSentence({ en: line.en, zh: line.zh, savedSource: voiceKind === 'battle'
-      ? { kind: 'battleVoice', characterId, lineId: line.id }
-      : { kind: 'characterVoice', characterId, lineId: line.id } });
-  }, [characterId, voiceKind]);
+    setSentence({
+      en: line.en, zh: line.zh, ja: line.ja, ko: line.ko,
+      presentation: readerSentencePresentation(language, foreignVoiceLanguage),
+      savedSource: voiceKind === 'battle'
+        ? { kind: 'battleVoice', characterId, lineId: line.id }
+        : { kind: 'characterVoice', characterId, lineId: line.id },
+    });
+  }, [characterId, foreignVoiceLanguage, language, voiceKind]);
   const toggleBlindText = useCallback((lineId: string) => {
     setRevealedBlindLineId((current) => current === lineId ? null : lineId);
   }, []);
@@ -801,7 +816,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       <View style={styles.rateSheet}><Text style={styles.rateTitle}>播放速度</Text>{PLAYBACK_RATES.map((rate) => <TouchableOpacity key={rate} onPress={() => choosePlaybackRate(rate)} style={[styles.rateOption, playbackRate === rate && styles.rateOptionActive]}><Text style={[styles.rateOptionText, playbackRate === rate && styles.rateOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}</View>
     </TouchableOpacity>
   </Modal>
-  {sentence ? <SentenceWordPanel sentence={sentence} onClose={() => setSentence(null)} /> : null}
+  {sentence ? <SentenceWordPanel sentence={{ ...sentence, playback: sentencePlayback }} onClose={() => setSentence(null)} /> : null}
   </View>;
 }
 

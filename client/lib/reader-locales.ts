@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { readReaderAsset, readKoreanReaderScope } from './reader-locale-asset';
 import { gunzipSync, strFromU8 } from 'fflate';
 import type { CharacterVoice, QuestDetail } from '../types/genshin';
+import { formatQuestDisplayText } from './quest-text-format';
 
 type LineText = [text: string, label: string];
 type ReaderLocales = {
@@ -48,7 +49,7 @@ async function readKoreanScopeFromArchive(kind: KoreanReaderKind, id: string): P
 
 const koreanScopes = new Map<string, Promise<KoreanReaderScope | null>>();
 
-function loadKoreanReaderScope(kind: KoreanReaderKind, id: string) {
+export function loadKoreanReaderScope(kind: KoreanReaderKind, id: string) {
   if (!readKoreanReaderScope) return readKoreanScopeFromArchive(kind, id);
   const key = `${kind}:${id}`;
   const cached = koreanScopes.get(key);
@@ -81,6 +82,7 @@ type AudioIndexes = {
   voices: Record<VoiceKind, Record<GameVoiceLanguage, string[]>>;
 };
 let audioIndexLoading: Promise<AudioIndexes> | undefined;
+const voiceIndexes = new Map<string, ReadonlySet<string>>();
 
 function readAudioIndexes() {
   audioIndexLoading ??= readJsonAsset('genshin-localized-audio-ids-v1.json.gz').then((data) => {
@@ -109,6 +111,15 @@ export async function bundledLocalizedAudioIds(language: GameVoiceLanguage) {
   return result;
 }
 
+export async function bundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLanguage) {
+  const key = `${kind}:${language}`;
+  const cached = voiceIndexes.get(key);
+  if (cached) return cached;
+  const result = new Set((await readAudioIndexes()).voices[kind][language]);
+  voiceIndexes.set(key, result);
+  return result;
+}
+
 export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLanguage, enabled: boolean) {
   const key = `${kind}:${language}`;
   const [loaded, setLoaded] = useState<{ key: string; ids?: ReadonlySet<string>; error?: string }>();
@@ -116,8 +127,8 @@ export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLang
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    void readAudioIndexes().then((data) => {
-      if (active) setLoaded({ key, ids: new Set(data.voices[kind][language]) });
+    void bundledVoiceAudioIds(kind, language).then((ids) => {
+      if (active) setLoaded({ key, ids });
     }).catch((caught) => {
       if (active) setLoaded({ key, error: caught instanceof Error ? caught.message : '语音索引读取失败。' });
     });
@@ -173,7 +184,7 @@ export function addKoreanVoiceText(voice: CharacterVoice, [name, lines]: KoreanR
     name: { ...voice.name, ko: name },
     lines: voice.lines.map((line) => {
       const text = lines[line.id];
-      return { ...line, ko: text?.[0], sectionKo: text?.[1] };
+      return { ...line, ko: text && formatQuestDisplayText(text[0], 'ko'), sectionKo: text?.[1] };
     }),
   };
 }

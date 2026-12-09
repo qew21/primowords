@@ -87,6 +87,7 @@ import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../
 import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStudyPreferencesCache, subscribeStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { clearWebQuestLinkParams } from '../../lib/web-quest-link';
+import { readerSentencePresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
@@ -122,6 +123,7 @@ import { ReadingFilterControl } from '../../components/ReadingFilterControl';
 type LanguageMode = ReaderLanguageMode;
 type ContentMode = 'settings' | 'quests';
 type ReaderSection = 'dialogue' | 'steps';
+const EMPTY_QUEST_AUDIO_IDS = new Set<number>();
 type ReaderItem = QuestDetail['dialogue'][number] | QuestDetail['steps'][number];
 type PendingReaderTarget = QuestWordTarget & { restore?: true };
 type QuestBrowseSnapshot = {
@@ -736,7 +738,9 @@ function QuestsContent() {
   const [sentenceContext, setSentenceContext] = useState<SentenceContext | null>(null);
   const sentenceWordPanelOpenRef = useRef(false);
   const resumeQuestAudioAfterWordLookupRef = useRef(false);
-  const [availableAudioIds, setAvailableAudioIds] = useState<Set<number>>(new Set());
+  const [questAudioAvailability, setQuestAudioAvailability] = useState<{
+    questId: number; language: GameVoiceLanguage; ids: Set<number>;
+  } | null>(null);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
   const [playingAudioId, setPlayingAudioId] = useState<number | null>(null);
   const [autoPlayIndex, setAutoPlayIndex] = useState<number | null>(null);
@@ -744,7 +748,6 @@ function QuestsContent() {
   const [versionPlayback, setVersionPlayback] = useState<VersionPlaybackState | null>(null);
   versionPlaybackRef.current = Boolean(versionPlayback);
   const [versionHasSavedProgress, setVersionHasSavedProgress] = useState(false);
-  const [audioAvailabilityQuestId, setAudioAvailabilityQuestId] = useState<number | null>(null);
   const [playbackStartDialogueIndex, setPlaybackStartDialogueIndex] = useState(0);
   const [audioError, setAudioError] = useState<string | null>(null);
   const [appState, setAppState] = useState<AppStateStatus>(AppState.currentState);
@@ -923,6 +926,16 @@ function QuestsContent() {
     stopQuestAudio();
     if (reason === 'sleep-timer-expired') setAudioError(locale === 'zh' ? '自动播放定时结束，已暂停播放。' : 'Autoplay timer ended. Playback paused.');
   }), [locale, stopQuestAudio]);
+  const taskLanguage = voiceReaderDisplayLanguage(language, voiceLanguage, Boolean(detail?.hasAudio));
+  const audioLanguage = readerAudioLanguage(taskLanguage, voiceLanguage);
+  const currentAudioAvailability = questAudioAvailability?.questId === detail?.id
+    && questAudioAvailability?.language === audioLanguage ? questAudioAvailability : null;
+  const availableAudioIds = currentAudioAvailability?.ids ?? EMPTY_QUEST_AUDIO_IDS;
+  const audioAvailabilityQuestId = currentAudioAvailability?.questId ?? null;
+  const sentenceDialogId = sentenceContext?.quest?.dialogId;
+  const sentencePlayback = sentenceDialogId && sentenceContext?.presentation
+    && sentenceVoiceLanguage(sentenceContext.presentation) === audioLanguage && availableAudioIds.has(sentenceDialogId)
+    ? { dialogue: { id: sentenceDialogId, language: audioLanguage } } : undefined;
   const playableDialogue = useMemo(() => (detail?.dialogue ?? []).flatMap((item, index) => {
     const dialogId = getQuestDialogId(item);
     return dialogId && availableAudioIds.has(dialogId) ? [{ dialogId, index }] : [];
@@ -931,8 +944,6 @@ function QuestsContent() {
     () => new Set(playableDialogue.map((item) => item.index)),
     [playableDialogue],
   );
-  const taskLanguage = voiceReaderDisplayLanguage(language, voiceLanguage, Boolean(detail?.hasAudio));
-  const audioLanguage = readerAudioLanguage(taskLanguage, voiceLanguage);
   const audioTextLanguage = audioLanguage === 'zh-CN' ? 'zh' : voiceLanguageOption(voiceLanguage).text;
   const readerData = useMemo<ReaderItem[]>(() => detail?.dialogue ?? [], [detail]);
   const { width: readerWidth, fontScale: readerFontScale } = useWindowDimensions();
@@ -2322,13 +2333,10 @@ function QuestsContent() {
       setAutoPlayIndex(null);
       setAutoPlayPaused(false);
     }
-    setAudioAvailabilityQuestId(null);
+    setQuestAudioAvailability(null);
     setSpeedOpen(false);
     setAudioError(null);
-    if (!rawDetail) {
-      setAvailableAudioIds(new Set());
-      return;
-    }
+    if (!rawDetail) return;
     let active = true;
     const dialogIds = rawDetail.dialogue.flatMap((item) => {
       const dialogId = getQuestDialogId(item);
@@ -2338,13 +2346,11 @@ function QuestsContent() {
     void getAvailableQuestAudioIds(rawDetail.id, dialogIds, audioLanguage).then((availableIds) => {
       perfLog(`audio-availability:${rawDetail.id}:done ids=${availableIds.size}`, audioStartedAt);
       if (active) {
-        setAvailableAudioIds(availableIds);
-        setAudioAvailabilityQuestId(rawDetail.id);
+        setQuestAudioAvailability({ questId: rawDetail.id, language: audioLanguage, ids: availableIds });
       }
     }).catch((caught) => {
       console.warn('[quest-audio] availability lookup failed', { questId: rawDetail.id, caught });
       if (active) {
-        setAvailableAudioIds(new Set());
         versionAutoplayPendingRef.current = false;
         pendingRouteAutoplayRef.current = null;
         setVersionPlayback(null);
@@ -3058,12 +3064,16 @@ function QuestsContent() {
       || pendingRouteAutoplayRef.current !== null;
     resumeQuestAudioAfterWordLookupRef.current = shouldResume;
     if (shouldResume) resetVoicePlayer('pause-for-word-lookup', false, true);
+    const dialogId = isDialogue(item) ? getQuestDialogId(item) : null;
     setSentenceContext({
       en: formatQuestDisplayText(item.text.en, 'en'), zh: formatQuestDisplayText(item.text.zh, 'zh'),
-      quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId },
+      ja: item.text.ja && formatQuestDisplayText(item.text.ja, 'ja'),
+      ko: item.text.ko && formatQuestDisplayText(item.text.ko, 'ko'),
+      presentation: readerSentencePresentation(taskLanguage, voiceLanguage),
+      quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId, dialogId },
       ...(initialWordOffset === undefined ? {} : { initialWordOffset }),
     });
-  }, [autoPlayIndex, autoPlayPaused, detail, playingAudioId, resetVoicePlayer, versionPlayback?.status, voiceStatus.playing]);
+  }, [autoPlayIndex, autoPlayPaused, detail, playingAudioId, resetVoicePlayer, taskLanguage, versionPlayback?.status, voiceLanguage, voiceStatus.playing]);
   const handleDialogueLongPress = useCallback((itemId: string) => {
     openQuestTextWordPanel('dialogue', itemId);
   }, [openQuestTextWordPanel]);
@@ -3402,7 +3412,7 @@ function QuestsContent() {
         </View>
       </View>
       {sentenceContext ? <SentenceWordPanel
-        sentence={sentenceContext}
+        sentence={{ ...sentenceContext, playback: sentencePlayback }}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}
