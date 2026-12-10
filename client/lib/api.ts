@@ -1699,7 +1699,9 @@ export async function updateQuestWordStudy(payload: {
   contextZh?: string;
 }): Promise<QuestWordStudyResponse> {
   const dictionaryIdentity = 'source' in payload && payload.source === 'dictionary' && payload.dictionaryIdentity === 'headword-v1';
-  const word = dictionaryIdentity ? dictionaryFavoriteKey(payload.word) : favoriteWordKey(payload.word);
+  const exactWord = payload.word.trim().toLowerCase();
+  const builtin = 'studyCardId' in payload && payload.studyCardId === 'bw1~' + exactWord;
+  const word = builtin ? exactWord : dictionaryIdentity ? dictionaryFavoriteKey(payload.word) : favoriteWordKey(payload.word);
   if (dictionaryIdentity && !/^[a-z]+(?:[.'-][a-z]+)*$/.test(word)) {
     throw new Error('单词格式无效，未修改收藏。');
   }

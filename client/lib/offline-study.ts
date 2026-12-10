@@ -98,11 +98,8 @@ function cardFromIdentity(
   };
 }
 
-export function buildOfflineTodayStudy(
-  bootstrap: OfflineStudyBootstrap,
-  options: OfflineStudyBuildOptions = {},
-): { response: TodayStudyResponse; progress: Map<number, CardProgress> } {
-  if (bootstrap.progressScope === 'builtin-word-v1') {
+export function withLocalStudyIdentities(bootstrap: OfflineStudyBootstrap): OfflineStudyBootstrap {
+  if (bootstrap.progressScope === 'builtin-word-v1' && !bootstrap.identities.length) {
     if (!Array.isArray(bootstrap.builtinNotes)) throw new Error('内置词库的个人笔记快照缺失，请重新同步。');
     const catalog = builtinStudyCatalog();
     const notes = new Map(bootstrap.builtinNotes.map(note => [note.word.toLowerCase(), note]));
@@ -110,11 +107,19 @@ export function buildOfflineTodayStudy(
       const card = catalog.get(word.toLowerCase());
       return card ? [card.cardId] : [];
     });
-    bootstrap = { ...bootstrap, favoriteCardIds, identities: Array.from(catalog.values(), card => {
+    return { ...bootstrap, favoriteCardIds, identities: Array.from(catalog.values(), card => {
       const note = notes.get(card.word);
       return note ? { ...card, myComment: note } : card;
     }) };
   }
+  return bootstrap;
+}
+
+export function buildOfflineTodayStudy(
+  bootstrap: OfflineStudyBootstrap,
+  options: OfflineStudyBuildOptions = {},
+): { response: TodayStudyResponse; progress: Map<number, CardProgress> } {
+  bootstrap = withLocalStudyIdentities(bootstrap);
   const dateKey = options.dateKey ?? studyDateKey();
   validateBootstrap(bootstrap, dateKey);
   const studyLevels = normalizeStudyLevels(bootstrap.preferences.studyLevels);

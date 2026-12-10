@@ -120,7 +120,7 @@ import { normalizePhonetic } from '../../../shared/phonetics.js';
 import { splitStudyExampleHighlight } from '../../lib/study-example-highlight';
 import { StudyDefinition } from '../../components/StudyDefinition';
 import { afterStudyWordAudio, createStudyWordAudio, type WordAudioResult } from '../../lib/study-word-audio';
-import { buildOfflineTodayStudy, type OfflineStudyBuildOptions } from '../../lib/offline-study';
+import { buildOfflineTodayStudy, withLocalStudyIdentities, type OfflineStudyBuildOptions } from '../../lib/offline-study';
 
 type StudyQueueCard = TodayStudyResponse['cards'][number];
 
@@ -171,7 +171,8 @@ async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey:
   await hydrateFavorites();
   const favoriteRevision = startedAtRevision ?? favoriteState.getSnapshot().revision;
   const pending = await readPendingStudyFavoriteOverrides();
-  const bootstrap = await readOfflineStudySnapshot(userId, deckId, dateKey);
+  const saved = await readOfflineStudySnapshot(userId, deckId, dateKey);
+  const bootstrap = saved && withLocalStudyIdentities(saved);
   const favoriteOverrides = { ...pending, ...favoriteState.wordOverridesSince(favoriteRevision) };
   if (bootstrap) {
     favoriteState.receive(studySnapshotFavoriteFlags(bootstrap.identities, bootstrap.favoriteCardIds, favoriteOverrides), favoriteRevision);
@@ -188,7 +189,9 @@ async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildO
   try {
     await flushFavoriteMutations(true);
   } catch (error) {
-    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    if (isOfflineTransportFailure(error) || (Platform.OS !== 'web' && error instanceof ApiResponseError && error.status === 401)) {
+      return buildSavedOfflineStudy(deckId, options);
+    }
     throw error;
   }
   try {
@@ -196,7 +199,9 @@ async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildO
     const prepared = await buildSavedOfflineStudy(bootstrap.deck.id, resetPreviewQueue ? { newWordOrder } : options, favoriteRevision);
     return { ...prepared, resetPreviewQueue };
   } catch (error) {
-    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    if (isOfflineTransportFailure(error) || (Platform.OS !== 'web' && error instanceof ApiResponseError && error.status === 401)) {
+      return buildSavedOfflineStudy(deckId, options);
+    }
     if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
       if (newWordOrder !== 'original' || options.minimumNewCards) return buildSavedOfflineStudy(deckId, options);
       recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; using the legacy online selector']);
@@ -1632,7 +1637,7 @@ function MainContent() {
         const favoriteWord = cleanField(currentCard.fields?.[0] || currentCard.front);
         await updateQuestWordStudy(isFavorite
           ? { action: 'add', word: favoriteWord, studyCardId: currentCard.study.cardId }
-          : { action: 'remove', word: favoriteWord });
+          : { action: 'remove', word: favoriteWord, ...(currentCard.study.cardId.startsWith('bw1~') ? { studyCardId: currentCard.study.cardId } : {}) });
       }
     } catch (caught) {
       setFavoriteError(caught instanceof Error ? caught.message : '收藏状态保存失败，请重试');
