@@ -681,7 +681,8 @@ export async function apiFetch(
   }
   const response = await fetchWithDebug(url, { ...rest, headers, ...(usesWebCookieSession ? { credentials: 'include' } : {}) }, timeoutMs);
   if (response.status === 401 && !skipAuth && requestAuthRevision !== null
-    && (!usesWebCookieSession || !['/api/auth/password', '/api/auth/account'].includes(path))) {
+    && (usesWebCookieSession || Platform.OS === 'web')
+    && !['/api/auth/password', '/api/auth/account'].includes(path)) {
     await expireSessionForRevision(requestAuthRevision);
   }
   return response;
@@ -929,7 +930,7 @@ export async function fetchOfflineStudyBootstrap(
         params.set('page', page.next.page);
       }
     };
-    try { return await pull(cached?.feedCursor); }
+    try { return await pull(cached?.progressScope === (snapshot.progressScope ?? null) ? cached?.feedCursor : null); }
     catch (error) {
       if (!cached?.feedCursor || !(error instanceof ApiResponseError) || error.status !== 409) throw error;
       recordAppLog('info', ['[study-sync] restoring deck after progress cursor expired']);

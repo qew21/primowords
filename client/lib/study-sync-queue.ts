@@ -540,6 +540,10 @@ async function persistOfflineStudySnapshot(
     throw new Error('离线收藏卡片缺少对应编号，本机数据未覆盖。');
   }
   if (snapshot.phraseStudy && (!Array.isArray(snapshot.phraseStudy.progress)
+    || snapshot.phraseStudy.progress.some(row => !row || !/^phrase-[a-f0-9]{32}$/.test(row.phraseId)
+      || !Number.isFinite(row.easeFactor) || !Number.isFinite(row.intervalDays)
+      || !Number.isFinite(row.lastReview) || !Number.isFinite(row.nextReview)
+      || !Number.isSafeInteger(row.reviewCount) || row.reviewCount < 0)
     || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
     || !Array.isArray(snapshot.phraseStudy.selectedLevels))) {
     throw new Error('离线词组学习快照格式无效，本机记录未覆盖。');
@@ -758,7 +762,11 @@ export async function readOfflineStudySnapshot(userId: string, deckId: string, d
       throw new Error('离线学习快照格式无效，原同步记录已保留；请联网重新准备。');
     }
     if (snapshot.phraseStudy && (!Array.isArray(snapshot.phraseStudy.progress)
-      || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
+      || snapshot.phraseStudy.progress.some(row => !row || !/^phrase-[a-f0-9]{32}$/.test(row.phraseId)
+      || !Number.isFinite(row.easeFactor) || !Number.isFinite(row.intervalDays)
+      || !Number.isFinite(row.lastReview) || !Number.isFinite(row.nextReview)
+      || !Number.isSafeInteger(row.reviewCount) || row.reviewCount < 0)
+    || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
       || !Array.isArray(snapshot.phraseStudy.selectedLevels))) {
       throw new Error('离线词组学习快照格式无效，原同步记录已保留；请联网重新准备。');
     }
@@ -1065,6 +1073,9 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
         if (result.status >= 200 && result.status < 300) {
           await runStorageExclusive(() => removeSyncedItem(event, result.data.confirmed));
           syncedAny = true;
+        } else if (result.status === 400 && result.data.code === 'review_expired') {
+          await runStorageExclusive(() => removeSyncedItem(event));
+          console.info('[study-sync] removed a review older than 365 days');
         } else if ([400, 404].includes(result.status)) {
           if (!await runStorageExclusive(() => moveToDeadLetters(event.eventId, result.status, result.data.error || 'Permanent sync error'))) throw new Error('失败记录存储已满，待同步记录已保留。');
         } else throw Object.assign(new Error(result.data.error || '学习同步尚未完成'), { status: result.status });

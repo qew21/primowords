@@ -162,3 +162,23 @@ test('previously queued cloze attempts finish locally without uploading a rating
   expect(mockQueue.size).toBe(0);
   expect(mockDatabase.runAsync.mock.calls.some(([sql]) => sql.includes('offline_study_progress'))).toBe(false);
 });
+
+test('delta deletion advances the cursor while keeping the pending card', async () => {
+  const base = makeSnapshot('2026-12-06T11:00:00.000Z', 10);
+  await writeOfflineStudySnapshot({ ...base, feedCursor: 'base' }, null, 0);
+  mockQueue.set('offline-rating', JSON.stringify({
+    eventId: 'offline-rating', userId, deckId: deck.id, cardId: 51, isNew: true,
+    dateKey: base.dateKey, lastReview: 100,
+  }));
+  const cached = { identityKey: null, progressScope: null, progressCursor: base.progressCursor!,
+    fullProgressAt: null, feedCursor: 'base', hasPhraseProgress: 0 };
+  await writeOfflineStudySnapshot({
+    ...makeSnapshot('2026-12-06T11:01:00.000Z', 10), feedCursor: 'next',
+    progressDelta: true, deletedWords: [51, 52],
+  }, cached, 101);
+  expect(JSON.parse(mockSnapshot!).feedCursor).toBe('next');
+  expect(mockDatabase.runAsync.mock.calls).toContainEqual([
+    expect.stringContaining('AND card_id IN'), userId, deck.id, '[52]',
+  ]);
+  expect(mockQueue.has('offline-rating')).toBe(true);
+});
