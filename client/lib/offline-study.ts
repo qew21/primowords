@@ -134,7 +134,8 @@ export function buildOfflineTodayStudy(
   const wordLevels = wordLevelsFromStudyLevels(studyLevels);
   const byWord = bootstrap.progressScope === 'builtin-word-v1' ? null
     : new Set(readBundledWordCatalog().map(entry => normalizeWord(entry.word)));
-  const activeWords = new Set(readBundledWordCatalog(wordLevels).map(entry => normalizeWord(entry.word)));
+  const builtIn = bootstrap.progressScope === 'builtin-word-v1' ? builtinStudyCatalog() : null;
+  const activeWords = builtIn ? null : new Set(readBundledWordCatalog(wordLevels).map(entry => normalizeWord(entry.word)));
   const identitiesById = new Map(bootstrap.identities.map(identity => [identity.cardId, identity]));
 
   for (const identity of bootstrap.identities) {
@@ -165,7 +166,11 @@ export function buildOfflineTodayStudy(
   }
 
   const catalog = bootstrap.identities
-    .filter(identity => activeWords.has(normalizeWord(identity.word)))
+    .filter(identity => {
+      if (activeWords) return activeWords.has(normalizeWord(identity.word));
+      const level = builtIn!.level(identity.word);
+      return level !== undefined && wordLevels.includes(level);
+    })
     .map(identity => ({ ...identity, id: identity.cardId }));
   const progress = toCardProgress(bootstrap);
   const newWordOrder = options.newWordOrder ?? 'original';

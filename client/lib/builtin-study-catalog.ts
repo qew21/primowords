@@ -3,6 +3,7 @@ import type { WordLevel } from '../../shared/preferences';
 
 export type BuiltinStudyCatalog = {
   get(word: string): OfflineStudyIdentity | undefined;
+  level(word: string): WordLevel | undefined;
   candidates(levels: readonly WordLevel[]): OfflineStudyIdentity[];
 };
 
