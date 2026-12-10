@@ -102,7 +102,7 @@ async function offlinePreviewWorker() {
   const urls = ['/', ...files.filter(file => file.isFile()).map(file =>
     path.relative(outputRoot, path.join(file.parentPath, file.name)).split(path.sep)
   ).filter(parts =>
-    ['_expo', 'assets', 'local-content', 'local-study-audio'].includes(parts[0]) && !parts.at(-1).endsWith('.map')
+    ['_expo', 'assets', 'local-content', 'local-study-audio', 'favicon.ico'].includes(parts[0]) && !parts.at(-1).endsWith('.map')
   ).map(parts => '/' + parts.map(encodeURIComponent).join('/')).sort()];
   const revision = createHash('sha256').update(worker).update(html)
     .update(JSON.stringify([webEnvironment.contentRevision, urls])).digest('hex').slice(0, 20);

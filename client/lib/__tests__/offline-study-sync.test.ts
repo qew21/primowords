@@ -4,6 +4,7 @@ import type { OfflineStudyBootstrap } from '../../../shared/offline-study';
 import { FavoriteState, studySnapshotFavoriteFlags } from '../favorite-state';
 import { buildOfflineTodayStudy } from '../offline-study';
 import { createNewWordComparator } from '../new-word-order';
+import type { WordLevel } from '../../../shared/preferences';
 
 let mockSnapshot: string | null = null;
 const mockQueue = new Map<string, string>();
@@ -34,6 +35,19 @@ jest.mock('../study-cloze-state', () => ({
 }));
 jest.mock('../quest-cache', () => ({ clearNativeQuestCaches: jest.fn() }));
 jest.mock('../../../shared/ghosun-knowledge', () => ({ canonicalKnowledgeWord: (word: string) => word.toLowerCase() }));
+jest.mock('../vocabulary-catalog', () => {
+  const catalog: Array<{ word: string; level: WordLevel }> = [
+    { word: 'ability', level: 'junior' },
+    { word: 'zebra', level: 'junior' },
+    { word: 'vulnerability', level: 'senior' },
+    { word: 'abacus', level: 'senior' },
+  ];
+  return { readBundledWordCatalog: (levels?: readonly WordLevel[]) => catalog.filter(({ level }) => !levels || levels.includes(level)) };
+});
+jest.mock('../word-knowledge', () => {
+  const ranks = new Map([['school', 100], ['vulnerability', 500], ['zebra', 1000], ['abacus', 2000]]);
+  return { lookupWordFrequency: (word: string) => ranks.has(word) ? { cocaRank: ranks.get(word) } : null };
+});
 jest.mock('../web-sqlite', () => ({ openAppDatabaseAsync: () => Promise.resolve(mockDatabase) }));
 jest.mock('../sqlite-transaction', () => ({
   withPlatformTransactionAsync: (_db: unknown, operation: (db: typeof mockDatabase) => Promise<void>) => operation(mockDatabase),
