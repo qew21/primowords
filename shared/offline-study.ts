@@ -50,6 +50,7 @@ export type OfflineStudySnapshot = {
   vocabularyRevision: string;
   identityKey?: string;
   progressScope?: string;
+  feedCursor?: string;
   progressCursor?: string;
   fullProgressAt?: string;
   deck: { id: string; name: string; totalCards: number; tag?: string | null };
@@ -74,5 +75,7 @@ export type OfflineStudySnapshot = {
 export type OfflineStudyBootstrap = OfflineStudySnapshot & {
   progress: Record<number, OfflineWordProgress>;
   progressDelta?: boolean;
+  deletedWords?: number[];
+  deletedPhrases?: string[];
   identitiesUnchanged?: boolean;
 };

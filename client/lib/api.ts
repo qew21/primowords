@@ -97,6 +97,7 @@ type StudyBootstrapApiResponse = ApiErrorResponse & {
   }>;
 };
 type OfflineStudyBootstrapApiResponse = ApiErrorResponse & {
+  progressProtocol?: 'cursor-v1';
   snapshot: Omit<OfflineStudyBootstrap, 'progress'>;
   progress: OfflineStudyBootstrap['progress'];
   progressDelta?: boolean;
@@ -431,7 +432,15 @@ export async function signOutSession(): Promise<void> {
     notifyOtherWebTabs();
     return;
   }
-  await clearToken();
+  const revision = tokenRevision;
+  const token = await getToken();
+  if (token?.startsWith('device1.')) {
+    const response = await fetchWithDebug(getApiUrl('/api/auth/token'), {
+      method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
+    }, 6000);
+    if (!response.ok) throw new Error('设备会话注销未完成，请联网重试。');
+  }
+  if (revision === tokenRevision) await clearToken();
 }
 
 export function setToken(token: string, userId?: string): Promise<void> {
@@ -743,7 +752,7 @@ export async function login(email: string, password: string): Promise<LoginApiRe
   }
 
   const requestLogin = async (includeClient: boolean) => {
-    const response = await apiFetch('/api/auth/token', {
+    const response = await apiFetch(Platform.OS === 'web' ? '/api/auth/token' : '/api/auth/token?session=device-v1', {
       method: 'POST',
       skipAuth: true,
       body: JSON.stringify(includeClient && client ? { email, password, client } : { email, password }),
@@ -851,10 +860,11 @@ export class ApiResponseError extends Error {
 
 export async function fetchOfflineStudyBootstrap(
   deckId?: string,
-  cached?: { identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
+  cached?: { feedCursor?: string | null; identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
 ): Promise<OfflineStudyBootstrap> {
   const dateKey = studyDateKey(new Date());
   const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
+  query.set('progressProtocol', 'cursor-v1');
   if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (cached?.identityKey) query.set('identityKey', cached.identityKey);
@@ -878,6 +888,54 @@ export async function fetchOfflineStudyBootstrap(
   const user = await getStoredUser();
   if (!user?.id || data.snapshot.userId !== user.id) throw new Error('离线学习资料属于其他账号，已停止写入。');
   void reportMobileClientPresence(user.id).catch(error => recordAppLog('warn', ['[client-presence] could not report bootstrap account', error]));
+  if (data.progressProtocol === 'cursor-v1') {
+    const snapshot = data.snapshot;
+    const pull = async (cursor?: string | null) => {
+      const params = new URLSearchParams({ deckId: snapshot.deck.id, phrases: snapshot.phraseStudy ? '1' : '0' });
+      if (cursor) params.set('cursor', cursor);
+      const words: OfflineStudyBootstrap['progress'] = {};
+      type Phrase = NonNullable<OfflineStudyBootstrap['phraseStudy']>['progress'][number];
+      const phrases = new Map<string, Phrase>();
+      const deletedWords = new Set<number>();
+      const deletedPhrases = new Set<string>();
+      const pages = new Set<string>();
+      for (;;) {
+        const response = await apiFetch('/api/mobile/study/progress-page?' + params.toString(), { timeoutMs: 15000 });
+        if (!response.ok) throw new ApiResponseError('学习进度分页同步失败。', response.status);
+        const page = await readApiResponse<{
+          userId: string; deckId: string; words: OfflineStudyBootstrap['progress'][number][]; phrases: Phrase[];
+          deletedWords: number[]; deletedPhrases: string[]; cursor: string | null;
+          next: {page: string; phase: string; position: string} | null;
+        }>(response);
+        if (page.userId !== snapshot.userId || page.deckId !== snapshot.deck.id || !Array.isArray(page.words)
+          || !Array.isArray(page.phrases) || !Array.isArray(page.deletedWords) || !Array.isArray(page.deletedPhrases)
+          || !page.deletedWords.every(Number.isSafeInteger) || !page.deletedPhrases.every(id => typeof id === 'string')) {
+          throw new Error('进度分页无效，已保留本机学习记录。');
+        }
+        for (const word of page.words) { words[word.cardId] = word; deletedWords.delete(word.cardId); }
+        for (const phrase of page.phrases) { phrases.set(phrase.phraseId, phrase); deletedPhrases.delete(phrase.phraseId); }
+        for (const id of page.deletedWords) { delete words[id]; deletedWords.add(id); }
+        for (const id of page.deletedPhrases) { phrases.delete(id); deletedPhrases.add(id); }
+        if (!page.next) {
+          if (!page.cursor) throw new Error('同步游标缺失，本机记录未覆盖。');
+          return { ...snapshot, feedCursor: page.cursor, progress: words, progressDelta: Boolean(cursor),
+            identitiesUnchanged: data.identitiesUnchanged, deletedWords: [...deletedWords], deletedPhrases: [...deletedPhrases],
+            ...(snapshot.phraseStudy ? { phraseStudy: { ...snapshot.phraseStudy, progress: [...phrases.values()] } } : {}) };
+        }
+        if (!page.next.page || pages.has(page.next.page)) throw new Error('同步分页未推进，请重试。');
+        pages.add(page.next.page);
+        params.set('phase', page.next.phase);
+        params.set('position', page.next.position);
+        params.set('page', page.next.page);
+      }
+    };
+    try { return await pull(cached?.feedCursor); }
+    catch (error) {
+      if (!cached?.feedCursor || !(error instanceof ApiResponseError) || error.status !== 409) throw error;
+      recordAppLog('info', ['[study-sync] restoring deck after progress cursor expired']);
+      return pull();
+    }
+  }
   return { ...data.snapshot, progress: data.progress, progressDelta: data.progressDelta, identitiesUnchanged: data.identitiesUnchanged };
 }
 
@@ -2038,7 +2096,7 @@ export async function submitStudyBatch(events: import('../../shared/study-sync')
   const user = await getStoredUser();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
   if (!user?.id || events.some(event => 'userId' in event && event.userId !== user.id)) throw new ApiResponseError('学习记录属于其他账号，请切回原账号同步。', 401);
-  const response = await apiFetch('/api/study/review', { method: 'POST', body: JSON.stringify({ events }), timeoutMs: 60_000 });
+  const response = await apiFetch('/api/study/review?confirmProgress=1', { method: 'POST', body: JSON.stringify({ events }), timeoutMs: 60_000 });
   const data = await response.json();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
   if (!response.ok) throw new ApiResponseError(data.error || '批量学习同步失败，请确认服务端已更新。', response.status === 400 ? 503 : response.status);

@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 import { openAppDatabaseAsync } from './web-sqlite';
 import { withPlatformTransactionAsync } from './sqlite-transaction';
 import { submitStudyBatch } from './api';
-import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload } from '../../shared/study-sync';
+import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload, type StudySyncResult } from '../../shared/study-sync';
 import type { PhraseStudyReviewPayload } from '../../shared/phrase-study';
 import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudySnapshot, type OfflineWordProgress } from '../../shared/offline-study';
 import { pruneStaleClozeAttemptReceipts, saveClozeOutcome } from './study-cloze-state';
@@ -447,9 +447,9 @@ export async function readOfflineStudyCacheVersion(userId: string, deckId: strin
   return runStorageExclusive(async () => {
     const db = await getDatabase();
     return db.getFirstAsync<{
-      identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
+      feedCursor: string | null; identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
     }>(
-      `SELECT json_extract(payload, '$.identityKey') AS identityKey,
+      `SELECT json_extract(payload, '$.identityKey') AS identityKey, json_extract(payload, '$.feedCursor') AS feedCursor,
         json_extract(payload, '$.progressScope') AS progressScope,
         json_extract(payload, '$.progressCursor') AS progressCursor,
         json_extract(payload, '$.fullProgressAt') AS fullProgressAt,
@@ -474,7 +474,7 @@ export async function writeOfflineStudySnapshot(
   if (snapshot.progressScope !== undefined && (typeof snapshot.progressScope !== 'string' || !snapshot.progressScope.trim())) {
     throw new Error('离线学习快照的数据来源无效，本机记录未覆盖。');
   }
-  const { progress, progressDelta, identitiesUnchanged, ...incoming } = snapshot;
+  const { progress, progressDelta, identitiesUnchanged, deletedWords, deletedPhrases, ...incoming } = snapshot;
   return runStorageExclusive(async () => {
     const owner = syncAccount;
     if (owner !== snapshot.userId) throw new Error('离线学习账号已切换，请重试。');
@@ -496,7 +496,7 @@ export async function writeOfflineStudySnapshot(
         incoming.favoriteCardIds = saved.favoriteCardIds;
       }
     }
-    return persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt);
+    return persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt, deletedWords, deletedPhrases);
   });
 }
 
@@ -508,6 +508,7 @@ function isOlderOfflineSnapshot(saved: OfflineStudySnapshot | null, incoming: Of
 async function persistOfflineStudySnapshot(
   snapshot: OfflineStudySnapshot, progress: Record<number, OfflineWordProgress>, progressDelta: boolean,
   identitiesUnchanged: boolean, cached: Awaited<ReturnType<typeof readOfflineStudyCacheVersion>>, startedAt: number,
+  deletedWords: number[] = [], deletedPhrases: string[] = [],
 ) {
   if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION
     || !Array.isArray(snapshot.identities)
@@ -654,6 +655,16 @@ async function persistOfflineStudySnapshot(
         for (const table of [OFFLINE_PROGRESS_TABLE, OFFLINE_PHRASES_TABLE]) {
           await txn.runAsync(`DELETE FROM ${table} WHERE user_id = ? AND deck_id = ?`, snapshot.userId, snapshot.deck.id);
         }
+      }
+      if (progressDelta && deletedWords.length) {
+        await txn.runAsync(`DELETE FROM ${OFFLINE_PROGRESS_TABLE} WHERE user_id = ? AND deck_id = ?
+          AND card_id IN (SELECT value FROM json_each(?))`, snapshot.userId, snapshot.deck.id,
+          JSON.stringify(deletedWords.filter(id => !pendingWords.has(id))));
+      }
+      if (progressDelta && deletedPhrases.length) {
+        await txn.runAsync(`DELETE FROM ${OFFLINE_PHRASES_TABLE} WHERE user_id = ? AND deck_id = ?
+          AND phrase_id IN (SELECT value FROM json_each(?))`, snapshot.userId, snapshot.deck.id,
+          JSON.stringify(deletedPhrases.filter(id => !pendingPhrases.has(id))));
       }
       if (resetIntroductions) {
         for (const table of [OFFLINE_INTRODUCTIONS_TABLE, OFFLINE_PHRASE_INTRODUCTIONS_TABLE]) {
@@ -832,12 +843,31 @@ async function moveToDeadLetters(eventId: string, status: number, reason: string
   return moved;
 }
 
-async function removeSyncedItem(eventId: string): Promise<StudySyncPayload[]> {
+async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncResult['data']['confirmed']) {
+  const { eventId } = event;
   await runDatabaseTransaction('更新已同步学习记录', async (txn) => {
     await txn.runAsync(`DELETE FROM ${QUEUE_TABLE} WHERE event_id = ?`, eventId);
     await txn.runAsync(`DELETE FROM ${DEAD_LETTER_TABLE} WHERE event_id = ?`, eventId);
+    if (!confirmed || !('deckId' in event) || !event.deckId || !event.userId || event.userId !== syncAccount) return;
+    const phrase = 'phraseId' in confirmed;
+    const id = phrase ? confirmed.phraseId : confirmed.cardId;
+    if ((phrase ? !('phraseId' in event) || event.phraseId !== id : !('cardId' in event) || event.cardId !== id)
+      || !Number.isFinite(confirmed.easeFactor) || !Number.isFinite(phrase ? confirmed.intervalDays : confirmed.interval)
+      || !Number.isSafeInteger(confirmed.reviewCount) || confirmed.reviewCount < 0
+      || !Number.isFinite(confirmed.lastReview) || !Number.isFinite(confirmed.nextReview)) {
+      throw new Error('服务端确认的学习进度无效，已保留待同步评分。');
+    }
+    const table = phrase ? OFFLINE_PHRASES_TABLE : OFFLINE_PROGRESS_TABLE;
+    const column = phrase ? 'phrase_id' : 'card_id';
+    const field = phrase ? 'phraseId' : 'cardId';
+    const pending = [QUEUE_TABLE, DEAD_LETTER_TABLE].map(source =>
+      `SELECT 1 FROM ${source} WHERE json_extract(payload, '$.userId') = ?
+        AND json_extract(payload, '$.deckId') = ? AND json_extract(payload, '$.${field}') = ?`).join(' UNION ALL ');
+    // Keep any later local rating that has not yet been acknowledged.
+    await txn.runAsync(`INSERT OR REPLACE INTO ${table} (user_id, deck_id, ${column}, payload)
+      SELECT ?, ?, ?, ? WHERE NOT EXISTS (${pending})`, event.userId, event.deckId, id, JSON.stringify(confirmed),
+      event.userId, event.deckId, id, event.userId, event.deckId, id);
   });
-  return readQueue();
 }
 
 async function buildStatus(queue?: StudySyncPayload[], authRequired?: boolean): Promise<StudySyncStatus> {
@@ -1026,14 +1056,14 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
         if (!('kind' in event) || event.kind !== 'cloze') continue;
         await saveClozeOutcome(event, { reason: 'unchanged' });
         if (owner !== syncAccount) return getStudySyncStatus();
-        await runStorageExclusive(() => removeSyncedItem(event.eventId));
+        await runStorageExclusive(() => removeSyncedItem(event));
       }
       const results = serverBatch.length ? await submitStudyBatch(serverBatch) : [];
       if (owner !== syncAccount) return getStudySyncStatus();
       for (let index = 0; index < results.length; index++) {
         const result = results[index], event = serverBatch[index];
         if (result.status >= 200 && result.status < 300) {
-          await runStorageExclusive(() => removeSyncedItem(event.eventId));
+          await runStorageExclusive(() => removeSyncedItem(event, result.data.confirmed));
           syncedAny = true;
         } else if ([400, 404].includes(result.status)) {
           if (!await runStorageExclusive(() => moveToDeadLetters(event.eventId, result.status, result.data.error || 'Permanent sync error'))) throw new Error('失败记录存储已满，待同步记录已保留。');
