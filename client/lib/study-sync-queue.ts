@@ -3,6 +3,7 @@ import { type SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 import { openAppDatabaseAsync } from './web-sqlite';
 import { withPlatformTransactionAsync } from './sqlite-transaction';
+import { builtinStudyCatalog } from './builtin-study-catalog';
 import { submitStudyBatch } from './api';
 import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload, type StudySyncResult } from '../../shared/study-sync';
 import type { PhraseStudyReviewPayload } from '../../shared/phrase-study';
@@ -523,6 +524,11 @@ async function persistOfflineStudySnapshot(
     || snapshot.dayBoundary !== 'beijing-04') {
     throw new Error('离线学习快照格式无效，本机记录已保留。');
   }
+  if (snapshot.progressScope === 'builtin-word-v1' && (!Array.isArray(snapshot.builtinNotes)
+    || snapshot.identities.length || snapshot.builtinNotes.some(note => !note || typeof note.word !== 'string'
+      || typeof note.content !== 'string' || typeof note.id !== 'string'))) {
+    throw new Error('内置词库的个人笔记或卡片快照无效，原学习记录已保留。');
+  }
   const cardIds = new Set<number>();
   const studyCardIds = new Set<string>();
   for (const card of snapshot.identities) {
@@ -566,6 +572,7 @@ async function persistOfflineStudySnapshot(
   const [queued, failed] = await Promise.all([readQueue(), readDeadLetters()]);
   const pending = [...queued, ...failed.map(item => item.payload)];
   const pendingWords = new Map<number, number>();
+  const pendingBuiltinIds = new Map<number, number>();
   const pendingPhrases = new Map<string, number>();
   const pendingWordIntroductions = new Set<number>();
   const pendingPhraseIntroductions = new Set<string>();
@@ -575,6 +582,12 @@ async function persistOfflineStudySnapshot(
       pendingPhrases.set(event.phraseId, Math.max(event.occurredAt, pendingPhrases.get(event.phraseId) ?? 0));
       if (event.isNew && event.dateKey === snapshot.dateKey) pendingPhraseIntroductions.add(event.phraseId);
     } else if (!('kind' in event)) {
+      const localId = snapshot.progressScope === 'builtin-word-v1' ? builtinStudyCatalog().get(event.word.toLowerCase())?.cardId : undefined;
+      if (localId !== undefined && localId !== event.cardId) {
+        pendingBuiltinIds.set(event.cardId, localId);
+        pendingWords.set(localId, Math.max(event.lastReview, pendingWords.get(localId) ?? 0));
+        if (event.isNew && event.dateKey === snapshot.dateKey) pendingWordIntroductions.add(localId);
+      }
       pendingWords.set(event.cardId, Math.max(event.lastReview, pendingWords.get(event.cardId) ?? 0));
       if (event.isNew && event.dateKey === snapshot.dateKey) pendingWordIntroductions.add(event.cardId);
     }
@@ -616,6 +629,8 @@ async function persistOfflineStudySnapshot(
           || !Number.isFinite(previous.nextReview) || !Number.isSafeInteger(previous.reviewCount) || previous.reviewCount < 0) {
           throw new Error('现有离线单词进度格式无效，快照未覆盖，原同步记录已保留。');
         }
+        const publicId = pendingBuiltinIds.get(previous.cardId);
+        if (publicId !== undefined) previous = { ...previous, cardId: publicId };
         const current = mergedProgress.get(previous.cardId);
         if ((previous.lastReview >= startedAt || pendingWords.get(previous.cardId) === previous.lastReview)
           && (!current || previous.lastReview > current.lastReview)) {
@@ -736,6 +751,10 @@ export async function readOfflineStudyNotes(userId: string, deckId: string) {
       throw new Error('本机笔记快照无效，请重新同步学习资料。');
     }
     if (!snapshot.preferences.memoryNotesEnabled) return null;
+    if (snapshot.progressScope === 'builtin-word-v1') {
+      if (!Array.isArray(snapshot.builtinNotes)) throw new Error('内置词库笔记快照缺失，请重新同步。');
+      return new Map(snapshot.builtinNotes.map(note => [note.word, note.content]));
+    }
     return new Map(snapshot.identities.map(card => [card.word, card.myComment?.content ?? null]));
   });
 }
@@ -864,7 +883,7 @@ async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncRe
     }
     if (!confirmed || !('deckId' in event) || !event.deckId || !event.userId || event.userId !== syncAccount) return;
     const phrase = 'phraseId' in confirmed;
-    const id = phrase ? confirmed.phraseId : confirmed.cardId;
+    let id = phrase ? confirmed.phraseId : confirmed.cardId;
     if ((phrase ? !('phraseId' in event) || event.phraseId !== id : !('cardId' in event) || event.cardId !== id)
       || !Number.isFinite(confirmed.easeFactor) || !Number.isFinite(phrase ? confirmed.intervalDays : confirmed.interval)
       || !Number.isSafeInteger(confirmed.reviewCount) || confirmed.reviewCount < 0
@@ -873,14 +892,29 @@ async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncRe
     }
     const table = phrase ? OFFLINE_PHRASES_TABLE : OFFLINE_PROGRESS_TABLE;
     const column = phrase ? 'phrase_id' : 'card_id';
-    const field = phrase ? 'phraseId' : 'cardId';
+    let field = phrase ? 'phraseId' : 'cardId';
+    let pendingKey = id;
+    if ('cardId' in event && 'cardId' in confirmed) {
+      const state = await txn.getFirstAsync<{ scope: string | null }>(
+        `SELECT json_extract(payload, '$.progressScope') AS scope FROM ${OFFLINE_STATE_TABLE}
+          WHERE user_id = ? AND deck_id = ?`, event.userId, event.deckId);
+      if (state?.scope === 'builtin-word-v1') {
+        const local = builtinStudyCatalog().get(event.word.toLowerCase());
+        if (local) {
+          id = local.cardId;
+          confirmed = { ...confirmed, cardId: local.cardId };
+          field = 'word';
+          pendingKey = event.word;
+        }
+      }
+    }
     const pending = [QUEUE_TABLE, DEAD_LETTER_TABLE].map(source =>
       `SELECT 1 FROM ${source} WHERE json_extract(payload, '$.userId') = ?
         AND json_extract(payload, '$.deckId') = ? AND json_extract(payload, '$.${field}') = ?`).join(' UNION ALL ');
     // Keep any later local rating that has not yet been acknowledged.
     await txn.runAsync(`INSERT OR REPLACE INTO ${table} (user_id, deck_id, ${column}, payload)
       SELECT ?, ?, ?, ? WHERE NOT EXISTS (${pending})`, event.userId, event.deckId, id, JSON.stringify(confirmed),
-      event.userId, event.deckId, id, event.userId, event.deckId, id);
+      event.userId, event.deckId, pendingKey, event.userId, event.deckId, pendingKey);
   });
 }
 

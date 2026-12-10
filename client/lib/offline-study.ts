@@ -4,6 +4,7 @@ import { wordLevelsFromStudyLevels, normalizeStudyLevels } from '../../shared/pr
 import { STUDY_DAY_BOUNDARY, studyDateKey } from '../../shared/study-day';
 import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 import { favoriteWordKey } from './favorite-state';
+import { builtinStudyCatalog } from './builtin-study-catalog';
 import { readBundledWordCatalog } from './vocabulary-catalog';
 import { selectLocalWordQueue } from './local-word-queue';
 import { createNewWordComparator, type NewWordOrder } from './new-word-order';
@@ -101,6 +102,19 @@ export function buildOfflineTodayStudy(
   bootstrap: OfflineStudyBootstrap,
   options: OfflineStudyBuildOptions = {},
 ): { response: TodayStudyResponse; progress: Map<number, CardProgress> } {
+  if (bootstrap.progressScope === 'builtin-word-v1') {
+    if (!Array.isArray(bootstrap.builtinNotes)) throw new Error('内置词库的个人笔记快照缺失，请重新同步。');
+    const catalog = builtinStudyCatalog();
+    const notes = new Map(bootstrap.builtinNotes.map(note => [note.word.toLowerCase(), note]));
+    const favoriteCardIds = bootstrap.favoriteWords.flatMap(word => {
+      const card = catalog.get(word.toLowerCase());
+      return card ? [card.cardId] : [];
+    });
+    bootstrap = { ...bootstrap, favoriteCardIds, identities: Array.from(catalog.values(), card => {
+      const note = notes.get(card.word);
+      return note ? { ...card, myComment: note } : card;
+    }) };
+  }
   const dateKey = options.dateKey ?? studyDateKey();
   validateBootstrap(bootstrap, dateKey);
   const studyLevels = normalizeStudyLevels(bootstrap.preferences.studyLevels);

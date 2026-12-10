@@ -30,6 +30,7 @@ import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
 import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
 import { setStudyActivityAccount } from './study-activity-queue';
+import { hasBuiltinStudyCatalog } from './builtin-study-catalog';
 import { setStudySyncAccount } from './study-sync-queue';
 import { setStudyCacheAccount, clearUnownedStudyCache, clearStudyCache, invalidateTodayStudyCache } from './study-cache';
 import { setReadingProgressAccount } from './reading-progress';
@@ -438,7 +439,7 @@ export async function signOutSession(): Promise<void> {
     const response = await fetchWithDebug(getApiUrl('/api/auth/token'), {
       method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
     }, 6000);
-    if (!response.ok) throw new Error('设备会话注销未完成，请联网重试。');
+    if (!response.ok && response.status !== 401) throw new Error('设备会话注销未完成，请联网重试。');
   }
   if (revision === tokenRevision) await clearToken();
 }
@@ -866,6 +867,7 @@ export async function fetchOfflineStudyBootstrap(
   const dateKey = studyDateKey(new Date());
   const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
   query.set('progressProtocol', 'cursor-v1');
+  if (hasBuiltinStudyCatalog) query.set('catalog', 'builtin-word-v1');
   if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (cached?.identityKey) query.set('identityKey', cached.identityKey);
@@ -893,6 +895,7 @@ export async function fetchOfflineStudyBootstrap(
     const snapshot = data.snapshot;
     const pull = async (cursor?: string | null) => {
       const params = new URLSearchParams({ deckId: snapshot.deck.id, phrases: snapshot.phraseStudy ? '1' : '0' });
+      if (snapshot.progressScope === 'builtin-word-v1') params.set('catalog', snapshot.progressScope);
       if (cursor) params.set('cursor', cursor);
       const words: OfflineStudyBootstrap['progress'] = {};
       type Phrase = NonNullable<OfflineStudyBootstrap['phraseStudy']>['progress'][number];
@@ -1092,7 +1095,7 @@ export async function savePreferredExampleSource(sourceCode: string) {
 }
 
 export async function saveMemoryNote(cardId: string, content: string, id?: string): Promise<SavedMemoryNote> {
-  const response = await apiFetch(`/api/cards/${cardId}/memory-notes`, {
+  const response = await apiFetch(`/api/cards/${encodeURIComponent(cardId)}/memory-notes`, {
     method: 'POST',
     body: JSON.stringify({ id, content }),
   });

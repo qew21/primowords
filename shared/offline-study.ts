@@ -51,6 +51,7 @@ export type OfflineStudySnapshot = {
   identityKey?: string;
   progressScope?: string;
   feedCursor?: string;
+  builtinNotes?: Array<NonNullable<OfflineStudyIdentity['myComment']> & { word: string }>;
   progressCursor?: string;
   fullProgressAt?: string;
   deck: { id: string; name: string; totalCards: number; tag?: string | null };
