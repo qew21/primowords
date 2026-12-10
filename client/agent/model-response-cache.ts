@@ -56,7 +56,10 @@ export function createStoryModelSingleFlight<T>() {
         active = false;
         signal.removeEventListener('abort', onAbort);
         current.consumers -= 1;
-        if (!current.settled && current.consumers === 0) current.controller.abort();
+        if (!current.settled && current.consumers === 0) {
+          if (pending.get(key) === current) pending.delete(key);
+          current.controller.abort();
+        }
         return true;
       };
       const onAbort = () => {

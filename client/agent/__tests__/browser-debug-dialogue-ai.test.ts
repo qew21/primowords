@@ -74,7 +74,6 @@ test('coalesces concurrent identical requests into one DeepSeek call', async () 
   const firstRequest = requestDialogueAi(settings, body, new AbortController().signal);
   const secondRequest = requestDialogueAi(settings, body, new AbortController().signal);
   await new Promise(resolve => setTimeout(resolve, 0));
-  expect(fetchMock).toHaveBeenCalledTimes(1);
 
   completeRequest?.({
     status: 200, ok: true,
@@ -83,6 +82,7 @@ test('coalesces concurrent identical requests into one DeepSeek call', async () 
   const [, second] = await Promise.all([firstRequest, secondRequest]);
   expect(second.deduplicated).toBe(true);
   expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(cache.readStoryModelResponseCache).toHaveBeenCalledTimes(1);
 });
 
 test('does not call the model when the local cache cannot be read', async () => {

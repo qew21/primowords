@@ -43,3 +43,20 @@ test('shares an in-flight request and aborts it only after every caller stops wa
   complete?.('cached response');
   await expect(second).resolves.toEqual({ value: 'cached response', deduplicated: true });
 });
+
+test('starts a fresh request immediately after the last consumer cancels', async () => {
+  const run = createStoryModelSingleFlight<string>();
+  const controller = new AbortController();
+  let rejectCancelled: ((error: Error) => void) | undefined;
+  const firstOperation = jest.fn((_signal: AbortSignal) => new Promise<string>((_resolve, reject) => { rejectCancelled = reject; }));
+  const first = run('same-context', controller.signal, firstOperation);
+  await Promise.resolve();
+  controller.abort();
+  await expect(first).rejects.toThrow('已停止本轮请求');
+  expect(firstOperation.mock.calls[0][0].aborted).toBe(true);
+
+  const retry = run('same-context', new AbortController().signal, async () => 'fresh response');
+  rejectCancelled?.(new Error('cancelled operation finally settled'));
+
+  await expect(retry).resolves.toEqual({ value: 'fresh response', deduplicated: false });
+});

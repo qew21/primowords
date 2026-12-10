@@ -28,11 +28,11 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
   const cacheKey = await createStoryModelCacheKey({
     endpoint: settings.endpoint, model: settings.model, apiKey: settings.key, body: requestBody,
   });
-  const cached = await readStoryModelResponseCache(cacheKey);
-  if (signal.aborted) throw new Error('已停止本轮请求。');
-  if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey } satisfies StoryModelResponse;
-
   const { value, deduplicated } = await runSingleFlight(cacheKey, signal, async (requestSignal) => {
+    const cached = await readStoryModelResponseCache(cacheKey);
+    if (requestSignal.aborted) throw new Error('已停止本轮请求。');
+    if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey };
+
     let response: Response;
     try {
       response = await fetch(settings.endpoint, {
@@ -76,5 +76,5 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       };
     }
   });
-  return deduplicated ? { ...value, deduplicated: true, cacheKey } : value;
+  return deduplicated && !value.cacheHit ? { ...value, deduplicated: true } : value;
 }
