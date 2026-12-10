@@ -32,6 +32,4 @@ Expo SQLite 16.0.10 的 Web OPFS VFS 默认最多准备 6 个文件句柄。当�
 
 韩语阅读文本及英、日、中、韩配音可用性索引随 Web 应用另行打包。更新任务范围后，使用同批次的完整阅读资源和新 ZIP 重新生成开源版的两个 gzip 资源。配音文件通过可选的媒体服务播放。
 
-词级来自主仓库提供的权威 `word-levels.generated.json`，并限制在本地维护的既有词表范围内；ECDICT 标签不再决定级别。词级源文件和既有词表范围文件作为打包输入从本地提供，不放在开源仓库中。维护者可在 `web/` 运行 `npm run package:local-content -- <源内容 ZIP> <ECDICT CSV> <权威词级 JSON> <既有词表范围 JSON>` 重新生成 ZIP，需要 Python 3.9 或更新版本。源 ZIP 要包含带所选任务及索引的 `edge-search-data/`。演示录音单独存放在 `web/public/local-study-audio/v1/`，为 3 个演示词提供单词发音。三张词卡的例句固定到随包任务对白 ID，词频来自 ECDICT；打包时校验原词、双语正文及排名。包内不包含音频文件；台词使用浏览器语音合成。
-
-只更新分级时，在 `web/` 运行 `npm run sync:local-content-levels -- <权威词级 JSON> <既有词表范围 JSON>`。该命令更新 ZIP 内的级别、词库目录和派生计数，并递增内容 revision；任务、词典释义和例句内容保持原样。
+随包词级使用维护者提供的权威级别及既有词表范围。ZIP 更新由维护者在内容制作环境完成，开源仓库随版本提供生成结果。三个演示词的发音放在 `web/public/local-study-audio/v1/`，例句链接到随包任务的原台词，词频来自 ECDICT。任务台词默认使用浏览器语音合成。

@@ -11,8 +11,6 @@
     "prepreview": "node prepare-local-content.mjs",
     "preview": "node ../scripts/serve-web-preview.mjs",
     "prepare:local": "node prepare-local-content.mjs",
-    "sync:local-content-levels": "python ../scripts/update-local-content-levels.py",
-    "package:local-content": "python ../scripts/build-local-content.py",
     "test": "node --test ../scripts/local-api-offline-study.test.mjs ../scripts/offline-preview-worker.test.mjs && jest --runInBand",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
