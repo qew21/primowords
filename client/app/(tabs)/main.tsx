@@ -1446,7 +1446,7 @@ function MainContent() {
             getNewWordOrder(),
           ]));
           if (!active || requestId !== openDeckRequestIdRef.current) return;
-          const localUser = publicClientConfig.localMode ? await getStoredUser() : null;
+          const localUser = await getStoredUser();
           const previewScope = localUser
             ? (await readOfflineStudyCacheVersion(localUser.id, cachedDeck.id))?.progressScope ?? undefined : undefined;
           if (!active || requestId !== openDeckRequestIdRef.current) return;
