@@ -487,7 +487,8 @@ export async function writeOfflineStudySnapshot(
       if (isOlderOfflineSnapshot(saved, snapshot)) return false;
       if (!saved || saved.vocabularyRevision !== snapshot.vocabularyRevision
         || saved.progressScope !== snapshot.progressScope
-        || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor))
+        || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor
+          || (saved.feedCursor ?? null) !== (cached.feedCursor ?? null)))
         || (identitiesUnchanged && (!cached?.identityKey || saved.identityKey !== cached.identityKey || snapshot.identityKey !== saved.identityKey))) {
         throw new Error('离线学习快照已变化，请重新同步。');
       }
@@ -586,7 +587,8 @@ async function persistOfflineStudySnapshot(
       );
       const current = row ? JSON.parse(row.payload) as OfflineStudySnapshot : null;
       if (isOlderOfflineSnapshot(current, snapshot)) return;
-      if ((progressDelta && current?.progressCursor !== cached?.progressCursor)
+      if ((progressDelta && (current?.progressCursor !== cached?.progressCursor
+        || (current?.feedCursor ?? null) !== (cached?.feedCursor ?? null)))
         || (identitiesUnchanged && current?.identityKey !== cached?.identityKey)
         || ((progressDelta || identitiesUnchanged) && (current?.vocabularyRevision !== snapshot.vocabularyRevision
           || current?.progressScope !== snapshot.progressScope))) {
@@ -851,11 +853,15 @@ async function moveToDeadLetters(eventId: string, status: number, reason: string
   return moved;
 }
 
-async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncResult['data']['confirmed']) {
+async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncResult['data']['confirmed'], expired = false) {
   const { eventId } = event;
   await runDatabaseTransaction('更新已同步学习记录', async (txn) => {
     await txn.runAsync(`DELETE FROM ${QUEUE_TABLE} WHERE event_id = ?`, eventId);
     await txn.runAsync(`DELETE FROM ${DEAD_LETTER_TABLE} WHERE event_id = ?`, eventId);
+    if (expired && 'deckId' in event && event.deckId && event.userId) {
+      await txn.runAsync(`UPDATE ${OFFLINE_STATE_TABLE} SET payload = json_remove(payload, '$.feedCursor')
+        WHERE user_id = ? AND deck_id = ?`, event.userId, event.deckId);
+    }
     if (!confirmed || !('deckId' in event) || !event.deckId || !event.userId || event.userId !== syncAccount) return;
     const phrase = 'phraseId' in confirmed;
     const id = phrase ? confirmed.phraseId : confirmed.cardId;
@@ -1074,7 +1080,7 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
           await runStorageExclusive(() => removeSyncedItem(event, result.data.confirmed));
           syncedAny = true;
         } else if (result.status === 400 && result.data.code === 'review_expired') {
-          await runStorageExclusive(() => removeSyncedItem(event));
+          await runStorageExclusive(() => removeSyncedItem(event, undefined, true));
           console.info('[study-sync] removed a review older than 365 days');
         } else if ([400, 404].includes(result.status)) {
           if (!await runStorageExclusive(() => moveToDeadLetters(event.eventId, result.status, result.data.error || 'Permanent sync error'))) throw new Error('失败记录存储已满，待同步记录已保留。');

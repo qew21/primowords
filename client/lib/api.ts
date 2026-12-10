@@ -2096,7 +2096,7 @@ export async function submitStudyBatch(events: import('../../shared/study-sync')
   const revision = tokenRevision;
   const user = await getStoredUser();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
-  if (!user?.id || events.some(event => 'userId' in event && event.userId !== user.id)) throw new ApiResponseError('学习记录属于其他账号，请切回原账号同步。', 401);
+  if (!user?.id || events.some(event => event.userId !== user.id)) throw new ApiResponseError('学习记录属于其他账号，请切回原账号同步。', 401);
   const response = await apiFetch('/api/study/review?confirmProgress=1', { method: 'POST', body: JSON.stringify({ events }), timeoutMs: 60_000 });
   const data = await response.json();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
