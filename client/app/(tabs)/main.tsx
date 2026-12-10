@@ -172,8 +172,8 @@ async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey:
   const favoriteRevision = startedAtRevision ?? favoriteState.getSnapshot().revision;
   const pending = await readPendingStudyFavoriteOverrides();
   const saved = await readOfflineStudySnapshot(userId, deckId, dateKey);
-  const bootstrap = saved && withLocalStudyIdentities(saved);
   const favoriteOverrides = { ...pending, ...favoriteState.wordOverridesSince(favoriteRevision) };
+  const bootstrap = saved && withLocalStudyIdentities(saved, favoriteOverrides);
   if (bootstrap) {
     favoriteState.receive(studySnapshotFavoriteFlags(bootstrap.identities, bootstrap.favoriteCardIds, favoriteOverrides), favoriteRevision);
     void persistFavorites().catch(error => recordAppLog('warn', ['[offline-study] 保存收藏状态失败', error]));

@@ -1,8 +1,14 @@
 import type { OfflineStudyIdentity } from '../../shared/offline-study';
+import type { WordLevel } from '../../shared/preferences';
 
-// The standalone preview serves its own local decks. Product hosts with a
-// versioned built-in catalog supply this adapter when staging the client.
+export type BuiltinStudyCatalog = {
+  get(word: string): OfflineStudyIdentity | undefined;
+  candidates(levels: readonly WordLevel[]): OfflineStudyIdentity[];
+};
+
+// The independent preview has its own local decks. Product builds provide
+// the adapter for their bundled content.
 export const hasBuiltinStudyCatalog = false;
-export function builtinStudyCatalog(): ReadonlyMap<string, OfflineStudyIdentity> {
+export function builtinStudyCatalog(): BuiltinStudyCatalog {
   throw new Error('This host has no bundled study catalog.');
 }

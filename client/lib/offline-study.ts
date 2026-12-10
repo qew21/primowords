@@ -98,7 +98,7 @@ function cardFromIdentity(
   };
 }
 
-export function withLocalStudyIdentities(bootstrap: OfflineStudyBootstrap): OfflineStudyBootstrap {
+export function withLocalStudyIdentities(bootstrap: OfflineStudyBootstrap, overrides?: Readonly<Record<string, boolean>>): OfflineStudyBootstrap {
   if (bootstrap.progressScope === 'builtin-word-v1' && !bootstrap.identities.length) {
     if (!Array.isArray(bootstrap.builtinNotes)) throw new Error('内置词库的个人笔记快照缺失，请重新同步。');
     const catalog = builtinStudyCatalog();
@@ -107,7 +107,15 @@ export function withLocalStudyIdentities(bootstrap: OfflineStudyBootstrap): Offl
       const card = catalog.get(word.toLowerCase());
       return card ? [card.cardId] : [];
     });
-    return { ...bootstrap, favoriteCardIds, identities: Array.from(catalog.values(), card => {
+    const levels = wordLevelsFromStudyLevels(normalizeStudyLevels(bootstrap.preferences.studyLevels));
+    const selected = catalog.candidates(levels);
+    const selectedIds = new Set(selected.map(card => card.cardId));
+    const extraWords = new Set([...bootstrap.favoriteWords, ...Object.keys(overrides ?? {}).filter(word => overrides?.[word])]);
+    const extra = [...extraWords].flatMap(word => {
+      const card = catalog.get(word.toLowerCase());
+      return card && !selectedIds.has(card.cardId) ? [card] : [];
+    });
+    return { ...bootstrap, favoriteCardIds, identities: [...selected, ...extra].map(card => {
       const note = notes.get(card.word);
       return note ? { ...card, myComment: note } : card;
     }) };
@@ -119,19 +127,19 @@ export function buildOfflineTodayStudy(
   bootstrap: OfflineStudyBootstrap,
   options: OfflineStudyBuildOptions = {},
 ): { response: TodayStudyResponse; progress: Map<number, CardProgress> } {
-  bootstrap = withLocalStudyIdentities(bootstrap);
+  bootstrap = withLocalStudyIdentities(bootstrap, options.favoriteOverrides);
   const dateKey = options.dateKey ?? studyDateKey();
   validateBootstrap(bootstrap, dateKey);
   const studyLevels = normalizeStudyLevels(bootstrap.preferences.studyLevels);
   const wordLevels = wordLevelsFromStudyLevels(studyLevels);
-  const localCatalog = readBundledWordCatalog();
-  const byWord = new Map(localCatalog.map(entry => [normalizeWord(entry.word), entry]));
+  const byWord = bootstrap.progressScope === 'builtin-word-v1' ? null
+    : new Set(readBundledWordCatalog().map(entry => normalizeWord(entry.word)));
   const activeWords = new Set(readBundledWordCatalog(wordLevels).map(entry => normalizeWord(entry.word)));
   const identitiesById = new Map(bootstrap.identities.map(identity => [identity.cardId, identity]));
 
   for (const identity of bootstrap.identities) {
     const word = normalizeWord(identity.word);
-    if (!byWord.has(word)) {
+    if (byWord && !byWord.has(word)) {
       throw new Error(`服务端离线词库包含本机内容包没有的词「${identity.word}」，请更新内容包后重新准备。原学习记录已保留。`);
     }
   }
