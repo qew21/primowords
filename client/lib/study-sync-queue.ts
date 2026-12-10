@@ -882,6 +882,7 @@ async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncRe
         WHERE user_id = ? AND deck_id = ?`, event.userId, event.deckId);
     }
     if (!confirmed || !('deckId' in event) || !event.deckId || !event.userId || event.userId !== syncAccount) return;
+    let persisted = confirmed;
     const phrase = 'phraseId' in confirmed;
     let id = phrase ? confirmed.phraseId : confirmed.cardId;
     if ((phrase ? !('phraseId' in event) || event.phraseId !== id : !('cardId' in event) || event.cardId !== id)
@@ -902,7 +903,7 @@ async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncRe
         const local = builtinStudyCatalog().get(event.word.toLowerCase());
         if (local) {
           id = local.cardId;
-          confirmed = { ...confirmed, cardId: local.cardId };
+          persisted = { ...confirmed, cardId: local.cardId };
           field = 'word';
           pendingKey = event.word;
         }
@@ -913,7 +914,7 @@ async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncRe
         AND json_extract(payload, '$.deckId') = ? AND json_extract(payload, '$.${field}') = ?`).join(' UNION ALL ');
     // Keep any later local rating that has not yet been acknowledged.
     await txn.runAsync(`INSERT OR REPLACE INTO ${table} (user_id, deck_id, ${column}, payload)
-      SELECT ?, ?, ?, ? WHERE NOT EXISTS (${pending})`, event.userId, event.deckId, id, JSON.stringify(confirmed),
+      SELECT ?, ?, ?, ? WHERE NOT EXISTS (${pending})`, event.userId, event.deckId, id, JSON.stringify(persisted),
       event.userId, event.deckId, pendingKey, event.userId, event.deckId, pendingKey);
   });
 }
