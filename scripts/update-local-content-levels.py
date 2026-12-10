@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "data" / "local-content-1.4.0.zip"
 LEVEL_NAMES = ("junior", "senior", "cet", "cet6", "postgrad", "ielts", "toefl", "coca20000")
+MINIMUM_PRE14_QUEST_COUNT = 445
 
 
 def encode(value):
@@ -89,9 +90,11 @@ def refresh(word_levels_path, vocabulary_scope_path):
 
     manifest = read_json(files, "manifest.json")
     catalog = read_json(files, "catalog.json")
+    quest_ids = {quest["id"] for quest in catalog["quests"]}
     if (manifest.get("profile") != "ecdict-demo-v1" or manifest.get("latestSnapshot") != "≤1.4.0"
-            or manifest.get("questCount") != 445 or len(catalog.get("quests", [])) != 445):
-        raise ValueError("The local content ZIP must retain its 445-task ≤1.4.0 package")
+            or len(quest_ids) != len(catalog["quests"])
+            or len(quest_ids) != manifest.get("questCount") or len(quest_ids) < MINIMUM_PRE14_QUEST_COUNT):
+        raise ValueError("The local content ZIP has an incomplete ≤1.4.0 task catalog")
     if any(Path(name).suffix.lower() in {".mp3", ".ogg", ".wav", ".m4a", ".flac", ".wem", ".opus", ".aac"}
            for name in files):
         raise ValueError("The local content ZIP unexpectedly contains audio files")
@@ -168,7 +171,10 @@ def refresh(word_levels_path, vocabulary_scope_path):
             verify_catalog = json.loads(archive.read(root + "catalog.json"))
             verify_levels = json.loads(archive.read(root + "study-data/word-levels.generated.json"))
             verify_browse = json.loads(archive.read(root + "study-data/word-browse-catalog.generated.json"))
-            if verify_manifest.get("revision") != new_revision or len(verify_catalog.get("quests", [])) != 445:
+            if (verify_manifest.get("revision") != new_revision
+                    or verify_manifest.get("questCount") != len(quest_ids)
+                    or len(verify_catalog["quests"]) != len(quest_ids)
+                    or {quest["id"] for quest in verify_catalog["quests"]} != quest_ids):
                 raise ValueError("The rewritten local content ZIP failed package verification")
             if {word for level in LEVEL_NAMES for word in verify_levels[level]} != selected:
                 raise ValueError("The rewritten local content ZIP failed vocabulary verification")

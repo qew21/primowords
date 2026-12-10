@@ -163,6 +163,7 @@ def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
     files = {}
     level_by_word = load_vocabulary_levels(word_levels_json)
     vocabulary_scope = load_vocabulary_scope(vocabulary_scope_json)
+    expected_vocabulary = vocabulary_scope.intersection(level_by_word)
 
     def write(name, value):
         files[name] = encode(value)
@@ -193,7 +194,9 @@ def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
             raise ValueError("Source catalog contains duplicate pre-1.4 task IDs")
         generated_at = catalog["generatedAt"]
         version = {"version": DEMO_VERSION, "date": "", "addedCount": len(quests)}
-        sample_words = set()
+        # The selectable vocabulary has its own scope. A restored or edited
+        # quest can stop mentioning a word without removing its study card.
+        sample_words = set(expected_vocabulary)
         search_quests = []
         for quest in quests:
             prune_quest_links(quest, quest_ids)
@@ -304,11 +307,10 @@ def build(source_archive, ecdict_csv, word_levels_json, vocabulary_scope_json):
                 word_knowledge[word] = {
                     "frequency": {"cocaRank": coca, "bncRank": bnc, "dictionaryEntry": True},
                 }
-    expected_vocabulary = vocabulary_scope.intersection(level_by_word)
     missing_vocabulary = expected_vocabulary.difference(definitions)
     if missing_vocabulary:
         sample = ", ".join(sorted(missing_vocabulary)[:12])
-        raise ValueError(f"Selected vocabulary is missing task text or an ECDICT definition: {sample}")
+        raise ValueError(f"Selected vocabulary is missing an ECDICT definition: {sample}")
     if any(word not in word_knowledge or word not in definitions or not entries[word][0] for word in demo_examples):
         raise ValueError("Raw ECDICT is missing a definition, pronunciation, or frequency for a demo card")
     count = len(definitions)
