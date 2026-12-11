@@ -12,6 +12,9 @@ const runSingleFlight = createStoryModelSingleFlight<StoryModelResponse>();
 
 export type DialogueAiSettings = { endpoint: string; model: string; key: string };
 export class DeepSeekCredentialError extends Error {}
+export class DeepSeekRequestError extends Error {
+  constructor(readonly kind: 'network' | 'timeout' | 'rate-limit', message: string) { super(message); }
+}
 
 export async function readDialogueAiSettings(): Promise<DialogueAiSettings | null> {
   const key = await readDeepSeekApiKey();
@@ -46,10 +49,11 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       });
     } catch {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');
-      throw new Error('无法连接 DeepSeek，请检查网络；若控制台提示 CORS，当前网页来源暂不受 DeepSeek 允许。');
+      throw new DeepSeekRequestError('network', '无法连接 DeepSeek，请检查网络；若控制台提示 CORS，当前网页来源暂不受 DeepSeek 允许。');
     }
     if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('DeepSeek 拒绝访问，请检查 API Key 和模型权限。');
-    if (response.status === 429) throw new Error('模型服务请求受限，请检查额度或稍后重试。');
+    if (response.status === 429) throw new DeepSeekRequestError('rate-limit', '模型服务请求受限，请检查额度或稍后重试。');
+    if (response.status === 408 || response.status === 504) throw new DeepSeekRequestError('timeout', '模型服务返回 HTTP ' + response.status);
     if (!response.ok) throw new Error(`DeepSeek 返回 HTTP ${response.status}，请检查额度或服务状态。`);
     const payload = await response.json().catch(() => {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');

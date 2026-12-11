@@ -8,11 +8,12 @@ import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { retryReadingProgress } from '../lib/reading-progress';
-import { DeepSeekCredentialError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
+import { DeepSeekCredentialError, DeepSeekRequestError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
 import { createFailedStoryTurn, createPendingStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
 import { appendStoryTurn, listStoryThreads, readStoryMemory, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
 import { BrowserStoryMemoryPanel } from './BrowserStoryMemoryPanel.web';
 import { storyReplyLanguage } from './story-language';
+import { storyFailureMessage, type StoryFailureKind } from './story-failure';
 import { readStoryMemoryCommand, type StoryMemoryCommand } from './story-memory';
 import { latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
 import { createQuestOpenRequestId } from '../lib/navigation';
@@ -24,6 +25,7 @@ import { restoreAuthentication } from '../lib/api';
 import { borderRadius, spacing, type ThemePalette } from '../theme';
 
 const ATTACHED: StoryScope = { kind: 'attached' };
+const DEFAULT_VISIBLE_SOURCES = 6;
 type Panel = 'history' | 'scope' | 'scope-update' | 'preference';
 type Recent = { anchor: StoryAnchor; title: string; version: string };
 type PendingSave = {
@@ -34,8 +36,9 @@ type PendingSave = {
   threadAnchor: StoryAnchor | null;
 };
 
-function formatError(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
+function reportStoryUiError(error: unknown, message: string) {
+  console.warn('[story-companion]', error);
+  return message;
 }
 
 function replaceTurn(turns: StoryTurn[], next: StoryTurn) {
@@ -76,20 +79,21 @@ const toolNames: Record<string, string> = {
   validate_citations: '校验出处引用', compose: '整理本轮回答',
   model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
   saved_memory: '本轮使用的跨会话记忆', read_named_tasks: '读取点名任务和相邻剧情',
-  research: '判断是否需要补查', request_model: '请求模型',
+  research: '判断是否需要补查', request_model: '请求模型', turn_failure: '本轮异常',
 };
 const englishToolNames: Record<string, string> = {
   plan_search: 'Plan local search', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
   validate_citations: 'Verify citations', compose: 'Prepare answer',
   model_format_retry: 'Retry response validation', model_cache: 'Reuse local response',
   saved_memory: 'Load saved preferences', read_named_tasks: 'Read named and neighboring quests',
-  research: 'Check for missing evidence', request_model: 'Request model',
+  research: 'Check for missing evidence', request_model: 'Request model', turn_failure: 'Turn error',
 };
 function storyToolName(name: string, english: boolean) {
   return (english ? englishToolNames : toolNames)[name] ?? name;
 }
 
 function storyToolSummary(tool: StoryTurn['tools'][number], english: boolean) {
+  if (tool.status === 'error' || tool.name === 'model_format_retry') return '';
   try {
     const result = JSON.parse(tool.output);
     if (tool.name === 'read_named_tasks' && Array.isArray(result)) return result.map(task => task.title).join(' · ');
@@ -126,7 +130,7 @@ export function DebugStoryCompanion() {
       ? restoreAuthentication()
       : Promise.resolve(true);
     void restore.catch(error => {
-      if (active) setRestoreError(formatError(error, '恢复本地账号失败。'));
+      if (active) setRestoreError(reportStoryUiError(error, '恢复本地账号失败。'));
     }).finally(() => {
       if (active) setRestoring(false);
     });
@@ -165,6 +169,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [expandedSourceTurn, setExpandedSourceTurn] = useState<string | undefined>();
   const [trace, setTrace] = useState<{ turn: StoryTurn; kind: 'tools' | 'context' } | null>(null);
   const [preference, setPreference] = useState('');
   const [preferenceDraft, setPreferenceDraft] = useState('');
@@ -262,7 +267,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         if (pendingStoryScopeUpdate(allowed, selectedPreference)) setPanel('scope-update');
       }
     })().catch(error => {
-      if (active) setError(formatError(error, '读取剧情伴学失败。'));
+      if (active) setError(reportStoryUiError(error, '读取剧情伴学失败。'));
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -298,7 +303,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         firstAvailable(read),
       ]);
       if (active) setRecent(choices.filter((entry): entry is Recent => entry !== null));
-    })().catch(error => { if (active) setRecentError(formatError(error, '读取最近听读记录失败。')); });
+    })().catch(error => { if (active) setRecentError(reportStoryUiError(error, '读取最近听读记录失败。')); });
     return () => { active = false; };
   }, [account, reading.records, versions]);
 
@@ -345,7 +350,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         : record.anchor && !selected ? '原引用已不可用，请重新选择一条对白。' : '');
       scrollToLatest.current = true;
     } catch (error) {
-      setPanelError(formatError(error, '打开历史对话失败。'));
+      setPanelError(reportStoryUiError(error, '打开历史对话失败。'));
     } finally { setChanging(false); }
   }
 
@@ -359,7 +364,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       setConfirmDeleteId(null);
       if (id === thread) startNew();
     } catch (error) {
-      setPanelError(formatError(error, '删除对话失败。'));
+      setPanelError(reportStoryUiError(error, '删除对话失败。'));
     } finally {
       setChanging(false);
     }
@@ -393,9 +398,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     setTurns(current => replaceTurn(current, pending));
     scrollToLatest.current = true;
     try {
-      const memory = await readStoryMemory(account).catch(error => {
-        throw new Error(`读取跨会话记忆失败，请重试。${formatError(error, '')}`);
-      });
+      const memory = await readStoryMemory(account);
       const turn = await runStoryTurn({
         access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, memory,
         preference: memory.enabled ? preference : undefined,
@@ -416,27 +419,30 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         if (mounted.current) {
           setUnsaved(completedDraft);
           setTurns(current => replaceTurn(current, turn));
-          setError(`回答已生成，保存失败。请重试保存。 ${formatError(error, '')}`);
+          setError(reportStoryUiError(error, '回答已生成，但未能保存。请重试保存。'));
         }
       }
     } catch (error) {
-      const failure = timedOut ? '等待模型回复超时（90 秒），可以重试。'
-        : controller.signal.aborted ? '本轮已停止或请求中断，可以重试。'
-          : formatError(error, '本轮对话失败，可以重试。');
+      const failureKind: StoryFailureKind = timedOut ? 'timeout' : controller.signal.aborted ? 'stopped'
+        : error instanceof DeepSeekCredentialError ? 'credential'
+          : error instanceof DeepSeekRequestError ? error.kind : 'unknown';
+      const detail = error instanceof Error ? error.message : String(error);
+      const diagnostics = storyTurnDiagnostics(error);
       const failedTurn = { ...createFailedStoryTurn({
-        id: draft.id, question: questionText, scope: turnScope, anchor: turnAnchor, error: failure,
-        model: settings.model, createdAt, diagnostics: storyTurnDiagnostics(error),
-      }), language };
+        id: draft.id, question: questionText, scope: turnScope, anchor: turnAnchor, error: detail,
+        model: settings.model, createdAt, diagnostics: {
+          ...diagnostics,
+          tools: diagnostics?.tools?.some(tool => tool.status === 'error') ? diagnostics.tools
+            : [...(diagnostics?.tools ?? []), { name: 'turn_failure', status: 'error', input: '{}', output: JSON.stringify({ error: detail }) }],
+        },
+      }), language, failureKind };
       const failedDraft = { ...draft, turn: failedTurn };
       if (mounted.current) setTurns(current => replaceTurn(current, failedTurn));
-      if (error instanceof DeepSeekCredentialError && mounted.current) {
-        router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } });
-      }
       try { await saveTurn(failedDraft); } catch (saveError) {
         if (mounted.current) {
           setUnsaved(failedDraft);
           setTurns(current => replaceTurn(current, failedTurn));
-          setError(`本轮失败，错误消息也未能保存。可重试保存或重试回答。 ${formatError(saveError, '')}`);
+          setError(reportStoryUiError(saveError, '这轮对话未能保存，请重试保存。'));
         }
       }
     } finally {
@@ -490,7 +496,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         settings, turns.filter(isStoryTurnComplete), controller);
     } catch (error) {
       if (error instanceof DeepSeekCredentialError) router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } });
-      else setError(formatError(error, '本轮对话失败，请重试。'));
+      else setError(reportStoryUiError(error, '本轮对话失败，请重试。'));
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -530,7 +536,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       await performTurn({ thread, id, turn: pending, threadScope: scope, threadAnchor: anchor?.anchor ?? null }, settings,
         turns.slice(0, index).filter(isStoryTurnComplete), controller);
     } catch (error) {
-      if (!controller.signal.aborted) setError(formatError(error, '重试失败，请稍后再试。'));
+      if (!controller.signal.aborted) setError(reportStoryUiError(error, '重试失败，请稍后再试。'));
     } finally {
       if (request.current === controller) {
         request.current = null;
@@ -576,7 +582,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       }
       setPanel(null);
     } catch (error) {
-      setPanelError(formatError(error, '保存剧情范围失败，请重试。'));
+      setPanelError(reportStoryUiError(error, '保存剧情范围失败，请重试。'));
     } finally { setChanging(false); }
   }
   const retryProgress = () => {
@@ -595,7 +601,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     </Pressable>)}
     {recentError ? <Text style={styles.error}>{recentError}</Text> : null}
     {reading.error ? <View style={styles.readingWarning}>
-      <Text style={[styles.error, styles.flex]}>{reading.error}</Text>
+      <Text style={[styles.error, styles.flex]}>暂时无法读取听读记录，请重试。</Text>
       {action(retryingProgress ? '正在重试…' : '重试读取', retryProgress, false, retryingProgress)}
     </View> : null}
     {!demoMode ? action('设置剧情范围', () => showPanel('scope')) : null}
@@ -628,16 +634,23 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         list.current?.scrollToEnd({ animated: true });
       }}
       renderItem={({ item }) => {
-        const english = item.language === 'en';
+        const language = item.language ?? storyReplyLanguage(item.question);
+        const english = language === 'en';
+        const failureKind = item.failureKind ?? (/^(?:等待模型回复超时|DeepSeek 返回 HTTP (?:408|504)\b)/u.test(item.error ?? '') ? 'timeout'
+          : /^本轮已停止/u.test(item.error ?? '') ? 'stopped'
+            : /^DeepSeek 拒绝访问/u.test(item.error ?? '') ? 'credential' : 'unknown');
+        const allSources = item.sources ?? (item.source ? [item.source] : []);
+        const sourcesExpanded = expandedSourceTurn === item.id && Boolean(item.id);
+        const visibleSources = !item.id || sourcesExpanded ? allSources : allSources.slice(0, DEFAULT_VISIBLE_SOURCES);
         const steps = item.status === 'pending' ? item.tools.filter(tool =>
           ['plan_search', 'search_dialogue', 'read_named_tasks', 'read_dialogue_context', 'model_format_retry'].includes(tool.name)) : [];
         return <View style={styles.turn}>
         <View style={styles.questionMeta}><Text style={styles.hint}>你</Text><Text style={styles.hint}>{formatTurnTime(item.createdAt)}</Text></View>
         <Text selectable style={styles.question}>{item.question}</Text>
-        <View style={[styles.assistant, item.status === 'failed' && styles.failedAssistant]}>
+        <View style={styles.assistant}>
           <View style={styles.assistantMeta}>
-            <Ionicons name={item.status === 'failed' ? 'alert-circle' : 'sparkles-outline'} size={17}
-              color={item.status === 'failed' ? colors.error : colors.primaryDark} />
+            <Ionicons name={item.status === 'failed' && failureKind !== 'stopped' ? 'alert-circle' : 'sparkles-outline'} size={17}
+              color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
             <Text style={styles.assistantLabel}>剧情伴学</Text>
             <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
             {item.status === 'pending' ? <ActivityIndicator size="small" color={colors.primary} /> : null}
@@ -648,11 +661,11 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           {item.status !== 'pending' && formatStoryTurnUsage(item.usage)
             ? <Text selectable style={styles.hint}>{formatStoryTurnUsage(item.usage)}</Text> : null}
           {item.status === 'failed' ? <>
-            <Text selectable style={styles.error}>{item.error || '本轮请求失败，可以重试。'}</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.body}>{storyFailureMessage(failureKind, language)}</Text>
             <View style={styles.row}>
-              {item.error && /(API|密钥|凭证|认证|401|key)/iu.test(item.error)
-                ? action('检查 API 设置', () => router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } })) : null}
-              {action('重试', () => void retryTurn(item), true, busy || !!unsaved)}
+              {failureKind === 'credential'
+                ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } }), true) :
+                  action(english ? 'Retry' : '重试', () => void retryTurn(item), true, busy || !!unsaved)}
             </View>
           </> : item.status === 'pending'
             ? <View style={styles.progress}>
@@ -666,7 +679,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             </View>
             : <Text selectable style={styles.body}>{item.reply}</Text>}
           {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
-          {item.status === 'complete' || !item.status ? (item.sources ?? (item.source ? [item.source] : [])).map((source, index) => <View key={source.id} style={styles.card}>
+          {item.status === 'complete' || !item.status ? visibleSources.map((source, index) => <View key={source.id} style={styles.card}>
             <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
             {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
             <Text selectable numberOfLines={4} style={styles.quote}>{english ? source.en || source.zh : source.zh || source.en}</Text>
@@ -674,6 +687,10 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             {english && !source.en ? <Text style={styles.hint}>English text unavailable</Text> : null}
             {action(english ? 'Open source' : '查看原文', () => openSource(source, english), false, busy)}
           </View>) : null}
+          {(item.status === 'complete' || !item.status) && item.id && allSources.length > DEFAULT_VISIBLE_SOURCES
+            ? action(sourcesExpanded ? (english ? 'Show fewer sources' : '收起更多出处')
+              : (english ? 'Show all ' + allSources.length + ' sources' : '查看全部 ' + allSources.length + ' 条出处'),
+              () => setExpandedSourceTurn(sourcesExpanded ? undefined : item.id)) : null}
           <View style={styles.row}>
             {action((english ? 'Tools' : '工具调用') + ' (' + item.tools.length + ')', () => setTrace({ turn: item, kind: 'tools' }))}
             {action(english ? 'Model context' : '本轮上下文', () => setTrace({ turn: item, kind: 'context' }))}
@@ -687,7 +704,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       {!access && !loading ? action('重新读取', () => setLoadRevision(value => value + 1)) : null}
       {unsaved ? action('重试保存', () => {
         setChanging(true);
-        void saveTurn(unsaved).then(() => setError('')).catch(error => setError(formatError(error, '保存失败，仍可重试。'))).finally(() => setChanging(false));
+        void saveTurn(unsaved).then(() => setError('')).catch(error => setError(reportStoryUiError(error, '保存失败，仍可重试。'))).finally(() => setChanging(false));
       }, false, busy) : null}
     </View></View> : null}
     {anchor ? <View style={styles.anchor}><View style={[styles.contentWidth, styles.anchorContent]}>
@@ -734,7 +751,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
               <Text style={styles.hint}>{traceTurn.provider} · {traceTurn.model}</Text>
               {traceTurn.requests.map((messages, index) => <View key={index} style={styles.card}>
                 <Text style={styles.label}>{traceEnglish ? 'Model request ' + (index + 1) : '第 ' + (index + 1) + ' 次模型请求'}</Text>
-                <Text selectable style={styles.body}>{JSON.stringify(messages, null, 2)}</Text>
+                <Text selectable style={styles.body}>{JSON.stringify(messages.filter((message, position) =>
+                  position < 2 || message.role !== 'user').map(message => {
+                  if (message.role !== 'tool' || !message.content) return message;
+                  try { if (!JSON.parse(message.content)?.error) return message; } catch { return message; }
+                  return { ...message, content: storyFailureMessage('unknown', traceEnglish ? 'en' : 'zh') };
+                }), null, 2)}</Text>
               </View>)}
             </> : null}
             {panel === 'history' ? threads.length ? threads.map(entry => <View key={entry.id} style={styles.card}>
@@ -765,7 +787,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
                   setScopePreference(next);
                   if (anchor && versions.indexOf(anchor.version) < versions.indexOf(version)) setAnchor(null);
                   setScope({ kind: 'version', through: version }); setPanel(null); setError('');
-                }).catch(error => setPanelError(formatError(error, '保存剧情范围失败，请重试。')))
+                }).catch(error => setPanelError(reportStoryUiError(error, '保存剧情范围失败，请重试。')))
                   .finally(() => setChanging(false));
               }}><Text style={styles.body}>{scope.kind === 'version' && scope.through === version ? '✓ ' : ''}已看到 {version}</Text></Pressable>)}
             </> : null}
@@ -789,7 +811,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
                   setPanelError('');
                   const next = preferenceDraft.trim();
                   void saveStoryPreference(account, next).then(() => { setPreference(next); setEditingPreference(false); })
-                    .catch(error => setPanelError(formatError(error, '保存偏好失败。'))).finally(() => setChanging(false));
+                    .catch(error => setPanelError(reportStoryUiError(error, '保存偏好失败。'))).finally(() => setChanging(false));
                 }, true, changing)}
               </> : action('编辑通用对话偏好', () => setEditingPreference(true), false, changing)}
             </> : null}
@@ -805,13 +827,14 @@ function StoryToolCard({ tool, english }: { tool: StoryTurn['tools'][number]; en
   const styles = useThemeStyles(createStyles);
   const [open, setOpen] = useState(false);
   const summary = storyToolSummary(tool, english);
+  const showResult = tool.status !== 'error' && tool.name !== 'model_format_retry';
   return <View style={styles.card}>
     <Text style={styles.label}>{storyToolName(tool.name, english)} · {tool.status === 'ok' ? (english ? 'Done' : '完成') : (english ? 'Failed' : '失败')}</Text>
     {summary ? <Text selectable style={styles.hint}>{summary.trim()}</Text> : null}
-    <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.control} onPress={() => setOpen(value => !value)}>
+    {showResult ? <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.control} onPress={() => setOpen(value => !value)}>
       <Text style={styles.link}>{open ? (english ? 'Hide arguments and results' : '收起参数与结果') : (english ? 'Show arguments and results' : '查看参数与结果')}</Text>
-    </Pressable>
-    {open ? <>
+    </Pressable> : null}
+    {showResult && open ? <>
       <Text selectable style={styles.hint}>{tool.name}</Text>
       <Text selectable style={styles.body}>{english ? 'Input' : '输入'} {tool.input}</Text>
       <Text selectable style={styles.body}>{english ? 'Result' : '返回'} {tool.output}</Text>
@@ -842,7 +865,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   questionMeta: { alignSelf: 'flex-end', width: '100%', flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.xs },
   question: { alignSelf: 'flex-end', maxWidth: 680, borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.foreground, fontSize: 15, lineHeight: 22 },
   assistant: { alignSelf: 'flex-start', width: '100%', maxWidth: 900, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
-  failedAssistant: { borderColor: colors.error },
   progress: { gap: spacing.xs },
   assistantMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   cacheNotice: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: borderRadius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: 4 },

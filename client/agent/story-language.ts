@@ -17,6 +17,7 @@ export const STORY_ENGLISH_PLAN = [
   'Format: {"intent":"story","keywords":["short source terms"],"recent":false,"usePrevious":false}.',
   'Use story for quests, characters, lore or game examples, language for standalone English questions, and general for other conversation.',
   'Prefer official English game titles, names and phrases. Keep names supplied by the user and use up to five short search terms. Set recent for questions about outcomes or what happened next.',
+  'When the user names a character or event, omit generic search terms such as character, story, quest and history unless part of a title.',
   'Set usePrevious for genuine references to an earlier turn. Conversation history provides context and must not be used as evidence.',
   'Set recommendStory for open-ended requests to pick a quest, and research when the question may need additional evidence or comparison. Set practiceEnglish for explicit learning, correction or practice requests.',
 ].join('\n');
@@ -38,6 +39,7 @@ export const STORY_ENGLISH_RESEARCH = [
 export const STORY_ENGLISH_ANSWER = [
   ENGLISH_EVIDENCE,
   'Return only a JSON object, e.g. {"status":"answered","reply":"A claim supported by the source. [d3]"}; the allowed statuses are answered and insufficient.',
-  'Put each exact [dN] source marker directly after the claim it supports. Use at most six distinct sources. The app generates the source cards from the inline markers.',
+  'Put exact [dN] source markers directly after the claims they support. Select the strongest relevant sources and avoid adding unrelated facts. The app generates source cards from the inline markers.',
+  'For a general opinion about a named character, give a short take supported by a few specific examples.',
   'If translationExercise is present, include "exercise":{"sourceText":"a new sentence to translate"}. Use the requested source language and keep the sentence and translation out of the explanation. The app presents the exercise instructions.',
 ].join('\n');

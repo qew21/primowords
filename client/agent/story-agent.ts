@@ -3,6 +3,7 @@ import { getQuestDialogId } from '../lib/quest-reader';
 import type { QuestDetail, QuestSummary } from '../types/genshin';
 import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyTranslationExercise, type StoryMemory } from './story-memory';
 import { STORY_ENGLISH_ANSWER, STORY_ENGLISH_PLAN, STORY_ENGLISH_RESEARCH, storyReplyLanguage, type StoryLanguage } from './story-language';
+import type { StoryFailureKind } from './story-failure';
 import { formatStoryModelCost, type StoryModelCost } from './story-model-cost';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
@@ -119,6 +120,7 @@ export type StoryTurn = {
   createdAt?: number;
   updatedAt?: number;
   error?: string;
+  failureKind?: StoryFailureKind;
   scope?: StoryScope;
   anchor?: StoryAnchor | null;
   question: string; reply: string; scopeKey: string;
@@ -198,11 +200,10 @@ const RESEARCH_PROMPT = [
   '本阶段只决定是否补查本地证据，不写最终回答。若已有足够证据且未要求强制补查，只答 SKIP。',
   '补查使用原文里可能独立出现的短人名、正式称号、地点或任务名。每个查询只使用一个名称，避免把人名、事件和动作拼成同一个查询。不要重复本轮已查的词。',
 ].join('\n');
-const MAX_REPLY_SOURCES = 6;
 const ANSWER_PROMPT = [
   EVIDENCE_PROMPT,
   '现在仅输出一个 JSON 对象，不添加 Markdown 或说明文字。JSON 示例：{"status":"answered","reply":"第一项剧情结论。[d3] 第二项剧情结论。[d9]"}。status 只能是 answered 或 insufficient。',
-  '只回答用户所问，通常一至三段足够。把出处标记 [dN] 放在其原文直接支持的事实后面，最多使用六个不同的本轮出处 ID。应用会按正文标记生成出处卡片，无需另外输出 sourceIds。每个事实选直接支持它的最佳出处，避免重复或无关背景。把超出证据的事实留空或说明不确定。纯语言或闲聊可不引用。',
+  '只回答用户所问，通常一至三段足够。把出处标记 [dN] 放在其原文直接支持的事实后面。应用会按正文标记生成出处卡片，无需另外输出 sourceIds。每个事实选直接支持它的最佳出处，避免重复或无关背景。把超出证据的事实留空或说明不确定。纯语言或闲聊可不引用。',
   '有 translationExercise 时，另外输出 "exercise":{"sourceText":"一道待翻译的原句"}。en-to-zh 必须给完整英文句子，zh-to-en 必须给完整中文句子。应用会添加题目和方向；reply 中不要重复出题、透露译文或把练习内容当例句讲解。',
 ].join('\n');
 
@@ -352,14 +353,15 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
   }
   const marker = /\[(d\d+)\]/gu;
   const inline = [...new Set([...value.reply.matchAll(marker)].map(match => match[1]))];
-  const requested = value.sourceIds ?? inline;
-  if (!Array.isArray(requested) || requested.length > MAX_REPLY_SOURCES || inline.length > MAX_REPLY_SOURCES) {
-    throw new ModelOutputError('剧情回答', '正文最多标记六条出处。请删去次要事实及其出处，只在正文标记 [dN]。');
+  // The text is authoritative. A separate list can help diagnose old responses without inline markers.
+  const requested = inline.length ? inline : value.sourceIds ?? [];
+  if (!Array.isArray(requested)) {
+    throw new ModelOutputError('剧情回答', '请在正文中使用本轮出处的 [dN] 标记。');
   }
   const citations = new Map<string, StorySource>();
   const unresolved: unknown[] = [];
   for (const id of requested) {
-    const source = resolveCitation(id, sources);
+    const source = inline.length ? sources.get(id) : resolveCitation(id, sources);
     if (!source) unresolved.push(id);
     else citations.set(source.id, source);
   }
@@ -377,7 +379,7 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
       : '在「' + range + '」中没有找到能回答这个问题的剧情资料。可以补一个角色称号、任务名或原文关键词。', sources: [] };
   }
   if (/\bd\d+\b/iu.test(value.reply.replace(marker, '')) || (inline.length > 0 && /\[\d+\]/u.test(value.reply))
-    || inline.length !== verifiedCitations.length || inline.some((id, index) => id !== verifiedCitations[index].id)) {
+    || inline.length !== verifiedCitations.length) {
     throw new ModelOutputError('剧情回答', '正文须用本轮 [dN] 紧跟相关事实，不能写裸 ID 或自行给出处编号。只保留正文中的出处标记。');
   }
   if (language === 'en' && storyReplyLanguage(value.reply.replace(marker, '')) === 'zh' && /\p{Script=Han}/u.test(value.reply)) {

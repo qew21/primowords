@@ -520,6 +520,23 @@ test('rejects invented references', async () => {
   await expect(runStoryTurn(parameters())).rejects.toThrow('校验引用');
 });
 
+test('keeps verified inline citations beyond six and ignores an auxiliary list when inline citations exist', async () => {
+  const quests = Array.from({ length: 4 }, (_, index) => detail(30 + index, '7.1.0', 'Klee story ' + index,
+    Array.from({ length: 2 }, (_, line) => ['可莉的故事。', 'Klee found treasure ' + index + ' at location ' + line + '.'])));
+  readQuest.mockImplementation(async id => quests.find(quest => quest.id === id) ?? null);
+  searchEveryTerm(quests);
+  request.mockResolvedValueOnce(plan(['Klee'])).mockImplementationOnce(async ({ messages }) => {
+    const { initial } = JSON.parse(messages[1].content!);
+    const sources = initial.passages.flatMap((passage: { lines?: Array<{ id: string }> }) => passage.lines ?? []);
+    return { content: JSON.stringify({ status: 'answered', reply: 'Eight passages describe Klee. ' +
+      sources.map((source: { id: string }) => '[' + source.id + ']').join(' '), sourceIds: { redundant: 'D999' } }) };
+  });
+  const turn = await runStoryTurn({ ...parameters(), question: 'how do you think about klee' });
+  expect(turn.sources).toHaveLength(8);
+  expect(turn.reply).toContain('[6] [7] [8]');
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
 test('maps an exact local dialogue ID back to the current citation object', async () => {
   searchEveryTerm([later]);
   request.mockResolvedValueOnce(plan(['若娜瓦'])).mockImplementationOnce(async body => {
