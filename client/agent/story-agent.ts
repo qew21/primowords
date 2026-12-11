@@ -1,7 +1,7 @@
 import { literalStoryKeywords, rankStoryCandidates, rankStoryPassages, selectStoryCandidates, storyEvidenceText, storyKeywords, storyTaskFields, type StoryTaskField } from './story-retrieval';
 import { getQuestDialogId } from '../lib/quest-reader';
 import type { QuestDetail } from '../types/genshin';
-import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyMemoryNote, type StoryMemory } from './story-memory';
+import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, type StoryMemory } from './story-memory';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
 export type StoryScope = { kind: 'attached' } | { kind: 'version'; through: string };
@@ -565,11 +565,11 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     return parsed;
   });
   const plan = planned.value;
-  const interest = scope.kind === 'version' && isStoryRecommendation(question)
-    ? selectStoryMemory(memory, 'interest').map(entry => storyMemoryNote(entry.kind, entry.text)) : [];
-  const english = plan.intent === 'language' || plan.practiceEnglish ? selectStoryMemory(memory, 'english').map(entry => entry.text) : [];
-  const savedMemory = interest.length || english.length
-    ? { interest: interest.length ? interest : undefined, english: english.length ? english : undefined } : undefined;
+  const savedMemory = selectStoryMemory(memory, {
+    interest: scope.kind === 'version' && isStoryRecommendation(question),
+    english: plan.intent === 'language' || plan.practiceEnglish === true,
+  });
+  const interest = savedMemory?.interest ?? [];
   if (savedMemory) tools.push({ name: 'saved_memory', status: 'ok', input: '{}', output: JSON.stringify(savedMemory) });
   const seeds = storyKeywords(interest.length ? interest.map(storyInterestTopic) : [...literal.terms, ...plan.keywords]);
   const recent = plan.recent || literal.recent;

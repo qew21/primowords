@@ -1,6 +1,9 @@
+import { MAX_STORY_TERMS } from './story-retrieval';
+
 export const STORY_MEMORY_TEXT_LIMIT = 120;
 export const STORY_INTEREST_TEXT_LIMIT = 48;
-export const STORY_MEMORY_CATEGORY_LIMIT = 4;
+export const STORY_MEMORY_TOTAL_LIMIT = 1000;
+export const STORY_MEMORY_REQUEST_LIMIT = 480;
 
 export type StoryMemoryKind = 'interest' | 'english';
 export type StoryMemoryEntry = { id: string; kind: StoryMemoryKind; text: string; entityId: string | null };
@@ -53,7 +56,15 @@ export function isStoryRecommendation(question: string) {
   return /^(?:(?:请问|请)?(?:接下来|下一步|之后)?\s*(?:我|我们)?(?:该|应该|可以)?(?:读什么|看什么|做什么任务|玩哪个任务|学哪段剧情)|(?:请)?(?:根据我的兴趣|按我的兴趣)?(?:帮我|给我)?推荐(?:一下|一些|一段|一个|个|几个)?(?:任务|剧情|故事|篇章)(?:吧|好吗)?|what (?:should|could|can) i (?:read|play) next|(?:please )?recommend (?:me )?(?:a |some )?(?:quests?|stor(?:y|ies)))$/iu.test(text);
 }
 
-export function selectStoryMemory(memory: StoryMemory | undefined, kind: StoryMemoryKind) {
-  if (!memory?.enabled) return [];
-  return memory.entries.filter(entry => entry.kind === kind).slice(0, STORY_MEMORY_CATEGORY_LIMIT);
+export function selectStoryMemory(memory: StoryMemory | undefined, use: Record<StoryMemoryKind, boolean>) {
+  let chosen: Partial<Record<StoryMemoryKind, string[]>> = {};
+  if (!memory?.enabled) return undefined;
+  for (const { kind, text } of memory.entries) {
+    if (!use[kind]) continue;
+    const entries = chosen[kind] ?? [];
+    if (kind === 'interest' && entries.length === MAX_STORY_TERMS) continue;
+    const next = { ...chosen, [kind]: [...entries, storyMemoryNote(kind, text)] };
+    if (JSON.stringify(next).length <= STORY_MEMORY_REQUEST_LIMIT) chosen = next;
+  }
+  return chosen.interest || chosen.english ? chosen : undefined;
 }

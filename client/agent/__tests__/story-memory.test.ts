@@ -18,7 +18,7 @@ jest.mock('expo-sqlite', () => {
 
 import { readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from '../browser-story-history.web';
 import { runStoryTurn, type StoryAgentDependencies } from '../story-agent';
-import { readStoryMemoryCommand } from '../story-memory';
+import { readStoryMemoryCommand, selectStoryMemory, STORY_MEMORY_REQUEST_LIMIT, STORY_MEMORY_TOTAL_LIMIT } from '../story-memory';
 import { storyKeywords } from '../story-retrieval';
 import type { QuestDetail } from '../../types/genshin';
 
@@ -107,6 +107,27 @@ test('preserves the wording of an interest note while deduplicating its search t
   await saveStoryMemoryEntry(account, { ...interest, text: '我一直喜欢蒙德旧史。' }, false);
   await expect(saveStoryMemoryEntry(account, { ...interest, id: 'duplicate' }, false)).rejects.toThrow('已有相同的记忆');
   expect((await readStoryMemory(account)).entries).toEqual([{ ...interest, text: '我一直喜欢蒙德旧史。' }]);
+});
+
+test('bounds saved text across categories and rejects oversized writes without removing old notes', async () => {
+  const account = 'memory-budget';
+  const entry = (index: number, size: number) => ({ ...english, id: String(index), text: `${index}${'练'.repeat(size - 1)}` });
+  for (let index = 0; index < 8; index++) await saveStoryMemoryEntry(account, entry(index, 120), false);
+  await saveStoryMemoryEntry(account, entry(8, 10), false);
+  await saveStoryMemoryEntry(account, { ...interest, text: '蒙德旧史' }, false);
+  const existing = await readStoryMemory(account);
+  expect(existing.entries.reduce((length, item) => length + Array.from(item.text).length, 0)).toBeLessThan(STORY_MEMORY_TOTAL_LIMIT);
+  await expect(saveStoryMemoryEntry(account, entry(9, 30), false)).rejects.toThrow('记忆总长度');
+  await expect(saveStoryMemoryEntry(account, entry(8, 40), true)).rejects.toThrow('记忆总长度');
+  expect(await readStoryMemory(account)).toEqual(existing);
+  await saveStoryMemoryEntry(account, entry(0, 80), true);
+  await saveStoryMemoryEntry(account, entry(9, 30), false);
+  const memory = await readStoryMemory(account);
+  const selected = selectStoryMemory(memory, { english: true, interest: false });
+  expect(JSON.stringify(selected).length).toBeLessThanOrEqual(STORY_MEMORY_REQUEST_LIMIT);
+  expect(selected?.interest).toBeUndefined();
+  expect(selected?.english?.[0]).toBe(entry(9, 30).text);
+  expect(selected?.english?.every(note => memory.entries.some(item => item.text === note))).toBe(true);
 });
 
 test.each([

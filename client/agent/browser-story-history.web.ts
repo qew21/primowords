@@ -2,7 +2,7 @@ import { openDatabaseAsync } from 'expo-sqlite';
 import type { StoryAnchor, StoryScope, StoryTurn } from './story-agent';
 import type { StoryScopePreference } from './story-scope';
 import { withPlatformTransactionAsync } from '../lib/sqlite-transaction';
-import { storyInterestTopic, storyMemoryNote, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_CATEGORY_LIMIT, STORY_MEMORY_TEXT_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
+import { storyInterestTopic, storyMemoryNote, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_TEXT_LIMIT, STORY_MEMORY_TOTAL_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
 import { storyKeywords } from './story-retrieval';
 
 export type StoryThread = { id: string; title: string; updatedAt: number };
@@ -179,6 +179,7 @@ export function saveStoryMemoryEntry(account: string, entry: StoryMemoryEntry, e
     const text = storyMemoryNote(entry.kind, entry.text);
     const topic = entry.kind === 'interest' ? storyInterestTopic(text) : text;
     const limit = storyMemoryTextLimit(entry.kind);
+    if (text.includes('\0')) throw new Error('记忆包含无效字符，请修改后重试。');
     if (text.length > STORY_MEMORY_TEXT_LIMIT) throw new Error(`每条记忆最多 ${STORY_MEMORY_TEXT_LIMIT} 字。`);
     if (!topic || topic.length > limit) throw new Error(`请输入 1 至 ${limit} 字的${entry.kind === 'interest' ? '剧情主题' : '英语学习记忆'}。`);
     if (entry.kind === 'interest' && !storyKeywords([topic]).length) throw new Error('请输入可检索的角色名、地名或剧情主题。');
@@ -190,6 +191,13 @@ export function saveStoryMemoryEntry(account: string, entry: StoryMemoryEntry, e
         account, entry.kind, entry.id, textKey, entry.entityId,
       );
       if (duplicate) throw new Error('已有相同的记忆，可直接编辑该条目。');
+      const budget = await txn.getFirstAsync<{ used: number }>(
+        'SELECT COALESCE(SUM(length(text)), 0) AS used FROM story_memory_entries WHERE account = ? AND id <> ?', account, entry.id,
+      );
+      if (!budget || !Number.isSafeInteger(budget.used) || budget.used < 0) throw new Error('无法确认本机记忆用量，请重试。');
+      if (budget.used + Array.from(text).length > STORY_MEMORY_TOTAL_LIMIT) {
+        throw new Error(`记忆总长度最多 ${STORY_MEMORY_TOTAL_LIMIT} 字，保存前请缩短或删除一条旧记忆。`);
+      }
       if (editing) {
         const write = await txn.runAsync(
           'UPDATE story_memory_entries SET text = ?, text_key = ?, entity_id = ? WHERE account = ? AND id = ? AND kind = ?',
@@ -198,10 +206,8 @@ export function saveStoryMemoryEntry(account: string, entry: StoryMemoryEntry, e
         if (!write.changes) throw new Error('这条记忆已删除，请重新添加。');
         return;
       }
-      const write = await txn.runAsync(`INSERT INTO story_memory_entries(account, id, kind, text, text_key, entity_id)
-        SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM story_memory_entries WHERE account = ? AND kind = ?) < ?`,
-      account, entry.id, entry.kind, text, textKey, entry.entityId, account, entry.kind, STORY_MEMORY_CATEGORY_LIMIT);
-      if (!write.changes) throw new Error(`每类最多保存 ${STORY_MEMORY_CATEGORY_LIMIT} 条记忆，请先删除一条。`);
+      await txn.runAsync('INSERT INTO story_memory_entries(account, id, kind, text, text_key, entity_id) VALUES (?, ?, ?, ?, ?, ?)',
+        account, entry.id, entry.kind, text, textKey, entry.entityId);
     });
   });
 }
