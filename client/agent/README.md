@@ -19,6 +19,8 @@ npm --prefix web run test:agent
 
 回答下方的 Token 行可同时显示本轮估算。按提供方和模型匹配随代码维护的官方价格，DeepSeek 直连显示人民币峰谷价区间，Radeon Token Factory 显示配额 pts。本机缓存或合并请求不重复计入。 [DeepSeek 模型定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) · [Radeon 用量单价](https://amd-aim.github.io/radeon-cloud-docs/zh-cn/models/overview/#用量单价)
 
+Web 使用 Enter 发送，Shift+Enter 换行。提交后清空输入框，等待期间逐步展示检索和工具结果。英文提问默认使用英文进度、回答和原文引用，用户可明确指定回复语言。最终正文在出处校验后展示。
+
 ## 浏览器联调
 
 在开源仓库根目录运行：

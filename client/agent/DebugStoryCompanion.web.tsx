@@ -12,6 +12,7 @@ import { DeepSeekCredentialError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettin
 import { createFailedStoryTurn, createPendingStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
 import { appendStoryTurn, listStoryThreads, readStoryMemory, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
 import { BrowserStoryMemoryPanel } from './BrowserStoryMemoryPanel.web';
+import { storyReplyLanguage } from './story-language';
 import { readStoryMemoryCommand, type StoryMemoryCommand } from './story-memory';
 import { latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
 import { createQuestOpenRequestId } from '../lib/navigation';
@@ -74,8 +75,40 @@ const toolNames: Record<string, string> = {
   plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
   validate_citations: '校验出处引用', compose: '整理本轮回答',
   model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
-  saved_memory: '本轮使用的跨会话记忆',
+  saved_memory: '本轮使用的跨会话记忆', read_named_tasks: '读取点名任务和相邻剧情',
+  research: '判断是否需要补查', request_model: '请求模型',
 };
+const englishToolNames: Record<string, string> = {
+  plan_search: 'Plan local search', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
+  validate_citations: 'Verify citations', compose: 'Prepare answer',
+  model_format_retry: 'Retry response validation', model_cache: 'Reuse local response',
+  saved_memory: 'Load saved preferences', read_named_tasks: 'Read named and neighboring quests',
+  research: 'Check for missing evidence', request_model: 'Request model',
+};
+function storyToolName(name: string, english: boolean) {
+  return (english ? englishToolNames : toolNames)[name] ?? name;
+}
+
+function storyToolSummary(tool: StoryTurn['tools'][number], english: boolean) {
+  try {
+    const result = JSON.parse(tool.output);
+    if (tool.name === 'read_named_tasks' && Array.isArray(result)) return result.map(task => task.title).join(' · ');
+    if (tool.name === 'saved_memory') return [result.interest, result.english].flat().filter(Boolean).join(' · ');
+    const keywords = Array.isArray(result.keywords) ? result.keywords.join(' · ') : '';
+    if (Array.isArray(result.passages)) {
+      const titles = [...new Set<string>(result.passages.flatMap((entry: { task?: StorySource; lines?: StorySource[] }) => {
+        const source = entry.task ?? entry.lines?.[0];
+        return source ? [source.title + ' (' + source.version + ')'] : [];
+      }))];
+      const matches = titles.length ? titles.join(' · ') : result.status === 'already_searched'
+        ? (english ? 'Already searched' : '这些词已查过')
+        : (english ? 'No passages found in scope' : '当前范围内无匹配片段');
+      return [keywords, matches].filter(Boolean).join('\n');
+    }
+    if (english && tool.name === 'model_cache') return result.reused ? 'No new model request sent' : 'Could not save the local model response';
+    return [result.error, result.warning, result.message].find((value): value is string => typeof value === 'string') ?? keywords;
+  } catch { return ''; }
+}
 
 export function DebugStoryCompanion() {
   const reading = useReadingProgress();
@@ -342,11 +375,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       ...current.filter(item => item.id !== draft.thread),
     ]);
     setUnsaved(null);
-    setQuestion('');
   }
 
   async function performTurn(draft: PendingSave, settings: NonNullable<Awaited<ReturnType<typeof readDialogueAiSettings>>>, previous: StoryTurn[], controller: AbortController) {
     const questionText = draft.turn.question;
+    const language = storyReplyLanguage(questionText);
+    const english = language === 'en';
     const turnScope = draft.turn.scope ?? draft.threadScope;
     const turnAnchor = draft.turn.anchor ?? null;
     const createdAt = draft.turn.createdAt ?? Date.now();
@@ -354,8 +388,9 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 90_000);
     setError('');
     setPendingQuestion(questionText);
-    setStep('正在分析问题…');
-    setTurns(current => replaceTurn(current, { ...draft.turn, status: 'pending', error: undefined, updatedAt: Date.now() }));
+    setStep(english ? 'Planning the search…' : '正在分析问题…');
+    const pending: StoryTurn = { ...draft.turn, language, status: 'pending', error: undefined, updatedAt: Date.now() };
+    setTurns(current => replaceTurn(current, pending));
     scrollToLatest.current = true;
     try {
       const memory = await readStoryMemory(account).catch(error => {
@@ -365,11 +400,18 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, memory,
         preference: memory.enabled ? preference : undefined,
         signal: controller.signal, turnId: draft.id, createdAt,
-        onStep: name => setStep(`${toolNames[name] ?? '校验工具'}…`),
+        onStep: name => {
+          if (mounted.current && request.current === controller && !controller.signal.aborted) setStep(storyToolName(name, english) + '…');
+        },
+        onProgress: progress => {
+          if (mounted.current && request.current === controller && !controller.signal.aborted) {
+            setTurns(current => replaceTurn(current, { ...pending, ...progress }));
+          }
+        },
       });
       if (controller.signal.aborted) throw new Error('本轮已停止或请求中断，可重试。');
       const completedDraft = { ...draft, turn };
-      setStep('正在保存本轮对话…');
+      setStep(english ? 'Saving this turn…' : '正在保存本轮对话…');
       try { await saveTurn(completedDraft); } catch (error) {
         if (mounted.current) {
           setUnsaved(completedDraft);
@@ -381,10 +423,10 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       const failure = timedOut ? '等待模型回复超时（90 秒），可以重试。'
         : controller.signal.aborted ? '本轮已停止或请求中断，可以重试。'
           : formatError(error, '本轮对话失败，可以重试。');
-      const failedTurn = createFailedStoryTurn({
+      const failedTurn = { ...createFailedStoryTurn({
         id: draft.id, question: questionText, scope: turnScope, anchor: turnAnchor, error: failure,
         model: settings.model, createdAt, diagnostics: storyTurnDiagnostics(error),
-      });
+      }), language };
       const failedDraft = { ...draft, turn: failedTurn };
       if (mounted.current) setTurns(current => replaceTurn(current, failedTurn));
       if (error instanceof DeepSeekCredentialError && mounted.current) {
@@ -440,6 +482,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         return;
       }
       setChanging(false);
+      setQuestion('');
       const id = randomUUID();
       const createdAt = Date.now();
       const turn = createPendingStoryTurn({ id, question: prompt, scope: turnScope, anchor: anchor?.anchor ?? null, model: settings.model, createdAt });
@@ -496,11 +539,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     }
   }
 
-  function openSource(source: StorySource) {
+  function openSource(source: StorySource, english: boolean) {
     router.push({ pathname: '/quests', params: {
       questId: String(source.questId), questVersion: source.version,
       ...(source.itemId ? { itemId: source.itemId, section: source.taskField?.field === 'step' ? 'steps' : 'dialogue' } : {}),
       openRequestId: createQuestOpenRequestId(),
+      ...(english ? { citationLanguage: 'en' } : {}),
     } });
   }
 
@@ -557,6 +601,9 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     {!demoMode ? action('设置剧情范围', () => showPanel('scope')) : null}
   </View>;
 
+  const traceTurn = trace && (turns.find(item => item.id && item.id === trace.turn.id) ?? trace.turn);
+  const traceEnglish = traceTurn?.language === 'en';
+
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.header}>
       <View style={styles.headerContent}>
@@ -580,7 +627,11 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         scrollToLatest.current = false;
         list.current?.scrollToEnd({ animated: true });
       }}
-      renderItem={({ item }) => <View style={styles.turn}>
+      renderItem={({ item }) => {
+        const english = item.language === 'en';
+        const steps = item.status === 'pending' ? item.tools.filter(tool =>
+          ['plan_search', 'search_dialogue', 'read_named_tasks', 'read_dialogue_context', 'model_format_retry'].includes(tool.name)) : [];
+        return <View style={styles.turn}>
         <View style={styles.questionMeta}><Text style={styles.hint}>你</Text><Text style={styles.hint}>{formatTurnTime(item.createdAt)}</Text></View>
         <Text selectable style={styles.question}>{item.question}</Text>
         <View style={[styles.assistant, item.status === 'failed' && styles.failedAssistant]}>
@@ -604,22 +655,32 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
               {action('重试', () => void retryTurn(item), true, busy || !!unsaved)}
             </View>
           </> : item.status === 'pending'
-            ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{step}</Text>
+            ? <View style={styles.progress}>
+              {steps.slice(-3).map((tool, index) => {
+                const summary = storyToolSummary(tool, english);
+                return <Text key={index} numberOfLines={2} style={styles.hint}>
+                  {storyToolName(tool.name, english)}{summary ? ' · ' + summary.replaceAll('\n', ' · ') : ''}
+                </Text>;
+              })}
+              <Text accessibilityLiveRegion="polite" style={styles.hint}>{step}</Text>
+            </View>
             : <Text selectable style={styles.body}>{item.reply}</Text>}
           {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
           {item.status === 'complete' || !item.status ? (item.sources ?? (item.source ? [item.source] : [])).map((source, index) => <View key={source.id} style={styles.card}>
             <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
             {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
-            <Text selectable numberOfLines={4} style={styles.quote}>{source.zh || source.en}</Text>
-            {source.en && source.zh ? <Text selectable numberOfLines={3} style={styles.hint}>{source.en}</Text> : null}
-            {action('查看原文', () => openSource(source), false, busy)}
+            <Text selectable numberOfLines={4} style={styles.quote}>{english ? source.en || source.zh : source.zh || source.en}</Text>
+            {!english && source.en && source.zh ? <Text selectable numberOfLines={3} style={styles.hint}>{source.en}</Text> : null}
+            {english && !source.en ? <Text style={styles.hint}>English text unavailable</Text> : null}
+            {action(english ? 'Open source' : '查看原文', () => openSource(source, english), false, busy)}
           </View>) : null}
           <View style={styles.row}>
-            {action(`工具调用 (${item.tools.length})`, () => setTrace({ turn: item, kind: 'tools' }))}
-            {action('本轮上下文', () => setTrace({ turn: item, kind: 'context' }))}
+            {action((english ? 'Tools' : '工具调用') + ' (' + item.tools.length + ')', () => setTrace({ turn: item, kind: 'tools' }))}
+            {action(english ? 'Model context' : '本轮上下文', () => setTrace({ turn: item, kind: 'context' }))}
           </View>
         </View>
-      </View>}
+      </View>;
+      }}
     />}
     {error ? <View style={styles.errorBar}><View style={styles.contentWidth}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
@@ -638,6 +699,13 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     </View></View> : null}
     <View style={styles.composer}><View style={styles.composerContent}>
       <TextInput accessibilityLabel="剧情问题" multiline value={question} onChangeText={setQuestion} maxLength={MAX_DIALOGUE_AI_QUESTION}
+        onKeyPress={event => {
+          const key = event.nativeEvent as typeof event.nativeEvent & KeyboardEvent;
+          if (key.key !== 'Enter' || key.shiftKey || key.altKey || key.metaKey || key.ctrlKey
+            || key.isComposing || key.keyCode === 229) return;
+          event.preventDefault();
+          if (!key.repeat) void send();
+        }}
         style={[styles.input, styles.flex]} placeholderTextColor={colors.mutedForeground} placeholder="想聊哪段剧情？" editable={!busy && !unsaved} />
       {pendingQuestion
         ? action('停止', () => request.current?.abort())
@@ -653,19 +721,19 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
           <View style={styles.sheetHeader}>
-            <Text style={styles.title}>{trace ? (trace.kind === 'tools' ? '工具调用' : '本轮上下文') : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
-            {action(panel === 'scope-update' ? '以后再说' : '关闭', () => {
+            <Text style={styles.title}>{trace ? (trace.kind === 'tools' ? (traceEnglish ? 'Tools' : '工具调用') : (traceEnglish ? 'Model context' : '本轮上下文')) : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
+            {action(panel === 'scope-update' ? '以后再说' : traceEnglish ? 'Close' : '关闭', () => {
               if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
               else { setPanel(null); setTrace(null); }
             }, false, changing)}
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
-            {trace?.kind === 'tools' ? trace.turn.tools.length ? trace.turn.tools.map((tool, index) =>
-              <StoryToolCard key={index} tool={tool} />) : <Text style={styles.hint}>本轮没有检索记录。</Text> : null}
-            {trace?.kind === 'context' ? <>
-              <Text style={styles.hint}>{trace.turn.provider} · {trace.turn.model}</Text>
-              {trace.turn.requests.map((messages, index) => <View key={index} style={styles.card}>
-                <Text style={styles.label}>第 {index + 1} 次模型请求{trace.turn.sources !== undefined ? index === 0 ? ' · 关键词分析' : ' · 证据与历史' : ' · 消息'}</Text>
+            {trace?.kind === 'tools' ? traceTurn?.tools.length ? traceTurn.tools.map((tool, index) =>
+              <StoryToolCard key={index} tool={tool} english={traceEnglish} />) : <Text style={styles.hint}>{traceEnglish ? 'No tool results yet.' : '本轮没有检索记录。'}</Text> : null}
+            {trace?.kind === 'context' && traceTurn ? <>
+              <Text style={styles.hint}>{traceTurn.provider} · {traceTurn.model}</Text>
+              {traceTurn.requests.map((messages, index) => <View key={index} style={styles.card}>
+                <Text style={styles.label}>{traceEnglish ? 'Model request ' + (index + 1) : '第 ' + (index + 1) + ' 次模型请求'}</Text>
                 <Text selectable style={styles.body}>{JSON.stringify(messages, null, 2)}</Text>
               </View>)}
             </> : null}
@@ -733,36 +801,20 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   </KeyboardAvoidingView>;
 }
 
-function StoryToolCard({ tool }: { tool: StoryTurn['tools'][number] }) {
+function StoryToolCard({ tool, english }: { tool: StoryTurn['tools'][number]; english: boolean }) {
   const styles = useThemeStyles(createStyles);
   const [open, setOpen] = useState(false);
-  let summary = '';
-  try {
-    const result = JSON.parse(tool.output);
-    if (Array.isArray(result.keywords)) summary = result.keywords.join(' · ');
-    if (tool.name === 'saved_memory') summary = [result.interest?.join('、'), result.english?.join('、')].filter(Boolean).join('\n');
-    if (Array.isArray(result.passages)) {
-      const titles = [...new Set<string>(result.passages.flatMap((entry: { task?: StorySource; lines?: StorySource[] }) => {
-        const source = entry.task ?? entry.lines?.[0];
-        return source ? [source.title + '（' + source.version + '）'] : [];
-      }))];
-      summary += titles.length ? '\n' + titles.join('、') : result.status === 'already_searched' ? '\n这些词已查过' : '\n当前范围内无匹配片段';
-    }
-    if (typeof result.error === 'string') summary = result.error;
-    if (typeof result.warning === 'string') summary = result.warning;
-    if (typeof result.message === 'string') summary = result.message;
-    if (result.recovered === true && summary) summary += '（已自动修正）';
-  } catch { /* Older tool output remains available as the recorded text below. */ }
+  const summary = storyToolSummary(tool, english);
   return <View style={styles.card}>
-    <Text style={styles.label}>{toolNames[tool.name] ?? tool.name} · {tool.status === 'ok' ? '完成' : '失败'}</Text>
+    <Text style={styles.label}>{storyToolName(tool.name, english)} · {tool.status === 'ok' ? (english ? 'Done' : '完成') : (english ? 'Failed' : '失败')}</Text>
     {summary ? <Text selectable style={styles.hint}>{summary.trim()}</Text> : null}
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.control} onPress={() => setOpen(value => !value)}>
-      <Text style={styles.link}>{open ? '收起参数与结果' : '查看参数与结果'}</Text>
+      <Text style={styles.link}>{open ? (english ? 'Hide arguments and results' : '收起参数与结果') : (english ? 'Show arguments and results' : '查看参数与结果')}</Text>
     </Pressable>
     {open ? <>
       <Text selectable style={styles.hint}>{tool.name}</Text>
-      <Text selectable style={styles.body}>输入 {tool.input}</Text>
-      <Text selectable style={styles.body}>返回 {tool.output}</Text>
+      <Text selectable style={styles.body}>{english ? 'Input' : '输入'} {tool.input}</Text>
+      <Text selectable style={styles.body}>{english ? 'Result' : '返回'} {tool.output}</Text>
     </> : null}
   </View>;
 }
@@ -791,6 +843,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   question: { alignSelf: 'flex-end', maxWidth: 680, borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.foreground, fontSize: 15, lineHeight: 22 },
   assistant: { alignSelf: 'flex-start', width: '100%', maxWidth: 900, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
   failedAssistant: { borderColor: colors.error },
+  progress: { gap: spacing.xs },
   assistantMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   cacheNotice: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: borderRadius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: 4 },
   cacheNoticeText: { color: colors.primaryDark, fontSize: 12, lineHeight: 17, fontWeight: '600' },

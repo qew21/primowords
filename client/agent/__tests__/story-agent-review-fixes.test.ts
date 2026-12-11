@@ -151,7 +151,7 @@ test.each(['Old Mondstadt', 'Old,\nMondstadt'])('a long dialogue hit remains vis
   content.dialogue = [{ id: 'line-1', talkId: 1, role: { en: 'Witness', zh: '见证者' }, fallbackRole: '',
     text: { en: 'An ordinary sentence. '.repeat(40) + phrase + ' was sealed.', zh: '' } }];
   const { dependencies, requestModel } = setup(content);
-  requestModel.mockResolvedValueOnce(plan(['Old Mondstadt'])).mockResolvedValueOnce(answer(['d1']));
+  requestModel.mockResolvedValueOnce(plan(['Old Mondstadt'])).mockResolvedValueOnce(answer(['d1'], 'answered', 'The dialogue says the city was sealed.'));
   const result = await runStoryTurn(params('What happened to Old Mondstadt?'), dependencies);
   expect(result.requests[1][1].content).toContain(JSON.stringify(phrase).slice(1, -1));
   expect(result.sources?.[0].en).toContain(phrase + ' was sealed');

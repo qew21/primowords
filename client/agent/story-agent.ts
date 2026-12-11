@@ -2,6 +2,7 @@ import { explicitlyNamedQuest, literalStoryKeywords, rankStoryCandidates, rankSt
 import { getQuestDialogId } from '../lib/quest-reader';
 import type { QuestDetail, QuestSummary } from '../types/genshin';
 import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyTranslationExercise, type StoryMemory } from './story-memory';
+import { STORY_ENGLISH_ANSWER, STORY_ENGLISH_PLAN, STORY_ENGLISH_RESEARCH, storyReplyLanguage, type StoryLanguage } from './story-language';
 import { formatStoryModelCost, type StoryModelCost } from './story-model-cost';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
@@ -121,6 +122,7 @@ export type StoryTurn = {
   scope?: StoryScope;
   anchor?: StoryAnchor | null;
   question: string; reply: string; scopeKey: string;
+  language?: StoryLanguage;
   source?: StorySource | null; // History saved by the first Debug build.
   sources?: StorySource[];
   anchorItemId?: string;
@@ -216,6 +218,12 @@ const STORY_TOOLS = [
     parameters: { type: 'object', additionalProperties: false, required: ['sourceId'], properties: { sourceId: { type: 'string' } } },
   } },
 ];
+
+const ENGLISH_STORY_TOOLS = STORY_TOOLS.map((tool, index) => ({
+  ...tool, function: { ...tool.function, description: index === 0
+    ? 'Search local quest titles and dialogue using up to three new short terms.'
+    : 'Read the original passage around an evidence ID already returned this turn.' },
+}));
 
 function extractJsonObject(content: string): Record<string, unknown> | null {
   const text = content.trim().replace(/^\uFEFF/u, '');
@@ -336,7 +344,7 @@ function resolveCitation(value: unknown, sources: ReadonlyMap<string, StorySourc
 }
 
 function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource>, plot: boolean, range: string,
-  exercise: ReturnType<typeof storyTranslationExercise>) {
+  exercise: ReturnType<typeof storyTranslationExercise>, language: StoryLanguage) {
   const value = readJson(content, '剧情回答');
   if ((value.status !== 'answered' && value.status !== 'insufficient') || typeof value.reply !== 'string'
     || !value.reply.trim() || value.reply.length > 4000) {
@@ -361,6 +369,9 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
     throw new ModelOutputError('剧情回答', '剧情回答声明已回答，却没有可核实的出处；请引用本轮出处，证据不足时返回 insufficient。');
   }
   if (plot && !verifiedCitations.length) {
+    if (language === 'en') return { reply: sources.size
+      ? 'I found possibly related passages, but none confirms the answer. A quest title, character name, or line of dialogue would help me look again.'
+      : 'I could not find evidence within the selected story scope. Try a quest title, character name, or line of dialogue.', sources: [] };
     return { reply: sources.size
       ? '我找到了可能相关的片段，但还没有能确认答案的出处。可以补一个任务名、称号或记得的台词，我再查。'
       : '在「' + range + '」中没有找到能回答这个问题的剧情资料。可以补一个角色称号、任务名或原文关键词。', sources: [] };
@@ -368,6 +379,9 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
   if (/\bd\d+\b/iu.test(value.reply.replace(marker, '')) || (inline.length > 0 && /\[\d+\]/u.test(value.reply))
     || inline.length !== verifiedCitations.length || inline.some((id, index) => id !== verifiedCitations[index].id)) {
     throw new ModelOutputError('剧情回答', '正文须用本轮 [dN] 紧跟相关事实，不能写裸 ID 或自行给出处编号。只保留正文中的出处标记。');
+  }
+  if (language === 'en' && storyReplyLanguage(value.reply.replace(marker, '')) === 'zh' && /\p{Script=Han}/u.test(value.reply)) {
+    throw new ModelOutputError('剧情回答', 'Reply in English, using the English quest evidence where available.');
   }
   let reply = value.reply.trim().replace(marker, (_, id: string) => '[' + (inline.indexOf(id) + 1) + ']');
   if (exercise) {
@@ -381,7 +395,11 @@ function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource
     if (reply.normalize('NFKC').toLowerCase().includes(normalizedExercise)) {
       throw new ModelOutputError('剧情回答', '练习原句已经出现在讲解里，请另外写一道包含目标表达的新句子。');
     }
-    reply += '\n\n' + exercise.title + '\n请把下面的' + (english ? '英文译成中文' : '中文译成英文') + '\n' + sourceText.trim();
+    const direction = language === 'en'
+      ? 'Translate the following ' + (english ? 'English sentence into Chinese' : 'Chinese sentence into English') + '.'
+      : '请把下面的' + (english ? '英文译成中文' : '中文译成英文');
+    const title = language === 'en' && exercise.title === '翻译练习' ? 'Translation practice' : exercise.title;
+    reply += '\n\n' + title + '\n' + direction + '\n' + sourceText.trim();
   }
   return { reply, sources: verifiedCitations };
 }
@@ -406,9 +424,10 @@ function requiresHistoricalExpansion(question: string, scope: StoryScope) {
   return scope.kind === 'version' && !LANGUAGE_QUESTION.test(question) && BROAD_HISTORY_QUESTION.test(question);
 }
 
-export async function runStoryTurn({ model, question, scope, access, anchor, previous, preference, memory, signal, onStep, turnId, createdAt }: {
+export async function runStoryTurn({ model, question, scope, access, anchor, previous, preference, memory, signal, onStep, onProgress, turnId, createdAt }: {
   model: string; question: string; scope: StoryScope; access: StoryAccess;
   anchor: StoryAnchor | null; previous: StoryTurn[]; preference?: string; memory?: StoryMemory; signal: AbortSignal; onStep?: (tool: string) => void;
+  onProgress?: (diagnostics: Pick<StoryTurnDiagnostics, 'tools' | 'requests'>) => void;
   turnId?: string; createdAt?: number;
 }, dependencies: StoryAgentDependencies): Promise<StoryTurn> {
   question = question.trim();
@@ -419,7 +438,10 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   if (!versions.length || limit < 0) throw new Error('已选剧情范围不可用，请重新确认版本。');
   if (scope.kind === 'attached' && !anchor) throw new Error('请先选择最近听读的对白或确认一个剧情版本。');
   const allowed = versions.slice(limit);
-  const range = scope.kind === 'version' ? '截至 ' + scope.through : '所选任务';
+  const language = storyReplyLanguage(question);
+  const english = language === 'en';
+  const range = scope.kind === 'version' ? (english ? 'Through ' : '截至 ') + scope.through
+    : english ? 'Attached quest' : '所选任务';
   const scopeKey = storyScopeKey(scope, anchor);
   const provider = 'DeepSeek';
   const loaded = new Map<number, QuestDetail>();
@@ -427,6 +449,13 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const sourceKeys = new Map<string, StorySource>();
   const tools: StoryToolTrace[] = [];
   const requests: Message[][] = [];
+  function publishProgress() {
+    if (!signal.aborted) onProgress?.({ tools: tools.map(tool => ({ ...tool })), requests: requests.slice() });
+  }
+  function recordTool(tool: StoryToolTrace) {
+    tools.push(tool);
+    publishProgress();
+  }
   const usage: StoryTurnUsage = {
     inputTokens: 0, outputTokens: 0, cacheHitInputTokens: 0,
     reportedRequests: 0, unreportedRequests: 0, localCacheHits: 0, deduplicatedRequests: 0, finalAnswerFromCache: false,
@@ -465,15 +494,15 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     if (existing) {
       // A later search may match another part of the same long field.
       if (!excerpt && (taskField || line)) {
-        existing.en = [...new Set([existing.en, storyEvidenceText(taskField ? taskField.en || taskField.ja : line!.text.en, keywords)])].filter(Boolean).join('\n');
+        existing.en = [...new Set([existing.en, storyEvidenceText(taskField ? taskField.en || (english ? undefined : taskField.ja) : line!.text.en, keywords)])].filter(Boolean).join('\n');
         existing.zh = [...new Set([existing.zh, storyEvidenceText(taskField ? taskField.zh : line!.text.zh, keywords)])].filter(Boolean).join('\n');
       }
       return existing;
     }
     const source: StorySource = {
-      id: 'd' + (sources.size + 1), questId: quest.id, itemId, version: quest.version, title: quest.title.zh || quest.title.en,
-      section: line ? 'dialogue' : 'task', speaker: line && !excerpt ? (line.role.zh || line.role.en || line.fallbackRole) : '',
-      en: excerpt?.en ?? (taskField ? storyEvidenceText(taskField.en || taskField.ja, keywords) : line ? storyEvidenceText(line.text.en, keywords) : clip(quest.description.en || quest.title.en)),
+      id: 'd' + (sources.size + 1), questId: quest.id, itemId, version: quest.version, title: english ? quest.title.en || quest.title.zh : quest.title.zh || quest.title.en,
+      section: line ? 'dialogue' : 'task', speaker: line && !excerpt ? (english ? line.role.en || line.fallbackRole : line.role.zh || line.role.en || line.fallbackRole) : '',
+      en: excerpt?.en ?? (taskField ? storyEvidenceText(taskField.en || (english ? undefined : taskField.ja), keywords) : line ? storyEvidenceText(line.text.en, keywords) : clip(quest.description.en || quest.title.en)),
       zh: excerpt?.zh ?? (taskField ? storyEvidenceText(taskField.zh, keywords) : line ? storyEvidenceText(line.text.zh, keywords) : clip(quest.description.zh || quest.title.zh)),
       dialogId: line ? getQuestDialogId(line) : null,
       ...(taskField ? { taskField: { field: taskField.field, index: taskField.index } } : {}),
@@ -493,7 +522,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
 
   function passage(quest: QuestDetail, index: number | null, radius = 2, taskField?: StoryTaskField, keywords: string[] = [],
     expandSteps = false, following = radius) {
-    const series = quest.seriesTitle?.zh || quest.seriesTitle?.en;
+    const series = english ? quest.seriesTitle?.en || quest.seriesTitle?.zh : quest.seriesTitle?.zh || quest.seriesTitle?.en;
     if (index === null) {
       const task = register(quest, undefined, taskField, keywords);
       const start = taskField?.field === 'step' ? Math.max(0, taskField.index! - radius) : 0;
@@ -536,7 +565,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     const timestamp = Date.now();
     return {
       ...(turnId ? { id: turnId } : {}), status: 'complete', createdAt: createdAt ?? timestamp, updatedAt: timestamp,
-      question, reply, sources: citations, scope, anchor, scopeKey, anchorItemId: anchor?.itemId,
+      question, reply, language, sources: citations, scope, anchor, scopeKey, anchorItemId: anchor?.itemId,
       usage: { ...usage }, tools, requests, provider, model,
     };
   }
@@ -544,20 +573,21 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   async function ask(messages: Message[], extra: object = {}) {
     checkActive(signal);
     requests.push(messages.slice());
+    publishProgress();
     let output;
     try {
       output = await dependencies.requestModel({ messages, ...extra, thinking: { type: 'disabled' } }, signal);
     } catch (error) {
-      tools.push({ name: 'request_model', status: 'error', input: JSON.stringify({ messageCount: messages.length }),
+      recordTool({ name: 'request_model', status: 'error', input: JSON.stringify({ messageCount: messages.length }),
         output: JSON.stringify({ error: error instanceof Error ? error.message : '模型请求失败。' }) });
       throw error;
     }
     if (output.cacheHit) {
       usage.localCacheHits += 1;
-      tools.push({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '使用本机模型缓存，未发送模型请求。' }) });
+      recordTool({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '使用本机模型缓存，未发送模型请求。' }) });
     } else if (output.deduplicated) {
       usage.deduplicatedRequests += 1;
-      tools.push({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '合并了相同的进行中请求，没有再次发送模型请求。' }) });
+      recordTool({ name: 'model_cache', status: 'ok', input: JSON.stringify({ reused: true }), output: JSON.stringify({ reused: true, message: '合并了相同的进行中请求，没有再次发送模型请求。' }) });
     } else if (output.usage) {
       usage.reportedRequests += 1;
       usage.inputTokens += output.usage.inputTokens;
@@ -574,7 +604,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
       }
     } else usage.unreportedRequests += 1;
     checkActive(signal);
-    if (output.cacheWarning) tools.push({ name: 'model_cache', status: 'error', input: JSON.stringify({ reused: false }), output: JSON.stringify({ warning: output.cacheWarning }) });
+    if (output.cacheWarning) recordTool({ name: 'model_cache', status: 'error', input: JSON.stringify({ reused: false }), output: JSON.stringify({ warning: output.cacheWarning }) });
     return output;
   }
 
@@ -597,6 +627,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
         if (recoverableTrace) {
           recoverableTrace.status = 'ok';
           recoverableTrace.output = JSON.stringify({ ...JSON.parse(recoverableTrace.output), recovered: true });
+          publishProgress();
         }
         return { output, value, requestMessages };
       } catch (error) {
@@ -610,7 +641,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
           input: JSON.stringify({ stage: failedStage, attempt: attempt + 1, finishReason: output.finish_reason ?? null }),
           output: JSON.stringify({ error: error.message, contentPreview: preview }),
         };
-        tools.push(retryTrace);
+        recordTool(retryTrace);
         if (attempt === 0) recoverableTrace = retryTrace;
         if (output.cacheStored && output.cacheKey && dependencies.invalidateModelCache) {
           try { await dependencies.invalidateModelCache(output.cacheKey); }
@@ -625,7 +656,9 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
           : failedStage === '工具调用'
             ? `上一次工具调用没有通过校验：${lastError.message}。请使用已声明的工具和有效 JSON 参数完成要求；如果要求是补查，必须调用 search_dialogue 并提供新的关键词。`
             : `上一次剧情回答没有通过本地校验：${lastError.message}。请重新核对本轮上下文，只输出 JSON 对象：{"status":"answered|insufficient","reply":"回答。 [d1]"}。正文所用标记须来自本轮资料。需要练习时继续提供 exercise.sourceText。`;
-        requestMessages = [...messages, { role: 'user', content: retryInstruction }];
+        requestMessages = [...messages, { role: 'user', content: english
+          ? 'The last response did not pass validation. Review the existing instructions and correct it. Validation detail: ' + lastError.message
+          : retryInstruction }];
         retryMaxTokens = output.finish_reason === 'length' ? 4096 : undefined;
       }
     }
@@ -650,7 +683,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const literal = literalStoryKeywords(question);
   onStep?.('plan_search');
   const planned = await askWithValidation([
-    { role: 'system', content: PLAN_PROMPT },
+    { role: 'system', content: english ? STORY_ENGLISH_PLAN : PLAN_PROMPT },
     { role: 'user', content: JSON.stringify({ question, range, currentTask: current?.title, previousTopics, conversationHistory }) },
   ], { response_format: { type: 'json_object' } }, '关键词分析', output => {
     const parsed = parsePlan(output.content);
@@ -663,16 +696,17 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const recommendation = scope.kind === 'version' && !named.length && !plan.usePrevious && (isStoryRecommendation(question) || plan.recommendStory);
   const savedMemory = selectStoryMemory(memory, {
     interest: Boolean(recommendation),
-    english: plan.intent === 'language' || plan.practiceEnglish === true,
+    english: english || plan.intent === 'language' || plan.practiceEnglish === true,
   });
   const interest = savedMemory?.interest ?? [];
   if (recommendation && !interest.length) {
-    tools.push({ name: 'plan_search', status: 'ok', input: JSON.stringify({ question }),
+    recordTool({ name: 'plan_search', status: 'ok', input: JSON.stringify({ question }),
       output: JSON.stringify({ intent: plan.intent, recommendStory: true, keywords: [] }) });
-    return makeTurn('你想读哪位角色、哪个地区或哪类主题的剧情？给我一点线索，我会在当前剧情范围里推荐。');
+    return makeTurn(english ? 'Which character, region, or theme would you like to read about? I can recommend a quest within your selected scope.'
+      : '你想读哪位角色、哪个地区或哪类主题的剧情？给我一点线索，我会在当前剧情范围里推荐。');
   }
   const exercise = plan.intent === 'language' || plan.practiceEnglish ? storyTranslationExercise(question, savedMemory?.english ?? []) : undefined;
-  if (savedMemory) tools.push({ name: 'saved_memory', status: 'ok', input: '{}', output: JSON.stringify(savedMemory) });
+  if (savedMemory) recordTool({ name: 'saved_memory', status: 'ok', input: '{}', output: JSON.stringify(savedMemory) });
   const seeds = storyKeywords(recommendation ? interest.map(storyInterestTopic) : [...literal.terms, ...plan.keywords]);
   const recent = plan.recent || literal.recent;
   const plot = recommendation ? interest.length > 0 : named.length > 0 || plan.intent === 'story' || literal.recent || historicalExpansionRequired;
@@ -681,7 +715,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const terms = storyKeywords([...seeds, ...aliases.flatMap(term => term ? [term.zh, term.en] : [])]);
   const planTrace = { intent: plan.intent, keywords: terms, recent, usePrevious: plan.usePrevious,
     aliases: [...new Set(aliases.flatMap(term => term ? [term.zh + ' / ' + term.en] : []))] };
-  tools.push({ name: 'plan_search', status: 'ok', input: JSON.stringify({ question }), output: JSON.stringify(planTrace) });
+  recordTool({ name: 'plan_search', status: 'ok', input: JSON.stringify({ question }), output: JSON.stringify(planTrace) });
 
   const historySources = plan.usePrevious
     ? history.slice(-2).flatMap(turn => turn.sources ?? []).filter(source =>
@@ -754,7 +788,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
         });
       }
     } catch (error) {
-      tools.push({ name: 'search_dialogue', status: 'error', input: JSON.stringify({ keywords: pending, range, recent }),
+      recordTool({ name: 'search_dialogue', status: 'error', input: JSON.stringify({ keywords: pending, range, recent }),
         output: JSON.stringify({ error: error instanceof Error ? error.message : '本地剧情检索失败。' }) });
       throw error;
     }
@@ -797,7 +831,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const interestTasks = recommendation ? scopedSummaries.filter(quest =>
     storyKeywords(Object.values(quest.title)).some(title => seeds.includes(title))).slice(0, 6) : [];
   if (named.length) {
-    onStep?.('search_dialogue');
+    onStep?.('read_named_tasks');
     const relations = new Map<number, 'named' | 'before' | 'after'>();
     for (const quest of named) relations.set(quest.id, 'named');
     for (const quest of named) {
@@ -810,7 +844,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
       if (after !== undefined && !relations.has(after) && scoped(after)) relations.set(after, 'after');
     }
     for (const [id, relation] of relations) namedTasks.push(namedTaskEvidence(await loadQuest(id), relation, terms));
-    tools.push({ name: 'read_named_tasks', status: 'ok', input: JSON.stringify({ question, range }),
+    recordTool({ name: 'read_named_tasks', status: 'ok', input: JSON.stringify({ question, range }),
       output: JSON.stringify(namedTasks.map(task => ({ questId: task.description.questId, title: task.description.title, relation: task.relation }))) });
   } else if (interestTasks.length) {
     onStep?.('search_dialogue');
@@ -820,13 +854,14 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
       passages.push(passage(quest, null, 2, storyTaskFields(quest)[0], terms));
     }
     initial = { status: 'matches', matchedInterestTitles: true, passages };
-    tools.push({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: seeds, range }), output: JSON.stringify(initial) });
+    recordTool({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: seeds, range }), output: JSON.stringify(initial) });
   } else if (terms.length) {
     onStep?.('search_dialogue');
     initial = await search(terms, 6, historicalExpansionRequired);
-    tools.push({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: terms, range, recent }), output: JSON.stringify(initial) });
+    recordTool({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: terms, range, recent }), output: JSON.stringify(initial) });
   } else if (plot && !attached && !priorPassages.length) {
-    return makeTurn('你想问哪位角色或哪段任务？给我名字、任务名或记得的台词，我可以在你选定的剧情范围内查。');
+    return makeTurn(english ? 'Which character or quest are you asking about? A name, title, or remembered line will help me search.'
+      : '你想问哪位角色或哪段任务？给我名字、任务名或记得的台词，我可以在你选定的剧情范围内查。');
   }
 
   const answerContext = { question, range, plan: planTrace, attached, priorPassages, initial, namedTasks, savedMemory, translationExercise: exercise,
@@ -834,19 +869,22 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     conversationHistory: plan.usePrevious ? conversationHistory : undefined, preference: preference || undefined };
   const researchResults: Array<{ name: string; status: 'ok' | 'error'; result: unknown }> = [];
   let messages: Message[] = [
-    { role: 'system', content: RESEARCH_PROMPT },
+    { role: 'system', content: english ? STORY_ENGLISH_RESEARCH : RESEARCH_PROMPT },
     { role: 'user', content: JSON.stringify({ ...answerContext,
       researchRequirement: historicalExpansionRequired
-        ? '回答前必须调用 search_dialogue 一次，至少包含一个本轮未检索过的专名、称号或地点；根据现有证据补查背景或更早事件。'
+        ? (english ? 'Call search_dialogue with at least one new proper name, title, or place to check the background before answering.'
+          : '回答前必须调用 search_dialogue 一次，至少包含一个本轮未检索过的专名、称号或地点；根据现有证据补查背景或更早事件。')
         : undefined }) },
   ];
 
   const researchOptional = plan.research && !recommendation && !named.length && (plot || Boolean(attached));
   for (let step = 0; step < 2 && (historicalExpansionRequired || researchOptional); step += 1) {
+    onStep?.('research');
     const mustExpand = historicalExpansionRequired && !historicalExpansionComplete;
+    const searchTools = english ? ENGLISH_STORY_TOOLS : STORY_TOOLS;
     const result = await askWithValidation(messages, mustExpand
-      ? { tools: [STORY_TOOLS[0]], tool_choice: { type: 'function', function: { name: 'search_dialogue' } } }
-      : { tools: STORY_TOOLS, tool_choice: 'auto' }, '工具调用', output => {
+      ? { tools: [searchTools[0]], tool_choice: { type: 'function', function: { name: 'search_dialogue' } } }
+      : { tools: searchTools, tool_choice: 'auto' }, '工具调用', output => {
         const calls = readToolCalls(output.tool_calls);
         if (mustExpand) {
           const searchCall = calls.find(call => call.function.name === 'search_dialogue');
@@ -891,7 +929,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
         if (!(error instanceof StoryToolInputError)) throw error;
         trace = { name, status: 'error', input, output: JSON.stringify({ error: error.message }) };
       }
-      tools.push(trace);
+      recordTool(trace);
       researchResults.push({ name, status: trace.status, result: JSON.parse(trace.output) });
       messages.push({ role: 'tool', content: trace.output, tool_call_id: call.id });
     }
@@ -900,19 +938,19 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
 
   onStep?.('compose');
   const finalMessages: Message[] = [
-    { role: 'system', content: ANSWER_PROMPT },
+    { role: 'system', content: english ? STORY_ENGLISH_ANSWER : ANSWER_PROMPT },
     { role: 'user', content: JSON.stringify({ ...answerContext, ...(researchResults.length ? { researchResults } : {}) }) },
   ];
   const final = await askWithValidation(finalMessages, { response_format: { type: 'json_object' } }, '剧情回答', output => {
     if (readToolCalls(output.tool_calls).length) throw new ModelOutputError('剧情回答', '检索已结束，请输出最终 JSON 回答。');
-    return checkedReply(output.content, sources, plot, range, exercise);
+    return checkedReply(output.content, sources, plot, range, exercise, language);
   });
   usage.finalAnswerFromCache = Boolean(final.output.cacheHit);
   return makeTurn(final.value.reply, final.value.sources);
   } catch (error) {
     if (error && typeof error === 'object') {
       if (error instanceof StoryCitationError) {
-        tools.push({ name: 'validate_citations', status: 'error',
+        recordTool({ name: 'validate_citations', status: 'error',
           input: JSON.stringify({ received: error.received, available: [...sources.values()].map(({ id, questId, itemId, dialogId }) => ({ id, questId, itemId, dialogId })) }),
           output: JSON.stringify({ error: error.message }) });
       }

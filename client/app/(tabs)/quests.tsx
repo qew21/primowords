@@ -516,7 +516,7 @@ function QuestsContent() {
 
 
   const favoriteSnapshot = useFavorites();
-  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; citationLanguage?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
   const webQuestRoute = Platform.OS === 'web' && routeParams.questId !== undefined && !routeParams.characterId;
   const catalogSelection = webQuestRoute && !routeParams.openRequestId && !routeParams.returnToStudy && !routeParams.returnToHistory
     && webCatalogSelection && String(webCatalogSelection.summary.id) === routeParams.questId
@@ -699,7 +699,10 @@ function QuestsContent() {
   [detail, savedPosition]);
   const restoredProgressRef = useRef('');
   const [detailLoading, setDetailLoading] = useState(false);
-  const [language, setLanguage] = useState<LanguageMode>('both');
+  const [readerPreference, setLanguage] = useState<LanguageMode>('both');
+  const [dismissedCitationLanguage, setDismissedCitationLanguage] = useState<string>();
+  const citationLanguageRequest = webQuestRoute && routeParams.citationLanguage === 'en' ? routeParams.openRequestId : undefined;
+  const language = citationLanguageRequest && citationLanguageRequest !== dismissedCitationLanguage ? 'en' : readerPreference;
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
   const [locale, setLocale] = useState<AppLocale>('zh');
@@ -2314,13 +2317,14 @@ function QuestsContent() {
     if (nextLanguage === 'zh' || nextLanguage === 'none') closeSentenceWordLookup();
     perfLog(`reader:language-switch:apply from=${language} to=${nextLanguage} index=${anchorIndex}`);
     readerLanguageRevisionRef.current += 1;
+    setDismissedCitationLanguage(citationLanguageRequest);
     setLanguage(nextLanguage);
     if (detail?.dialogue[anchorIndex]) setPendingWordTarget({ section: 'dialogue', index: anchorIndex });
     void saveReaderLanguagePreference(nextLanguage).catch((caught) => {
       recordAppLog('error', ['[reader-language] 无法保存阅读语言', caught]);
       Alert.alert('阅读语言未能保存', '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。');
     });
-  }, [cancelScrollCorrection, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
+  }, [cancelScrollCorrection, citationLanguageRequest, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
 
 
   useEffect(() => {

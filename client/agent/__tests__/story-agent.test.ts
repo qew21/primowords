@@ -1,5 +1,6 @@
 import { createFailedStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, normalizeStoryModelUsage, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
+import { storyReplyLanguage } from '../story-language';
 
 const dependencies = {
   requestModel: jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>(),
@@ -71,6 +72,36 @@ test('forces local search before answering and ranks independent hits ahead of m
   expect(request.mock.calls[1][0]).toMatchObject({ thinking: { type: 'disabled' } });
   expect(request.mock.calls[1][0].tools).toBeUndefined();
   expect(request.mock.calls.every(([body]) => Boolean(body.response_format))).toBe(true);
+});
+
+test.each([
+  ['Who is 温迪?', 'en'],
+  ['give it a try 怎么用？', 'zh'],
+  ['What happened in 《逃亡》?', 'en'],
+  ['What happened to Venti? Answer in Chinese.', 'zh'],
+  ['请用英语回答，温迪是谁？', 'en'],
+  ['Translate “The wind is rising.” into Chinese.', 'zh'],
+])('chooses the response language for %s', (question, language) => {
+  expect(storyReplyLanguage(question)).toBe(language);
+});
+
+test('publishes local tool results before composing in English with official English source labels', async () => {
+  const quest = { ...later, title: { zh: '后续任务', en: 'The Aftermath' } };
+  readQuest.mockImplementation(async () => quest);
+  searchEveryTerm([quest]);
+  const events: Array<{ requests: number; tools: string[] }> = [];
+  request.mockResolvedValueOnce(plan(['Ronova']))
+    .mockImplementationOnce(async body => {
+      expect(events.at(-1)).toEqual({ requests: 2, tools: ['plan_search', 'search_dialogue'] });
+      expect(body.messages[0].content).toContain('natural English');
+      expect(JSON.parse(body.messages[1].content!).initial.passages[0].lines[0].title).toBe('The Aftermath');
+      return answer(['d1'], 'A witness said Ronova was defeated.');
+    });
+  const result = await runStoryTurn({ ...parameters(), question: 'What happened to Ronova?',
+    onProgress: value => events.push({ requests: value.requests.length, tools: value.tools.map(tool => tool.name) }),
+  });
+  expect(result).toMatchObject({ language: 'en', reply: 'A witness said Ronova was defeated.[1]',
+    sources: [expect.objectContaining({ title: 'The Aftermath', speaker: 'Witness' })] });
 });
 
 test('normalizes DeepSeek input, output, and prompt-cache token usage', () => {
