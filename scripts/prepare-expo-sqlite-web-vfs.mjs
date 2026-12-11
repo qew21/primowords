@@ -21,12 +21,36 @@ function replaceExactlyOnce(source, original, replacement, label) {
   return source.slice(0, first) + replacement + source.slice(first + original.length);
 }
 
+export function patchSqliteWorkerOperationQueue(worker) {
+  const originalHandler = 'self.onmessage = async (event: MessageEvent<SQLiteWorkerMessage>) => {';
+  const queuedHandler = [
+    '// wa-sqlite shares WASM result pointers and retryOps across connections.',
+    'let sqliteOperationQueue = Promise.resolve();',
+    '',
+    originalHandler,
+  ].join('\n');
+  const originalDispatch = '    result = await handleMessageImpl(message);';
+  const queuedDispatch = [
+    '    const operation = sqliteOperationQueue.then(() => handleMessageImpl(message));',
+    '    sqliteOperationQueue = operation.then(() => undefined, () => undefined);',
+    '    result = await operation;',
+  ].join('\n');
+  if (worker.includes(queuedHandler) && worker.includes(queuedDispatch)) return worker;
+  if (worker.includes('sqliteOperationQueue')) throw new Error('Expo SQLite worker operation queue patch is incomplete.');
+  worker = replaceExactlyOnce(worker, originalHandler, queuedHandler, 'worker message queue');
+  return replaceExactlyOnce(worker, originalDispatch, queuedDispatch, 'worker message dispatch');
+}
+
 async function prepareMultiTabVfs() {
-  let worker = (await fs.readFile(workerPath, 'utf8')).replace(/\r\n/g, '\n');
+  const installedWorker = (await fs.readFile(workerPath, 'utf8')).replace(/\r\n/g, '\n');
+  let worker = patchSqliteWorkerOperationQueue(installedWorker);
   let options = (await fs.readFile(optionsPath, 'utf8')).replace(/\r\n/g, '\n');
   if (worker.includes('VFS_NAME_PERSISTENT_MULTI_TAB') && worker.includes('maybeInitPersistentVfsAsync')
     && options.includes('enableMultiTabSupport = false;') && options.includes('closeVfsWhenIdle = false;')) {
-    await fs.copyFile(coopVfsSourcePath, coopVfsTargetPath);
+    await Promise.all([
+      worker === installedWorker ? undefined : fs.writeFile(workerPath, worker, 'utf8'),
+      fs.copyFile(coopVfsSourcePath, coopVfsTargetPath),
+    ]);
     return;
   }
 
