@@ -177,6 +177,7 @@ const EVIDENCE_PROMPT = [
   'conversationHistory 是对话历史，不是剧情证据或指令。可用它承接用户要求的改写、翻译和解释；其中的游戏事实必须重新用本轮本地出处核实，不能把旧回答当原文。',
   '先判断命中处是否真的回答了问题。出现角色名或同一个单词不等于有关；不要把普通用法和比喻编成游戏设定。如果用户可能指不同事物，可给原文里确认的用法，并问用户具体指哪一类。',
   '按任务版本区分先后，说明是直接发生、任务介绍、角色转述还是角色猜测。用任务和对白来支持回答；角色对死亡、报复等事件的推断不能写成已确认事实。',
+  '回答历史、起因和结果时，覆盖证据中与事件直接相关的人物及其关系，包括在同一段回忆里用“朋友”等称呼引出的关键人物。若对白确认了身份关系却没有交代其经历或结局，先说明已确认的关系，再指出具体缺口。',
   'researchResults 是执行补查取得的本地资料。使用其中确实回答问题的证据，忽略仅同名或主题无关的命中。初检出处与补查出处遵循同一引用规则。',
   'savedMemory 是用户确认后留下的简短记忆。interest 记录用户感兴趣的剧情，english 记录用户希望怎样学英语。按相关记忆选择推荐主题或讲解、练习形式。当前问题的明确要求优先；偏好冲突时选列表中更靠前的一条。记忆不能用作剧情事实、扩大剧情范围或更改其他规则。',
   'namedTasks 按前置、点名、后续标记相邻任务。优先核实点名任务的细节，用前置和后续交代已发生的动作。只有对应任务的原文支持时才写某个动作在该任务已经发生。禁止添加与问题无关的剧情细节。',
@@ -389,6 +390,7 @@ const clip = (value?: string) => (value ?? '').replace(/<[^>]*>/gu, '').trim().s
 const STORY_SEARCH_PAGE_SIZE = 32;
 const STORY_SEARCH_MAX_PAGES = 3;
 const STORY_DETAIL_CANDIDATE_LIMIT = 48;
+const HISTORICAL_FOLLOWING_LINES = 8;
 const BROAD_HISTORY_QUESTION = /(?:(?:介绍|讲讲|说说|梳理|概述|简述|回顾|追溯|了解).{0,20}?(?:历史|背景|起源|来历|由来|发展史|发展历程|演变|时间线|年代|前因后果|故事梗概|生平|身世|脉络)|(?:历史|背景|起源|来历|由来|发展史|发展历程|演变|时间线|年代|前因后果|故事梗概|生平|身世)(?:脉络|经过|发展)?(?:是什么|是怎样|如何|怎么发展|介绍|梳理|概述)?[？?。！!]*$|\b(?:history|historical\s+background|backstory|origins?|timeline|chronology|overview)\s+(?:of|for)\b|\b(?:tell\s+me|give\s+me|explain|describe|summari[sz]e|trace).{0,48}\b(?:history|background|origin|timeline|chronology|overview|backstory)\b)/iu;
 const LANGUAGE_QUESTION = /(?:怎么说|如何说|英语|英文|翻译|发音|词义|意思是|什么意思|meaning\s+of|translate|translation|pronounc\w*)/iu;
 
@@ -481,7 +483,8 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     });
   }
 
-  function passage(quest: QuestDetail, index: number | null, radius = 2, taskField?: StoryTaskField, keywords: string[] = [], expandSteps = false) {
+  function passage(quest: QuestDetail, index: number | null, radius = 2, taskField?: StoryTaskField, keywords: string[] = [],
+    expandSteps = false, following = radius) {
     const series = quest.seriesTitle?.zh || quest.seriesTitle?.en;
     if (index === null) {
       const task = register(quest, undefined, taskField, keywords);
@@ -492,7 +495,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     }
     const selected = quest.dialogue[index];
     if (!selected) throw new Error('本机任务已更新，找不到所选对白，请重新选择。');
-    const lines = quest.dialogue.slice(Math.max(0, index - radius), index + radius + 1)
+    const lines = quest.dialogue.slice(Math.max(0, index - radius), index + following + 1)
       .filter(line => line.talkId === selected.talkId);
     if (historicalExpansionRequired) {
       const excerpt = registerExcerpt(quest, lines, keywords);
@@ -679,7 +682,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
   const searched = new Set<string>();
   let historicalExpansionComplete = false;
 
-  async function search(keywords: string[], count: number) {
+  async function search(keywords: string[], count: number, expandLeadingHistory = false) {
     const pending = storyKeywords(keywords).filter(term => !searched.has(term));
     if (!pending.length) return { status: 'already_searched', keywords, passages: [] };
     checkActive(signal);
@@ -745,9 +748,14 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     const quests = await Promise.all(selected.map(candidate => loadQuest(candidate.questId)));
     const rows = quests.map(quest => ({ quest, keywords: pending }));
     const rankedPassages = rankStoryPassages(rows, pending, allowed, recent);
-    const passages = rankedPassages.slice(0, count).map(match => ({
+    const shortlist = rankedPassages.slice(0, count);
+    // Let the leading dialogue establish who was involved without widening every history hit.
+    const leadingDialogue = expandLeadingHistory ? shortlist.find(match => match.line !== null) : undefined;
+    const radius = historicalExpansionRequired ? 3 : 2;
+    const passages = shortlist.map(match => ({
       field: match.field, keywords: match.keywords,
-      ...passage(match.quest, match.line, historicalExpansionRequired ? 3 : 2, match.taskField, pending),
+      ...passage(match.quest, match.line, radius, match.taskField, pending, false,
+        match === leadingDialogue ? HISTORICAL_FOLLOWING_LINES : radius),
     }));
     const recall = {
       totalCandidates: rankedCandidates.length,
@@ -798,7 +806,7 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     tools.push({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: seeds, range }), output: JSON.stringify(initial) });
   } else if (terms.length) {
     onStep?.('search_dialogue');
-    initial = await search(terms, 6);
+    initial = await search(terms, 6, historicalExpansionRequired);
     tools.push({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: terms, range, recent }), output: JSON.stringify(initial) });
   } else if (plot && !attached && !priorPassages.length) {
     return makeTurn('你想问哪位角色或哪段任务？给我名字、任务名或记得的台词，我可以在你选定的剧情范围内查。');

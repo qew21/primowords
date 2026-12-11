@@ -285,6 +285,36 @@ test('history answers may cite initial evidence when a required search returns i
   expect(turn.sources).toEqual([expect.objectContaining({ questId: localHistory.id })]);
 });
 
+test('a history excerpt retains a person introduced later in the same scene', async () => {
+  const content = detail(23, '7.1.0', '吟游诗人的回忆', [
+    ['旧蒙德被飓风围住。', 'A storm surrounded the old city.'],
+    ['那时我没有人形。', 'I had no human form yet.'],
+    ...Array.from({ length: 4 }, (): [string, string] => ['……', '...']),
+    ['我现在的样子是借用一位朋友的。', 'I took the form of a friend.'],
+    ['后来别处发生了一件事。', 'Later, something happened elsewhere.'],
+  ]);
+  content.dialogue.at(-1)!.talkId = 2;
+  const secondary = detail(24, '5.3.0', '另一段回忆', [
+    ['有人提起旧蒙德。', 'Someone mentioned the old city.'],
+    ...Array.from({ length: 6 }, (): [string, string] => ['……', '...']),
+    ['低相关对白的远处结尾。', 'The far end of the secondary passage.'],
+  ]);
+  readQuest.mockImplementation(async id => [content, secondary].find(quest => quest.id === id) ?? null);
+  search.mockImplementation(async ({ keyword }) => page(keyword === '旧蒙德' ? [content, secondary] : []));
+  request.mockResolvedValueOnce(plan(['旧蒙德']))
+    .mockResolvedValueOnce(tool('search_dialogue', { queries: ['高塔'] }))
+    .mockImplementationOnce(async ({ messages }) => {
+      const { initial } = JSON.parse(messages[1].content!);
+      const excerpt = initial.passages[0].lines[0];
+      expect(excerpt.zh).toContain('借用一位朋友');
+      expect(excerpt.zh).not.toContain('后来别处');
+      expect(initial.passages[1].lines[0].zh).not.toContain('低相关对白的远处结尾');
+      return answer([excerpt.id], '温迪提到自己借用了朋友的样子。');
+    });
+  const turn = await runStoryTurn({ ...parameters(), question: '介绍旧蒙德的历史和反抗的起因' });
+  expect(turn.sources?.[0].zh).toContain('借用一位朋友');
+});
+
 test('an explicitly named task reads scoped neighbors first and aligns rendered markers with the cited task', async () => {
   const named = { ...later, title: { en: "Venti's New Plan", zh: '温迪的新计划' }, seriesKey: 'chapter',
     suggestedNextQuestIds: [13] };
