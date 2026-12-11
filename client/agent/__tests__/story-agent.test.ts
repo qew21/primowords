@@ -94,13 +94,15 @@ test('aggregates usage across model calls and keeps provider cache hits inside i
     inputTokens: 160, outputTokens: 22, cacheHitInputTokens: 60,
     reportedRequests: 2, unreportedRequests: 0, localCacheHits: 0, deduplicatedRequests: 0, finalAnswerFromCache: false,
   });
-  expect(formatStoryTurnUsage(result.usage)).toContain('输入 160（含 DeepSeek 缓存命中 60） · 输出 22 · 合计 182');
+  expect(formatStoryTurnUsage(result.usage)).toContain('输入 160（含服务商缓存命中 60） · 输出 22 · 合计 182');
 });
 
 test('does not charge old provider usage again when the local reply cache is hit', async () => {
   request.mockResolvedValueOnce({ ...plan(['若娜瓦']), cacheHit: true,
-    usage: { inputTokens: 900, outputTokens: 120, cacheHitInputTokens: 500 } })
-    .mockResolvedValueOnce({ ...answer(['d1']), usage: { inputTokens: 20, outputTokens: 5, cacheHitInputTokens: 0 } });
+    usage: { inputTokens: 900, outputTokens: 120, cacheHitInputTokens: 500 },
+    estimatedCost: { unit: 'CNY', minimum: 1, maximum: 2 } })
+    .mockResolvedValueOnce({ ...answer(['d1']), usage: { inputTokens: 20, outputTokens: 5, cacheHitInputTokens: 0 },
+      estimatedCost: { unit: 'CNY', minimum: 0.00004, maximum: 0.00008 } });
   searchEveryTerm([later]);
 
   const result = await runStoryTurn(parameters());
@@ -108,7 +110,9 @@ test('does not charge old provider usage again when the local reply cache is hit
   expect(result.usage).toEqual({
     inputTokens: 20, outputTokens: 5, cacheHitInputTokens: 0,
     reportedRequests: 1, unreportedRequests: 0, localCacheHits: 1, deduplicatedRequests: 0, finalAnswerFromCache: false,
+    estimatedCost: { unit: 'CNY', minimum: 0.00004, maximum: 0.00008, pricedRequests: 1 },
   });
+  expect(formatStoryTurnUsage(result.usage)).toContain('合计 25 · 估算 ¥0.00004–¥0.00008');
   expect(formatStoryTurnCacheStatus(result.usage)).toBe('本轮有 1 次模型响应复用了本机缓存');
 });
 

@@ -2,6 +2,7 @@ import { explicitlyNamedQuest, literalStoryKeywords, rankStoryCandidates, rankSt
 import { getQuestDialogId } from '../lib/quest-reader';
 import type { QuestDetail, QuestSummary } from '../types/genshin';
 import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyTranslationExercise, type StoryMemory } from './story-memory';
+import { formatStoryModelCost, type StoryModelCost } from './story-model-cost';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
 export type StoryScope = { kind: 'attached' } | { kind: 'version'; through: string };
@@ -23,6 +24,7 @@ export type StoryTurnUsage = StoryModelUsage & {
   unreportedRequests: number;
   localCacheHits: number;
   deduplicatedRequests: number;
+  estimatedCost?: StoryModelCost & { pricedRequests: number };
   /** Optional for turns persisted by older debug builds. */
   finalAnswerFromCache?: boolean;
 };
@@ -31,6 +33,7 @@ export type StoryModelResponse = {
   tool_calls?: unknown;
   finish_reason?: string | null;
   usage?: StoryModelUsage;
+  estimatedCost?: StoryModelCost;
   refusal?: unknown;
   cacheHit?: boolean;
   deduplicated?: boolean;
@@ -39,7 +42,7 @@ export type StoryModelResponse = {
   cacheWarning?: string;
 };
 
-export function normalizeStoryModelUsage(value: unknown): StoryModelUsage | undefined {
+export function normalizeStoryModelUsage(value: unknown, requireCacheBreakdown = false): StoryModelUsage | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const usage = value as Record<string, unknown>;
   const promptDetails = usage.prompt_tokens_details && typeof usage.prompt_tokens_details === 'object'
@@ -48,7 +51,8 @@ export function normalizeStoryModelUsage(value: unknown): StoryModelUsage | unde
     ? usage.input_tokens_details as Record<string, unknown> : undefined;
   const inputTokens = usage.prompt_tokens ?? usage.input_tokens;
   const outputTokens = usage.completion_tokens ?? usage.output_tokens;
-  const cacheHitInputTokens = usage.prompt_cache_hit_tokens ?? promptDetails?.cached_tokens ?? inputDetails?.cached_tokens ?? 0;
+  const reportedCacheHits = usage.prompt_cache_hit_tokens ?? promptDetails?.cached_tokens ?? inputDetails?.cached_tokens;
+  const cacheHitInputTokens = reportedCacheHits ?? (requireCacheBreakdown && inputTokens !== 0 ? undefined : 0);
   if (![inputTokens, outputTokens, cacheHitInputTokens].every(token => Number.isSafeInteger(token) && Number(token) >= 0)
     || Number(cacheHitInputTokens) > Number(inputTokens)) return undefined;
   return {
@@ -61,8 +65,12 @@ export function formatStoryTurnUsage(usage?: StoryTurnUsage): string | undefined
   const format = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const parts: string[] = [];
   if (usage.reportedRequests > 0) {
-    parts.push(`输入 ${format(usage.inputTokens)}（含 DeepSeek 缓存命中 ${format(usage.cacheHitInputTokens)}）`);
+    parts.push(`输入 ${format(usage.inputTokens)}（含服务商缓存命中 ${format(usage.cacheHitInputTokens)}）`);
     parts.push(`输出 ${format(usage.outputTokens)}`, `合计 ${format(usage.inputTokens + usage.outputTokens)}`);
+    if (usage.estimatedCost) {
+      const allRequestsPriced = usage.estimatedCost.pricedRequests === usage.reportedRequests + usage.unreportedRequests;
+      parts.push((allRequestsPriced ? '估算 ' : '已知用量估算 ') + formatStoryModelCost(usage.estimatedCost));
+    }
     if (usage.unreportedRequests > 0) parts.push(`${usage.unreportedRequests} 次响应未返回用量`);
   } else if (usage.unreportedRequests > 0) {
     parts.push(`${usage.unreportedRequests} 次模型响应未返回 Token 用量`);
@@ -555,6 +563,15 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
       usage.inputTokens += output.usage.inputTokens;
       usage.outputTokens += output.usage.outputTokens;
       usage.cacheHitInputTokens += output.usage.cacheHitInputTokens;
+      const cost = output.estimatedCost;
+      if (cost && (!usage.estimatedCost || usage.estimatedCost.unit === cost.unit)) {
+        usage.estimatedCost = {
+          unit: cost.unit,
+          minimum: (usage.estimatedCost?.minimum ?? 0) + cost.minimum,
+          maximum: (usage.estimatedCost?.maximum ?? 0) + cost.maximum,
+          pricedRequests: (usage.estimatedCost?.pricedRequests ?? 0) + 1,
+        };
+      }
     } else usage.unreportedRequests += 1;
     checkActive(signal);
     if (output.cacheWarning) tools.push({ name: 'model_cache', status: 'error', input: JSON.stringify({ reused: false }), output: JSON.stringify({ warning: output.cacheWarning }) });

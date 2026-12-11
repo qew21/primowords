@@ -3,6 +3,7 @@ import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelR
 import { createStoryModelSingleFlight } from './model-response-cache';
 import { MAX_DIALOGUE_AI_QUESTION } from './story-agent';
 import { normalizeStoryModelUsage, type StoryModelResponse } from './story-agent';
+import { estimateStoryModelCost } from './story-model-cost';
 
 export { MAX_DIALOGUE_AI_QUESTION };
 
@@ -58,19 +59,22 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
     const message = choice?.message;
     if (!message || typeof message !== 'object') throw new Error('DeepSeek 没有返回有效的对话消息。');
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');
+    const pricedUsage = normalizeStoryModelUsage(payload?.usage, true);
     const result: StoryModelResponse = {
       content: message.content,
       tool_calls: message.tool_calls,
       refusal: message.refusal,
       finish_reason: typeof choice.finish_reason === 'string' ? choice.finish_reason : null,
-      usage: normalizeStoryModelUsage(payload?.usage),
+      usage: pricedUsage ?? normalizeStoryModelUsage(payload?.usage),
     };
+    const estimatedCost = pricedUsage && estimateStoryModelCost(settings.endpoint, settings.model, pricedUsage);
     try {
       await writeStoryModelResponseCache(cacheKey, result);
-      return { ...result, cacheStored: true, cacheKey };
+      return { ...result, estimatedCost, cacheStored: true, cacheKey };
     } catch (error) {
       return {
         ...result,
+        estimatedCost,
         cacheStored: false,
         cacheWarning: error instanceof Error ? error.message : '无法保存本机模型缓存；相同问题重试可能再次请求模型。',
       };

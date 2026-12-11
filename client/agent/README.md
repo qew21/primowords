@@ -17,6 +17,8 @@ npm --prefix web run test:agent
 
 开放式选读会召回已确认的剧情兴趣。与任务名完全匹配的兴趣直接读取任务简介，缺少选读线索时由应用询问角色、地区或主题。英语练习从适用偏好或本轮要求读取方向，校验待译原句后生成题目。Radeon DeepSeek-V4.1-Flash 的 Web 验收覆盖刷新后推荐与英语练习、删除后重问、天空之琴任务的前后关系、旧蒙德历史补查和出处跳转。
 
+回答下方的 Token 行可同时显示本轮估算。按提供方和模型匹配随代码维护的官方价格，DeepSeek 直连显示人民币峰谷价区间，Radeon Token Factory 显示配额 pts。本机缓存或合并请求不重复计入。 [DeepSeek 模型定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) · [Radeon 用量单价](https://amd-aim.github.io/radeon-cloud-docs/zh-cn/models/overview/#用量单价)
+
 ## 浏览器联调
 
 在开源仓库根目录运行：

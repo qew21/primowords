@@ -1,5 +1,6 @@
 import { requestDialogueAi, type DialogueAiSettings } from '../browser-debug-dialogue-ai.web';
 import type { StoryModelResponse } from '../story-agent';
+import { estimateStoryModelCost } from '../story-model-cost';
 
 jest.mock('../browser-ai-credential.web', () => ({ readDeepSeekApiKey: jest.fn() }));
 jest.mock('../browser-story-model-cache.web', () => ({
@@ -65,6 +66,27 @@ test('returns DeepSeek prompt and completion usage with provider cache hits norm
   const result = await requestDialogueAi(settings, body, new AbortController().signal);
 
   expect(result.usage).toEqual({ inputTokens: 120, outputTokens: 18, cacheHitInputTokens: 70 });
+  expect(result.estimatedCost?.unit).toBe('CNY');
+  expect(result.estimatedCost?.minimum).toBeCloseTo(0.0001234, 10);
+  expect(result.estimatedCost?.maximum).toBeCloseTo(0.0002468, 10);
+  expect(cache.writeStoryModelResponseCache.mock.calls[0][1].estimatedCost).toBeUndefined();
+});
+
+test('estimates Radeon quota only for its endpoint and keeps unreported cache usage unpriced', async () => {
+  const usage = { inputTokens: 1000, outputTokens: 80, cacheHitInputTokens: 200 };
+  const radeon = estimateStoryModelCost('https://developer.amd.com.cn/radeon/api/v1/chat/completions', 'DeepSeek-V4.1-Flash', usage);
+  expect(radeon?.unit).toBe('pts');
+  expect(radeon?.minimum).toBeCloseTo(0.00026992, 10);
+  expect(radeon?.maximum).toBe(radeon?.minimum);
+  expect(estimateStoryModelCost(settings.endpoint, 'DeepSeek-V4.1-Flash', usage)).toBeUndefined();
+
+  fetchMock.mockResolvedValueOnce({
+    status: 200, ok: true,
+    json: async () => ({ choices: [{ message: { content: '{"ok":true}' } }], usage: { prompt_tokens: 1000, completion_tokens: 80 } }),
+  } as Response);
+  const result = await requestDialogueAi(settings, body, new AbortController().signal);
+  expect(result.usage?.inputTokens).toBe(1000);
+  expect(result.estimatedCost).toBeUndefined();
 });
 
 test('coalesces concurrent identical requests into one DeepSeek call', async () => {
