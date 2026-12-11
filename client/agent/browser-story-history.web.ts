@@ -2,7 +2,7 @@ import { openDatabaseAsync } from 'expo-sqlite';
 import type { StoryAnchor, StoryScope, StoryTurn } from './story-agent';
 import type { StoryScopePreference } from './story-scope';
 import { withPlatformTransactionAsync } from '../lib/sqlite-transaction';
-import { normalizeStoryMemoryText, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_CATEGORY_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
+import { storyInterestTopic, storyMemoryNote, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_CATEGORY_LIMIT, STORY_MEMORY_TEXT_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
 import { storyKeywords } from './story-retrieval';
 
 export type StoryThread = { id: string; title: string; updatedAt: number };
@@ -168,19 +168,23 @@ export function readStoryMemory(account: string): Promise<StoryMemory> {
       'SELECT id, kind, text, entity_id AS entityId FROM story_memory_entries WHERE account = ? ORDER BY rowid DESC', account,
     );
     if (settings && settings.enabled !== 0 && settings.enabled !== 1) throw new Error('已保存的记忆开关无效。');
-    return { enabled: settings === null || settings.enabled === 1, entries };
+    return { enabled: settings === null || settings.enabled === 1, entries: entries.map(entry => ({
+      ...entry, text: storyMemoryNote(entry.kind, entry.text),
+    })) };
   });
 }
 
 export function saveStoryMemoryEntry(account: string, entry: StoryMemoryEntry, editing: boolean) {
   return serialize(async () => {
-    const text = normalizeStoryMemoryText(entry.text);
+    const text = storyMemoryNote(entry.kind, entry.text);
+    const topic = entry.kind === 'interest' ? storyInterestTopic(text) : text;
     const limit = storyMemoryTextLimit(entry.kind);
-    if (!text || text.length > limit) throw new Error(`请输入 1 至 ${limit} 字的记忆。`);
-    if (entry.kind === 'interest' && !storyKeywords([text]).length) throw new Error('请输入可检索的角色名、地名或剧情主题。');
+    if (text.length > STORY_MEMORY_TEXT_LIMIT) throw new Error(`每条记忆最多 ${STORY_MEMORY_TEXT_LIMIT} 字。`);
+    if (!topic || topic.length > limit) throw new Error(`请输入 1 至 ${limit} 字的${entry.kind === 'interest' ? '剧情主题' : '英语学习记忆'}。`);
+    if (entry.kind === 'interest' && !storyKeywords([topic]).length) throw new Error('请输入可检索的角色名、地名或剧情主题。');
     const db = await storyDatabase();
     await withPlatformTransactionAsync(db, async txn => {
-      const textKey = storyMemoryTextKey(text);
+      const textKey = storyMemoryTextKey(topic);
       const duplicate = await txn.getFirstAsync<{ id: string }>(
         'SELECT id FROM story_memory_entries WHERE account = ? AND kind = ? AND id <> ? AND (text_key = ? OR entity_id = ?)',
         account, entry.kind, entry.id, textKey, entry.entityId,

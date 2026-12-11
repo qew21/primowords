@@ -58,7 +58,7 @@ test('a new session recommends within scope, applies teaching preferences, and r
   expect(recommendation.sources?.[0]).toMatchObject({ questId: 10, version: '1.0.0' });
   expect(searchCandidates).toHaveBeenCalledWith(expect.objectContaining({ keyword: '蒙德旧史', versions: ['1.0.0'] }));
   expect(JSON.parse(recommendation.requests[0][1].content!).savedMemory).toBeUndefined();
-  expect(JSON.parse(recommendation.requests[1][1].content!).savedMemory).toEqual({ interest: ['蒙德旧史'] });
+  expect(JSON.parse(recommendation.requests[1][1].content!).savedMemory).toEqual({ interest: ['我对蒙德旧史感兴趣。'] });
 
   const practice = await ask('今天练一个英语表达', 'language', 'Try “Let’s give it a go.”');
   expect(JSON.parse(practice.requests[1][1].content!).savedMemory).toEqual({ english: ['每次只练一个英语表达'] });
@@ -99,11 +99,18 @@ test('accepts single-character names and rejects interests that cannot be search
   expect(storyKeywords(['魈'])).toEqual(['魈']);
   await saveStoryMemoryEntry(account, { ...interest, text: '魈' }, false);
   await expect(saveStoryMemoryEntry(account, { ...interest, id: 'punctuation', text: '？' }, false)).rejects.toThrow('可检索');
-  expect((await readStoryMemory(account)).entries).toEqual([{ ...interest, text: '魈' }]);
+  expect((await readStoryMemory(account)).entries).toEqual([{ ...interest, text: '我对魈感兴趣。' }]);
+});
+
+test('preserves the wording of an interest note while deduplicating its search topic', async () => {
+  const account = 'personal-notes';
+  await saveStoryMemoryEntry(account, { ...interest, text: '我一直喜欢蒙德旧史。' }, false);
+  await expect(saveStoryMemoryEntry(account, { ...interest, id: 'duplicate' }, false)).rejects.toThrow('已有相同的记忆');
+  expect((await readStoryMemory(account)).entries).toEqual([{ ...interest, text: '我一直喜欢蒙德旧史。' }]);
 });
 
 test.each([
-  ['记住我对蒙德旧史感兴趣。', { action: 'save', kind: 'interest', text: '蒙德旧史' }],
+  ['记住我对蒙德旧史感兴趣。', { action: 'save', kind: 'interest', text: '我对蒙德旧史感兴趣。' }],
   ['以后讲词汇先给原句。', { action: 'save', kind: 'english', text: '讲词汇先给原句' }],
   ['以后都这样教我', { action: 'save', kind: 'english', text: '' }],
   ['忘掉我对温迪的兴趣', { action: 'delete', kind: 'interest', text: '温迪' }],

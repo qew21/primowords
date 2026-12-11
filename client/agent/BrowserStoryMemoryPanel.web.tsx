@@ -5,10 +5,10 @@ import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { lookupLocalGenshinTerm } from '../lib/quest-content-store.web';
 import { borderRadius, spacing, type ThemePalette } from '../theme';
 import { readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from './browser-story-history.web';
-import { normalizeStoryMemoryText, storyMemoryTextKey, storyMemoryTextLimit, type StoryMemory, type StoryMemoryCommand, type StoryMemoryEntry, type StoryMemoryKind } from './story-memory';
+import { normalizeStoryMemoryText, STORY_MEMORY_TEXT_LIMIT, storyInterestTopic, storyMemoryTextKey, type StoryMemory, type StoryMemoryCommand, type StoryMemoryEntry, type StoryMemoryKind } from './story-memory';
 
 const labels = { interest: '剧情兴趣', english: '英语学习偏好' };
-const placeholders = { interest: '例如：蒙德旧史', english: '例如：每次只练一个英语表达' };
+const placeholders = { interest: '例如：我对蒙德旧史感兴趣。', english: '例如：我希望每次只练一个英语表达。' };
 const kinds: StoryMemoryKind[] = ['interest', 'english'];
 type Draft = Pick<StoryMemoryEntry, 'kind' | 'text'> & { id?: string };
 
@@ -35,7 +35,8 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
       if (!active) return;
       setMemory(next);
       if (command?.action === 'delete') {
-        const match = next.entries.find(entry => entry.kind === command.kind && storyMemoryTextKey(entry.text) === storyMemoryTextKey(command.text));
+        const key = (text: string) => storyMemoryTextKey(command.kind === 'interest' ? storyInterestTopic(text) : text);
+        const match = next.entries.find(entry => entry.kind === command.kind && key(entry.text) === key(command.text));
         if (match) setDeleteId(match.id);
         else setNotice(`请在「${labels[command.kind]}」中选择要删除的条目。`);
       }
@@ -66,7 +67,7 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
     const id = draft.id ?? randomUUID();
     const text = normalizeStoryMemoryText(draft.text);
     void change(async () => {
-      const entity = draft.kind === 'interest' ? await lookupLocalGenshinTerm(text, { requireUnique: true }) : null;
+      const entity = draft.kind === 'interest' ? await lookupLocalGenshinTerm(storyInterestTopic(text), { requireUnique: true }) : null;
       await saveStoryMemoryEntry(account, { id, kind: draft.kind, text, entityId: entity?.id ?? null }, Boolean(draft.id));
     }, () => {
       setDraft(null);
@@ -111,11 +112,10 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
           </View>
           {draft?.kind === kind ? <View style={styles.item}>
             <TextInput accessibilityLabel={`${labels[kind]}内容`} placeholder={placeholders[kind]} placeholderTextColor={colors.mutedForeground}
-              multiline value={draft.text} editable={!changing} maxLength={storyMemoryTextLimit(kind)}
+              multiline value={draft.text} editable={!changing} maxLength={STORY_MEMORY_TEXT_LIMIT}
               style={styles.input} onChangeText={value => setDraft({ ...draft, text: value })} />
             <View style={styles.row}>
-              {draft.text.length > storyMemoryTextLimit(kind) ? <Text style={styles.error}>最多输入 {storyMemoryTextLimit(kind)} 字。</Text> : null}
-              {action('确认保存记忆', save, true, changing || !draft.text.trim() || draft.text.length > storyMemoryTextLimit(kind))}
+              {action('确认保存记忆', save, true, changing || !draft.text.trim() || draft.text.length > STORY_MEMORY_TEXT_LIMIT)}
               {action('取消编辑', () => { setDraft(null); setError(''); }, false, changing)}
             </View>
           </View> : null}

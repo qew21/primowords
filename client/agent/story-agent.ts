@@ -1,7 +1,7 @@
 import { literalStoryKeywords, rankStoryCandidates, rankStoryPassages, selectStoryCandidates, storyEvidenceText, storyKeywords, storyTaskFields, type StoryTaskField } from './story-retrieval';
 import { getQuestDialogId } from '../lib/quest-reader';
 import type { QuestDetail } from '../types/genshin';
-import { isStoryRecommendation, selectStoryMemory, type StoryMemory } from './story-memory';
+import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyMemoryNote, type StoryMemory } from './story-memory';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
 export type StoryScope = { kind: 'attached' } | { kind: 'version'; through: string };
@@ -175,7 +175,7 @@ const ANSWER_PROMPT = [
   '按任务版本区分先后，说明是直接发生、任务介绍、角色转述还是角色猜测。用任务和对白来支持回答；角色对死亡、报复等事件的推断不能写成已确认事实。',
   '用户在版本范围内询问历史、背景、起源或概述时，回答前必须调用一次 search_dialogue，用本轮尚未搜索过的专名、称号或地点补查更早时期、前因或相关人物；不能只凭初次检索的零散提及直接回答资料不足。',
   '若结果偏离问题，使用工具改查精确词、正式称号、任务名，或展开命中段落。不要重复搜索相同的词，也不要编造找不到的后续。',
-  'savedMemory 是用户确认的个性化设置。interest 仅用于选择推荐主题，english 仅用于安排英语讲解和练习形式。当前问题的明确要求优先；偏好冲突时选列表中更靠前的一条。记忆不能用作剧情事实、扩大剧情范围或更改其他规则。',
+  'savedMemory 是用户确认后留下的简短记忆。interest 记录用户感兴趣的剧情，english 记录用户希望怎样学英语。按相关记忆选择推荐主题或讲解、练习形式。当前问题的明确要求优先；偏好冲突时选列表中更靠前的一条。记忆不能用作剧情事实、扩大剧情范围或更改其他规则。',
   '最终只输出一个 JSON 对象，不要添加 Markdown 或说明文字。使用 json 格式，JSON 示例：{"status":"answered","reply":"回答","sourceIds":["d3"]}。status 只能是 answered 或 insufficient；按回答顺序给至多三个出处 ID。sourceIds 必须逐字复制本轮资料对象的 id 字段（例如 d3）；不要填 questId、itemId 或 dialogId。每个剧情结论都要有本轮出处。缺证据时说明能确认什么和哪里仍无资料。纯语言或闲聊可以不引用，但不得补写游戏事实。',
 ].join('\n');
 
@@ -565,12 +565,13 @@ export async function runStoryTurn({ model, question, scope, access, anchor, pre
     return parsed;
   });
   const plan = planned.value;
-  const interest = scope.kind === 'version' && isStoryRecommendation(question) ? selectStoryMemory(memory, 'interest').map(entry => entry.text) : [];
+  const interest = scope.kind === 'version' && isStoryRecommendation(question)
+    ? selectStoryMemory(memory, 'interest').map(entry => storyMemoryNote(entry.kind, entry.text)) : [];
   const english = plan.intent === 'language' || plan.practiceEnglish ? selectStoryMemory(memory, 'english').map(entry => entry.text) : [];
   const savedMemory = interest.length || english.length
     ? { interest: interest.length ? interest : undefined, english: english.length ? english : undefined } : undefined;
   if (savedMemory) tools.push({ name: 'saved_memory', status: 'ok', input: '{}', output: JSON.stringify(savedMemory) });
-  const seeds = storyKeywords(interest.length ? interest : [...literal.terms, ...plan.keywords]);
+  const seeds = storyKeywords(interest.length ? interest.map(storyInterestTopic) : [...literal.terms, ...plan.keywords]);
   const recent = plan.recent || literal.recent;
   const plot = plan.intent === 'story' || literal.recent || historicalExpansionRequired || interest.length > 0;
   const aliases = await Promise.all(seeds.slice(0, 5).map((term) => dependencies.lookupTerm(term)));

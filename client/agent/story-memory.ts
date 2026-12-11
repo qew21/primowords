@@ -15,6 +15,18 @@ export function storyMemoryTextKey(value: string) {
   return normalizeStoryMemoryText(value).normalize('NFKC').toLowerCase();
 }
 
+export function storyInterestTopic(note: string) {
+  return normalizeStoryMemoryText(note)
+    .replace(/^我\s*(?:一直|特别|更)?\s*(?:对\s*(.+?)\s*感兴趣|(?:喜欢|想了解|关注)\s*(.+?))[。！!]*$/u, '$1$2')
+    .replace(/[。！!]+$/u, '');
+}
+
+export function storyMemoryNote(kind: StoryMemoryKind, value: string) {
+  const text = normalizeStoryMemoryText(value);
+  if (!text || kind === 'english' || /^我\s*/u.test(text)) return text;
+  return `我对${storyInterestTopic(text)}感兴趣。`;
+}
+
 export function readStoryMemoryCommand(question: string): StoryMemoryCommand | null {
   const match = /^(记住|忘掉)\s*(?:我(?:的)?\s*)?(剧情兴趣|英语学习偏好|英语偏好|对)\s*(?:[：:]\s*)?(.*)$/u.exec(question.trim());
   if (!match) {
@@ -26,8 +38,10 @@ export function readStoryMemoryCommand(question: string): StoryMemoryCommand | n
     return null;
   }
   const [, verb, category, value] = match;
+  const kind = category.startsWith('英语') ? 'english' : 'interest';
+  const action = verb === '记住' ? 'save' : 'delete';
   const text = normalizeStoryMemoryText(value).replace(category === '对' ? /(?:感兴趣|的兴趣)?[。！!]*$/u : /[。！!]+$/u, '');
-  return { action: verb === '记住' ? 'save' : 'delete', kind: category.startsWith('英语') ? 'english' : 'interest', text };
+  return { action, kind, text: action === 'save' ? storyMemoryNote(kind, text) : text };
 }
 
 export function storyMemoryTextLimit(kind: StoryMemoryKind) {
