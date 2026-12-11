@@ -293,6 +293,10 @@ export async function syncQuestContentPack(version: string, onState?: (state: Qu
   return syncAllQuestContent(onState, force);
 }
 
+export async function readLocalQuestSummaries() {
+  return (await readQuestCatalog()).quests;
+}
+
 export async function searchLocalQuestCatalog(options: LocalQuestCatalogOptions = {}): Promise<QuestCatalogResponse> {
   const query = options.query ?? '';
   if (!query.trim()) {

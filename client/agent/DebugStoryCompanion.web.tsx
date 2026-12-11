@@ -499,7 +499,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   function openSource(source: StorySource) {
     router.push({ pathname: '/quests', params: {
       questId: String(source.questId), questVersion: source.version,
-      ...(source.itemId ? { itemId: source.itemId, section: 'dialogue' } : {}),
+      ...(source.itemId ? { itemId: source.itemId, section: source.taskField?.field === 'step' ? 'steps' : 'dialogue' } : {}),
       openRequestId: createQuestOpenRequestId(),
     } });
   }
@@ -607,8 +607,8 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{step}</Text>
             : <Text selectable style={styles.body}>{item.reply}</Text>}
           {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
-          {item.status === 'complete' || !item.status ? (item.sources ?? (item.source ? [item.source] : [])).map(source => <View key={source.id} style={styles.card}>
-            <Text style={styles.label}>{source.title} · {source.version}</Text>
+          {item.status === 'complete' || !item.status ? (item.sources ?? (item.source ? [item.source] : [])).map((source, index) => <View key={source.id} style={styles.card}>
+            <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
             {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
             <Text selectable numberOfLines={4} style={styles.quote}>{source.zh || source.en}</Text>
             {source.en && source.zh ? <Text selectable numberOfLines={3} style={styles.hint}>{source.en}</Text> : null}

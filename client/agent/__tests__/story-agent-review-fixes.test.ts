@@ -11,11 +11,11 @@ const params = (question = '请查找「旧蒙德」的资料') => ({
   access: { archiveAccess: true, accessThroughVersion: '1.0.0' }, anchor: null,
   previous: [] as StoryTurn[], signal: new AbortController().signal,
 });
-const plan = (keywords = ['旧蒙德'], intent = 'story', usePrevious = false) => ({
-  content: JSON.stringify({ intent, keywords, recent: false, usePrevious }),
+const plan = (keywords = ['旧蒙德'], intent = 'story', usePrevious = false, research = false) => ({
+  content: JSON.stringify({ intent, keywords, recent: false, usePrevious, research }),
 });
 const answer = (sourceIds: string[], status = 'answered', reply = '有本地出处支持的回答') => ({
-  content: JSON.stringify({ status, reply, sourceIds }),
+  content: JSON.stringify({ status, reply: reply + sourceIds.map(id => '[' + id + ']').join(''), sourceIds }),
 });
 function setup(content = quest()) {
   const requestModel = jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>()
@@ -77,7 +77,7 @@ test('long field evidence keeps a match beyond character 500, including when reo
   const content = quest();
   content.sceneSummary = '普通介绍。'.repeat(150) + '旧蒙德在此出现。';
   const { dependencies, requestModel } = setup(content);
-  requestModel.mockResolvedValueOnce(plan()).mockResolvedValueOnce({ tool_calls: [{ id: 'read', type: 'function', function: { name: 'read_dialogue_context', arguments: '{"sourceId":"d1"}' } }] })
+  requestModel.mockResolvedValueOnce(plan(['旧蒙德'], 'story', false, true)).mockResolvedValueOnce({ tool_calls: [{ id: 'read', type: 'function', function: { name: 'read_dialogue_context', arguments: '{"sourceId":"d1"}' } }] })
     .mockResolvedValueOnce(answer(['d1']));
   const turn = await runStoryTurn(params(), dependencies);
   expect(turn.sources?.[0].en).toContain('旧蒙德在此出现');

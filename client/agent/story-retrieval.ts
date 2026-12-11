@@ -11,7 +11,7 @@ export function storyKeywords(values: string[]) {
 }
 
 export function literalStoryKeywords(question: string) {
-  const literals = Array.from(question.matchAll(/[「『“"]([^」』”"\n]+)[」』”"]/gu), match => match[1]);
+  const literals = Array.from(question.matchAll(/[《「『“"]([^》」』”"\n]+)[》」』”"]/gu), match => match[1]);
   const after = question.match(/^\s*(?:请问|我想知道|想知道|原神里|原神中)?\s*([\p{Script=Han}·A-Za-z ]{2,22}?)(?:后来|最后|现在)(?:怎么|怎样|有没有|发生|结局|去了|怎么样|死|还|活)/u);
   const englishAfter = question.match(/\bwhat (?:ever )?happened to ([\p{L}][\p{L}\p{N}' -]{1,40})[?!.]?$/iu);
   const identity = question.match(/^\s*(?:请问|原神里|原神中)?\s*([\p{Script=Han}·A-Za-z ]{2,22}?)(?:是谁|是什么(?:角色|人物|怪物)?)[？?。\s]*$/u);
@@ -19,6 +19,21 @@ export function literalStoryKeywords(question: string) {
     terms: storyKeywords([...literals, after?.[1] ?? '', englishAfter?.[1] ?? '', identity?.[1] ?? '']),
     recent: !!(after || englishAfter),
   };
+}
+
+export function explicitlyNamedQuest(question: string, title: QuestDetail['title']) {
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[’‘]/gu, "'").trim();
+  const text = normalize(question);
+  const quoted = [...text.matchAll(/[《「『“"]([^》」』”"\n]+)[》」』”"]/gu)].map(match => match[1].trim());
+  return Object.values(title).some(value => {
+    if (!value) return false;
+    const name = normalize(value);
+    if (quoted.includes(name)) return true;
+    if (/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(name)) {
+      return text.includes(name) && /(?:任务|篇章|剧情|一幕|一章|中[，,]|里[，,])/u.test(text);
+    }
+    return /\b(?:quest|chapter|act)\b/u.test(text) && text.includes(name);
+  });
 }
 
 export type StoryTaskField = { field: string; index?: number; en?: string; zh?: string; ja?: string };

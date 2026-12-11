@@ -44,11 +44,14 @@ test('a new session recommends within scope, applies teaching preferences, and r
   const requestModel = jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>();
   const dependencies: StoryAgentDependencies = {
     searchCandidates, requestModel, readVersions: async () => [{ version: '1.1.0' }, { version: '1.0.0' }],
+    readQuestSummaries: async () => [oldMondstadt],
     readQuest: async id => id === 10 ? oldMondstadt : null, lookupTerm: async () => null,
   };
-  const ask = async (question: string, intent: string, reply: string, sourceIds: string[] = []) => {
-    requestModel.mockResolvedValueOnce({ content: JSON.stringify({ intent, keywords: [], recent: false, usePrevious: false }) })
-      .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply, sourceIds }) });
+  const ask = async (question: string, intent: string, reply?: string, sourceIds: string[] = [], recommendStory = false) => {
+    requestModel.mockResolvedValueOnce({ content: JSON.stringify({ intent, keywords: [], recent: false, usePrevious: false, recommendStory }) });
+    if (reply) requestModel.mockResolvedValueOnce({
+      content: JSON.stringify({ status: 'answered', reply: reply + sourceIds.map(id => '[' + id + ']').join(''), sourceIds }),
+    });
     return runStoryTurn({ question, model: 'codex-stub', scope: { kind: 'version', through: '1.0.0' },
       access: preferences, anchor: null, previous: [], memory: await readStoryMemory(account), signal: new AbortController().signal,
     }, dependencies);
@@ -60,16 +63,30 @@ test('a new session recommends within scope, applies teaching preferences, and r
   expect(JSON.parse(recommendation.requests[0][1].content!).savedMemory).toBeUndefined();
   expect(JSON.parse(recommendation.requests[1][1].content!).savedMemory).toEqual({ interest: ['我对蒙德旧史感兴趣。'] });
 
+  const naturalQuestion = '我想选一段符合我兴趣的原神剧情读读，你会推荐什么？';
+  const natural = await ask(naturalQuestion, 'story', '推荐《风与旧城》。', ['d1'], true);
+  expect(natural.sources?.[0].questId).toBe(10);
+  expect(JSON.parse(natural.requests[0][1].content!).savedMemory).toBeUndefined();
+
   const practice = await ask('今天练一个英语表达', 'language', 'Try “Let’s give it a go.”');
   expect(JSON.parse(practice.requests[1][1].content!).savedMemory).toEqual({ english: ['每次只练一个英语表达'] });
   const unrelated = await ask('你好', 'general', '你好！');
 
+  await saveStoryMemoryEntry(account, { ...interest, text: '风与旧城' }, true);
+  const exactTitle = await ask('接下来读什么？', 'general', '推荐《风与旧城》。', ['d1']);
+  expect(JSON.parse(exactTitle.requests[1][1].content!).initial).toMatchObject({ matchedInterestTitles: true });
+  expect(exactTitle.sources?.[0]).toMatchObject({ questId: 10, taskField: { field: 'description' } });
+
   await saveStoryMemoryEntry(account, { ...english, text: '先给英文原句' }, true);
   await removeStoryMemoryEntry(account, interest.id);
-  const nextRecommendation = await ask('接下来读什么？', 'general', '你想读哪个地区的剧情？');
+  const nextRecommendation = await ask('接下来读什么？', 'general');
   expect(nextRecommendation.sources).toEqual([]);
-  expect(nextRecommendation.requests[1][1].content).not.toContain('蒙德旧史');
-  expect(searchCandidates).toHaveBeenCalledTimes(1);
+  expect(nextRecommendation.requests).toHaveLength(1);
+  expect(nextRecommendation.reply).toContain('给我一点线索');
+  const naturalAfterDelete = await ask(naturalQuestion, 'story', undefined, [], true);
+  expect(naturalAfterDelete.requests).toHaveLength(1);
+  expect(naturalAfterDelete.tools.some(tool => tool.name === 'saved_memory')).toBe(false);
+  expect(searchCandidates).toHaveBeenCalledTimes(2);
   const nextPractice = await ask('这次只给英文', 'language', 'Let’s give it a go.');
   expect(JSON.parse(nextPractice.requests[1][1].content!)).toMatchObject({ question: '这次只给英文', savedMemory: { english: ['先给英文原句'] } });
   expect(nextPractice.requests[1][0].content).toContain('当前问题的明确要求优先');

@@ -34,7 +34,7 @@ const plan = (keywords: string[], fields = {}) => ({
   content: JSON.stringify({ intent: 'story', keywords, recent: false, usePrevious: false, ...fields }),
 });
 const answer = (sourceIds: string[], reply = '任务里的角色转述了事件。', status = 'answered') => ({
-  content: JSON.stringify({ status, reply, sourceIds }),
+  content: JSON.stringify({ status, reply: reply + sourceIds.filter(id => /^d\d+$/.test(id)).map(id => '[' + id + ']').join(''), sourceIds }),
 });
 const tool = (name: string, args: object) => ({
   tool_calls: [{ id: 'one', type: 'function', function: { name, arguments: JSON.stringify(args) } }],
@@ -68,7 +68,8 @@ test('forces local search before answering and ranks independent hits ahead of m
   expect(result.requests[1][1].content).toContain('她的报复与异象有关');
   expect(JSON.stringify(result.requests)).not.toContain('不可发送的词条说明');
   expect(request.mock.calls[0][0]).toMatchObject({ thinking: { type: 'disabled' } });
-  expect(request.mock.calls[1][0]).toMatchObject({ thinking: { type: 'disabled' }, tool_choice: 'auto' });
+  expect(request.mock.calls[1][0]).toMatchObject({ thinking: { type: 'disabled' } });
+  expect(request.mock.calls[1][0].tools).toBeUndefined();
   expect(request.mock.calls.every(([body]) => Boolean(body.response_format))).toBe(true);
 });
 
@@ -160,7 +161,7 @@ test('raises the output limit when DeepSeek reports a truncated JSON response', 
 });
 
 test('retries a malformed final answer and accepts a JSON object wrapped in explanatory text', async () => {
-  const final = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。', sourceIds: ['d1'] });
+  const final = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。[d1]', sourceIds: ['d1'] });
   request.mockResolvedValueOnce(plan(['若娜瓦']))
     .mockResolvedValueOnce({ content: '这里是回答：答案如下，不是 JSON。', finish_reason: 'stop' })
     .mockResolvedValueOnce({ content: `结果：\n\`\`\`json\n${final}\n\`\`\`` });
@@ -168,7 +169,7 @@ test('retries a malformed final answer and accepts a JSON object wrapped in expl
 
   const result = await runStoryTurn(parameters());
 
-  expect(result.reply).toBe('任务里的角色转述了事件。');
+  expect(result.reply).toBe('任务里的角色转述了事件。[1]');
   expect(result.sources?.[0].questId).toBe(later.id);
   expect(request).toHaveBeenCalledTimes(3);
   expect(request.mock.calls[2][0].messages.at(-1)?.content).toContain('只输出 JSON 对象');
@@ -188,14 +189,14 @@ test('removes a cached response when it fails JSON validation so a user retry ca
 
 test('does not retry an otherwise valid JSON object surrounded by prose', async () => {
   const planJson = JSON.stringify({ intent: 'story', keywords: ['若娜瓦'], recent: false, usePrevious: false });
-  const answerJson = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。', sourceIds: ['d1'] });
+  const answerJson = JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。[d1]', sourceIds: ['d1'] });
   request.mockResolvedValueOnce({ content: `计划：${planJson}` })
     .mockResolvedValueOnce({ content: `回答：${answerJson}` });
   searchEveryTerm([later]);
 
   const result = await runStoryTurn(parameters());
 
-  expect(result.reply).toBe('任务里的角色转述了事件。');
+  expect(result.reply).toBe('任务里的角色转述了事件。[1]');
   expect(request).toHaveBeenCalledTimes(2);
 });
 
@@ -216,9 +217,16 @@ test('paginates broad local hits, merges cross-keyword candidates, then expands 
   });
   request.mockResolvedValueOnce(plan(['Mondstadt', 'Barbatos']))
     .mockResolvedValueOnce(tool('search_dialogue', { queries: ['Decarabian'] }))
-    .mockResolvedValueOnce(answer(['d2'], '旧蒙德由迭卡拉庇安统治，温迪当时还不是风神。'));
+    .mockResolvedValueOnce(answer(['d1'], '旧蒙德由迭卡拉庇安统治。'));
 
   const result = await runStoryTurn({ ...parameters(), question: '介绍一下蒙德的历史', scope: { kind: 'version', through: '≤1.4.0' } });
+  const [, [research], [final]] = request.mock.calls;
+  expect(research.tool_choice).toEqual({ type: 'function', function: { name: 'search_dialogue' } });
+  expect(research.response_format).toBeUndefined();
+  expect(final.tools).toBeUndefined();
+  expect(final.tool_choice).toBeUndefined();
+  expect(final.response_format).toEqual({ type: 'json_object' });
+  expect(final.messages.map(message => message.role)).toEqual(['system', 'user']);
   const searchOptions = search.mock.calls.map(([options]) => options);
   expect(searchOptions.filter(options => options.keyword === 'mondstadt').map(options => options.offset)).toEqual([0, 32, 64]);
   const retrieval = JSON.parse(result.tools[1].output);
@@ -247,10 +255,8 @@ test('requires a new local search before answering broad history questions', asy
   request.mockResolvedValueOnce(plan(['Mondstadt', 'Barbatos']))
     .mockResolvedValueOnce(answer(['d1'], '目前找到的材料不足以介绍蒙德历史。', 'insufficient'))
     .mockResolvedValueOnce(tool('search_dialogue', { queries: ['Decarabian'] }))
-    .mockResolvedValueOnce(answer([], '扩展后仍然没有足够材料。', 'insufficient'))
     .mockImplementationOnce(async body => {
-      const toolOutput = body.messages.filter(message => message.role === 'tool').at(-1)?.content;
-      const expanded = JSON.parse(toolOutput ?? '{}');
+      const expanded = JSON.parse(body.messages[1].content!).researchResults[0].result;
       return answer([expanded.passages[0].matched], '补查找到的旧蒙德材料提到，迭卡拉庇安曾统治旧蒙德。');
     });
 
@@ -264,9 +270,59 @@ test('requires a new local search before answering broad history questions', asy
     expect.objectContaining({ name: 'model_format_retry', status: 'ok', output: expect.stringContaining('"recovered":true') }),
   ]));
   expect(request.mock.calls[2][0].messages.at(-1)?.content).toContain('必须先调用 search_dialogue');
-  expect(result.tools).toEqual(expect.arrayContaining([
-    expect.objectContaining({ name: 'model_format_retry', status: 'ok', output: expect.stringContaining('扩展检索找到了相关出处') }),
-  ]));
+});
+
+test('history answers may cite initial evidence when a required search returns irrelevant matches', async () => {
+  const localHistory = detail(20, '7.1.0', '旧蒙德往事', [['高塔暴君曾统治旧蒙德。', 'The tyrant once ruled Old Mondstadt.']]);
+  const samePlace = detail(21, '7.1.0', '现在的风龙废墟', [['我们去风龙废墟采花吧。', 'Let us gather flowers in Stormterror’s Lair.']]);
+  readQuest.mockImplementation(async id => [localHistory, samePlace].find(quest => quest.id === id) ?? null);
+  search.mockImplementation(async ({ keyword }) => page(keyword === '风龙废墟' ? [samePlace] : [localHistory]));
+  request.mockResolvedValueOnce(plan(['旧蒙德']))
+    .mockResolvedValueOnce(tool('search_dialogue', { queries: ['风龙废墟'] }))
+    .mockResolvedValueOnce(answer(['d1'], '高塔暴君曾统治旧蒙德。'));
+  const turn = await runStoryTurn({ ...parameters(), question: '介绍旧蒙德的历史' });
+  expect(turn.requests[2][1].content).toContain('采花');
+  expect(turn.sources).toEqual([expect.objectContaining({ questId: localHistory.id })]);
+});
+
+test('an explicitly named task reads scoped neighbors first and aligns rendered markers with the cited task', async () => {
+  const named = { ...later, title: { en: "Venti's New Plan", zh: '温迪的新计划' }, seriesKey: 'chapter',
+    suggestedNextQuestIds: [13] };
+  const before = { ...early, seriesKey: 'chapter', suggestedNextQuestIds: [named.id] };
+  const beyond = detail(13, '7.2.0', '后续剧透', []);
+  readQuest.mockImplementation(async id => [before, named, beyond].find(quest => quest.id === id) ?? null);
+  request.mockResolvedValueOnce(plan(['温迪', '天空之琴']))
+    .mockImplementationOnce(async ({ messages }) => {
+      const tasks = JSON.parse(messages[1].content!).namedTasks;
+      const id = tasks[0].passages[0].id;
+      return { content: JSON.stringify({ status: 'answered', reply: '正文提到了角色转述。 [d999]', sourceIds: [id] }) };
+    })
+    .mockImplementationOnce(async ({ messages }) => {
+      const tasks = JSON.parse(messages[1].content!).namedTasks;
+      expect(tasks.map(({ description, relation }: { description: { questId: number }; relation: string }) =>
+        [description.questId, relation])).toEqual([[12, 'named'], [11, 'before']]);
+      return { content: JSON.stringify({ status: 'answered', reply: '正文提到了角色转述。[' + tasks[0].passages[0].id + ']' }) };
+    });
+  const result = await runTurn({ ...parameters(), question: '《温迪的新计划》中发生了什么？',
+    scope: { kind: 'version', through: '7.1.0' } }, {
+    ...dependencies, readQuestSummaries: async () => [before, named, beyond],
+  });
+  expect(readQuest.mock.calls.map(([id]) => id)).toEqual([12, 11]);
+  expect(search).not.toHaveBeenCalled();
+  expect(result.reply).toBe('正文提到了角色转述。[1]');
+  expect(result.sources).toEqual([expect.objectContaining({ questId: 12, itemId: '12-0' })]);
+});
+
+test('the application renders the saved English-to-Chinese exercise direction after validating the source language', async () => {
+  request.mockResolvedValueOnce(plan([], { intent: 'language' }))
+    .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply: '可以用来鼓励别人试一试。',
+      exercise: { sourceText: '你可以试一下。' } }) })
+    .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply: '可以用来鼓励别人试一试。',
+      exercise: { sourceText: 'You should give it a try.' } }) });
+  const result = await runStoryTurn({ ...parameters(), question: '教我 give it a try 怎么用。', memory: { enabled: true,
+    entries: [{ id: 'english', kind: 'english', entityId: null, text: '以「一分钟跟练」为标题给我一道英译中题。' }] } });
+  expect(result.reply).toContain('一分钟跟练\n请把下面的英文译成中文\nYou should give it a try.');
+  expect(result.tools).toContainEqual(expect.objectContaining({ name: 'model_format_retry', status: 'ok' }));
 });
 
 test('does not let a broad history question bypass retrieval with an empty plan', async () => {
@@ -309,10 +365,10 @@ test('expands a local passage and sends the actual tool result back to the model
   ]);
   readQuest.mockResolvedValue(extra);
   searchEveryTerm([extra]);
-  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(tool('read_dialogue_context', { sourceId: 'd1' })).mockResolvedValueOnce(answer(['d1']));
+  request.mockResolvedValueOnce(plan(['若娜瓦'], { research: true })).mockResolvedValueOnce(tool('read_dialogue_context', { sourceId: 'd1' })).mockResolvedValueOnce(answer(['d1']));
   const result = await runStoryTurn(parameters());
   expect(result.requests[1][1].content).not.toContain('开场');
-  expect(result.requests[2].at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'one' });
+  expect(JSON.parse(result.requests[2][1].content!).researchResults).toMatchObject([{ name: 'read_dialogue_context', status: 'ok' }]);
   expect(result.requests[2].at(-1)?.content).toContain('开场');
   expect(readQuest).toHaveBeenCalledWith(extra.id);
 });
@@ -386,7 +442,7 @@ test('an ambiguous common word is matched on token boundaries and unsupported cl
 });
 
 test('a failed local index is visible and cannot turn into a no-results answer', async () => {
-  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(tool('search_dialogue', { queries: ['别名'] }));
+  request.mockResolvedValueOnce(plan(['若娜瓦'], { research: true })).mockResolvedValueOnce(tool('search_dialogue', { queries: ['别名'] }));
   search.mockImplementation(async ({ keyword }: StorySearchOptions) => {
     if (keyword === '别名') throw new Error('本地任务索引损坏');
     return { hits: [], totalHits: 0 };
@@ -404,10 +460,10 @@ test('maps an exact local dialogue ID back to the current citation object', asyn
   request.mockResolvedValueOnce(plan(['若娜瓦'])).mockImplementationOnce(async body => {
     const userMessage = body.messages.find(message => message.role === 'user' && typeof message.content === 'string');
     const context = JSON.parse(userMessage?.content ?? '{}');
-    const source = context.initial.passages.flatMap((passage: { lines?: Array<{ questId: number; dialogId: number }> }) => passage.lines ?? [])
+    const source = context.initial.passages.flatMap((passage: { lines?: Array<{ id: string; questId: number; dialogId: number }> }) => passage.lines ?? [])
       .find((line: { questId: number }) => line.questId === later.id);
     expect(source).toBeDefined();
-    return answer([source.dialogId]);
+    return { content: JSON.stringify({ status: 'answered', reply: '任务里的角色转述了事件。[' + source.id + ']', sourceIds: [source.dialogId] }) };
   });
 
   const result = await runStoryTurn(parameters());

@@ -56,6 +56,25 @@ export function isStoryRecommendation(question: string) {
   return /^(?:(?:请问|请)?(?:接下来|下一步|之后)?\s*(?:我|我们)?(?:该|应该|可以)?(?:读什么|看什么|做什么任务|玩哪个任务|学哪段剧情)|(?:请)?(?:根据我的兴趣|按我的兴趣)?(?:帮我|给我)?推荐(?:一下|一些|一段|一个|个|几个)?(?:任务|剧情|故事|篇章)(?:吧|好吗)?|what (?:should|could|can) i (?:read|play) next|(?:please )?recommend (?:me )?(?:a |some )?(?:quests?|stor(?:y|ies)))$/iu.test(text);
 }
 
+export function storyTranslationExercise(question: string, notes: string[]) {
+  const directionIn = (text: string) => {
+    const match = /(?:不要|不用|无需|别)?\s*(英译中|英文译成中文|英文翻译成中文|中译英|中文译成英文|中文翻译成英文|English[- ]to[- ]Chinese|Chinese[- ]to[- ]English)/iu.exec(text);
+    if (!match) return undefined;
+    const enToZh = /^(?:英|English)/iu.test(match[1]);
+    const negated = /不要|不用|无需|别/u.test(match[0]);
+    return { direction: enToZh ? 'en-to-zh' as const : 'zh-to-en' as const, negated };
+  };
+  if (/(?:不要|不用|无需|别)(?:给我)?(?:出题|练习|布置练习)|(?:这次|本次)?只(?:要|给我|给)(?:英文|中文)/u.test(question)) return undefined;
+  const explicit = directionIn(question);
+  if (explicit?.negated) return undefined;
+  const preferred = notes.find(note => directionIn(note));
+  const saved = preferred && directionIn(preferred);
+  const direction = explicit?.direction ?? (saved && !saved.negated ? saved.direction : undefined);
+  if (!direction) return undefined;
+  const title = (explicit ? question : preferred)?.match(/以[「『“"]([^」』”"\n]{1,30})[」』”"](?:为|作)标题/u)?.[1] ?? '翻译练习';
+  return { direction, title };
+}
+
 export function selectStoryMemory(memory: StoryMemory | undefined, use: Record<StoryMemoryKind, boolean>) {
   let chosen: Partial<Record<StoryMemoryKind, string[]>> = {};
   if (!memory?.enabled) return undefined;

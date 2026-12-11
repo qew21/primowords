@@ -1,5 +1,5 @@
 import { searchBrowserContent } from '../lib/browser-content-search.web';
-import { lookupLocalGenshinTerm, readLocalQuestDetail, readLocalQuestVersions } from '../lib/quest-content-store.web';
+import { lookupLocalGenshinTerm, readLocalQuestDetail, readLocalQuestSummaries, readLocalQuestVersions } from '../lib/quest-content-store.web';
 import type { StoryAgentDependencies } from './story-agent';
 import { readDeepSeekApiKey } from './browser-ai-credential.web';
 import { requestDialogueAi } from './browser-debug-dialogue-ai.web';
@@ -12,6 +12,7 @@ export const browserStoryAgent: StoryAgentDependencies = {
   readVersions: async () => (await readLocalQuestVersions()).slice().sort((a, b) =>
     b.version.localeCompare(a.version, undefined, { numeric: true })),
   readQuest: readLocalQuestDetail,
+  readQuestSummaries: readLocalQuestSummaries,
   lookupTerm: lookupLocalGenshinTerm,
   invalidateModelCache: deleteStoryModelResponseCache,
   async searchCandidates({ keyword, versions, offset, limit, recent }) {
