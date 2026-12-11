@@ -22,13 +22,14 @@ export function literalStoryKeywords(question: string) {
 }
 
 export function explicitlyNamedQuest(question: string, title: QuestDetail['title']) {
-  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[’‘]/gu, "'").trim();
+  const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[’‘]/gu, "'").replace(/[‐‑–—]/gu, '-').trim();
+  const withoutBoundaryPunctuation = (text: string) => text.replace(/^[,.:;!?，。；：！？]+|[,.:;!?，。；：！？]+$/gu, '').trim();
   const text = normalize(question);
   const quoted = [...text.matchAll(/[《「『“"]([^》」』”"\n]+)[》」』”"]/gu)].map(match => match[1].trim());
   return Object.values(title).some(value => {
     if (!value) return false;
     const name = normalize(value);
-    if (quoted.includes(name)) return true;
+    if (quoted.some(phrase => phrase === name || withoutBoundaryPunctuation(phrase) === withoutBoundaryPunctuation(name))) return true;
     if (/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(name)) {
       return text.includes(name) && /(?:任务|篇章|剧情|一幕|一章|中[，,]|里[，,])/u.test(text);
     }

@@ -21,6 +21,23 @@ npm --prefix web run test:agent
 
 Web 使用 Enter 发送，Shift+Enter 换行。提交后清空输入框，等待期间逐步展示检索和工具结果。英文提问默认使用英文进度、回答和原文引用，用户可明确指定回复语言。最终正文在出处校验后展示。
 
+### 双语真实模型回归
+
+2026-12-11 用 Radeon DeepSeek-V4.1-Flash 在 Web 预览中核对以下十题。每题使用新对话，在原文可用时核对正文和引用。修正后复跑十题，部分相同请求复用了本机缓存。
+
+| 语言 | 问题 | 核对结果 |
+| --- | --- | --- |
+| 中文 | 《烹饪的诀窍》先做什么，材料放在哪里？ | 野菇鸡肉串，蘑菇和肉在桶里，引用任务 467。 |
+| 中文 | 眼前的斯坦利是谁，为什么沿用这个名字？ | 确认为真正斯坦利的探险同伴，说明借名动机，标出随包对白的本名缺口。 |
+| 中文 | 《西风骑士团》调查几座庙宇，会议和后续怎么解释？ | 会议定为三座，区分任务 358 的表述与任务 306 补充的风魔龙身份及庙宇关系。 |
+| 中文 | 《逃亡》里迪卢克约什么时候再见，这句英文怎么用？ | 引用任务 376 的真实英文对白和中文使用场景。 |
+| 中文 | 目前剧情能否确认派蒙就是天理的维系者？ | 明确当前证据不足以确认该身份。 |
+| 英文 | In “Wind-Riding Knight,” how does Amber introduce herself and why does she offer an escort? | 引用任务 354 的侦察骑士身份及巨龙出没的理由。 |
+| 英文 | In “State of the Holy Lyre der Himmel,” how is some power restored and what is still needed? | 引用任务 379 的净化结晶及继续收集泪滴的安排。 |
+| 英文 | In “Knight of the Realm,” how does Hertha’s offer affect future work and rewards? | 说明委托、居民信任和报酬的关系，指出对白未列出委托细项。 |
+| 英文 | How do I use “give me a hand”? Give me an example and a short practice question. | 给出用法、例句和可作答的英文练习。 |
+| 英文 | What did “Windblume” originally mean? Was there one real flower? | 引用任务 41413 的反抗暗语及没有唯一实物对应的对白。 |
+
 ## 浏览器联调
 
 在开源仓库根目录运行：

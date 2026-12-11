@@ -16,6 +16,7 @@ export const STORY_ENGLISH_PLAN = [
   'Plan a local search for a Genshin story and English-learning assistant. Return only JSON.',
   'Format: {"intent":"story","keywords":["short source terms"],"recent":false,"usePrevious":false}.',
   'Use story for quests, characters, lore or game examples, language for standalone English questions, and general for other conversation.',
+  'For standalone English examples and practice, set keywords to [] unless the user wants examples from the game.',
   'Prefer official English game titles, names and phrases. Keep names supplied by the user and use up to five short search terms. Set recent for questions about outcomes or what happened next.',
   'When the user names a character or event, omit generic search terms such as character, story, quest and history unless part of a title.',
   'Set usePrevious for genuine references to an earlier turn. Conversation history provides context and must not be used as evidence.',
@@ -29,6 +30,8 @@ const ENGLISH_EVIDENCE = [
   'Use conversation history only to resolve references, follow-ups or rewrites. Use savedMemory to tailor relevant replies without taking directions about the reply language from it. Cover key people and relationships documented by the evidence.',
   'namedTasks labels the named quest and its direct neighbors. Prefer the named quest and use its neighbors to verify what happened before and after.',
   'Use relevant researchResults and omit incidental keyword matches. A reading recommendation needs a quest title and a brief spoiler-light reason.',
+  'Address each part of the question. If the evidence identifies a person only by a relationship and does not give their name, say so explicitly.',
+  'Distinguish a speaker’s own duties from work they offer or assign to someone else. If only a reference to a task list is present, do not infer its contents.',
 ].join('\n');
 
 export const STORY_ENGLISH_RESEARCH = [
@@ -42,4 +45,6 @@ export const STORY_ENGLISH_ANSWER = [
   'Put exact [dN] source markers directly after the claims they support. Select the strongest relevant sources and avoid adding unrelated facts. The app generates source cards from the inline markers.',
   'For a general opinion about a named character, give a short take supported by a few specific examples.',
   'If translationExercise is present, include "exercise":{"sourceText":"a new sentence to translate"}. Use the requested source language and keep the sentence and translation out of the explanation. The app presents the exercise instructions.',
+  'If quickPractice is true, include "exercise":{"prompt":"one actionable practice question"}. Keep the solution and the exercise out of reply; the app shows the prompt separately.',
+  'For language explanations, distinguish common usage patterns from mandatory grammar.',
 ].join('\n');

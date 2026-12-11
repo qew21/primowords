@@ -1,6 +1,7 @@
 import { createFailedStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, normalizeStoryModelUsage, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
 import { storyReplyLanguage } from '../story-language';
+import { explicitlyNamedQuest } from '../story-retrieval';
 
 const dependencies = {
   requestModel: jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>(),
@@ -102,6 +103,42 @@ test('publishes local tool results before composing in English with official Eng
   });
   expect(result).toMatchObject({ language: 'en', reply: 'A witness said Ronova was defeated.[1]',
     sources: [expect.objectContaining({ title: 'The Aftermath', speaker: 'Witness' })] });
+});
+
+test('recognizes a quoted quest title with English punctuation inside the quotation marks', () => {
+  const title = { en: 'Wind-Riding Knight', zh: '随风而来的骑士' };
+  expect(explicitlyNamedQuest('In “Wind–Riding Knight,” who greets the Traveler?', title)).toBe(true);
+  expect(explicitlyNamedQuest('What does “Knight,” mean in English?', title)).toBe(false);
+});
+
+test('preserves the end of a bounded named quest when repeated branches inflate the raw dialogue count', async () => {
+  const quest = detail(23, '7.1.0', '夜间会面', Array.from({ length: 96 }, (_, index) =>
+    index === 94 ? ['等到打烊后，我们在这里会合。', 'Meet me here after closing.']
+      : ['酒馆里坐满了客人。', 'The tavern is crowded.']));
+  quest.dialogue.forEach((line, index) => { line.talkId = Math.floor(index / 12); });
+  readQuest.mockResolvedValue(quest);
+  request.mockResolvedValueOnce(plan(['酒馆']))
+    .mockImplementationOnce(async ({ messages }) => {
+      const { namedTasks } = JSON.parse(messages[1].content!);
+      expect(namedTasks[0].passages).toHaveLength(2);
+      const excerpt = namedTasks[0].passages.find((source: { zh: string }) => source.zh.includes('打烊后'));
+      return answer([excerpt.id], '他们打烊后见面。');
+    });
+  const result = await runTurn({ ...parameters(), question: '《夜间会面》里什么时候再见？' },
+    { ...dependencies, readQuestSummaries: async () => [quest] });
+  expect(result.reply).toContain('他们打烊后见面。');
+  expect(search).not.toHaveBeenCalled();
+});
+
+test('an explicit standalone practice question is presented without searching the game', async () => {
+  request.mockResolvedValueOnce(plan(['give me a hand'], { intent: 'language', practiceEnglish: true }))
+    .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply: 'Use it to ask for help.' }) })
+    .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply: 'Use it to ask for help.',
+      exercise: { prompt: 'Ask a friend to help you carry two boxes.' } }) });
+  const result = await runStoryTurn({ ...parameters(), question: 'Teach me “give me a hand” and give me one practice question.' });
+  expect(search).not.toHaveBeenCalled();
+  expect(result.reply).toContain('Quick practice\nAsk a friend to help you carry two boxes.');
+  expect(request).toHaveBeenCalledTimes(3);
 });
 
 test('normalizes DeepSeek input, output, and prompt-cache token usage', () => {
