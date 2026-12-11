@@ -1,0 +1,45 @@
+export const STORY_MEMORY_TEXT_LIMIT = 120;
+export const STORY_INTEREST_TEXT_LIMIT = 48;
+export const STORY_MEMORY_CATEGORY_LIMIT = 4;
+
+export type StoryMemoryKind = 'interest' | 'english';
+export type StoryMemoryEntry = { id: string; kind: StoryMemoryKind; text: string; entityId: string | null };
+export type StoryMemory = { enabled: boolean; entries: StoryMemoryEntry[] };
+export type StoryMemoryCommand = { action: 'save' | 'delete'; kind: StoryMemoryKind; text: string };
+
+export function normalizeStoryMemoryText(value: string) {
+  return value.trim().replace(/\s+/gu, ' ');
+}
+
+export function storyMemoryTextKey(value: string) {
+  return normalizeStoryMemoryText(value).normalize('NFKC').toLowerCase();
+}
+
+export function readStoryMemoryCommand(question: string): StoryMemoryCommand | null {
+  const match = /^(记住|忘掉)\s*(?:我(?:的)?\s*)?(剧情兴趣|英语学习偏好|英语偏好|对)\s*(?:[：:]\s*)?(.*)$/u.exec(question.trim());
+  if (!match) {
+    if (/^以后(?:都)?(?:这样|这么)教我[。！!]*$/u.test(question.trim())) return { action: 'save', kind: 'english', text: '' };
+    const preference = /^以后\s*([^？?]*(?:英语|英文|原句|词汇|表达|理解题)[^？?]*)$/u.exec(question.trim());
+    if (preference && /(?:先|只|请|给我|再|不用|不要|每次|都要)/u.test(preference[1])) {
+      return { action: 'save', kind: 'english', text: normalizeStoryMemoryText(preference[1]).replace(/[。！!]+$/u, '') };
+    }
+    return null;
+  }
+  const [, verb, category, value] = match;
+  const text = normalizeStoryMemoryText(value).replace(category === '对' ? /(?:感兴趣|的兴趣)?[。！!]*$/u : /[。！!]+$/u, '');
+  return { action: verb === '记住' ? 'save' : 'delete', kind: category.startsWith('英语') ? 'english' : 'interest', text };
+}
+
+export function storyMemoryTextLimit(kind: StoryMemoryKind) {
+  return kind === 'interest' ? STORY_INTEREST_TEXT_LIMIT : STORY_MEMORY_TEXT_LIMIT;
+}
+
+export function isStoryRecommendation(question: string) {
+  const text = question.trim().replace(/[？?。！!]+$/u, '');
+  return /^(?:(?:请问|请)?(?:接下来|下一步|之后)?\s*(?:我|我们)?(?:该|应该|可以)?(?:读什么|看什么|做什么任务|玩哪个任务|学哪段剧情)|(?:请)?(?:根据我的兴趣|按我的兴趣)?(?:帮我|给我)?推荐(?:一下|一些|一段|一个|个|几个)?(?:任务|剧情|故事|篇章)(?:吧|好吗)?|what (?:should|could|can) i (?:read|play) next|(?:please )?recommend (?:me )?(?:a |some )?(?:quests?|stor(?:y|ies)))$/iu.test(text);
+}
+
+export function selectStoryMemory(memory: StoryMemory | undefined, kind: StoryMemoryKind) {
+  if (!memory?.enabled) return [];
+  return memory.entries.filter(entry => entry.kind === kind).slice(0, STORY_MEMORY_CATEGORY_LIMIT);
+}

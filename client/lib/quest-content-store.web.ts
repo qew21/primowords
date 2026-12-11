@@ -325,7 +325,7 @@ export async function readLocalQuestDetail(questId: number): Promise<QuestDetail
   return detail;
 }
 
-export async function lookupLocalGenshinTerm(query: string): Promise<LocalGenshinTerm | null> {
+export async function lookupLocalGenshinTerm(query: string, { requireUnique = false } = {}): Promise<LocalGenshinTerm | null> {
   const normalized = query.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
   if (!normalized) return null;
   if (!genshinTermsPromise) {
@@ -344,8 +344,10 @@ export async function lookupLocalGenshinTerm(query: string): Promise<LocalGenshi
   }
   const terms = await genshinTermsPromise;
   const exact = (value: string | null | undefined) => value?.trim().toLocaleLowerCase().replace(/\s+/g, ' ') === normalized;
-  const term = terms.find((item) => exact(item.en) || exact(item.zhCN))
-    ?? terms.find((item) => item.variants?.en?.some(exact));
+  const canonicalMatch = (item: GenshinTermSource[number]) => exact(item.en) || exact(item.zhCN);
+  const aliasMatch = (item: GenshinTermSource[number]) => item.variants?.en?.some(exact);
+  const matches = requireUnique ? terms.filter(item => canonicalMatch(item) || aliasMatch(item)) : null;
+  const term = matches ? (matches.length === 1 ? matches[0] : null) : terms.find(canonicalMatch) ?? terms.find(aliasMatch);
   if (!term || !term.zhCN?.trim()) return null;
   return {
     id: term.id,

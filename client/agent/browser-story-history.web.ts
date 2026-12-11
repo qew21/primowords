@@ -2,6 +2,8 @@ import { openDatabaseAsync } from 'expo-sqlite';
 import type { StoryAnchor, StoryScope, StoryTurn } from './story-agent';
 import type { StoryScopePreference } from './story-scope';
 import { withPlatformTransactionAsync } from '../lib/sqlite-transaction';
+import { normalizeStoryMemoryText, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_CATEGORY_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
+import { storyKeywords } from './story-retrieval';
 
 export type StoryThread = { id: string; title: string; updatedAt: number };
 export type StoryConversation = { scope: StoryScope; anchor: StoryAnchor | null; turns: StoryTurn[] };
@@ -32,6 +34,14 @@ function storyDatabase() {
       CREATE TABLE IF NOT EXISTS story_preferences (account TEXT PRIMARY KEY NOT NULL, preference TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS story_scope_preferences (
         account TEXT PRIMARY KEY NOT NULL, through_version TEXT NOT NULL, acknowledged_latest_version TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS story_memory_entries (
+        account TEXT NOT NULL, id TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('interest', 'english')),
+        text TEXT NOT NULL, text_key TEXT NOT NULL, entity_id TEXT,
+        PRIMARY KEY (account, id), UNIQUE (account, kind, text_key), UNIQUE (account, kind, entity_id)
+      );
+      CREATE TABLE IF NOT EXISTS story_memory_settings (
+        account TEXT PRIMARY KEY NOT NULL, enabled INTEGER NOT NULL CHECK (enabled IN (0, 1))
       );
     `);
     return db;
@@ -147,5 +157,60 @@ export async function saveStoryScopePreference(account: string, preference: Stor
       'INSERT INTO story_scope_preferences(account, through_version, acknowledged_latest_version) VALUES (?, ?, ?) ON CONFLICT(account) DO UPDATE SET through_version = excluded.through_version, acknowledged_latest_version = excluded.acknowledged_latest_version',
       account, through, acknowledgedLatest,
     );
+  });
+}
+
+export function readStoryMemory(account: string): Promise<StoryMemory> {
+  return serialize(async () => {
+    const db = await storyDatabase();
+    const settings = await db.getFirstAsync<{ enabled: number }>('SELECT enabled FROM story_memory_settings WHERE account = ?', account);
+    const entries = await db.getAllAsync<StoryMemoryEntry>(
+      'SELECT id, kind, text, entity_id AS entityId FROM story_memory_entries WHERE account = ? ORDER BY rowid DESC', account,
+    );
+    if (settings && settings.enabled !== 0 && settings.enabled !== 1) throw new Error('已保存的记忆开关无效。');
+    return { enabled: settings === null || settings.enabled === 1, entries };
+  });
+}
+
+export function saveStoryMemoryEntry(account: string, entry: StoryMemoryEntry, editing: boolean) {
+  return serialize(async () => {
+    const text = normalizeStoryMemoryText(entry.text);
+    const limit = storyMemoryTextLimit(entry.kind);
+    if (!text || text.length > limit) throw new Error(`请输入 1 至 ${limit} 字的记忆。`);
+    if (entry.kind === 'interest' && !storyKeywords([text]).length) throw new Error('请输入可检索的角色名、地名或剧情主题。');
+    const db = await storyDatabase();
+    await withPlatformTransactionAsync(db, async txn => {
+      const textKey = storyMemoryTextKey(text);
+      const duplicate = await txn.getFirstAsync<{ id: string }>(
+        'SELECT id FROM story_memory_entries WHERE account = ? AND kind = ? AND id <> ? AND (text_key = ? OR entity_id = ?)',
+        account, entry.kind, entry.id, textKey, entry.entityId,
+      );
+      if (duplicate) throw new Error('已有相同的记忆，可直接编辑该条目。');
+      if (editing) {
+        const write = await txn.runAsync(
+          'UPDATE story_memory_entries SET text = ?, text_key = ?, entity_id = ? WHERE account = ? AND id = ? AND kind = ?',
+          text, textKey, entry.entityId, account, entry.id, entry.kind,
+        );
+        if (!write.changes) throw new Error('这条记忆已删除，请重新添加。');
+        return;
+      }
+      const write = await txn.runAsync(`INSERT INTO story_memory_entries(account, id, kind, text, text_key, entity_id)
+        SELECT ?, ?, ?, ?, ?, ? WHERE (SELECT count(*) FROM story_memory_entries WHERE account = ? AND kind = ?) < ?`,
+      account, entry.id, entry.kind, text, textKey, entry.entityId, account, entry.kind, STORY_MEMORY_CATEGORY_LIMIT);
+      if (!write.changes) throw new Error(`每类最多保存 ${STORY_MEMORY_CATEGORY_LIMIT} 条记忆，请先删除一条。`);
+    });
+  });
+}
+
+export function removeStoryMemoryEntry(account: string, id: string) {
+  return serialize(async () => {
+    await (await storyDatabase()).runAsync('DELETE FROM story_memory_entries WHERE account = ? AND id = ?', account, id);
+  });
+}
+
+export function setStoryMemoryEnabled(account: string, enabled: boolean) {
+  return serialize(async () => {
+    await (await storyDatabase()).runAsync(`INSERT INTO story_memory_settings(account, enabled) VALUES (?, ?)
+      ON CONFLICT(account) DO UPDATE SET enabled = excluded.enabled`, account, Number(enabled));
   });
 }

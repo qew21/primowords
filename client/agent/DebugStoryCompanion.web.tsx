@@ -10,7 +10,9 @@ import { useSafeBack } from '../hooks/useSafeBack';
 import { retryReadingProgress } from '../lib/reading-progress';
 import { DeepSeekCredentialError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
 import { createFailedStoryTurn, createPendingStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
-import { appendStoryTurn, listStoryThreads, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
+import { appendStoryTurn, listStoryThreads, readStoryMemory, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
+import { BrowserStoryMemoryPanel } from './BrowserStoryMemoryPanel.web';
+import { readStoryMemoryCommand, type StoryMemoryCommand } from './story-memory';
 import { latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
 import { createQuestOpenRequestId } from '../lib/navigation';
 import { readAccountQuestPlaybackHistory } from './browser-story-playback.web';
@@ -72,6 +74,7 @@ const toolNames: Record<string, string> = {
   plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
   validate_citations: '校验出处引用', compose: '整理本轮回答',
   model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
+  saved_memory: '本轮使用的跨会话记忆',
 };
 
 export function DebugStoryCompanion() {
@@ -132,6 +135,8 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const [trace, setTrace] = useState<{ turn: StoryTurn; kind: 'tools' | 'context' } | null>(null);
   const [preference, setPreference] = useState('');
   const [preferenceDraft, setPreferenceDraft] = useState('');
+  const [editingPreference, setEditingPreference] = useState(false);
+  const [memoryCommand, setMemoryCommand] = useState<StoryMemoryCommand | null>(null);
   const [threads, setThreads] = useState<StoryThread[]>([]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [thread, setThread] = useState(randomUUID);
@@ -353,8 +358,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     setTurns(current => replaceTurn(current, { ...draft.turn, status: 'pending', error: undefined, updatedAt: Date.now() }));
     scrollToLatest.current = true;
     try {
+      const memory = await readStoryMemory(account).catch(error => {
+        throw new Error(`读取跨会话记忆失败，请重试。${formatError(error, '')}`);
+      });
       const turn = await runStoryTurn({
-        access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, preference,
+        access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, memory,
+        preference: memory.enabled ? preference : undefined,
         signal: controller.signal, turnId: draft.id, createdAt,
         onStep: name => setStep(`${toolNames[name] ?? '校验工具'}…`),
       });
@@ -397,6 +406,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   async function send() {
     const prompt = question.trim();
     if (busy || request.current || !prompt || !access || unsaved) return;
+    const command = readStoryMemoryCommand(prompt);
+    if (command) {
+      openPreferences(command);
+      setQuestion('');
+      return;
+    }
     const controller = new AbortController();
     request.current = controller;
     setChanging(true);
@@ -497,6 +512,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   }
 
   const showPanel = (next: Panel) => { setPanelError(''); setConfirmDeleteId(null); setPanel(next); };
+  function openPreferences(command: StoryMemoryCommand | null = null) {
+    setMemoryCommand(command);
+    setPreferenceDraft(preference);
+    setEditingPreference(false);
+    showPanel('preference');
+  }
   async function acknowledgeScopeUpdate(updateToLatest: boolean) {
     const update = pendingStoryScopeUpdate(versions, scopePreference);
     if (!update || demoMode || !scopePreference) return;
@@ -548,7 +569,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     <View style={styles.toolbar}>
       <View style={styles.toolbarContent}>
         {!demoMode ? action(`剧情范围 · ${scopeLabel}`, () => showPanel('scope'), false, busy || !access || !!unsaved) : null}
-        {action('偏好', () => { setPreferenceDraft(preference); showPanel('preference'); }, false, busy || !access)}
+        {action('偏好', () => openPreferences(), false, busy || !access)}
       </View>
     </View>
     {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} accessibilityLabel="正在读取对话" /> : <FlatList
@@ -632,7 +653,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       <View style={styles.backdrop}>
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
           <View style={styles.sheetHeader}>
-            <Text style={styles.title}>{trace ? (trace.kind === 'tools' ? '工具调用' : '本轮上下文') : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '学习偏好'}</Text>
+            <Text style={styles.title}>{trace ? (trace.kind === 'tools' ? '工具调用' : '本轮上下文') : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
             {action(panel === 'scope-update' ? '以后再说' : '关闭', () => {
               if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
               else { setPanel(null); setTrace(null); }
@@ -690,15 +711,19 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
               </> : <Text style={styles.hint}>剧情范围已更新。</Text>;
             })() : null}
             {panel === 'preference' ? <>
-              <Text style={styles.hint}>保存后，新对话也会使用这条偏好。清空后保存即可删除。</Text>
-              <TextInput accessibilityLabel="学习偏好" placeholder="例如：每次只练一句日常英语" placeholderTextColor={colors.mutedForeground}
-                multiline value={preferenceDraft} editable={!changing} maxLength={240} style={styles.input} onChangeText={setPreferenceDraft} />
-              {action('保存偏好', () => {
-                setChanging(true);
-                const next = preferenceDraft.trim();
-                void saveStoryPreference(account, next).then(() => { setPreference(next); setPanel(null); })
-                  .catch(error => setPanelError(formatError(error, '保存偏好失败。'))).finally(() => setChanging(false));
-              }, true, changing)}
+              <BrowserStoryMemoryPanel account={account} command={memoryCommand} changing={changing} setChanging={setChanging} action={action} />
+              {editingPreference ? <>
+                <Text style={styles.hint}>清空后保存即可删除通用对话偏好。</Text>
+                <TextInput accessibilityLabel="通用对话偏好"
+                  multiline value={preferenceDraft} editable={!changing} maxLength={240} style={styles.input} onChangeText={setPreferenceDraft} />
+                {action('保存通用偏好', () => {
+                  setChanging(true);
+                  setPanelError('');
+                  const next = preferenceDraft.trim();
+                  void saveStoryPreference(account, next).then(() => { setPreference(next); setEditingPreference(false); })
+                    .catch(error => setPanelError(formatError(error, '保存偏好失败。'))).finally(() => setChanging(false));
+                }, true, changing)}
+              </> : action('编辑通用对话偏好', () => setEditingPreference(true), false, changing)}
             </> : null}
             {panelError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{panelError}</Text> : null}
           </ScrollView>
@@ -715,6 +740,7 @@ function StoryToolCard({ tool }: { tool: StoryTurn['tools'][number] }) {
   try {
     const result = JSON.parse(tool.output);
     if (Array.isArray(result.keywords)) summary = result.keywords.join(' · ');
+    if (tool.name === 'saved_memory') summary = [result.interest?.join('、'), result.english?.join('、')].filter(Boolean).join('\n');
     if (Array.isArray(result.passages)) {
       const titles = [...new Set<string>(result.passages.flatMap((entry: { task?: StorySource; lines?: StorySource[] }) => {
         const source = entry.task ?? entry.lines?.[0];

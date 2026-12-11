@@ -6,7 +6,7 @@ export const MAX_STORY_TERMS = 8;
 
 export function storyKeywords(values: string[]) {
   return [...new Set(values.map(value => value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim()).filter(value =>
-    value.length >= 2 && value.length <= 48 && /[\p{L}\p{N}]/u.test(value),
+    value.length <= 48 && (value.length >= 2 || /^\p{Script=Han}$/u.test(value)) && /[\p{L}\p{N}]/u.test(value),
   ))].slice(0, MAX_STORY_TERMS);
 }
 
