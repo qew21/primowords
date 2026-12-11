@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { NEW_WORD_ORDERS, type NewWordOrder } from './new-word-order';
 
 const LEGACY_VOICED_ONLY_KEY = 'studyFilter:voicedExamplesOnly:v1';
 const FILTER_NON_GENSHIN_EXAMPLES_KEY = 'studyPreference:filterNonGenshinExamples:v1';
@@ -6,6 +7,7 @@ const DIFFICULTY_MODE_KEY = 'studyPreference:difficultyMode:v1';
 const ANSWER_MODE_KEY = 'studyPreference:answerMode:v1';
 const EXAMPLE_AUDIO_AUTOPLAY_KEY = 'studyPreference:exampleAudioAutoplay:v1';
 const OXFORD_DEFINITIONS_KEY = 'studyPreference:oxfordDefinitions:v1';
+const NEW_WORD_ORDER_KEY = 'studyPreference:newWordOrder:v1';
 export type DifficultyMode = 'four' | 'two';
 export type AnswerMode = 'after-answer' | 'skip-answer';
 let cachedOxfordDefinitionsEnabled: boolean | null = null;
@@ -35,6 +37,16 @@ export async function getAnswerMode(): Promise<AnswerMode> {
 export const setAnswerMode = (value: AnswerMode) => AsyncStorage.setItem(ANSWER_MODE_KEY, value);
 export const getExampleAudioAutoplay = () => readBoolean(EXAMPLE_AUDIO_AUTOPLAY_KEY);
 export const setExampleAudioAutoplay = (value: boolean) => writeBoolean(EXAMPLE_AUDIO_AUTOPLAY_KEY, value);
+
+export async function getNewWordOrder(): Promise<NewWordOrder> {
+  const value = await AsyncStorage.getItem(NEW_WORD_ORDER_KEY);
+  if (value === null) return 'original';
+  const order = NEW_WORD_ORDERS.find(item => item === value);
+  if (!order) throw new Error('无法读取新词顺序，请在“我的”重新选择。');
+  return order;
+}
+
+export const setNewWordOrder = (order: NewWordOrder) => AsyncStorage.setItem(NEW_WORD_ORDER_KEY, order);
 export async function getOxfordDefinitionsEnabled(): Promise<boolean> {
   if (cachedOxfordDefinitionsEnabled !== null) return cachedOxfordDefinitionsEnabled;
   if (oxfordDefinitionsRequest) return oxfordDefinitionsRequest;

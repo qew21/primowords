@@ -1,12 +1,15 @@
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard, KeyboardAvoidingView, Platform, Animated, ScrollView, Image, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appIcon from '../assets/icon.png';
 import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setStoredUser, setToken } from '../lib/api';
 import { getTranslation, defaultLocale } from '../lib/i18n';
 import { publicClientConfig } from '../lib/public-client-config';
+import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref, SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
+import { validateWebQuestLoginReturn } from '../lib/web-quest-link';
+import { readSentencePresentation } from '../lib/sentence-presentation';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +26,9 @@ export default function Login() {
   const { colors } = useAppTheme();
 
   const router = useRouter();
+  const { kind, source, lang, shareAction, questReturn } = useLocalSearchParams<{ kind?: string; source?: string; lang?: string; shareAction?: string; questReturn?: string }>();
+  const returnPresentation = readSentencePresentation(lang) ?? undefined;
+  const returnSentence = Platform.OS === 'web' ? readSharedSentenceParams(kind, source) : null;
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const availableHeight = windowHeight - insets.top - insets.bottom;
@@ -219,7 +225,13 @@ export default function Login() {
 
   const navigateAfterAuthentication = () => {
     if (Platform.OS === 'web') {
-      router.replace('/main');
+      if (returnSentence && shareAction === 'reader') window.location.replace(sharedSentenceReaderHref(returnSentence));
+      else if (returnSentence) router.replace({ pathname: SHARED_SENTENCE_PATH, params: sharedSentenceParams(returnSentence, returnPresentation) });
+      else {
+        const questHref = validateWebQuestLoginReturn(questReturn);
+        if (questHref) window.location.replace(questHref);
+        else router.replace('/main');
+      }
       return;
     }
     router.replace('/');
@@ -295,6 +307,9 @@ export default function Login() {
         <Text style={[styles.subtitle, compactLayout && styles.compactSubtitle, tightLayout && styles.tightSubtitle]}>
           {isResetPassword ? '使用绑定邮箱或手机号接收验证码' : isSignUp ? '创建账号，开始你的单词学习' : '欢迎回来，继续今天的学习'}
         </Text>
+        {returnSentence ? <TouchableOpacity accessibilityRole="link" onPress={() => {
+          router.replace({ pathname: SHARED_SENTENCE_PATH, params: sharedSentenceParams(returnSentence, returnPresentation) });
+        }}><Text style={styles.agreementLink}>返回分享的台词</Text></TouchableOpacity> : null}
 
         {/* Error Message */}
         {error && (
@@ -586,7 +601,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   logo: {
     width: 32,
     height: 32,
-    borderRadius: 7,
+    borderRadius: Platform.OS === 'web' ? 16 : 7,
   },
   brandName: {
     fontSize: typography.sizes.lg,

@@ -64,6 +64,7 @@ export type LocalQuestCatalogOptions = {
 
 export type LocalGameSettingsOptions = {
   category?: GameSettingCategoryCode | null;
+  excludedEntryIds?: readonly string[];
   query?: string;
   page?: number;
   pageSize?: number;

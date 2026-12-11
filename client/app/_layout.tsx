@@ -1,3 +1,4 @@
+import { desktopShortcut, useDesktopWeb } from '../lib/web-desktop';
 import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { ActivityIndicator, AppState, InteractionManager, Platform, Text, TouchableOpacity, View } from 'react-native';
@@ -14,6 +15,8 @@ import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
 import { isDialogueAiDebug } from '../agent/story-agent-host';
+import { SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
+import { webQuestLoginReturn } from '../lib/web-quest-link';
 
 installAppLogger();
 
@@ -44,35 +47,61 @@ function runNativeStorageMaintenance() {
   return nativeStorageMaintenance;
 }
 
-function AppNavigation() {
+function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
+  const desktop = useDesktopWeb();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
   const [webSessionReady, setWebSessionReady] = useState(!usesWebCookieSession);
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
+  const [initialQuestReturn, setInitialQuestReturn] = useState(() => Platform.OS === 'web' && !webAuthenticated && typeof window !== 'undefined'
+    ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined);
+
+  useEffect(() => {
+    if (!desktop || !webAuthenticated) return;
+    const routes = { study: '/main', quests: '/quests', stats: '/stats', settings: '/settings' } as const;
+    function navigateShortcut(event: KeyboardEvent) {
+      if (pathname === '/keyboard-shortcuts') return;
+      const action = desktopShortcut(event, ['study', 'quests', 'stats', 'settings']);
+      if (!action || !(action in routes)) return;
+      event.preventDefault();
+      const route = routes[action as keyof typeof routes];
+      if (pathname !== route) router.navigate(route);
+    }
+    window.addEventListener('keydown', navigateShortcut);
+    return () => window.removeEventListener('keydown', navigateShortcut);
+  }, [desktop, pathname, router, webAuthenticated]);
 
   useEffect(() => subscribeToAuthExpired(() => {
-    router.replace('/login');
-  }), [router]);
+    if (publicReadOnly) return;
+    const questReturn = Platform.OS === 'web' && typeof window !== 'undefined'
+      ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined;
+    if (questReturn) router.replace({ pathname: '/login', params: { questReturn } });
+    else router.replace('/login');
+  }), [publicReadOnly, router]);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     let active = true;
-    const unsubscribe = subscribeToAuthState(setWebAuthenticated);
+    const updateAuthentication = (authenticated: boolean) => {
+      if (authenticated) setInitialQuestReturn(undefined);
+      setWebAuthenticated(authenticated);
+      setWebSessionReady(true);
+    };
+    const unsubscribe = subscribeToAuthState(updateAuthentication);
     const check = () => {
       void restoreAuthentication().then(authenticated => {
         if (!active) return;
         setWebSessionError(null);
-        setWebAuthenticated(authenticated);
-        setWebSessionReady(true);
+        updateAuthentication(authenticated);
       }).catch((error: unknown) => {
         if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
       });
     };
-    if (usesWebCookieSession) check();
+    if (usesWebCookieSession && !publicReadOnly) check();
     const onStorage = (event: StorageEvent) => {
       if (usesWebCookieSession) {
         // Recreate the page and study stores when another tab changes the account.
@@ -89,18 +118,19 @@ function AppNavigation() {
       unsubscribe();
       window.removeEventListener('storage', onStorage);
     };
-  }, [webSessionAttempt]);
+  }, [publicReadOnly, webSessionAttempt]);
 
   useEffect(() => {
+    if (publicReadOnly) return;
     void clearLegacyVoicedOnlyPreference().catch((error) => {
       console.warn('[study-preferences] failed to clear obsolete voiced-only setting', error);
     });
-  }, []);
+  }, [publicReadOnly]);
 
   useEffect(() => {
     // Index owns preparation and its visible progress, including first-time login.
     // Defer optional cache cleanup until the startup screen has finished.
-    if (!startupFinished) return;
+    if (!startupFinished || publicReadOnly) return;
     const pruneCaches = () => {
       void pruneKnownAudioCachesInBackground().catch((error) => {
         console.warn('[audio-cache] deferred cleanup failed', error);
@@ -115,9 +145,9 @@ function AppNavigation() {
       task.cancel();
       subscription.remove();
     };
-  }, [startupFinished]);
+  }, [publicReadOnly, startupFinished]);
 
-  if (!webSessionReady) return (
+  if (!webSessionReady && !publicReadOnly) return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
       {webSessionError ? <>
         <Text accessibilityRole="alert">{webSessionError}</Text>
@@ -135,7 +165,13 @@ function AppNavigation() {
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>
             <Stack.Screen name="index" />
           </Stack.Protected>
-          <Stack.Screen name="login" />
+          <Stack.Screen name="login" initialParams={initialQuestReturn ? { questReturn: initialQuestReturn } : undefined} />
+          <Stack.Protected guard={Platform.OS === 'web'}>
+            <Stack.Screen name="shared-sentence" options={PUSHED_SCREEN_OPTIONS} />
+          </Stack.Protected>
+          <Stack.Protected guard={Platform.OS === 'web' && webAuthenticated}>
+            <Stack.Screen name="keyboard-shortcuts" options={PUSHED_SCREEN_OPTIONS} />
+          </Stack.Protected>
           <Stack.Screen name="legal" options={PUSHED_SCREEN_OPTIONS} />
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>
             <Stack.Screen name="notifications" options={PUSHED_SCREEN_OPTIONS} />
@@ -158,7 +194,9 @@ function AppNavigation() {
 }
 
 export default function RootLayout() {
-  return <SafeAreaProvider><AppThemeProvider><PrivacyGate>
-    <UpdateProvider><AppNavigation /></UpdateProvider>
+  const pathname = usePathname();
+  const publicReadOnly = Platform.OS === 'web' && pathname === SHARED_SENTENCE_PATH;
+  return <SafeAreaProvider><AppThemeProvider><PrivacyGate publicReadOnly={publicReadOnly}>
+    <UpdateProvider><AppNavigation publicReadOnly={publicReadOnly} /></UpdateProvider>
   </PrivacyGate></AppThemeProvider></SafeAreaProvider>;
 }

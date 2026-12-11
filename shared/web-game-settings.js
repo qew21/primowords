@@ -41,16 +41,20 @@ export function buildWebGameSettingsResponse({ settings, options = {} }) {
 
   const page = Number.isSafeInteger(options.page) ? Math.max(1, Math.min(10_000, options.page)) : 1;
   const pageSize = Number.isSafeInteger(options.pageSize) ? Math.max(1, Math.min(100, options.pageSize)) : 40;
+  const excludedIds = new Set(options.excludedEntryIds);
+  const filteredByCategory = new Map(settings.categories.map(({ code }) => [code,
+    excludedIds.size ? settings.entries[code].filter(({ id }) => !excludedIds.has(id)) : settings.entries[code],
+  ]));
   const entries = [];
   for (const item of settings.categories) {
     if (category && item.code !== category) continue;
-    entries.push(...settings.entries[item.code]);
+    entries.push(...filteredByCategory.get(item.code));
   }
   const total = entries.length;
   return {
     generatedAt: settings.generatedAt,
     game: 'Genshin',
-    categories: settings.categories,
+    categories: settings.categories.map((item) => ({ ...item, count: filteredByCategory.get(item.code).length })),
     entries: entries.slice((page - 1) * pageSize, page * pageSize),
     pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
   };

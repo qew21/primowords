@@ -132,6 +132,7 @@ export interface TodayStudyResponse {
   sources: ExampleSourceOption[];
   preferredSourceCode: string;
   dailyNewCards: number;
+  newWordOrder?: import('../lib/new-word-order').NewWordOrder;
   memoryNotesEnabled?: boolean;
   schedulerVersion?: 'legacy' | 'fsrs';
   studyLevels?: import('../../shared/preferences').StudyLevel[];

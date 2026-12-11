@@ -18,8 +18,8 @@ export default function GameTextScreen() {
   const styles = useThemeStyles(createStyles);
   // The saved fragment is English; open its actual language to locate it.
   // Explicit subsequent choices are shared with the other readers.
-  const [language, setLanguage] = useState<Exclude<ReaderLanguageMode, 'none'>>('en');
-  const chooseLanguage = (next: Exclude<ReaderLanguageMode, 'none'>) => {
+  const [language, setLanguage] = useState<Exclude<ReaderLanguageMode, 'none' | 'ko'>>('en');
+  const chooseLanguage = (next: Exclude<ReaderLanguageMode, 'none' | 'ko'>) => {
     void saveReaderLanguagePreference(next).then(() => setLanguage(next)).catch((caught) => Alert.alert('语言保存失败', caught instanceof Error ? caught.message : '请重试。'));
   };
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

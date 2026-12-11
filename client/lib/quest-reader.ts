@@ -1,11 +1,11 @@
 import type { QuestDetail } from '../types/genshin';
 import { stripQuestRuby } from './quest-text-format';
 import { normalizeVocabularyWord, vocabularySurfaceForms } from '../../shared/study-word-forms.js';
-import type { VoiceLanguagePreference } from './voice-preferences';
+import { voiceLanguageOption, type VoiceLanguagePreference } from './voice-preferences';
 
 export type QuestReaderSection = 'dialogue' | 'steps';
 export type QuestWordTarget = { section: QuestReaderSection; index: number };
-export type QuestReaderLanguage = 'en' | 'zh' | 'both' | 'ja' | 'none';
+export type QuestReaderLanguage = 'en' | 'zh' | 'both' | 'ja' | 'ko' | 'none';
 export const QUEST_READER_LANGUAGE_KEY = 'questReaderLanguage';
 
 export function getQuestDialogId(item: QuestDetail['dialogue'][number]) {
@@ -100,7 +100,7 @@ function estimatedLineCount(text: string, charactersPerLine: number) {
 }
 
 function hasVisibleDialogueRole(item: QuestDetail['dialogue'][number]) {
-  return Boolean(item.role.en || item.role.zh || item.role.ja || (item.fallbackRole && !/^TALK_ROLE_/i.test(item.fallbackRole)));
+  return Boolean(item.role.en || item.role.zh || item.role.ja || item.role.ko || (item.fallbackRole && !/^TALK_ROLE_/i.test(item.fallbackRole)));
 }
 
 export function estimateQuestDialogueLayouts(
@@ -119,17 +119,18 @@ export function estimateQuestDialogueLayouts(
   const japaneseCharactersPerLine = Math.max(10, Math.floor(textWidth / (15 * scale)));
   let offset = 0;
   return dialogue.map((item, index) => {
-    const japanesePrimary = language === 'ja' || (language === 'both' && voiceLanguage === 'ja-JP');
-    const englishLines = !japanesePrimary && (language === 'en' || language === 'both') ? estimatedLineCount(item.text.en, englishCharactersPerLine) : 0;
+    const primary = language === 'both' ? voiceLanguageOption(voiceLanguage).text : language;
+    const englishLines = primary === 'en' ? estimatedLineCount(item.text.en, englishCharactersPerLine) : 0;
     const chineseLines = language === 'zh' || language === 'both' ? estimatedLineCount(item.text.zh, chineseCharactersPerLine) : 0;
-    const japaneseLines = japanesePrimary ? estimatedLineCount(item.text.ja || item.text.en || item.text.zh, japaneseCharactersPerLine) : 0;
-    const primaryLines = japanesePrimary ? japaneseLines : englishLines;
+    const asianLines = primary === 'ja' || primary === 'ko'
+      ? estimatedLineCount(item.text[primary] || (primary === 'ja' ? item.text.en || item.text.zh : '韩文文本缺失'), japaneseCharactersPerLine) : 0;
+    const primaryLines = asianLines || englishLines;
     const bilingualGap = language === 'both' && primaryLines > 0 && chineseLines > 0 ? 4 : 0;
     // Rows whose role is a TALK_ROLE_* marker render without a role block. Keep
     // the estimate aligned with the rendered row so target scrolling does not
     // land below the matching dialogue.
     const rowBase = language === 'none' || hasVisibleDialogueRole(item) ? 72 : 40;
-    const textHeight = englishLines * primaryLineHeight + chineseLines * translationLineHeight + japaneseLines * translationLineHeight + bilingualGap;
+    const textHeight = englishLines * primaryLineHeight + chineseLines * translationLineHeight + asianLines * primaryLineHeight + bilingualGap;
     const length = Math.max(rowBase, rowBase + textHeight);
     const layout = { index, length, offset };
     offset += length;

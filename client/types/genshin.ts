@@ -1,4 +1,4 @@
-export type QuestLocalizedText = { en: string; zh: string; ja?: string };
+export type QuestLocalizedText = { en: string; zh: string; ja?: string; ko?: string };
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type QuestTaskType = 'AQ' | 'LQ' | 'WQ' | 'EQ' | 'IQ' | 'Unknown';
 
@@ -249,7 +249,7 @@ export type GameVoiceSearchMatch = {
   voiceKind: 'character' | 'battle';
   characterId: string;
   lineId: string;
-  name: { en: string; zh: string; ja?: string };
+  name: { en: string; zh: string; ja?: string; ko?: string };
   section: string;
   query: string;
   en: string;
@@ -262,16 +262,19 @@ export type CharacterVoiceLine = {
   sectionZh: string;
   sectionEn: string;
   sectionJa?: string;
+  sectionKo?: string;
   sectionOrder: number;
   sourcePath: string;
   en: string;
   zh: string;
   ja?: string;
+  ko?: string;
   audio: string;
+  audioAvailable?: boolean;
 };
 
 export type CharacterVoice = {
   id: string;
-  name: { en: string; zh: string; ja?: string };
+  name: { en: string; zh: string; ja?: string; ko?: string };
   lines: CharacterVoiceLine[];
 };

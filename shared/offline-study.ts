@@ -2,6 +2,11 @@ import type { PhraseStudyLevel } from './preferences';
 import type { PhraseStudyProgress } from './phrase-study';
 import type { StudyDayBoundary } from './study-day';
 
+// Imported cards use positive IDs; cards generated for quest favorites can use negative IDs.
+export function isOfflineStudyCardId(value: number): boolean {
+  return Number.isSafeInteger(value) && value !== 0;
+}
+
 export type OfflineStudyIdentity = {
   word: string;
   cardId: number;
@@ -45,6 +50,8 @@ export type OfflineStudySnapshot = {
   vocabularyRevision: string;
   identityKey?: string;
   progressScope?: string;
+  feedCursor?: string;
+  builtinNotes?: Array<NonNullable<OfflineStudyIdentity['myComment']> & { word: string }>;
   progressCursor?: string;
   fullProgressAt?: string;
   deck: { id: string; name: string; totalCards: number; tag?: string | null };
@@ -69,5 +76,7 @@ export type OfflineStudySnapshot = {
 export type OfflineStudyBootstrap = OfflineStudySnapshot & {
   progress: Record<number, OfflineWordProgress>;
   progressDelta?: boolean;
+  deletedWords?: number[];
+  deletedPhrases?: string[];
   identitiesUnchanged?: boolean;
 };

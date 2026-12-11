@@ -7,7 +7,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     try {
-      const urls = [...assets];
+      const urls = offlinePreview.urls;
       for (let start = 0; start < urls.length; start += 8) {
         const requests = urls.slice(start, start + 8).map(url => new Request(url, {
           cache: 'reload', credentials: 'omit', redirect: 'error',
@@ -46,9 +46,19 @@ self.addEventListener('fetch', event => {
         return shell ?? new Response('Offline preview assets are unavailable. Reopen the preview while online.', { status: 503 });
       }
     })());
-  } else if (assets.has(url.pathname) && !request.headers.has('range')) {
+    return;
+  }
+
+  let assetPath;
+  try {
+    // Fonts can request a literal @ where the precache manifest uses %40.
+    assetPath = url.pathname.split('/').map(part => encodeURIComponent(decodeURIComponent(part))).join('/');
+  } catch {
+    return;
+  }
+  if (assets.has(assetPath) && !request.headers.has('range')) {
     event.respondWith((async () => {
-      const cached = await (await caches.open(cacheName)).match(url.pathname);
+      const cached = await (await caches.open(cacheName)).match(assetPath);
       return cached ?? fetch(request);
     })());
   }

@@ -1,17 +1,18 @@
+import { ReaderControlIcon } from '../components/ReaderControlIcon';
 import { useState } from 'react';
-import { useThemeStyles } from '../components/AppThemeProvider';
+import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DEFAULT_APP_LOCALE, type AppLocale } from '../../shared/preferences';
 import { PROFILE_HELP } from '../lib/profile-help';
-import { STUDY_TIPS, STUDY_TIPS_EN } from '../lib/study-tips';
+import { LEARNING_HELP } from '../lib/help-content';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useSafeBack } from '../hooks/useSafeBack';
 
 const HELP_TABS = [
+  { id: 'study', title: { zh: '学习与功能', en: 'Study and features' } },
   { id: 'profile', title: { zh: '我的', en: 'My account' } },
-  { id: 'study', title: { zh: '学习技巧', en: 'Study tips' } },
 ] as const;
 
 function firstParam(value: string | string[] | undefined) {
@@ -20,19 +21,20 @@ function firstParam(value: string | string[] | undefined) {
 
 export default function HelpScreen() {
   const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
 
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ locale?: string }>();
   const locale: AppLocale = firstParam(params.locale) === 'en' ? 'en' : DEFAULT_APP_LOCALE;
-  const [section, setSection] = useState<'profile' | 'study'>('profile');
+  const [section, setSection] = useState<'profile' | 'study'>('study');
   const showProfile = section === 'profile';
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.header}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}>
-          <Text style={styles.backIcon}>‹</Text>
+          <ReaderControlIcon kind="back" size={24} color={colors.foreground} />
         </TouchableOpacity>
         <Text style={styles.title}>{locale === 'zh' ? '使用帮助' : 'Help'}</Text>
         <View style={styles.headerSpacer} />
@@ -65,10 +67,10 @@ export default function HelpScreen() {
               </View>
             </View>
           ))
-          : STUDY_TIPS.map((tip) => {
-            const { title, text } = locale === 'zh' ? tip : STUDY_TIPS_EN[tip.id];
+          : LEARNING_HELP.map((item) => {
+            const { title, text } = item[locale];
             return (
-              <View key={tip.id} style={[styles.card, styles.row]}>
+              <View key={item.id} style={[styles.card, styles.row]}>
                 <Text style={styles.cardTitle}>{title}</Text>
                 <Text style={styles.cardText}>{text}</Text>
               </View>
@@ -83,7 +85,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   header: { height: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
   backButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full },
-  backIcon: { marginTop: -4, color: colors.foreground, fontSize: 36 },
   title: { flex: 1, color: colors.foreground, textAlign: 'center', fontSize: typography.sizes.lg, fontWeight: typography.weights.semibold },
   headerSpacer: { width: 44 },
   content: { padding: spacing.lg, paddingBottom: spacing['3xl'], gap: spacing.md },

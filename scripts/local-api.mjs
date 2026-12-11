@@ -106,6 +106,14 @@ function shiftDate(key, days) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+const memoryNotes = new Map();
+let memoryNotesRevision = 0;
+
+function includeMemoryNotes(url) {
+  const mode = url.searchParams.get('memoryNotes');
+  return mode === 'on' || (mode !== 'off' && state.preferences.memoryNotesEnabled);
+}
+
 function todayStudy(url) {
   const dateKey = url.searchParams.get('dateKey') || localDateKey();
   const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
@@ -122,13 +130,19 @@ function todayStudy(url) {
     }
     return [{ ...card, study: { ...card.study, queuePhase: 'new', isFavorite: state.favoriteWords.includes(card.front) } }];
   });
+  if (includeMemoryNotes(url)) {
+    for (const card of cards) {
+      const note = memoryNotes.get(card.study.cardId);
+      if (note) card.study.myComment = note;
+    }
+  }
   const reviewCount = cards.filter(card => card.study.queuePhase !== 'new').length;
   return {
     dayBoundary: 'beijing-04', dateKey, deck,
     sources: state.preferences.sources,
     preferredSourceCode: state.preferences.preferredSourceCode,
     dailyNewCards: state.preferences.dailyNewCards,
-    memoryNotesEnabled: state.preferences.memoryNotesEnabled,
+    memoryNotesEnabled: includeMemoryNotes(url),
     schedulerVersion: state.preferences.schedulerVersion,
     studyLevels: state.preferences.studyLevels,
     reviewCount, newCount: cards.length - reviewCount,
@@ -159,7 +173,8 @@ function offlineStudyBootstrap(url, request) {
     && fullAt <= previous && previous <= cursor && cursor - fullAt < 7 * 24 * 60 * 60_000;
   const changed = item => !progressDelta || item.lastReview >= previous - 5 * 60_000;
   const progress = Object.fromEntries([...wordProgress].filter(([, item]) => changed(item)));
-  const identityKey = createHash('sha256').update(JSON.stringify([progressScope, state.preferences.studyLevels, favoriteCardIds])).digest('hex');
+  const includeNotes = includeMemoryNotes(url);
+  const identityKey = createHash('sha256').update(JSON.stringify([progressScope, state.preferences.studyLevels, favoriteCardIds, includeNotes, includeNotes ? memoryNotesRevision : null])).digest('hex');
   const identitiesUnchanged = url.searchParams.get('identityKey') === identityKey;
   const snapshot = {
     schemaVersion: 1,
@@ -179,10 +194,11 @@ function offlineStudyBootstrap(url, request) {
       noteId: card.noteId,
       modelId: card.modelId,
       audio: card.audio ?? [],
+      ...(includeNotes && memoryNotes.has(card.study.cardId) ? { myComment: memoryNotes.get(card.study.cardId) } : {}),
     })),
     preferences: {
       dailyNewCards: state.preferences.dailyNewCards,
-      memoryNotesEnabled: state.preferences.memoryNotesEnabled,
+      memoryNotesEnabled: includeMemoryNotes(url),
       schedulerVersion: state.preferences.schedulerVersion,
       studyLevels: state.preferences.studyLevels,
       preferredSourceCode: state.preferences.preferredSourceCode,
@@ -379,7 +395,11 @@ export async function handleLocalApi(request, response, url) {
     }
     if (route === '/api/saved-sentences' && method === 'GET') return writeJson(response, { complete: true, sentences: state.savedSentences }), true;
     if (/^\/api\/cards\/[^/]+\/memory-notes$/.test(route) && method === 'POST') {
-      return writeJson(response, { id: typeof body.id === 'string' ? body.id : 'local-note', content: typeof body.content === 'string' ? body.content : '', isPublic: false, updatedAt: new Date().toISOString() }), true;
+      const cardId = decodeURIComponent(route.split('/')[3]);
+      const note = { id: typeof body.id === 'string' ? body.id : `local-note-${cardId}`, content: typeof body.content === 'string' ? body.content : '', isPublic: false, updatedAt: new Date().toISOString() };
+      memoryNotes.set(cardId, note);
+      memoryNotesRevision += 1;
+      return writeJson(response, note), true;
     }
     if (route === '/api/account' && method === 'PATCH') {
       state.profileName = typeof body.name === 'string' ? body.name : null;

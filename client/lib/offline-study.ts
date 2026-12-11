@@ -1,17 +1,21 @@
 import type { CardProgress, DeckSummary, TodayStudyResponse } from '../types/anki';
-import type { OfflineStudyBootstrap, OfflineStudyIdentity } from '../../shared/offline-study';
+import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudyIdentity } from '../../shared/offline-study';
 import { wordLevelsFromStudyLevels, normalizeStudyLevels } from '../../shared/preferences';
 import { STUDY_DAY_BOUNDARY, studyDateKey } from '../../shared/study-day';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 import { favoriteWordKey } from './favorite-state';
+import { builtinStudyCatalog } from './builtin-study-catalog';
 import { readBundledWordCatalog } from './vocabulary-catalog';
 import { selectLocalWordQueue } from './local-word-queue';
+import { createNewWordComparator, type NewWordOrder } from './new-word-order';
 
 export type OfflineStudyBuildOptions = {
   dateKey?: string;
   extraNewCards?: number;
   excludedCardIds?: ReadonlySet<number>;
   favoriteOverrides?: Readonly<Record<string, boolean>>;
+  newWordOrder?: NewWordOrder;
+  minimumNewCards?: number;
 };
 
 function normalizeWord(value: string) {
@@ -20,7 +24,7 @@ function normalizeWord(value: string) {
 
 function validateBootstrap(bootstrap: OfflineStudyBootstrap, dateKey: string) {
   if (!bootstrap || bootstrap.schemaVersion !== 1 || !bootstrap.userId
-    || bootstrap.vocabularyRevision !== STUDY_VOCABULARY_REVISION
+    || bootstrap.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION
     || bootstrap.dayBoundary !== STUDY_DAY_BOUNDARY
     || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)
     || !bootstrap.deck?.id || !Array.isArray(bootstrap.decks)
@@ -37,7 +41,7 @@ function validateBootstrap(bootstrap: OfflineStudyBootstrap, dateKey: string) {
   const studyIds = new Set<string>();
   for (const card of bootstrap.identities) {
     if (!card || typeof card.word !== 'string' || !normalizeWord(card.word)
-      || !Number.isSafeInteger(card.cardId) || card.cardId <= 0
+      || !isOfflineStudyCardId(card.cardId)
       || typeof card.studyCardId !== 'string' || !card.studyCardId.trim()
       || !Number.isSafeInteger(card.cardOrd) || !Number.isSafeInteger(card.noteId) || !Number.isSafeInteger(card.modelId)
       || !Array.isArray(card.audio) || card.audio.some(filename => typeof filename !== 'string')
@@ -94,22 +98,49 @@ function cardFromIdentity(
   };
 }
 
+export function withLocalStudyIdentities(bootstrap: OfflineStudyBootstrap, overrides?: Readonly<Record<string, boolean>>): OfflineStudyBootstrap {
+  if (bootstrap.progressScope === 'builtin-word-v1' && !bootstrap.identities.length) {
+    if (!Array.isArray(bootstrap.builtinNotes)) throw new Error('内置词库的个人笔记快照缺失，请重新同步。');
+    const catalog = builtinStudyCatalog();
+    const notes = new Map(bootstrap.builtinNotes.map(note => [note.word.toLowerCase(), note]));
+    const favoriteCardIds = bootstrap.favoriteWords.flatMap(word => {
+      const card = catalog.get(word.toLowerCase());
+      return card ? [card.cardId] : [];
+    });
+    const levels = wordLevelsFromStudyLevels(normalizeStudyLevels(bootstrap.preferences.studyLevels));
+    const selected = catalog.candidates(levels);
+    const selectedIds = new Set(selected.map(card => card.cardId));
+    const extraWords = new Set([...bootstrap.favoriteWords, ...Object.keys(overrides ?? {}).filter(word => overrides?.[word])]);
+    const extra = [...extraWords].flatMap(word => {
+      const card = catalog.get(word.toLowerCase());
+      return card && !selectedIds.has(card.cardId) ? [card] : [];
+    });
+    return { ...bootstrap, favoriteCardIds, identities: [...selected, ...extra].map(card => {
+      const note = notes.get(card.word);
+      return note ? { ...card, myComment: note } : card;
+    }) };
+  }
+  return bootstrap;
+}
+
 export function buildOfflineTodayStudy(
   bootstrap: OfflineStudyBootstrap,
   options: OfflineStudyBuildOptions = {},
 ): { response: TodayStudyResponse; progress: Map<number, CardProgress> } {
+  bootstrap = withLocalStudyIdentities(bootstrap, options.favoriteOverrides);
   const dateKey = options.dateKey ?? studyDateKey();
   validateBootstrap(bootstrap, dateKey);
   const studyLevels = normalizeStudyLevels(bootstrap.preferences.studyLevels);
   const wordLevels = wordLevelsFromStudyLevels(studyLevels);
-  const localCatalog = readBundledWordCatalog();
-  const byWord = new Map(localCatalog.map(entry => [normalizeWord(entry.word), entry]));
-  const activeWords = new Set(readBundledWordCatalog(wordLevels).map(entry => normalizeWord(entry.word)));
+  const byWord = bootstrap.progressScope === 'builtin-word-v1' ? null
+    : new Set(readBundledWordCatalog().map(entry => normalizeWord(entry.word)));
+  const builtIn = bootstrap.progressScope === 'builtin-word-v1' ? builtinStudyCatalog() : null;
+  const activeWords = builtIn ? null : new Set(readBundledWordCatalog(wordLevels).map(entry => normalizeWord(entry.word)));
   const identitiesById = new Map(bootstrap.identities.map(identity => [identity.cardId, identity]));
 
   for (const identity of bootstrap.identities) {
     const word = normalizeWord(identity.word);
-    if (!byWord.has(word)) {
+    if (byWord && !byWord.has(word)) {
       throw new Error(`服务端离线词库包含本机内容包没有的词「${identity.word}」，请更新内容包后重新准备。原学习记录已保留。`);
     }
   }
@@ -135,9 +166,14 @@ export function buildOfflineTodayStudy(
   }
 
   const catalog = bootstrap.identities
-    .filter(identity => activeWords.has(normalizeWord(identity.word)))
+    .filter(identity => {
+      if (activeWords) return activeWords.has(normalizeWord(identity.word));
+      const level = builtIn!.level(identity.word);
+      return level !== undefined && wordLevels.includes(level);
+    })
     .map(identity => ({ ...identity, id: identity.cardId }));
   const progress = toCardProgress(bootstrap);
+  const newWordOrder = options.newWordOrder ?? 'original';
   const selected = selectLocalWordQueue({
     dateKey,
     catalog,
@@ -146,7 +182,10 @@ export function buildOfflineTodayStudy(
     introducedToday: new Set(bootstrap.introducedTodayCardIds),
     dailyNewCards: bootstrap.preferences.dailyNewCards,
     extraNewCards: options.extraNewCards ?? 0,
+    minimumNewCards: options.minimumNewCards,
     excludedCardIds: options.excludedCardIds,
+    compareNewCards: newWordOrder === 'original' ? undefined
+      : createNewWordComparator(newWordOrder, `${bootstrap.userId}\0${bootstrap.deck.id}`),
   });
   const cards = selected.cards.map(item => cardFromIdentity(item.card, item.phase, isFavorite(item.card)));
   const favoriteWords = new Map<string, string>();
@@ -165,6 +204,7 @@ export function buildOfflineTodayStudy(
     sources: bootstrap.sources.map(source => ({ ...source })),
     preferredSourceCode: bootstrap.preferences.preferredSourceCode,
     dailyNewCards: bootstrap.preferences.dailyNewCards,
+    newWordOrder,
     memoryNotesEnabled: bootstrap.preferences.memoryNotesEnabled,
     schedulerVersion: bootstrap.preferences.schedulerVersion,
     studyLevels,

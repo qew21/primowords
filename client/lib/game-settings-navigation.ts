@@ -11,10 +11,15 @@ export function isGameSettingReaderCategory(code: string): code is GameSettingRe
   return code === 'books' || code === 'documents' || code === 'sceneTexts';
 }
 
+// These avatar records have game entries but no standalone friendship voice profile.
+export const CHARACTER_WITHOUT_VOICE_PROFILE_IDS = [
+  '10000005', '10000007', '10000075', '10000117', '10000118',
+  '10000134', '10000135', '10000901', '10000902', '10000998', '10000999',
+].map((id) => `characters:${id}`);
+
 export function gameSettingAction(entry: GameSettingEntry): 'reader' | 'voice' | 'name' {
   if (isGameSettingReaderCategory(entry.category)) return 'reader';
-  const characterId = entry.id.replace(/^characters:/, '');
-  if (entry.category === 'characters' && !['10000005', '10000007', '10000075', '10000117', '10000118', '10000134', '10000135', '10000901', '10000902', '10000998', '10000999'].includes(characterId)) return 'voice';
+  if (entry.category === 'characters' && !CHARACTER_WITHOUT_VOICE_PROFILE_IDS.includes(`characters:${entry.id.replace(/^characters:/, '')}`)) return 'voice';
   return 'name';
 }
 

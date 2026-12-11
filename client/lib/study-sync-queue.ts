@@ -3,13 +3,14 @@ import { type SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 import { openAppDatabaseAsync } from './web-sqlite';
 import { withPlatformTransactionAsync } from './sqlite-transaction';
+import { builtinStudyCatalog } from './builtin-study-catalog';
 import { submitStudyBatch } from './api';
-import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload } from '../../shared/study-sync';
+import { AUTO_SYNC_INTERVAL_MS, STUDY_SYNC_BATCH_SIZE, type StudySyncPayload, type StudySyncResult } from '../../shared/study-sync';
 import type { PhraseStudyReviewPayload } from '../../shared/phrase-study';
-import type { OfflineStudyBootstrap, OfflineStudySnapshot, OfflineWordProgress } from '../../shared/offline-study';
+import { isOfflineStudyCardId, type OfflineStudyBootstrap, type OfflineStudySnapshot, type OfflineWordProgress } from '../../shared/offline-study';
 import { pruneStaleClozeAttemptReceipts, saveClozeOutcome } from './study-cloze-state';
 import { clearNativeQuestCaches } from './quest-cache';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 
 
 const DATABASE_NAME = 'study-sync-v1.db';
@@ -447,16 +448,16 @@ export async function readOfflineStudyCacheVersion(userId: string, deckId: strin
   return runStorageExclusive(async () => {
     const db = await getDatabase();
     return db.getFirstAsync<{
-      identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
+      feedCursor: string | null; identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number;
     }>(
-      `SELECT json_extract(payload, '$.identityKey') AS identityKey,
+      `SELECT json_extract(payload, '$.identityKey') AS identityKey, json_extract(payload, '$.feedCursor') AS feedCursor,
         json_extract(payload, '$.progressScope') AS progressScope,
         json_extract(payload, '$.progressCursor') AS progressCursor,
         json_extract(payload, '$.fullProgressAt') AS fullProgressAt,
         CASE WHEN json_type(payload, '$.phraseStudy') = 'object' THEN 1 ELSE 0 END AS hasPhraseProgress
        FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?
        AND json_extract(payload, '$.vocabularyRevision') = ?`,
-      userId, deckId, STUDY_VOCABULARY_REVISION,
+      userId, deckId, STUDY_API_VOCABULARY_REVISION,
     );
   });
 }
@@ -474,7 +475,7 @@ export async function writeOfflineStudySnapshot(
   if (snapshot.progressScope !== undefined && (typeof snapshot.progressScope !== 'string' || !snapshot.progressScope.trim())) {
     throw new Error('离线学习快照的数据来源无效，本机记录未覆盖。');
   }
-  const { progress, progressDelta, identitiesUnchanged, ...incoming } = snapshot;
+  const { progress, progressDelta, identitiesUnchanged, deletedWords, deletedPhrases, ...incoming } = snapshot;
   return runStorageExclusive(async () => {
     const owner = syncAccount;
     if (owner !== snapshot.userId) throw new Error('离线学习账号已切换，请重试。');
@@ -487,7 +488,8 @@ export async function writeOfflineStudySnapshot(
       if (isOlderOfflineSnapshot(saved, snapshot)) return false;
       if (!saved || saved.vocabularyRevision !== snapshot.vocabularyRevision
         || saved.progressScope !== snapshot.progressScope
-        || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor))
+        || (progressDelta && (!cached?.progressCursor || saved.progressCursor !== cached.progressCursor
+          || (saved.feedCursor ?? null) !== (cached.feedCursor ?? null)))
         || (identitiesUnchanged && (!cached?.identityKey || saved.identityKey !== cached.identityKey || snapshot.identityKey !== saved.identityKey))) {
         throw new Error('离线学习快照已变化，请重新同步。');
       }
@@ -496,7 +498,7 @@ export async function writeOfflineStudySnapshot(
         incoming.favoriteCardIds = saved.favoriteCardIds;
       }
     }
-    return persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt);
+    return persistOfflineStudySnapshot(incoming, progress, progressDelta === true, identitiesUnchanged === true, cached, startedAt, deletedWords, deletedPhrases);
   });
 }
 
@@ -508,8 +510,9 @@ function isOlderOfflineSnapshot(saved: OfflineStudySnapshot | null, incoming: Of
 async function persistOfflineStudySnapshot(
   snapshot: OfflineStudySnapshot, progress: Record<number, OfflineWordProgress>, progressDelta: boolean,
   identitiesUnchanged: boolean, cached: Awaited<ReturnType<typeof readOfflineStudyCacheVersion>>, startedAt: number,
+  deletedWords: number[] = [], deletedPhrases: string[] = [],
 ) {
-  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_VOCABULARY_REVISION
+  if (snapshot.schemaVersion !== 1 || !snapshot.deck?.id || snapshot.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION
     || !Array.isArray(snapshot.identities)
     || !Array.isArray(snapshot.favoriteWords) || snapshot.favoriteWords.some(word => typeof word !== 'string')
     || !Array.isArray(snapshot.favoriteCardIds) || !Array.isArray(snapshot.decks)
@@ -521,11 +524,16 @@ async function persistOfflineStudySnapshot(
     || snapshot.dayBoundary !== 'beijing-04') {
     throw new Error('离线学习快照格式无效，本机记录已保留。');
   }
+  if (snapshot.progressScope === 'builtin-word-v1' && (!Array.isArray(snapshot.builtinNotes)
+    || snapshot.identities.length || snapshot.builtinNotes.some(note => !note || typeof note.word !== 'string'
+      || typeof note.content !== 'string' || typeof note.id !== 'string'))) {
+    throw new Error('内置词库的个人笔记或卡片快照无效，原学习记录已保留。');
+  }
   const cardIds = new Set<number>();
   const studyCardIds = new Set<string>();
   for (const card of snapshot.identities) {
     const word = typeof card?.word === 'string' ? card.word.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ') : '';
-    if (!word || !Number.isSafeInteger(card.cardId) || card.cardId <= 0
+    if (!word || !isOfflineStudyCardId(card.cardId)
       || typeof card.studyCardId !== 'string' || !card.studyCardId.trim()
       || !Number.isSafeInteger(card.cardOrd) || !Array.isArray(card.audio)
       || card.audio.some(filename => typeof filename !== 'string')
@@ -539,6 +547,10 @@ async function persistOfflineStudySnapshot(
     throw new Error('离线收藏卡片缺少对应编号，本机数据未覆盖。');
   }
   if (snapshot.phraseStudy && (!Array.isArray(snapshot.phraseStudy.progress)
+    || snapshot.phraseStudy.progress.some(row => !row || !/^phrase-[a-f0-9]{32}$/.test(row.phraseId)
+      || !Number.isFinite(row.easeFactor) || !Number.isFinite(row.intervalDays)
+      || !Number.isFinite(row.lastReview) || !Number.isFinite(row.nextReview)
+      || !Number.isSafeInteger(row.reviewCount) || row.reviewCount < 0)
     || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
     || !Array.isArray(snapshot.phraseStudy.selectedLevels))) {
     throw new Error('离线词组学习快照格式无效，本机记录未覆盖。');
@@ -560,6 +572,7 @@ async function persistOfflineStudySnapshot(
   const [queued, failed] = await Promise.all([readQueue(), readDeadLetters()]);
   const pending = [...queued, ...failed.map(item => item.payload)];
   const pendingWords = new Map<number, number>();
+  const pendingBuiltinIds = new Map<number, number>();
   const pendingPhrases = new Map<string, number>();
   const pendingWordIntroductions = new Set<number>();
   const pendingPhraseIntroductions = new Set<string>();
@@ -569,6 +582,12 @@ async function persistOfflineStudySnapshot(
       pendingPhrases.set(event.phraseId, Math.max(event.occurredAt, pendingPhrases.get(event.phraseId) ?? 0));
       if (event.isNew && event.dateKey === snapshot.dateKey) pendingPhraseIntroductions.add(event.phraseId);
     } else if (!('kind' in event)) {
+      const localId = snapshot.progressScope === 'builtin-word-v1' ? builtinStudyCatalog().get(event.word.toLowerCase())?.cardId : undefined;
+      if (localId !== undefined && localId !== event.cardId) {
+        pendingBuiltinIds.set(event.cardId, localId);
+        pendingWords.set(localId, Math.max(event.lastReview, pendingWords.get(localId) ?? 0));
+        if (event.isNew && event.dateKey === snapshot.dateKey) pendingWordIntroductions.add(localId);
+      }
       pendingWords.set(event.cardId, Math.max(event.lastReview, pendingWords.get(event.cardId) ?? 0));
       if (event.isNew && event.dateKey === snapshot.dateKey) pendingWordIntroductions.add(event.cardId);
     }
@@ -581,7 +600,8 @@ async function persistOfflineStudySnapshot(
       );
       const current = row ? JSON.parse(row.payload) as OfflineStudySnapshot : null;
       if (isOlderOfflineSnapshot(current, snapshot)) return;
-      if ((progressDelta && current?.progressCursor !== cached?.progressCursor)
+      if ((progressDelta && (current?.progressCursor !== cached?.progressCursor
+        || (current?.feedCursor ?? null) !== (cached?.feedCursor ?? null)))
         || (identitiesUnchanged && current?.identityKey !== cached?.identityKey)
         || ((progressDelta || identitiesUnchanged) && (current?.vocabularyRevision !== snapshot.vocabularyRevision
           || current?.progressScope !== snapshot.progressScope))) {
@@ -609,6 +629,8 @@ async function persistOfflineStudySnapshot(
           || !Number.isFinite(previous.nextReview) || !Number.isSafeInteger(previous.reviewCount) || previous.reviewCount < 0) {
           throw new Error('现有离线单词进度格式无效，快照未覆盖，原同步记录已保留。');
         }
+        const publicId = pendingBuiltinIds.get(previous.cardId);
+        if (publicId !== undefined) previous = { ...previous, cardId: publicId };
         const current = mergedProgress.get(previous.cardId);
         if ((previous.lastReview >= startedAt || pendingWords.get(previous.cardId) === previous.lastReview)
           && (!current || previous.lastReview > current.lastReview)) {
@@ -654,6 +676,16 @@ async function persistOfflineStudySnapshot(
         for (const table of [OFFLINE_PROGRESS_TABLE, OFFLINE_PHRASES_TABLE]) {
           await txn.runAsync(`DELETE FROM ${table} WHERE user_id = ? AND deck_id = ?`, snapshot.userId, snapshot.deck.id);
         }
+      }
+      if (progressDelta && deletedWords.length) {
+        await txn.runAsync(`DELETE FROM ${OFFLINE_PROGRESS_TABLE} WHERE user_id = ? AND deck_id = ?
+          AND card_id IN (SELECT value FROM json_each(?))`, snapshot.userId, snapshot.deck.id,
+          JSON.stringify(deletedWords.filter(id => !pendingWords.has(id))));
+      }
+      if (progressDelta && deletedPhrases.length) {
+        await txn.runAsync(`DELETE FROM ${OFFLINE_PHRASES_TABLE} WHERE user_id = ? AND deck_id = ?
+          AND phrase_id IN (SELECT value FROM json_each(?))`, snapshot.userId, snapshot.deck.id,
+          JSON.stringify(deletedPhrases.filter(id => !pendingPhrases.has(id))));
       }
       if (resetIntroductions) {
         for (const table of [OFFLINE_INTRODUCTIONS_TABLE, OFFLINE_PHRASE_INTRODUCTIONS_TABLE]) {
@@ -705,6 +737,28 @@ async function persistOfflineStudySnapshot(
     return previewScopeChanged;
 }
 
+export async function readOfflineStudyNotes(userId: string, deckId: string) {
+  return runStorageExclusive(async () => {
+    if (syncAccount !== userId) return null;
+    const db = await getDatabase();
+    const row = await db.getFirstAsync<{ payload: string }>(
+      `SELECT payload FROM ${OFFLINE_STATE_TABLE} WHERE user_id = ? AND deck_id = ?`, userId, deckId,
+    );
+    if (!row) return null;
+    const snapshot: OfflineStudySnapshot = JSON.parse(row.payload);
+    if (snapshot.userId !== userId || snapshot.deck?.id !== deckId || !Array.isArray(snapshot.identities)
+      || snapshot.vocabularyRevision !== STUDY_API_VOCABULARY_REVISION) {
+      throw new Error('本机笔记快照无效，请重新同步学习资料。');
+    }
+    if (!snapshot.preferences.memoryNotesEnabled) return null;
+    if (snapshot.progressScope === 'builtin-word-v1') {
+      if (!Array.isArray(snapshot.builtinNotes)) throw new Error('内置词库笔记快照缺失，请重新同步。');
+      return new Map(snapshot.builtinNotes.map(note => [note.word, note.content]));
+    }
+    return new Map(snapshot.identities.map(card => [card.word, card.myComment?.content ?? null]));
+  });
+}
+
 export async function readOfflineStudySnapshot(userId: string, deckId: string, dateKey: string): Promise<OfflineStudyBootstrap | null> {
   if (syncAccount !== userId) throw new Error('离线学习记录属于其他账号，请重新登录后同步。');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) throw new Error('学习日期无效，请检查设备时间。');
@@ -729,7 +783,11 @@ export async function readOfflineStudySnapshot(userId: string, deckId: string, d
       throw new Error('离线学习快照格式无效，原同步记录已保留；请联网重新准备。');
     }
     if (snapshot.phraseStudy && (!Array.isArray(snapshot.phraseStudy.progress)
-      || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
+      || snapshot.phraseStudy.progress.some(row => !row || !/^phrase-[a-f0-9]{32}$/.test(row.phraseId)
+      || !Number.isFinite(row.easeFactor) || !Number.isFinite(row.intervalDays)
+      || !Number.isFinite(row.lastReview) || !Number.isFinite(row.nextReview)
+      || !Number.isSafeInteger(row.reviewCount) || row.reviewCount < 0)
+    || !Array.isArray(snapshot.phraseStudy.introducedTodayPhraseIds)
       || !Array.isArray(snapshot.phraseStudy.selectedLevels))) {
       throw new Error('离线词组学习快照格式无效，原同步记录已保留；请联网重新准备。');
     }
@@ -814,12 +872,51 @@ async function moveToDeadLetters(eventId: string, status: number, reason: string
   return moved;
 }
 
-async function removeSyncedItem(eventId: string): Promise<StudySyncPayload[]> {
+async function removeSyncedItem(event: StudySyncPayload, confirmed?: StudySyncResult['data']['confirmed'], expired = false) {
+  const { eventId } = event;
   await runDatabaseTransaction('更新已同步学习记录', async (txn) => {
     await txn.runAsync(`DELETE FROM ${QUEUE_TABLE} WHERE event_id = ?`, eventId);
     await txn.runAsync(`DELETE FROM ${DEAD_LETTER_TABLE} WHERE event_id = ?`, eventId);
+    if (expired && 'deckId' in event && event.deckId && event.userId) {
+      await txn.runAsync(`UPDATE ${OFFLINE_STATE_TABLE} SET payload = json_remove(payload, '$.feedCursor')
+        WHERE user_id = ? AND deck_id = ?`, event.userId, event.deckId);
+    }
+    if (!confirmed || !('deckId' in event) || !event.deckId || !event.userId || event.userId !== syncAccount) return;
+    let persisted = confirmed;
+    const phrase = 'phraseId' in confirmed;
+    let id = phrase ? confirmed.phraseId : confirmed.cardId;
+    if ((phrase ? !('phraseId' in event) || event.phraseId !== id : !('cardId' in event) || event.cardId !== id)
+      || !Number.isFinite(confirmed.easeFactor) || !Number.isFinite(phrase ? confirmed.intervalDays : confirmed.interval)
+      || !Number.isSafeInteger(confirmed.reviewCount) || confirmed.reviewCount < 0
+      || !Number.isFinite(confirmed.lastReview) || !Number.isFinite(confirmed.nextReview)) {
+      throw new Error('服务端确认的学习进度无效，已保留待同步评分。');
+    }
+    const table = phrase ? OFFLINE_PHRASES_TABLE : OFFLINE_PROGRESS_TABLE;
+    const column = phrase ? 'phrase_id' : 'card_id';
+    let field = phrase ? 'phraseId' : 'cardId';
+    let pendingKey = id;
+    if ('cardId' in event && 'cardId' in confirmed) {
+      const state = await txn.getFirstAsync<{ scope: string | null }>(
+        `SELECT json_extract(payload, '$.progressScope') AS scope FROM ${OFFLINE_STATE_TABLE}
+          WHERE user_id = ? AND deck_id = ?`, event.userId, event.deckId);
+      if (state?.scope === 'builtin-word-v1') {
+        const local = builtinStudyCatalog().get(event.word.toLowerCase());
+        if (local) {
+          id = local.cardId;
+          persisted = { ...confirmed, cardId: local.cardId };
+          field = 'word';
+          pendingKey = event.word;
+        }
+      }
+    }
+    const pending = [QUEUE_TABLE, DEAD_LETTER_TABLE].map(source =>
+      `SELECT 1 FROM ${source} WHERE json_extract(payload, '$.userId') = ?
+        AND json_extract(payload, '$.deckId') = ? AND json_extract(payload, '$.${field}') = ?`).join(' UNION ALL ');
+    // Keep any later local rating that has not yet been acknowledged.
+    await txn.runAsync(`INSERT OR REPLACE INTO ${table} (user_id, deck_id, ${column}, payload)
+      SELECT ?, ?, ?, ? WHERE NOT EXISTS (${pending})`, event.userId, event.deckId, id, JSON.stringify(persisted),
+      event.userId, event.deckId, pendingKey, event.userId, event.deckId, pendingKey);
   });
-  return readQueue();
 }
 
 async function buildStatus(queue?: StudySyncPayload[], authRequired?: boolean): Promise<StudySyncStatus> {
@@ -1008,15 +1105,18 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
         if (!('kind' in event) || event.kind !== 'cloze') continue;
         await saveClozeOutcome(event, { reason: 'unchanged' });
         if (owner !== syncAccount) return getStudySyncStatus();
-        await runStorageExclusive(() => removeSyncedItem(event.eventId));
+        await runStorageExclusive(() => removeSyncedItem(event));
       }
       const results = serverBatch.length ? await submitStudyBatch(serverBatch) : [];
       if (owner !== syncAccount) return getStudySyncStatus();
       for (let index = 0; index < results.length; index++) {
         const result = results[index], event = serverBatch[index];
         if (result.status >= 200 && result.status < 300) {
-          await runStorageExclusive(() => removeSyncedItem(event.eventId));
+          await runStorageExclusive(() => removeSyncedItem(event, result.data.confirmed));
           syncedAny = true;
+        } else if (result.status === 400 && result.data.code === 'review_expired') {
+          await runStorageExclusive(() => removeSyncedItem(event, undefined, true));
+          console.info('[study-sync] removed a review older than 365 days');
         } else if ([400, 404].includes(result.status)) {
           if (!await runStorageExclusive(() => moveToDeadLetters(event.eventId, result.status, result.data.error || 'Permanent sync error'))) throw new Error('失败记录存储已满，待同步记录已保留。');
         } else throw Object.assign(new Error(result.data.error || '学习同步尚未完成'), { status: result.status });

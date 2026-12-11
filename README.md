@@ -34,7 +34,7 @@ Open <http://127.0.0.1:4173> in your browser. The export prepares local content 
 
 ## What is included
 
-The demo includes all 445 quests from version 1.4.0 or earlier, nine study phrases with linked quest dialogue, searchable game settings and character dialogue, and an [ECDICT](https://github.com/skywind3000/ECDICT) dictionary subset. The three word cards (abandon, ability, and abstract) each include a word recording, ECDICT frequency ranks, and an example linked to its original quest dialogue. Quest dialogue uses browser speech synthesis.
+The demo includes all 446 quests from version 1.4.0 or earlier, nine study phrases with linked quest dialogue, searchable game settings and character dialogue, and an [ECDICT](https://github.com/skywind3000/ECDICT) dictionary subset. The three word cards (abandon, ability, and abstract) each include a word recording, ECDICT frequency ranks, and an example linked to its original quest dialogue. Quest dialogue uses browser speech synthesis by default. An optional `EXPO_PUBLIC_GAME_VOICE_API_URL` provides original English, Japanese, Chinese, and Korean recordings from a compatible media service.
 
 The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Favorites, study records, and settings are kept in the preview process's memory and reset when the preview server restarts.
 

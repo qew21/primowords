@@ -1,3 +1,4 @@
+import { readWebDesktopPreferences } from './web-desktop';
 // Keep credentials in the platform-appropriate store. React Native exposes a
 // `window` compatibility object in development, so checking for `window` alone
 // is not sufficient to distinguish it from a browser.
@@ -23,18 +24,19 @@ import type { AppLocale, StudyLevel, WordLevel } from '../../shared/preferences'
 import { DEFAULT_WORD_LEVEL, normalizeWordLevels, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceListResponse, type SavedSentenceRef, type SavedSentenceSource } from '../../shared/saved-sentences';
-import type { VoiceLanguagePreference } from './voice-preferences';
+import type { GameVoiceLanguage } from './voice-preferences';
 import type { StudyReviewPayload } from '../../shared/study-review';
 import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
 import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
 import { setStudyActivityAccount } from './study-activity-queue';
+import { hasBuiltinStudyCatalog } from './builtin-study-catalog';
 import { setStudySyncAccount } from './study-sync-queue';
 import { setStudyCacheAccount, clearUnownedStudyCache, clearStudyCache, invalidateTodayStudyCache } from './study-cache';
 import { setReadingProgressAccount } from './reading-progress';
 import { clearNotificationCaches, readNotificationSummaryCache, readNotificationListCache, isNotificationCacheFresh } from './notification-cache';
 import { studyDateKey, STUDY_DAY_BOUNDARY } from '../../shared/study-day';
-import { STUDY_VOCABULARY_REVISION } from './study-vocabulary-revision.generated';
+import { STUDY_API_VOCABULARY_REVISION } from './study-api-vocabulary-revision';
 import { clearStudyWidgetCard } from './study-widget-native';
 import {
   enqueueFavoriteMutation,
@@ -96,6 +98,7 @@ type StudyBootstrapApiResponse = ApiErrorResponse & {
   }>;
 };
 type OfflineStudyBootstrapApiResponse = ApiErrorResponse & {
+  progressProtocol?: 'cursor-v1';
   snapshot: Omit<OfflineStudyBootstrap, 'progress'>;
   progress: OfflineStudyBootstrap['progress'];
   progressDelta?: boolean;
@@ -156,7 +159,7 @@ function getMobileClientMetadata(): Promise<MobileClientMetadata> {
         platform: Platform.OS,
         channel: typeof channel === 'string' && channel ? channel : 'production',
         apiCapabilityVersion: CLIENT_API_CAPABILITY_VERSION,
-        vocabularyContentRevision: STUDY_VOCABULARY_REVISION,
+        vocabularyContentRevision: STUDY_API_VOCABULARY_REVISION,
       };
     })().catch((error) => {
       mobileClientMetadataPromise = null;
@@ -296,6 +299,7 @@ export async function getToken(): Promise<string | null> {
   if (!tokenRead) {
     const revision = tokenRevision;
     const work = (async () => {
+      const startedAt = performance.now();
       const token = await SecureStore.getItemAsync('authToken');
       if (token) {
         const raw = await SecureStore.getItemAsync('authUser');
@@ -305,8 +309,15 @@ export async function getToken(): Promise<string | null> {
           if (typeof user.id !== 'string' || !user.id) throw new Error('本地账号资料无效，请重新登录。');
           setStudyCacheAccount(user.id, true);
           setReadingProgressAccount(user.id);
+          const queuesStartedAt = performance.now();
           await setStudySyncAccount(user.id, true);
+          const studyQueueLoadedAt = performance.now();
           await setStudyActivityAccount(user.id, true);
+          if (Platform.OS === 'android') console.info(`[startup-account] ${JSON.stringify({
+            secureStoreMs: queuesStartedAt - startedAt,
+            studyQueueMs: studyQueueLoadedAt - queuesStartedAt,
+            activityQueueMs: performance.now() - studyQueueLoadedAt,
+          })}`);
           if (revision !== tokenRevision) return tokenCache ?? null;
           setFavoriteAccount(user.id);
           setSavedSentenceAccount(user.id);
@@ -422,7 +433,15 @@ export async function signOutSession(): Promise<void> {
     notifyOtherWebTabs();
     return;
   }
-  await clearToken();
+  const revision = tokenRevision;
+  const token = await getToken();
+  if (token?.startsWith('device1.')) {
+    const response = await fetchWithDebug(getApiUrl('/api/auth/token'), {
+      method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
+    }, 6000);
+    if (!response.ok && response.status !== 401) throw new Error('设备会话注销未完成，请联网重试。');
+  }
+  if (revision === tokenRevision) await clearToken();
 }
 
 export function setToken(token: string, userId?: string): Promise<void> {
@@ -663,7 +682,8 @@ export async function apiFetch(
   }
   const response = await fetchWithDebug(url, { ...rest, headers, ...(usesWebCookieSession ? { credentials: 'include' } : {}) }, timeoutMs);
   if (response.status === 401 && !skipAuth && requestAuthRevision !== null
-    && (!usesWebCookieSession || !['/api/auth/password', '/api/auth/account'].includes(path))) {
+    && (usesWebCookieSession || Platform.OS === 'web')
+    && !['/api/auth/password', '/api/auth/account'].includes(path)) {
     await expireSessionForRevision(requestAuthRevision);
   }
   return response;
@@ -734,7 +754,7 @@ export async function login(email: string, password: string): Promise<LoginApiRe
   }
 
   const requestLogin = async (includeClient: boolean) => {
-    const response = await apiFetch('/api/auth/token', {
+    const response = await apiFetch(Platform.OS === 'web' ? '/api/auth/token' : '/api/auth/token?session=device-v1', {
       method: 'POST',
       skipAuth: true,
       body: JSON.stringify(includeClient && client ? { email, password, client } : { email, password }),
@@ -786,6 +806,7 @@ export async function getProgress(
 export async function fetchTodayStudy(deckId?: string, options: { extraNewCards?: number } = {}): Promise<TodayStudyResponse> {
   const checkpoint = await beginFavoriteRead();
   const query = new URLSearchParams({ dateKey: studyDateKey(new Date()), exampleMode: 'local', dayBoundary: STUDY_DAY_BOUNDARY });
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (options.extraNewCards && options.extraNewCards > 0) {
     query.set('extraNewCards', String(Math.floor(options.extraNewCards)));
@@ -819,6 +840,7 @@ export async function fetchStudyBootstrap(deckId?: string): Promise<{
 }> {
   const checkpoint = await beginFavoriteRead();
   const query = new URLSearchParams({ dateKey: studyDateKey(new Date()), exampleMode: 'local', dayBoundary: STUDY_DAY_BOUNDARY });
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   const response = await apiFetch(`/api/mobile/study/bootstrap-lite?${query.toString()}`);
   const data = await readApiResponse<StudyBootstrapApiResponse>(response);
@@ -840,10 +862,13 @@ export class ApiResponseError extends Error {
 
 export async function fetchOfflineStudyBootstrap(
   deckId?: string,
-  cached?: { identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
+  cached?: { feedCursor?: string | null; identityKey: string | null; progressScope: string | null; progressCursor: string | null; fullProgressAt: string | null; hasPhraseProgress: number } | null,
 ): Promise<OfflineStudyBootstrap> {
   const dateKey = studyDateKey(new Date());
   const query = new URLSearchParams({ dateKey, dayBoundary: STUDY_DAY_BOUNDARY });
+  query.set('progressProtocol', 'cursor-v1');
+  if (hasBuiltinStudyCatalog) query.set('catalog', 'builtin-word-v1');
+  if (Platform.OS === 'web') query.set('memoryNotes', readWebDesktopPreferences().notes ? 'on' : 'off');
   if (deckId) query.set('deckId', deckId);
   if (cached?.identityKey) query.set('identityKey', cached.identityKey);
   if (cached?.progressScope) query.set('progressScope', cached.progressScope);
@@ -866,6 +891,55 @@ export async function fetchOfflineStudyBootstrap(
   const user = await getStoredUser();
   if (!user?.id || data.snapshot.userId !== user.id) throw new Error('离线学习资料属于其他账号，已停止写入。');
   void reportMobileClientPresence(user.id).catch(error => recordAppLog('warn', ['[client-presence] could not report bootstrap account', error]));
+  if (data.progressProtocol === 'cursor-v1') {
+    const snapshot = data.snapshot;
+    const pull = async (cursor?: string | null) => {
+      const params = new URLSearchParams({ deckId: snapshot.deck.id, phrases: snapshot.phraseStudy ? '1' : '0' });
+      if (snapshot.progressScope === 'builtin-word-v1') params.set('catalog', snapshot.progressScope);
+      if (cursor) params.set('cursor', cursor);
+      const words: OfflineStudyBootstrap['progress'] = {};
+      type Phrase = NonNullable<OfflineStudyBootstrap['phraseStudy']>['progress'][number];
+      const phrases = new Map<string, Phrase>();
+      const deletedWords = new Set<number>();
+      const deletedPhrases = new Set<string>();
+      const pages = new Set<string>();
+      for (;;) {
+        const response = await apiFetch('/api/mobile/study/progress-page?' + params.toString(), { timeoutMs: 15000 });
+        if (!response.ok) throw new ApiResponseError('学习进度分页同步失败。', response.status);
+        const page = await readApiResponse<{
+          userId: string; deckId: string; words: OfflineStudyBootstrap['progress'][number][]; phrases: Phrase[];
+          deletedWords: number[]; deletedPhrases: string[]; cursor: string | null;
+          next: {page: string; phase: string; position: string} | null;
+        }>(response);
+        if (page.userId !== snapshot.userId || page.deckId !== snapshot.deck.id || !Array.isArray(page.words)
+          || !Array.isArray(page.phrases) || !Array.isArray(page.deletedWords) || !Array.isArray(page.deletedPhrases)
+          || !page.deletedWords.every(Number.isSafeInteger) || !page.deletedPhrases.every(id => typeof id === 'string')) {
+          throw new Error('进度分页无效，已保留本机学习记录。');
+        }
+        for (const word of page.words) { words[word.cardId] = word; deletedWords.delete(word.cardId); }
+        for (const phrase of page.phrases) { phrases.set(phrase.phraseId, phrase); deletedPhrases.delete(phrase.phraseId); }
+        for (const id of page.deletedWords) { delete words[id]; deletedWords.add(id); }
+        for (const id of page.deletedPhrases) { phrases.delete(id); deletedPhrases.add(id); }
+        if (!page.next) {
+          if (!page.cursor) throw new Error('同步游标缺失，本机记录未覆盖。');
+          return { ...snapshot, feedCursor: page.cursor, progress: words, progressDelta: Boolean(cursor),
+            identitiesUnchanged: data.identitiesUnchanged, deletedWords: [...deletedWords], deletedPhrases: [...deletedPhrases],
+            ...(snapshot.phraseStudy ? { phraseStudy: { ...snapshot.phraseStudy, progress: [...phrases.values()] } } : {}) };
+        }
+        if (!page.next.page || pages.has(page.next.page)) throw new Error('同步分页未推进，请重试。');
+        pages.add(page.next.page);
+        params.set('phase', page.next.phase);
+        params.set('position', page.next.position);
+        params.set('page', page.next.page);
+      }
+    };
+    try { return await pull(cached?.progressScope === (snapshot.progressScope ?? null) ? cached?.feedCursor : null); }
+    catch (error) {
+      if (!cached?.feedCursor || !(error instanceof ApiResponseError) || error.status !== 409) throw error;
+      recordAppLog('info', ['[study-sync] restoring deck after progress cursor expired']);
+      return pull();
+    }
+  }
   return { ...data.snapshot, progress: data.progress, progressDelta: data.progressDelta, identitiesUnchanged: data.identitiesUnchanged };
 }
 
@@ -1021,7 +1095,7 @@ export async function savePreferredExampleSource(sourceCode: string) {
 }
 
 export async function saveMemoryNote(cardId: string, content: string, id?: string): Promise<SavedMemoryNote> {
-  const response = await apiFetch(`/api/cards/${cardId}/memory-notes`, {
+  const response = await apiFetch(`/api/cards/${encodeURIComponent(cardId)}/memory-notes`, {
     method: 'POST',
     body: JSON.stringify({ id, content }),
   });
@@ -1089,16 +1163,26 @@ export async function fetchQuestDetail(questId: number): Promise<QuestDetail> {
   return data as QuestDetail;
 }
 
-export function getQuestAudioUrl(dialogId: number, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/quest-audio/${dialogId}.mp3${language === 'en-US' ? '' : `?language=${language}`}`);
+function getGameVoiceUrl(path: string) {
+  const override = publicClientConfig.gameVoiceOrigin;
+  if (!override) return getApiUrl(path);
+  const origin = new URL(override);
+  if (!['http:', 'https:'].includes(origin.protocol) || origin.pathname !== '/' || origin.username || origin.password || origin.search || origin.hash) {
+    throw new Error('语音服务器地址必须是 HTTP(S) origin。');
+  }
+  return new URL(path, origin).href;
 }
 
-export function getCharacterVoiceAudioUrl(characterId: string, lineId: string, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/game/characters/${encodeURIComponent(characterId)}/audio/${encodeURIComponent(lineId)}?language=${language}`);
+export function getQuestAudioUrl(dialogId: number, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/quest-audio/${dialogId}.mp3${language === 'en-US' ? '' : `?language=${language}`}`);
 }
 
-export function getBattleVoiceAudioUrl(characterId: string, lineId: string, language: VoiceLanguagePreference = 'en-US') {
-  return getApiUrl(`/api/game/characters/${encodeURIComponent(characterId)}/battle-audio/${encodeURIComponent(lineId)}?language=${language}`);
+export function getCharacterVoiceAudioUrl(characterId: string, lineId: string, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/game/characters/${encodeURIComponent(characterId)}/audio/${encodeURIComponent(lineId)}?language=${language}`);
+}
+
+export function getBattleVoiceAudioUrl(characterId: string, lineId: string, language: GameVoiceLanguage = 'en-US') {
+  return getGameVoiceUrl(`/api/game/characters/${encodeURIComponent(characterId)}/battle-audio/${encodeURIComponent(lineId)}?language=${language}`);
 }
 
 type FavoriteCatalog = {
@@ -1615,7 +1699,9 @@ export async function updateQuestWordStudy(payload: {
   contextZh?: string;
 }): Promise<QuestWordStudyResponse> {
   const dictionaryIdentity = 'source' in payload && payload.source === 'dictionary' && payload.dictionaryIdentity === 'headword-v1';
-  const word = dictionaryIdentity ? dictionaryFavoriteKey(payload.word) : favoriteWordKey(payload.word);
+  const exactWord = payload.word.trim().toLowerCase();
+  const builtin = 'studyCardId' in payload && payload.studyCardId === 'bw1~' + exactWord;
+  const word = builtin ? exactWord : dictionaryIdentity ? dictionaryFavoriteKey(payload.word) : favoriteWordKey(payload.word);
   if (dictionaryIdentity && !/^[a-z]+(?:[.'-][a-z]+)*$/.test(word)) {
     throw new Error('单词格式无效，未修改收藏。');
   }
@@ -2015,8 +2101,8 @@ export async function submitStudyBatch(events: import('../../shared/study-sync')
   const revision = tokenRevision;
   const user = await getStoredUser();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
-  if (!user?.id || events.some(event => 'userId' in event && event.userId !== user.id)) throw new ApiResponseError('学习记录属于其他账号，请切回原账号同步。', 401);
-  const response = await apiFetch('/api/study/review', { method: 'POST', body: JSON.stringify({ events }), timeoutMs: 60_000 });
+  if (!user?.id || events.some(event => event.userId !== user.id)) throw new ApiResponseError('学习记录属于其他账号，请切回原账号同步。', 401);
+  const response = await apiFetch('/api/study/review?confirmProgress=1', { method: 'POST', body: JSON.stringify({ events }), timeoutMs: 60_000 });
   const data = await response.json();
   if (revision !== tokenRevision) throw new ApiResponseError('账号已切换，本机记录已保留。', 401);
   if (!response.ok) throw new ApiResponseError(data.error || '批量学习同步失败，请确认服务端已更新。', response.status === 400 ? 503 : response.status);

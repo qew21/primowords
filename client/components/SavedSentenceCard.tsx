@@ -1,104 +1,20 @@
-import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import type { SavedSentenceRef } from '../../shared/saved-sentences';
 import { savedSentenceSourceKey } from '../../shared/saved-sentences';
 import { GAME_SETTING_LABELS } from '../lib/game-content-search';
 import { resolveSavedSentenceContent, type SavedSentenceContent } from '../lib/saved-sentence-content';
 import { getAvailableQuestAudioIds } from '../lib/quest-audio-availability';
-import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import { getBattleVoiceAudioUrl, getCharacterVoiceAudioUrl } from '../lib/api';
 import { createQuestOpenRequestId } from '../lib/navigation';
-import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
 import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
-import { DialoguePlaybackButton } from './DialoguePlaybackButton';
 import { SavedVoiceAudioButton } from './SavedVoiceAudioButton';
+import { DEFAULT_SENTENCE_PRESENTATION, presentSentence, readerSentencePresentation } from '../lib/sentence-presentation';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
 import { FavoriteIcon } from './FavoriteIcon';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
-
-function SavedQuestAudioButton({ dialogId, locale, voiceLanguage, onErrorChange }: {
-  dialogId: number;
-  locale: 'zh' | 'en';
-  voiceLanguage: VoiceLanguagePreference;
-  onErrorChange: (error: string | null) => void;
-}) {
-  const owner = useRef(Symbol('saved-quest-sentence-audio'));
-  const requestId = useRef(0);
-  const stopAudioRef = useRef<() => void>(() => {});
-
-  // Pause while the screen is still focused, before useAudioPlayer releases its native player.
-  useFocusEffect(useCallback(() => () => {
-    stopAudioRef.current();
-    releaseAudioFocus(owner.current);
-  }, []));
-
-  const player = useAudioPlayer(null);
-  const status = useAudioPlayerStatus(player);
-  const [loading, setLoading] = useState(false);
-  const [started, setStarted] = useState(false);
-
-  const stop = useCallback(() => {
-    requestId.current += 1;
-    player.pause();
-    setLoading(false);
-    setStarted(false);
-  }, [player]);
-  useLayoutEffect(() => {
-    stopAudioRef.current = stop;
-  }, [stop]);
-
-  useEffect(() => {
-    const audioOwner = owner.current;
-    const unregister = registerAudioFocus(audioOwner, stop);
-    return () => {
-      requestId.current += 1;
-      releaseAudioFocus(audioOwner);
-      unregister();
-    };
-  }, [stop]);
-
-  useEffect(() => {
-    if (status.didJustFinish) setStarted(false);
-  }, [status.didJustFinish]);
-
-  const togglePlayback = useCallback(async () => {
-    if (loading) return;
-    if (started) {
-      stop();
-      return;
-    }
-    claimAudioFocus(owner.current);
-    const request = ++requestId.current;
-    setLoading(true);
-    onErrorChange(null);
-    try {
-      const uri = await getCachedQuestAudioUri(dialogId, voiceLanguage);
-      const modeChange = ensureShortPlaybackAudioMode();
-      if (modeChange) await modeChange;
-      if (request !== requestId.current) return;
-      player.replace({ uri });
-      player.play();
-      setStarted(true);
-    } catch (caught) {
-      if (request === requestId.current) {
-        onErrorChange(caught instanceof Error ? caught.message : (locale === 'zh' ? '配音加载失败，请重试' : 'Could not load voice audio'));
-      }
-    } finally {
-      if (request === requestId.current) setLoading(false);
-    }
-  }, [dialogId, loading, locale, onErrorChange, player, started, stop, voiceLanguage]);
-
-  return <DialoguePlaybackButton
-    isPlaying={started}
-    loading={loading}
-    accessibilityLabel={locale === 'zh' ? (started ? '停止配音' : '播放配音') : (started ? 'Stop voice audio' : 'Play voice audio')}
-    onPress={() => void togglePlayback()}
-  />;
-}
 
 export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRemove }: {
   item: SavedSentenceRef;
@@ -116,9 +32,11 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
     error: string | null;
   } | null>(null);
   const [wordPanelSentence, setWordPanelSentence] = useState<SentenceContext | null>(null);
-  const requestKey = `${savedSentenceSourceKey(item.source)}:${locale}`;
+  const presentation = item.source.kind === 'gameText' ? DEFAULT_SENTENCE_PRESENTATION : readerSentencePresentation('both', voiceLanguage);
+  const requestKey = `${savedSentenceSourceKey(item.source)}:${locale}:${presentation}`;
   const currentResolution = resolution?.key === requestKey ? resolution : null;
   const content = currentResolution?.content;
+  const display = content && presentSentence(content, presentation);
   const loadError = currentResolution?.error ?? null;
   const [audioAvailability, setAudioAvailability] = useState<{
     key: string;
@@ -194,6 +112,12 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
     setWordPanelSentence({
       en: content.en,
       zh: content.zh,
+      ja: content.ja,
+      ko: content.ko,
+      presentation,
+      ...(audioDialogId !== null && currentAudioAvailability?.available && { playback: { dialogue: { id: audioDialogId, language: voiceLanguage } } }),
+      ...(voiceAudioTargetKey && item.source.kind === 'characterVoice' && { playback: { uri: getCharacterVoiceAudioUrl(item.source.characterId, item.source.lineId, voiceLanguage) } }),
+      ...(voiceAudioTargetKey && item.source.kind === 'battleVoice' && { playback: { uri: getBattleVoiceAudioUrl(item.source.characterId, item.source.lineId, voiceLanguage) } }),
       savedSource: item.source,
       quest: item.source.kind === 'quest' ? {
         questId: item.source.questId,
@@ -207,7 +131,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
 
   useEffect(() => {
     let active = true;
-    void resolveSavedSentenceContent(item.source, locale).then((result) => {
+    void resolveSavedSentenceContent(item.source, locale, presentation).then((result) => {
       if (active) setResolution({ key: requestKey, content: result, error: null });
     }).catch((error: unknown) => {
       if (!active) return;
@@ -218,7 +142,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       });
     });
     return () => { active = false; };
-  }, [item.source, locale, requestKey]);
+  }, [item.source, locale, presentation, requestKey]);
 
   useEffect(() => {
     if (item.source.kind !== 'quest' || audioDialogId === null || !audioCheckKey) return;
@@ -273,13 +197,12 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
           onLongPress={openWordPanel}
           style={styles.englishPressable}
         >
-          <Text style={styles.english}>{content.en}</Text>
+          <Text style={styles.english}>{display?.primary || `本地未收录这句的${display?.label ?? ''}文本。`}</Text>
         </Pressable>
-        {audioDialogId !== null && currentAudioAvailability?.available ? <SavedQuestAudioButton
+        {audioDialogId !== null && currentAudioAvailability?.available ? <SavedVoiceAudioButton
           key={audioTargetKey ?? String(audioDialogId)}
-          dialogId={audioDialogId}
+          dialogue={{ id: audioDialogId, language: voiceLanguage }}
           locale={locale}
-          voiceLanguage={voiceLanguage}
           onErrorChange={reportAudioPlaybackError}
         /> : null}
         {voiceAudioTargetKey && item.source.kind === 'characterVoice' ? <SavedVoiceAudioButton
@@ -301,7 +224,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
           style={styles.audioAvailabilityLoading}
         /> : null}
       </View>
-      {!!content.zh && <Text selectable style={styles.chinese}>{content.zh}</Text>}
+      {!!display?.translation && <Text selectable style={styles.chinese}>{display.translation}</Text>}
       {(item.source.kind === 'characterVoice' || item.source.kind === 'battleVoice') && !content.voiceAudioAvailable ? <Text style={styles.noAudio}>{locale === 'zh' ? '这条语音只有文本，暂无可播放音频。' : 'This voice line has text but no playable audio.'}</Text> : null}
       {currentAudioPlaybackError ? <Text accessibilityLiveRegion="polite" style={styles.audioError}>
         {locale === 'zh' ? `配音加载失败：${currentAudioPlaybackError}。点击同一行的播放图标重试。` : `Could not load voice audio: ${currentAudioPlaybackError}. Tap the play icon to retry.`}

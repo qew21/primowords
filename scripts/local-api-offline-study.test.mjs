@@ -54,3 +54,19 @@ test('direct and batched legacy cloze requests leave review statistics unchanged
   assert.equal((await request('/api/study/review', { events: [attempt] })).results[0].data.reason, 'unchanged');
   assert.deepEqual(await request('/api/stats?period=1'), before);
 });
+
+test('Web can include notes without changing the account preference', async () => {
+  const request = await previewInstance('web-memory-notes');
+  await request('/api/study/preferences', { memoryNotesEnabled: false });
+  const { snapshot: before } = await request(offlineRoute);
+  const card = before.identities[0];
+  await request(`/api/cards/${card.studyCardId}/memory-notes`, { content: 'private note' });
+  const { snapshot, identitiesUnchanged } = await request(`${offlineRoute}?memoryNotes=on&${cursorQuery(before)}`);
+  assert.equal(identitiesUnchanged, false);
+  assert.equal(snapshot.preferences.memoryNotesEnabled, true);
+  assert.equal(snapshot.identities.find(identity => identity.studyCardId === card.studyCardId).myComment.content, 'private note');
+  const { snapshot: disabled } = await request(`${offlineRoute}?memoryNotes=off&${cursorQuery(snapshot)}`);
+  assert.equal(disabled.preferences.memoryNotesEnabled, false);
+  assert.equal(disabled.identities.some(identity => identity.myComment), false);
+  assert.equal((await request('/api/study/preferences')).memoryNotesEnabled, false);
+});

@@ -1,8 +1,10 @@
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, ActivityIndicator, StyleSheet, Animated, Text, Platform, ScrollView, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { requireOptionalNativeModule } from 'expo-modules-core';
 import { restoreAuthentication } from '../lib/api';
 import { getQuestOfflineStatus } from '../lib/quest-content-store';
 import { initializeBundledWordAudio } from '../lib/bundled-word-audio.generated';
@@ -10,9 +12,11 @@ import { initializeQuestAudioAvailability } from '../lib/quest-audio-availabilit
 import { initializePlaybackAudioMode } from '../lib/playback-audio-mode';
 import { INITIAL_STARTUP_PROGRESS, STARTUP_STEPS, questStartupProgress, type StartupProgress } from '../lib/startup-progress';
 import { yieldToStartupUi } from '../lib/startup-yield';
-import { STUDY_TIPS } from '../lib/study-tips';
+import { nextStartupHelp } from '../lib/help-content';
 import { spacing, borderRadius, typography, animations, type ThemePalette } from '../theme';
 import siteConfig from '../../shared/public-site-config.json';
+
+const STARTUP_HELP_KEY = 'startupHelp:lastShown:v1';
 
 export default function Index() {
   const styles = useThemeStyles(createStyles);
@@ -20,13 +24,22 @@ export default function Index() {
 
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [tip] = useState(() => STUDY_TIPS[Math.floor(Math.random() * STUDY_TIPS.length)]);
+  const [help, setHelp] = useState<ReturnType<typeof nextStartupHelp> | null>(null);
+  const recordedHelp = useRef(false);
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [scaleAnim] = useState(() => new Animated.Value(0.8));
   const [progress, setProgress] = useState<StartupProgress>(INITIAL_STARTUP_PROGRESS);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    void AsyncStorage.getItem(STARTUP_HELP_KEY).then(id => {
+      if (active) setHelp(nextStartupHelp(id));
+    }).catch(error => console.warn('[startup-help] could not read the last displayed item', error));
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (startupError) return;
@@ -54,35 +67,43 @@ export default function Index() {
     let cancelled = false;
     const prepare = async () => {
       const startedAt = performance.now();
-      let questMs = 0;
-      let wordAudioMs = 0;
+      const timing: Record<string, number> = {};
+      if (Platform.OS === 'android') {
+        const diagnostics = requireOptionalNativeModule<{ getProcessElapsedMs?: () => number }>('BundledContent');
+        const elapsed = diagnostics?.getProcessElapsedMs?.();
+        if (elapsed !== undefined) timing.nativeToStartupScreenMs = elapsed;
+      }
+      async function measure<T>(label: string, run: () => Promise<T>): Promise<T> {
+        const start = performance.now();
+        try { return await run(); }
+        finally { timing[label] = performance.now() - start; }
+      }
       // Paint the startup screen before any local preparation begins.
       await yieldToStartupUi();
-      const authenticated = await restoreAuthentication();
       if (cancelled) return;
-      if (Platform.OS !== 'web') {
-        const questStartedAt = performance.now();
+      const prepareNativeContent = async () => {
+        if (Platform.OS === 'web') return;
         setProgress((current) => ({ ...current, step: 1, message: '正在检查本地任务内容…' }));
-        const offline = await getQuestOfflineStatus((state) => {
+        const offline = await measure('questMs', () => getQuestOfflineStatus((state) => {
           if (!cancelled) setProgress((current) => questStartupProgress(current, state));
-        });
+        }));
         if (!offline.complete) throw new Error('本地任务内容校验未通过，请重试');
-        questMs = performance.now() - questStartedAt;
         if (cancelled) return;
         // Word audio is required before entry, but has no separate startup stage.
-        const wordAudioStartedAt = performance.now();
-        await initializeBundledWordAudio();
-        wordAudioMs = performance.now() - wordAudioStartedAt;
+        await measure('wordAudioMs', initializeBundledWordAudio);
         if (cancelled) return;
         setProgress((current) => ({ step: 2, operation: current.operation, message: '正在完成启动检查…' }));
         await yieldToStartupUi();
-        await initializeQuestAudioAvailability();
-        await initializePlaybackAudioMode();
-      }
+        await Promise.all([
+          measure('questAudioIndexMs', initializeQuestAudioAvailability),
+          measure('playbackModeMs', initializePlaybackAudioMode),
+        ]);
+      };
+      const [authenticated] = await Promise.all([measure('authenticationMs', restoreAuthentication), prepareNativeContent()]);
       if (cancelled) return;
       setProgress((current) => ({ step: 2, operation: current.operation, message: '准备完成，正在进入应用…' }));
       await yieldToStartupUi();
-      console.info(`[startup] ${JSON.stringify({ elapsedMs: performance.now() - startedAt, questMs, wordAudioMs })}`);
+      console.info(`[startup] ${JSON.stringify({ ...timing, elapsedMs: performance.now() - startedAt })}`);
       if (!cancelled) router.replace(authenticated ? '/main' : '/login');
     };
     void prepare().catch((error: unknown) => {
@@ -138,11 +159,16 @@ export default function Index() {
           </View>
         </Animated.View>
 
-        <View style={styles.tipCard}>
-          <Text style={styles.tipLabel}>学习小技巧 · TIPS</Text>
-          <Text style={styles.tipTitle}>{tip.title}</Text>
-          <Text style={styles.tipText}>{tip.text}</Text>
-        </View>
+        {help ? <View style={styles.helpCard} onLayout={() => {
+          if (recordedHelp.current) return;
+          recordedHelp.current = true;
+          void AsyncStorage.setItem(STARTUP_HELP_KEY, help.id)
+            .catch(error => console.warn('[startup-help] could not record the displayed item', error));
+        }}>
+          <Text style={styles.helpLabel}>使用帮助</Text>
+          <Text style={styles.helpTitle}>{help.zh.title}</Text>
+          <Text style={styles.helpText}>{help.zh.text}</Text>
+        </View> : null}
       </ScrollView>
     </View>
   );
@@ -194,7 +220,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   errorText: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 23 },
   retryButton: { alignSelf: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, backgroundColor: colors.primary, borderRadius: borderRadius.full },
   retryText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  tipCard: {
+  helpCard: {
     width: '100%',
     maxWidth: 420,
     marginTop: spacing.xl,
@@ -204,20 +230,20 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  tipLabel: {
+  helpLabel: {
     fontSize: typography.sizes.xs,
     fontWeight: typography.weights.semibold,
     color: colors.primary,
     marginBottom: spacing.md,
   },
-  tipTitle: {
+  helpTitle: {
     fontSize: typography.sizes.base,
     fontWeight: typography.weights.semibold,
     color: colors.foreground,
     lineHeight: 24,
     marginBottom: spacing.sm,
   },
-  tipText: {
+  helpText: {
     fontSize: typography.sizes.sm,
     lineHeight: 24,
     color: colors.mutedForeground,

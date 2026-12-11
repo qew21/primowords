@@ -1,3 +1,5 @@
+import type { VoiceLanguagePreference } from '../lib/voice-preferences';
+import { ReaderControlIcon } from './ReaderControlIcon';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import {
@@ -9,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { searchLocalGameSettings } from '../lib/quest-content-store';
-import { gameSettingAction, gameSettingsParentView, isGameSettingReaderCategory, type GameSettingsView } from '../lib/game-settings-navigation';
+import { CHARACTER_WITHOUT_VOICE_PROFILE_IDS, gameSettingAction, gameSettingsParentView, isGameSettingReaderCategory, type GameSettingsView } from '../lib/game-settings-navigation';
 import { GameContentSearchField } from './GameContentSearchField';
 import type { ReaderLanguageMode } from '../lib/reader-language';
 import { CharacterVoicePanel } from './CharacterVoicePanel';
@@ -53,14 +55,7 @@ function primaryCategoryLabel(category: GameSettingCategory, japaneseEnabled: bo
 function secondaryCategoryLabel(category: GameSettingCategory) {
   return category.code === 'characters' ? '角色语音' : category.labelZh;
 }
-// These formal avatar records do not have a standalone VO_friendship profile catalog.
-// They may still have quest or gameplay voice lines, so this only filters the character page.
-const CHARACTER_VOICE_UNAVAILABLE_IDS = new Set([
-  '10000005', '10000007', '10000075', '10000117', '10000118',
-  '10000134', '10000135', '10000901', '10000902', '10000998', '10000999',
-]);
-
-export function GameSettingsPanel({ header, category, setCategory, query, setQuery, language, onLanguageChange, renderSearchResults, hideSearchField = false, onCatalogVisibilityChange, languageReady, japaneseEnabled, backHandlerRef, onBack, onCharacterBack, returnToSource = false, initialCharacterId, initialVoiceKind = 'character', initialVoiceIndex, initialVoiceLineId, initialWord }: {
+export function GameSettingsPanel({ header, category, setCategory, query, setQuery, language, onLanguageChange, renderSearchResults, hideSearchField = false, onCatalogVisibilityChange, languageReady, foreignVoiceLanguage, backHandlerRef, onBack, onCharacterBack, returnToSource = false, initialCharacterId, initialVoiceKind = 'character', initialVoiceIndex, initialVoiceLineId, initialWord }: {
   header: React.ReactElement;
   category: GameSettingCategoryCode | null;
   setCategory: (category: GameSettingCategoryCode | null) => void;
@@ -72,7 +67,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   hideSearchField?: boolean;
   onCatalogVisibilityChange?: (visible: boolean) => void;
   languageReady: boolean;
-  japaneseEnabled: boolean;
+  foreignVoiceLanguage: VoiceLanguagePreference;
   backHandlerRef: MutableRefObject<(() => boolean) | null>;
   onBack: () => boolean;
   onCharacterBack?: () => void;
@@ -97,7 +92,8 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<GameSettingsView>({ kind: 'catalog' });
   useLayoutEffect(() => onCatalogVisibilityChange?.(view.kind === 'catalog'), [onCatalogVisibilityChange, view.kind]);
-  const displayLanguage = japaneseEnabled || language !== 'ja' ? language : 'en';
+  const japaneseEnabled = foreignVoiceLanguage === 'ja-JP';
+  const displayLanguage = language === 'ko' || (language === 'ja' && !japaneseEnabled) ? 'en' : language;
   const { catalog: battleVoices, error: battleVoiceError } = useBattleVoiceCatalog();
   const battleVoiceCount = battleVoices?.length ?? null;
 
@@ -115,6 +111,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
         // category, even when the user opened a category list first.
         category: query.trim() ? null : category,
         query: query.trim(),
+        excludedEntryIds: query.trim() ? undefined : CHARACTER_WITHOUT_VOICE_PROFILE_IDS,
         page: nextPage,
         pageSize: 40,
       };
@@ -183,7 +180,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   if (view.kind === 'entry') return <GameSettingNameReader key={view.entry.id} header={header} entry={view.entry} japaneseEnabled={japaneseEnabled} onBack={onBack} />;
 
   if (view.kind === 'voice') {
-    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={header} language={displayLanguage} languageReady={languageReady} japaneseEnabled={japaneseEnabled} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
+    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={header} language={language} languageReady={languageReady} foreignVoiceLanguage={foreignVoiceLanguage} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
   }
 
   if (view.kind === 'battle-roster') {
@@ -213,7 +210,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
     {showEntries ? (
       <View style={styles.resultHeader}>
         <View style={styles.resultTitleRow}>
-          <TouchableOpacity accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
           <View>
             <Text style={styles.resultTitle}>{selectedCategory ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : '搜索结果'}</Text>
             <Text style={styles.resultSubtitle}>{selectedCategory ? secondaryCategoryLabel(selectedCategory) : japaneseEnabled ? '検索結果' : 'Search results'}</Text>
@@ -262,7 +259,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   </>;
 
   return <FlatList
-    data={showEntries ? (category === 'characters' ? entries.filter((item) => !CHARACTER_VOICE_UNAVAILABLE_IDS.has(item.id.replace(/^characters:/, ''))) : entries) : []}
+    data={showEntries ? entries : []}
     keyExtractor={(item) => item.id}
     contentContainerStyle={styles.content}
     ListHeaderComponent={listHeader}
@@ -312,7 +309,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   resultHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs, marginBottom: spacing.sm },
   resultTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  backText: { marginTop: -3, color: colors.foreground, fontSize: 28 },
   resultTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
   resultSubtitle: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   resultActions: { alignItems: 'flex-end', gap: spacing.xs },

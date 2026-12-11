@@ -1,3 +1,5 @@
+import { ReaderControlIcon } from '../../components/ReaderControlIcon';
+import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -13,6 +15,7 @@ import { useTabBack } from '../../hooks/useTabBack';
 import { FeedbackModal } from '../../components/FeedbackModal';
 import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
 import { WebContentDataGate } from '../../components/WebContentDataGate';
+import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { isDialogueAiDebug } from '../../agent/story-agent-host';
@@ -30,7 +33,7 @@ import {
 } from '../../lib/api';
 import { readNotificationSummaryCache, writeNotificationSummaryCache } from '../../lib/notification-cache';
 import { beginStudyPreferencesCacheUpdate, isStudyPreferencesCacheFresh, readStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
-import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
+import { VOICE_LANGUAGE_OPTIONS, DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
 import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
 import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import type { NotificationSummary } from '../../types/notifications';
@@ -52,6 +55,15 @@ import { wordLevelCounts } from '../../../shared/word-levels';
 import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
 import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
 import { getWebContentLexicalData } from '../../lib/web-content-study-data';
+import { getNewWordOrder, setNewWordOrder } from '../../lib/study-preferences';
+import { NEW_WORD_ORDERS, type NewWordOrder } from '../../lib/new-word-order';
+
+const NEW_WORD_ORDER_LABELS: Record<NewWordOrder, Record<AppLocale, string>> = {
+  original: { zh: '原顺序', en: 'Original order' },
+  frequency: { zh: '常用词优先', en: 'Most frequent first' },
+  alphabetical: { zh: '字母顺序', en: 'Alphabetical' },
+  random: { zh: '随机', en: 'Random' },
+};
 
 function SettingRow({
   title,
@@ -67,9 +79,11 @@ function SettingRow({
   last?: boolean;
 }) {
   const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
 
   return (
     <TouchableOpacity
+      accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={!onPress}
       activeOpacity={0.72}
@@ -78,7 +92,7 @@ function SettingRow({
       <Text style={[styles.settingTitle, destructive && styles.destructiveText]}>{title}</Text>
       <View style={styles.settingValueWrap}>
         {!!detail && <Text style={styles.settingDetail}>{detail}</Text>}
-        {!!onPress && <Text style={[styles.chevron, destructive && styles.destructiveText]}>›</Text>}
+        {!!onPress && <ReaderControlIcon kind="forward" size={18} color={destructive ? colors.error : colors.mutedForeground} />}
       </View>
     </TouchableOpacity>
   );
@@ -91,6 +105,8 @@ export default function SettingsScreen() {
 function SettingsContent() {
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
+  const webPreferences = useWebDesktopPreferences();
+  const desktop = useDesktopWeb();
   const { colors } = useAppTheme();
 
   const router = useRouter();
@@ -115,9 +131,13 @@ function SettingsContent() {
   const [questStudyWordHighlightsError, setQuestStudyWordHighlightsError] = useState<string | null>(null);
   const [savingQuestStudyWordHighlights, setSavingQuestStudyWordHighlights] = useState(false);
   const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
+  const [newWordOrder, setNewWordOrderState] = useState<NewWordOrder | null>(null);
+  const [newWordOrderOpen, setNewWordOrderOpen] = useState(false);
+  const [savingNewWordOrder, setSavingNewWordOrder] = useState(false);
   const [levelDraft, setLevelDraft] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
   const [dailyNewCards, setDailyNewCards] = useState('20');
-  const [memoryNotesEnabled, setMemoryNotesEnabled] = useState(false);
+  const [accountNotesEnabled, setMemoryNotesEnabled] = useState(false);
+  const memoryNotesEnabled = Platform.OS === 'web' ? webPreferences.notes : accountNotesEnabled;
   const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState(false);
   const [savingOxfordDefinitions, setSavingOxfordDefinitions] = useState(false);
   const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode>('four');
@@ -158,6 +178,30 @@ function SettingsContent() {
     return true;
   }, [accountMenuInPage, accountOpen, closeAccountMenu]);
   useTabBack(closeAccountMenuOnBack, locale);
+
+  useEffect(() => {
+    let active = true;
+    void getNewWordOrder().then(order => {
+      if (active) setNewWordOrderState(current => current ?? order);
+    }).catch(error => {
+      if (active) Alert.alert('新词顺序', error instanceof Error ? error.message : '读取新词顺序失败，请重新选择。');
+    });
+    return () => { active = false; };
+  }, []);
+
+  const chooseNewWordOrder = async (order: NewWordOrder) => {
+    if (savingNewWordOrder) return;
+    setSavingNewWordOrder(true);
+    try {
+      await setNewWordOrder(order);
+      setNewWordOrderState(order);
+      setNewWordOrderOpen(false);
+    } catch (error) {
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', error instanceof Error ? error.message : undefined);
+    } finally {
+      setSavingNewWordOrder(false);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = subscribeAutoplaySleepTimer(setAutoplaySleepTimer);
@@ -306,6 +350,11 @@ function SettingsContent() {
     schedulerVersion?: 'legacy' | 'fsrs';
     memoryNotesEnabled?: boolean;
   }) => {
+    if (Platform.OS === 'web' && next.memoryNotesEnabled !== undefined) {
+      try { updateWebDesktopPreferences({ notes: next.memoryNotesEnabled }); }
+      catch { Alert.alert(locale === 'zh' ? '无法保存浏览器偏好' : 'Could not save browser preference'); }
+      return;
+    }
     const cacheRevision = beginStudyPreferencesCacheUpdate();
     setSaving(true);
     try {
@@ -652,7 +701,7 @@ function SettingsContent() {
             {announcementState.unreadCount > 0 && <View style={styles.notificationDot} />}
             <View style={styles.profileManage}>
               <Text style={styles.profileManageText}>{locale === 'zh' ? '账户管理' : 'Manage'}</Text>
-              <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+              <ReaderControlIcon kind="forward" size={17} color={colors.primary} />
             </View>
           </View>
         </TouchableOpacity>
@@ -667,6 +716,11 @@ function SettingsContent() {
             title={locale === 'zh' ? '学习范围' : 'Study levels'}
             detail={locale === 'zh' ? `已选 ${studyLevels.length} 个级别` : `${studyLevels.length} levels selected`}
             onPress={openLevelPicker}
+          />
+          <SettingRow
+            title={locale === 'zh' ? '新词顺序' : 'New word order'}
+            detail={newWordOrder ? NEW_WORD_ORDER_LABELS[newWordOrder][locale] : undefined}
+            onPress={() => setNewWordOrderOpen(true)}
           />
           <View style={styles.settingRow}>
             <View style={styles.dailyCopy}>
@@ -831,14 +885,16 @@ function SettingsContent() {
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情语音' : 'Dialogue voice'}</Text>
               <View style={styles.segment}>
-                {(['en-US', 'ja-JP'] as const).map((item) => (
+                {VOICE_LANGUAGE_OPTIONS.map(({ code: item, label }) => (
                   <TouchableOpacity
                     key={item}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: voiceLanguage === item }}
                     disabled={saving}
                     onPress={() => void updateVoiceLanguage(item)}
                     style={[styles.segmentButton, voiceLanguage === item && styles.segmentButtonActive]}
                   >
-                    <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{item === 'ja-JP' ? '日本語' : 'English'}</Text>
+                    <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{label}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -967,6 +1023,10 @@ function SettingsContent() {
               title={locale === 'zh' ? '使用帮助' : 'Help'}
               onPress={() => router.push({ pathname: '/help', params: { locale } })}
             />
+            {desktop ? <SettingRow
+              title={locale === 'zh' ? '键盘快捷键' : 'Keyboard shortcuts'}
+              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })}
+            /> : null}
             <SettingRow
               title={locale === 'zh' ? '播放历史' : 'Playback history'}
               onPress={() => router.push({ pathname: '/history', params: { locale } })}
@@ -1020,6 +1080,18 @@ function SettingsContent() {
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
       </ScrollView>
+      <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
+        <SelectionSheet title={locale === 'zh' ? '新词顺序' : 'New word order'} onClose={() => setNewWordOrderOpen(false)}>
+          <Text style={styles.levelPickerSubtitle}>{locale === 'zh'
+            ? '适用于尚未学习的单词，收藏词仍优先。'
+            : 'Applies to unstarted words. Favorites still come first.'}</Text>
+          {NEW_WORD_ORDERS.map(order => (
+            <SelectionOption key={order} title={NEW_WORD_ORDER_LABELS[order][locale]}
+              detail={order === 'frequency' ? (locale === 'zh' ? '按 COCA 词频排名' : 'By COCA frequency rank') : undefined}
+              selected={order === newWordOrder} onPress={() => void chooseNewWordOrder(order)} />
+          ))}
+        </SelectionSheet>
+      </Modal>
       <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
         <View style={styles.levelPickerBackdrop}>
           <View style={[styles.levelPickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
@@ -1346,7 +1418,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   studyWordHighlightRecoveryText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   settingValueWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   settingDetail: { maxWidth: 160, flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.sm },
-  chevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },
   destructiveText: { color: colors.error },
   optionList: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   optionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

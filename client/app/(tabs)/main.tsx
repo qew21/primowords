@@ -1,3 +1,5 @@
+import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
+import { useIsFocused } from '@react-navigation/native';
 import { ensureShortPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { withLocalStudyProgress } from '../../lib/study-cache';
 import { clearStudyWidgetCard, getLastStudyWidgetRatingEventId, getPendingStudyWidgetRatingEventId, getPendingStudyWidgetRatingRecoveryInfo, publishStudyWidgetCard } from '../../lib/study-widget-native';
@@ -111,16 +113,20 @@ import {
 import { MEMORY_METHODS_ENABLED } from '../../../shared/features';
 import { createStudyReviewEventId } from '../../../shared/study-review';
 import { PHRASE_LEVELS, STUDY_LEVEL_LABELS, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../../shared/preferences';
-import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
+import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, getNewWordOrder, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
 import { createQuestOpenRequestId } from '../../lib/navigation';
 import { filterLocalStudyQueue, isLocalStudyCardEligible, prepareLocalStudyCard, prepareLocalStudyVocabulary, summarizeLocalStudyExclusions } from '../../lib/study-word-content';
 import { normalizePhonetic } from '../../../shared/phonetics.js';
 import { splitStudyExampleHighlight } from '../../lib/study-example-highlight';
 import { StudyDefinition } from '../../components/StudyDefinition';
 import { afterStudyWordAudio, createStudyWordAudio, type WordAudioResult } from '../../lib/study-word-audio';
-import { buildOfflineTodayStudy, type OfflineStudyBuildOptions } from '../../lib/offline-study';
+import { buildOfflineTodayStudy, withLocalStudyIdentities, type OfflineStudyBuildOptions } from '../../lib/offline-study';
 
 type StudyQueueCard = TodayStudyResponse['cards'][number];
+
+function isUnstartedWord(item: StudyQueueItem<StudyQueueCard>) {
+  return item.phase === 'new' && item.card.study.kind !== 'phrase' && (item.sessionAttempts ?? 0) === 0;
+}
 type QueueSummaryKey = 'new' | 'learning' | 'review';
 const LOCAL_EXAMPLE_REVISION = 'bundled-quest-example-v5-voiced-quest-first';
 
@@ -129,7 +135,7 @@ function isOfflineTransportFailure(error: unknown) {
 }
 
 type PreviewQueueVersion = { previewScope?: string; resetPreviewQueue?: boolean };
-type PreparedStudy = { response: TodayStudyResponse; decks: DeckSummary[] | null } & PreviewQueueVersion;
+type PreparedStudy = { response: TodayStudyResponse; decks: DeckSummary[] | null; replaceUnstartedWords?: boolean } & PreviewQueueVersion;
 
 async function refreshOfflineSnapshot(deckId?: string) {
   const user = await getStoredUser();
@@ -165,8 +171,9 @@ async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey:
   await hydrateFavorites();
   const favoriteRevision = startedAtRevision ?? favoriteState.getSnapshot().revision;
   const pending = await readPendingStudyFavoriteOverrides();
-  const bootstrap = await readOfflineStudySnapshot(userId, deckId, dateKey);
+  const saved = await readOfflineStudySnapshot(userId, deckId, dateKey);
   const favoriteOverrides = { ...pending, ...favoriteState.wordOverridesSince(favoriteRevision) };
+  const bootstrap = saved && withLocalStudyIdentities(saved, favoriteOverrides);
   if (bootstrap) {
     favoriteState.receive(studySnapshotFavoriteFlags(bootstrap.identities, bootstrap.favoriteCardIds, favoriteOverrides), favoriteRevision);
     void persistFavorites().catch(error => recordAppLog('warn', ['[offline-study] 保存收藏状态失败', error]));
@@ -175,21 +182,28 @@ async function readPreparedOfflineStudy(userId: string, deckId: string, dateKey:
 }
 
 async function prepareStudyResponse(deckId?: string, options: OfflineStudyBuildOptions = {}): Promise<PreparedStudy> {
+  const newWordOrder = options.newWordOrder ?? await getNewWordOrder();
+  options = { ...options, newWordOrder };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return buildSavedOfflineStudy(deckId, options);
   await flushStudySyncQueue(true);
   try {
     await flushFavoriteMutations(true);
   } catch (error) {
-    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    if (isOfflineTransportFailure(error) || (Platform.OS !== 'web' && error instanceof ApiResponseError && error.status === 401)) {
+      return buildSavedOfflineStudy(deckId, options);
+    }
     throw error;
   }
   try {
     const { bootstrap, favoriteRevision, resetPreviewQueue } = await refreshOfflineSnapshot(deckId);
-    const prepared = await buildSavedOfflineStudy(bootstrap.deck.id, resetPreviewQueue ? {} : options, favoriteRevision);
+    const prepared = await buildSavedOfflineStudy(bootstrap.deck.id, resetPreviewQueue ? { newWordOrder } : options, favoriteRevision);
     return { ...prepared, resetPreviewQueue };
   } catch (error) {
-    if (isOfflineTransportFailure(error)) return buildSavedOfflineStudy(deckId, options);
+    if (isOfflineTransportFailure(error) || (Platform.OS !== 'web' && error instanceof ApiResponseError && error.status === 401)) {
+      return buildSavedOfflineStudy(deckId, options);
+    }
     if (error instanceof ApiResponseError && [404, 405].includes(error.status)) {
+      if (newWordOrder !== 'original' || options.minimumNewCards) return buildSavedOfflineStudy(deckId, options);
       recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; using the legacy online selector']);
       const legacy = options.extraNewCards
         ? await fetchTodayStudy(deckId, { extraNewCards: options.extraNewCards })
@@ -207,11 +221,12 @@ function previewQueueSuffix(scope?: string) {
   return scope ? `:preview-scope:${scope}` : '';
 }
 
-function studyQueuePreparationRevision(filterExamples: boolean, previewScope?: string) {
+function studyQueuePreparationRevision(filterExamples: boolean, previewScope?: string, newWordOrder: TodayStudyResponse['newWordOrder'] = 'original') {
   return [Constants.expoConfig?.version, Constants.nativeBuildVersion, LOCAL_EXAMPLE_REVISION,
     STUDY_VOCABULARY_REVISION, STUDY_DEFINITIONS_REVISION, STUDY_MNEMONICS_REVISION,
     STUDY_CHARACTER_VOICE_REVISION, filterExamples,
-    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':') + previewQueueSuffix(previewScope);
+    ...(Platform.OS === 'web' && publicClientConfig.localMode ? ['local-study-quest-examples-v1'] : [])].join(':')
+    + (newWordOrder === 'original' ? '' : `:new-word-order:${newWordOrder}`) + previewQueueSuffix(previewScope);
 }
 
 type CachedStudyQueue = {
@@ -568,6 +583,8 @@ function MainContent() {
   useTabBack(undefined, defaultLocale);
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
+  const focused = useIsFocused();
+  const webPreferences = useWebDesktopPreferences();
   const { colors } = useAppTheme();
 
 
@@ -1000,7 +1017,7 @@ function MainContent() {
     extraNewCards = 0,
     timing?: StudyPreparationTiming,
     cachedQueue?: CachedStudyQueue,
-    preview?: PreviewQueueVersion,
+    preview?: PreviewQueueVersion & { replaceUnstartedWords?: boolean },
   ) => {
     if (requestId !== openDeckRequestIdRef.current) return;
     const dateKey = studyDateKey();
@@ -1122,7 +1139,9 @@ function MainContent() {
       ? {
           ...savedQueue,
           cards: savedQueue.cards
-            .filter((item) => extraNewCards > 0 || !allowAdditionalCards || item.phase !== 'new' || (item.sessionAttempts ?? 0) > 0 || eligibleNewIds.has(item.card.id))
+            .filter((item) => !preview?.replaceUnstartedWords || !isUnstartedWord(item))
+            .filter((item) => preview?.replaceUnstartedWords || extraNewCards > 0 || !allowAdditionalCards
+              || item.phase !== 'new' || (item.sessionAttempts ?? 0) > 0 || eligibleNewIds.has(item.card.id))
             .map((item) => ({ ...item, card: prepareCard(item.card) })),
           history: savedQueue.history
             ? savedQueue.history.map((item) => ({
@@ -1135,7 +1154,10 @@ function MainContent() {
       : savedQueue;
     timing?.add('examples', examplesStarted);
     const queueStarted = performance.now();
-    const merged = mergeStudyQueue(preparedSavedQueue, incomingQueue, allowAdditionalCards);
+    const incomingForOrderChange = preview?.replaceUnstartedWords && preparedSavedQueue
+      ? incomingQueue.filter(item => item.phase === 'new' && item.card.study.kind !== 'phrase')
+      : incomingQueue;
+    const merged = mergeStudyQueue(preparedSavedQueue, incomingForOrderChange, allowAdditionalCards);
     const snapshot = favoriteState.getSnapshot();
     const fullQueue = { ...merged, cards: updateQueueFavorites(merged.cards, snapshot), history: updateQueueFavorites(merged.history, snapshot) };
     const sessionIds = new Set([...fullQueue.cards, ...fullQueue.history].map(item => item.card.id));
@@ -1173,7 +1195,7 @@ function MainContent() {
       }
     }
     timing?.add('queuePreparation', queueStarted);
-    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples, preview?.previewScope);
+    const preparationRevision = studyQueuePreparationRevision(filterNonGenshinExamples, preview?.previewScope, response.newWordOrder);
     const writePreparedSession = async () => {
       if (normalizedResponse.dateKey !== studyDateKey()) throw new Error('已到北京时间凌晨 4 点，请重新准备今日学习内容。');
       await writeTodayStudyCache(normalizedResponse);
@@ -1263,9 +1285,13 @@ function MainContent() {
     return () => { active = false; };
   }, [currentCard?.study.kind, phraseCatalogModule]);
 
-  const openDeck = useCallback(async (deckId: string, timing?: StudyPreparationTiming, allowAdditionalCards = false) => {
+  const openDeck = useCallback(async (deckId: string, timing?: StudyPreparationTiming, allowAdditionalCards = false, replaceUnstartedWords = false) => {
     const requestId = ++openDeckRequestIdRef.current;
-    const prepared = await (timing ? timing.measure('api', () => prepareStudyResponse(deckId)) : prepareStudyResponse(deckId));
+    const prepare = async () => {
+      const snapshot = replaceUnstartedWords ? await readStudyQueueCache<StudyQueueCard>(deckId) : null;
+      return prepareStudyResponse(deckId, { minimumNewCards: snapshot?.cards.filter(isUnstartedWord).length });
+    };
+    const prepared = await (timing ? timing.measure('api', prepare) : prepare());
     if (requestId !== openDeckRequestIdRef.current) return;
     if (prepared.decks) {
       setAvailableDecks(prepared.decks);
@@ -1273,8 +1299,21 @@ function MainContent() {
       await writeDecksCache(prepared.decks);
     }
     await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
-      allowAdditionalCards, 0, timing, undefined, prepared);
+      allowAdditionalCards, 0, timing, undefined, { ...prepared, replaceUnstartedWords });
   }, [applyStudyResponse]);
+
+  const activeWordOrder = todayStudy?.newWordOrder ?? 'original';
+  const activeDeckId = deck?.id;
+  useFocusEffect(useCallback(() => {
+    if (!activeDeckId) return;
+    let active = true;
+    void getNewWordOrder().then(async (order) => {
+      if (active && order !== activeWordOrder) await openDeck(activeDeckId, undefined, true, true);
+    }).catch(error => {
+      if (active) setError(error instanceof Error ? error.message : '应用新词顺序失败，请重试。');
+    });
+    return () => { active = false; };
+  }, [activeDeckId, activeWordOrder, openDeck]));
 
   const reloadDeck = useCallback(async () => {
     if (!deck) return;
@@ -1283,14 +1322,15 @@ function MainContent() {
     setLoadingDecks(true);
     setError(null);
     try {
-      await openDeck(deck.id, timing);
+      const replaceUnstartedWords = await getNewWordOrder() !== activeWordOrder;
+      await openDeck(deck.id, timing, replaceUnstartedWords, replaceUnstartedWords);
     } catch (caught) {
       timing.finish('failed');
       setError(caught instanceof Error ? caught.message : '刷新今日学习内容失败，请重试。');
     } finally {
       setLoadingDecks(false);
     }
-  }, [beginPreparation, deck, openDeck]);
+  }, [activeWordOrder, beginPreparation, deck, openDeck]);
 
   const refreshStudyDay = useCallback(async () => {
     if (!deck || sessionDateRef.current === studyDateKey(new Date()) || refreshingDayRef.current) return;
@@ -1399,16 +1439,30 @@ function MainContent() {
         if (cachedDecks.length > 0 && !checkPreviewInstance) {
           setAvailableDecks(cachedDecks);
           const cachedDeck = cachedDecks.find((item) => item.id === storedDeckId) || cachedDecks[0];
-          const [cachedStudy, snapshot, filterExamples] = await timing.measure('cacheRead', () => Promise.all([
+          const [cachedStudy, snapshot, filterExamples, newWordOrder] = await timing.measure('cacheRead', () => Promise.all([
             readTodayStudyCache(cachedDeck.id),
             readStudyQueueCache<StudyQueueCard>(cachedDeck.id),
             getFilterNonGenshinExamples(),
+            getNewWordOrder(),
           ]));
           if (!active || requestId !== openDeckRequestIdRef.current) return;
-          const localUser = publicClientConfig.localMode ? await getStoredUser() : null;
+          const localUser = await getStoredUser();
           const previewScope = localUser
             ? (await readOfflineStudyCacheVersion(localUser.id, cachedDeck.id))?.progressScope ?? undefined : undefined;
           if (!active || requestId !== openDeckRequestIdRef.current) return;
+          const savedWordOrder = snapshot?.preparationRevision?.match(/:new-word-order:(frequency|alphabetical|random)(?=:|$)/)?.[1] ?? 'original';
+          if (cachedStudy && ((cachedStudy.newWordOrder ?? 'original') !== newWordOrder
+            || (snapshot && savedWordOrder !== newWordOrder))) {
+            timing.path = 'server';
+            const prepared = await timing.measure('api', () => prepareStudyResponse(cachedDeck.id, {
+              newWordOrder, minimumNewCards: snapshot?.cards.filter(isUnstartedWord).length,
+            }));
+            if (active && requestId === openDeckRequestIdRef.current) {
+              await applyStudyResponse(prepared.response, prepared.decks ?? cachedDecks, requestId, prepared.response.progress,
+                true, 0, timing, { snapshot, filterExamples }, { ...prepared, replaceUnstartedWords: true });
+            }
+            return;
+          }
           if (cachedStudy && (!previewScope || snapshot?.preparationRevision?.endsWith(previewQueueSuffix(previewScope)))) {
             if (cachedStudy.deck.id !== cachedDeck.id) throw new Error('本机今日学习缓存与词库不匹配，请刷新后重试。');
             timing.afterLayout(() => {
@@ -1450,7 +1504,7 @@ function MainContent() {
               });
             });
             if (snapshot && cachedStudy.dateKey === snapshot.dateKey && cachedStudy.dayBoundary === STUDY_DAY_BOUNDARY
-              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples, previewScope)) {
+              && snapshot.preparationRevision === studyQueuePreparationRevision(filterExamples, previewScope, newWordOrder)) {
               timing.path = 'saved_queue';
               await resumeSavedQueue(cachedStudy, cachedDeck, snapshot, filterExamples, requestId, timing);
             } else {
@@ -1583,7 +1637,7 @@ function MainContent() {
         const favoriteWord = cleanField(currentCard.fields?.[0] || currentCard.front);
         await updateQuestWordStudy(isFavorite
           ? { action: 'add', word: favoriteWord, studyCardId: currentCard.study.cardId }
-          : { action: 'remove', word: favoriteWord });
+          : { action: 'remove', word: favoriteWord, ...(currentCard.study.cardId.startsWith('bw1~') ? { studyCardId: currentCard.study.cardId } : {}) });
       }
     } catch (caught) {
       setFavoriteError(caught instanceof Error ? caught.message : '收藏状态保存失败，请重试');
@@ -1807,41 +1861,21 @@ function MainContent() {
   nextActionRef.current = showNextCard;
 
   useEffect(() => {
-    if (Platform.OS !== 'web') return;
+    if (Platform.OS !== 'web' || !focused || !currentCard || memoryEditorOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || !currentCard || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (target instanceof HTMLElement
-        && (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        previousActionRef.current();
-        return;
-      }
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        nextActionRef.current();
-        return;
-      }
-      if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        setShowBack((value) => !value);
-        return;
-      }
-      const difficultyByKey: Record<string, Difficulty> = {
-        '1': 'again',
-        '2': 'hard',
-        '3': 'good',
-        '4': 'easy',
-      };
-      const difficulty = difficultyByKey[event.key];
-      if (!difficulty) return;
+      const action = desktopShortcut(event, ['flip', 'previous', 'next', 'again', 'hard', 'good', 'easy']);
+      if (!action || savingRating) return;
+      if (action !== 'flip' && action !== 'previous' && action !== 'next'
+        && (!showBack || currentRating || (difficultyMode === 'two' && (action === 'hard' || action === 'easy')))) return;
       event.preventDefault();
-      void difficultyActionRef.current(difficulty);
+      if (action === 'flip') setShowBack(value => !value);
+      else if (action === 'previous') previousActionRef.current();
+      else if (action === 'next') nextActionRef.current();
+      else void difficultyActionRef.current(action);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentCard]);
+  }, [currentCard, currentRating, difficultyMode, focused, memoryEditorOpen, savingRating, showBack]);
 
   const handleSaveMemory = async () => {
     if (currentCard?.study.kind === 'phrase') return;
@@ -2398,7 +2432,7 @@ function MainContent() {
                       {currentCard.study.builtInMnemonics.map((item, index) => <StudyMnemonic key={`${currentCard.id}-mnemonic-${index}`} note={item} />)}
                     </View>
                   )}
-                  {!isPhraseCard && MEMORY_METHODS_ENABLED && todayStudy?.memoryNotesEnabled === true && <View style={[styles.blockCard, styles.memoryCard]}>
+                  {!isPhraseCard && MEMORY_METHODS_ENABLED && (Platform.OS === 'web' ? webPreferences.notes : todayStudy?.memoryNotesEnabled === true) && <View style={[styles.blockCard, styles.memoryCard]}>
                     <View style={styles.memoryHeader}>
                       <Text style={styles.blockLabel}>{t('study.memoryNoteTitle')}</Text>
                     </View>
