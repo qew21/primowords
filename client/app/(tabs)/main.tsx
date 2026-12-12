@@ -119,6 +119,7 @@ import { filterLocalStudyQueue, isLocalStudyCardEligible, prepareLocalStudyCard,
 import { normalizePhonetic } from '../../../shared/phonetics.js';
 import { splitStudyExampleHighlight } from '../../lib/study-example-highlight';
 import { StudyDefinition } from '../../components/StudyDefinition';
+import { StudyReadingExamples } from '../../components/StudyReadingExamples';
 import { afterStudyWordAudio, createStudyWordAudio, type WordAudioResult } from '../../lib/study-word-audio';
 import { buildOfflineTodayStudy, withLocalStudyIdentities, type OfflineStudyBuildOptions } from '../../lib/offline-study';
 
@@ -2352,30 +2353,33 @@ function MainContent() {
                   {!!defLine && <View style={[styles.blockCard, styles.definitionCard]}>{isPhraseCard
                     ? <Text style={styles.definitionText}>{defLine}</Text>
                     : <StudyDefinition key={currentVisit?.key ?? currentCard.id} word={word} textStyle={styles.definitionText} />}</View>}
-                  {(!!exampleEn || !!exampleZh) && (
-                    <Pressable onLongPress={() => openExampleWords()} style={[styles.blockCard, styles.exampleCard]}>
-                      {!!exampleEn && <View style={styles.exampleEnglishRow}>
-                        <HighlightedExample text={exampleEn} word={word} style={styles.exampleEn} />
-                        {canPlayExample && (!isPrimaryAudio || !exampleAudioUnavailable) && <DialoguePlaybackButton
-                          isPlaying={primaryExamplePlaying}
-                          loading={isPrimaryAudio && (isExampleAudioLoading || loadingExampleDialogId !== null)}
-                          source={primaryExampleUsesSpeech ? 'speech' : 'recording'}
-                          accessibilityLabel={primaryExamplePlaying ? '停止例句音频' : primaryExampleUsesSpeech ? '系统朗读例句' : hasExampleAudio ? '播放例句原声' : '播放例句配音'}
-                          onPress={() => { void playExampleAudio(); }}
-                        />}
-                      </View>}
-                      {primaryExampleUsesSpeech && <Text style={styles.actionHint}>原声暂不可用，已改为系统朗读</Text>}
-                      {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem} · 点击重试</Text></TouchableOpacity>}
-                      {!!exampleZh && <Text style={[styles.exampleZh, styles.primaryExampleTranslation]}>{exampleZh}</Text>}
-                      {(exampleQuestTarget || exampleCharacterTarget) && <View style={styles.exampleMetaRow}>
-                        {exampleCharacterTarget
-                          ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>角色语音：{exampleCharacterName || '角色名缺失'} ›</Text></TouchableOpacity>
-                          : visibleSelectedExample?.canOpenQuest
-                            ? <TouchableOpacity onPress={() => openExampleQuest()} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{exampleQuestSourceLabel} ›</Text></TouchableOpacity>
-                            : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel} · 暂不可打开</Text>}
-                      </View>}
-                    </Pressable>
-                  )}
+                  <StudyReadingExamples key={`${visitKey}:${word}`} word={isPhraseCard ? null : word}
+                    focused={focused} onOpenSource={stopStudyAudio}>
+                    {(!!exampleEn || !!exampleZh) && (
+                      <Pressable onLongPress={() => openExampleWords()} style={[styles.blockCard, styles.exampleCard]}>
+                        {!!exampleEn && <View style={styles.exampleEnglishRow}>
+                          <HighlightedExample text={exampleEn} word={word} style={styles.exampleEn} />
+                          {canPlayExample && (!isPrimaryAudio || !exampleAudioUnavailable) && <DialoguePlaybackButton
+                            isPlaying={primaryExamplePlaying}
+                            loading={isPrimaryAudio && (isExampleAudioLoading || loadingExampleDialogId !== null)}
+                            source={primaryExampleUsesSpeech ? 'speech' : 'recording'}
+                            accessibilityLabel={primaryExamplePlaying ? '停止例句音频' : primaryExampleUsesSpeech ? '系统朗读例句' : hasExampleAudio ? '播放例句原声' : '播放例句配音'}
+                            onPress={() => { void playExampleAudio(); }}
+                          />}
+                        </View>}
+                        {primaryExampleUsesSpeech && <Text style={styles.actionHint}>原声暂不可用，已改为系统朗读</Text>}
+                        {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem} · 点击重试</Text></TouchableOpacity>}
+                        {!!exampleZh && <Text style={[styles.exampleZh, styles.primaryExampleTranslation]}>{exampleZh}</Text>}
+                        {(exampleQuestTarget || exampleCharacterTarget) && <View style={styles.exampleMetaRow}>
+                          {exampleCharacterTarget
+                            ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>角色语音：{exampleCharacterName || '角色名缺失'} ›</Text></TouchableOpacity>
+                            : visibleSelectedExample?.canOpenQuest
+                              ? <TouchableOpacity onPress={() => openExampleQuest()} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{exampleQuestSourceLabel} ›</Text></TouchableOpacity>
+                              : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel} · 暂不可打开</Text>}
+                        </View>}
+                      </Pressable>
+                    )}
+                  </StudyReadingExamples>
                   {additionalExamples.length > 0 && (
                     <>
                       <Pressable
