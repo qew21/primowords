@@ -1,5 +1,5 @@
 import preview from '../../data/storybooks-0004.json';
-import type { IndexedMaterial } from '../../shared/reading-library';
+import type { IndexedMaterial, ReadingAnchor, ReadingParagraph } from '../../shared/reading-library';
 
 // The preview is indexed at publication time, but is only inserted into a
 // reader's private shelf after confirmation. It is never a built-in shelf entry.
@@ -24,3 +24,18 @@ function checkedPreview(value: { indexed: { index: Record<string, number[][]> } 
 }
 
 export const storyPreview = checkedPreview(preview);
+
+// Only this verified public edition can supply a shareable link. Never expose
+// a private import's file URL, book title, or local reading location.
+export function storySource(anchor: ReadingAnchor, paragraph: ReadingParagraph) {
+  const { material } = storyPreview.indexed;
+  const chapter = material.chapters[0];
+  if (material.id !== anchor.materialId || material.revision !== anchor.revision || chapter.id !== anchor.chapterId) return;
+  const source = chapter.paragraphs[anchor.paragraphIndex];
+  if (!source || source.en !== paragraph.en || source.zh !== paragraph.zh) return;
+  return {
+    url: material.url + '#text' + String(anchor.paragraphIndex + 2).padStart(2, '0'),
+    title: material.title,
+    credit: `${material.author} 著 · ${material.credit!.translator} 译 · ${material.credit!.publisher} · ${material.license}`,
+  };
+}

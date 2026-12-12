@@ -1,9 +1,10 @@
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { SentenceWordPanel, type SentenceContext } from '../../components/SentenceWordPanel';
-import { ReadingActions } from '../../components/ReadingActions';
+import { ReadingSentencePanel } from '../../components/ReadingSentencePanel';
+import { storyPreview, storySource } from '../reading-story-preview';
 import { createReadingCard } from '../reading-card';
-import { getParagraphMarks } from '../reading-library';
+import { getParagraphMarks, saveReadingWords, setReadingSaved } from '../reading-library';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'web' }, View: 'View', Text: 'Text', TextInput: 'TextInput', Modal: 'Modal',
@@ -29,15 +30,15 @@ jest.mock('../../../shared/standard-vocabulary', () => ({ isStandardVocabularyWo
 jest.mock('../favorite-state', () => ({ favoriteValue: () => false }));
 jest.mock('../api', () => ({}));
 jest.mock('../reading-card', () => ({ createReadingCard: jest.fn() }));
-jest.mock('../reading-library', () => ({ getParagraphMarks: jest.fn() }));
+jest.mock('../reading-library', () => ({
+  getParagraphMarks: jest.fn(), setReadingSaved: jest.fn(), saveReadingWords: jest.fn(),
+  makeReadingExample: (_book: unknown, _anchor: unknown, p: object, word = '') => ({ ...p, word }),
+}));
 jest.mock('../word-knowledge', () => ({ lookupWordKnowledge: () => null }));
 jest.mock('../one-handed-mode', () => ({ readOneHandedMode: async () => false }));
 jest.mock('../quest-content-store', () => ({ lookupLocalGenshinTerm: async () => null }));
-jest.mock('../export-sentence-poster', () => ({}));
+jest.mock('../export-sentence-poster', () => ({ canExportSentencePoster: true }));
 jest.mock('../shared-sentence', () => ({}));
-jest.mock('../sentence-presentation', () => ({
-  presentSentence: ({ en }: { en: string }) => ({ language: 'en', primary: en }),
-}));
 jest.mock('../sentence-tools', () => ({
   MAX_SELECTED_WORDS: 20, selectedSentencePhrase: () => null,
   lookupSentenceWord: (word: string) => ({ definition: word === 'blue' ? '蓝色的' : '小鸟' }),
@@ -47,14 +48,15 @@ jest.mock('../sentence-tools', () => ({
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let screen: ReactTestRenderer;
 const close = jest.fn();
-async function render(local = true) {
-  const sentence: SentenceContext = { en: 'blue bird', zh: '蓝鸟', initialWordOffset: 0 };
-  if (local) sentence.localActions = (word, selected, definition) => createElement(ReadingActions, {
-    account: 'reader', word, selected, definition, lookup: jest.fn(), paragraph: { en: sentence.en, zh: sentence.zh },
+async function render(local = true, longPress = false) {
+  const sentence: SentenceContext = { en: 'blue bird', zh: '蓝鸟', initialWordOffset: longPress ? undefined : 0 };
+  const element = local ? createElement(ReadingSentencePanel, {
+    account: 'reader', lookup: jest.fn(), paragraph: { en: sentence.en, zh: sentence.zh },
+    initialWordOffset: sentence.initialWordOffset, onClose: close,
     anchor: { materialId: 'item', chapterId: 'one', paragraphIndex: 0, revision: 'v1' },
     book: { title: 'Book', author: 'Writer', id: 'item', revision: 'v1', kind: 'article', chapters: [{ id: 'one', title: 'A', count: 1 }] },
-  });
-  await act(async () => { screen = create(createElement(SentenceWordPanel, { sentence, onClose: close })); });
+  }) : createElement(SentenceWordPanel, { sentence, onClose: close });
+  await act(async () => { screen = create(element); });
 }
 function button(label: string) {
   return screen.root.find(node => node.type === 'Text' && node.props.children === label).parent!;
@@ -75,6 +77,9 @@ test('editing blocks switching and every panel dismissal until explicit cancella
   await render();
   act(() => button('制卡').props.onPress());
   expect(field().props.value).toBe('蓝色的');
+  const share = screen.root.findByProps({ accessibilityLabel: '分享句子图片' });
+  expect(share.props.disabled).toBe(true);
+  act(() => share.props.onPress());
   act(() => { field().props.onChangeText('自定义'); attemptDismiss(); });
   expect(close).not.toHaveBeenCalled();
   expect(field().props.value).toBe('自定义');
@@ -120,6 +125,40 @@ test('a duplicate does not claim success or discard edits', async () => {
   await act(async () => button('保存卡片').props.onPress());
   expect(screen.root.findByProps({ accessibilityRole: 'alert' }).props.children).toContain('未保存');
   expect(field().props.value).toBe('修订释义');
+});
+
+test('long press uses both texts, full shared controls and local sentence, word and multi-word marks', async () => {
+  await render(true, true);
+  const control = (accessibilityLabel: string) => screen.root.findByProps({ accessibilityLabel });
+  const tap = (text: string) => act(() => screen.root.find(node => node.type === 'Text' && node.props.children === text).props.onPress());
+  expect(control('复制双语句子')).toBeTruthy();
+  expect(control('分享句子图片')).toBeTruthy();
+  expect(screen.root.findAllByProps({ accessibilityLabel: '复制原句链接' })).toHaveLength(0);
+  expect(screen.root.findByProps({ testID: 'sentence-panel-definition' })).toBeTruthy();
+  expect(screen.root.find(node => node.type === 'Text' && node.props.children === '蓝鸟')).toBeTruthy();
+  jest.mocked(getParagraphMarks).mockResolvedValueOnce(new Map([['', false]]));
+  await act(async () => control('收藏本段').props.onPress());
+  expect(setReadingSaved).toHaveBeenCalledWith('reader', { en: 'blue bird', zh: '蓝鸟', word: '' }, true);
+  expect(control('取消收藏本段').props.accessibilityState.selected).toBe(true);
+  tap('blue');
+  tap('bird');
+  await act(async () => control('收藏所选 2 个未收藏的单词').props.onPress());
+  expect(saveReadingWords).toHaveBeenCalledWith('reader', expect.anything(), ['blue','bird']);
+  await act(async () => control('收藏 bird').props.onPress());
+  expect(setReadingSaved).toHaveBeenLastCalledWith('reader', expect.objectContaining({word:'bird'}), true);
+  act(() => control('完成选词，关闭面板').props.onPress());
+  expect(close).toHaveBeenCalledTimes(1);
+});
+
+test('the link targets the exact verified public page and cannot be supplied by an import', async () => {
+  await render();
+  const { material } = storyPreview.indexed;
+  const chapter = material.chapters[0];
+  const anchor = { materialId: material.id, revision: material.revision, chapterId: chapter.id, paragraphIndex: 3 };
+  const paragraph = chapter.paragraphs[3];
+  expect(storySource(anchor, paragraph)?.url).toEqual(material.url + '#text05');
+  expect(storySource({ ...anchor, materialId: 'private-copy' }, paragraph)).toBeUndefined();
+  expect(storySource(anchor, { ...paragraph, en: 'private' })).toBeUndefined();
 });
 
 test('ordinary story panels keep their selection and dismissal flow', async () => {

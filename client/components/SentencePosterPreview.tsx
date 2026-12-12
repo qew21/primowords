@@ -106,13 +106,14 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   };
 
   const display = presentSentence(details ?? sentence, presentation);
+  const publicSource = sentence.local?.publicSource;
   const longPrimaryText = display.primary.length > (display.language === 'en' ? 110 : 55);
   const quest = details?.quest;
   const localized = display.language === 'ja' || display.language === 'ko';
   const subtitle = localized ? quest?.title.zh.trim() : quest?.title.en.trim();
   const seriesZh = quest?.seriesTitle?.zh.trim();
   const seriesOriginal = localized ? quest?.seriesTitle?.[display.language]?.trim() : quest?.seriesTitle?.en.trim();
-  const qrLoading = USE_QR_IMAGE && Boolean(source && details) && qrStatus === 'loading';
+  const qrLoading = USE_QR_IMAGE && Boolean((source && details) || publicSource) && qrStatus === 'loading';
   const previewError = sourceError || (USE_QR_IMAGE && qrStatus === 'error' ? '二维码生成失败，请重试。' : '');
   return <View style={styles.preview}>
     <View style={styles.toolbar}>
@@ -125,7 +126,16 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
         <Text style={styles.brand}>{siteConfig.productNameZh}{'  '}{siteConfig.productNameEn}</Text>
         <Text style={[styles.original, longPrimaryText && styles.originalLong]}>{display.primary}</Text>
         {display.translation ? <Text style={styles.translation}>{display.translation}</Text> : null}
-        {source && details ? <View style={styles.footer}>
+        {publicSource ? <View style={styles.footer}>
+          <View style={styles.source}>
+            <Text style={styles.sourceTitle}>{publicSource.title}</Text>
+            <Text style={styles.caption}>{publicSource.credit}</Text>
+          </View>
+          <View style={styles.scan}>
+            <PosterCode key={attempt} url={publicSource.url} onStatus={setQrStatus} />
+            <Text style={styles.scanLabel}>扫码看原文</Text>
+          </View>
+        </View> : source && details ? <View style={styles.footer}>
           <View style={styles.source}>
             {quest ? <Text style={styles.version}>{quest.version.replace(/^≤\s*/, '')}</Text> : null}
             <Text style={styles.sourceTitle}>{details.title}</Text>

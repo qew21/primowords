@@ -13,9 +13,8 @@ import { sentenceParts } from '../lib/sentence-tools';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { SelectionOption, SelectionSheet } from './SelectionSheet';
 import { ReaderControlIcon } from './ReaderControlIcon';
-import { ReadingActions } from './ReadingActions';
+import { ReadingSentencePanel } from './ReadingSentencePanel';
 import { ReadingCredit } from './ReadingStoryPreview';
-import { SentenceWordPanel } from './SentenceWordPanel';
 import type { ThemePalette } from '../theme';
 
 type Props = {
@@ -274,14 +273,11 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           detail={chapter.count + ' 段'} selected={chapter.id===chapterId} onPress={()=>{showPicker(false); move(index,0);}} />)}
       </SelectionSheet>
     </Modal>}
-    {selection && selected && <SentenceWordPanel title={paragraphDisplay(selected, displayLanguage) === 'zh' ? '收藏原文' : '阅读选词'} definitions={book.glossary} sentence={{
-      presentation: paragraphDisplay(selected, displayLanguage),
-      playback: audio.voice ? { uri: clipUri(audio.voice, spoken, selection.paragraphIndex) } : undefined,
-      en:selected.en, zh:selected.zh ?? '', initialWordOffset:selection.offset,
-      localActions:(word, words, definition)=><ReadingActions account={account} book={book}
-        anchor={{...anchor,paragraphIndex:selection.paragraphIndex}} paragraph={selected}
-        word={word} selected={words} definition={definition} lookup={w=>{setSelection(undefined);onLookup(w);}} />,
-    }} onClose={()=>setSelection(undefined)} />}
+    {selection && selected && <ReadingSentencePanel
+      account={account} book={book} anchor={{...anchor,paragraphIndex:selection.paragraphIndex}}
+      paragraph={selected} initialWordOffset={selection.offset}
+      playback={audio.voice ? { uri: clipUri(audio.voice, spoken, selection.paragraphIndex) } : undefined}
+      lookup={w=>{setSelection(undefined);onLookup(w);}} onClose={()=>setSelection(undefined)} />}
   </View>;
 }
 
