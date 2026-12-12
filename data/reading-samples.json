@@ -1,0 +1,178 @@
+[
+  {
+    "id": "sample-sound-map",
+    "title": "A Map You Can Hear · 听得见的地图",
+    "author": "原语读本",
+    "kind": "article",
+    "license": "项目原创 · 中英对照",
+    "chapters": [
+      {
+        "id": "walk",
+        "title": "A Map You Can Hear · 听得见的地图",
+        "paragraphs": [
+          {
+            "en": "On the first morning of our sound project, I had to abandon my plan to draw a map. The wind kept lifting the paper off my knees. My eight-year-old guide, Lin, handed me a spare earphone and said, “Just listen.”",
+            "zh": "声音采集计划开始的头一天早上，我就不得不放弃画地图的打算。风一次次把纸从我膝上掀起来。给我当向导的八岁女孩小林递来一只耳机，说：“听就行了。”"
+          },
+          {
+            "en": "We stood at a crossing with three bakeries. Lin had the remarkable ability to tell them apart with her eyes closed. One rang a bell when a tray came out of the oven. At another, a loose step made a wooden click. The third sold toast from a window beside a very loud parrot.",
+            "zh": "我们站在一个有三家面包店的路口。小林有个绝活，闭着眼睛也能分清这三家。一家每出炉一盘面包就摇一次铃。另一家的台阶松了，踩上去木板就咔嗒一响。第三家从窗口卖吐司，窗边有只嗓门奇大的鹦鹉。"
+          },
+          {
+            "en": "Until then, the idea of a sound map had seemed rather abstract. Now I could hear a route from the bus stop to the river. Two taps from a bicycle shop, a few seconds of quiet under the bridge, then the slap of water against a boat.",
+            "zh": "在这之前，声音地图这个概念对我来说还挺抽象。这会儿，我能听见一条从公交站通往河边的路。自行车铺里传来两下敲击声，桥下安静了几秒，接着，河水拍响了船身。"
+          },
+          {
+            "en": "We recorded the walk again on Sunday. The bicycle shop was shut. A man was practicing the trumpet under the bridge, trying the same four notes over and over. At the river, the boat was gone.",
+            "zh": "星期天，我们沿原路又录了一次。自行车铺关着门。桥下有人练小号，翻来覆去地吹着同样的四个音。到了河边，那条船已经不见了。"
+          },
+          {
+            "en": "Back at the library, I finally drew a line on my paper. Lin wrote the time beside it. “You’ll need that,” she said. “Otherwise people will come looking for a trumpet on Tuesday.”",
+            "zh": "回到图书馆，我总算在纸上画出一条线。小林在旁边写上时间。“这个可不能少，”她说，“要不然，到了星期二还会有人来找小号呢。”"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sample-window-garden",
+    "title": "The Window Garden · 窗台上的菜园",
+    "author": "原语读本",
+    "kind": "article",
+    "license": "项目原创 · 中英对照",
+    "chapters": [
+      {
+        "id": "mint",
+        "title": "The Window Garden · 窗台上的菜园",
+        "paragraphs": [
+          {
+            "en": "My kitchen window faces a brick wall. For years I thought the only thing I could grow there was a collection of empty jars. Then my neighbor gave me three stems of mint wrapped in a wet newspaper.",
+            "zh": "我家厨房的窗户正对一堵砖墙。好几年里，我都觉得那儿唯一能越积越多的只有空罐子。后来，邻居给了我三枝用湿报纸包着的薄荷。"
+          },
+          {
+            "en": "I put each stem in a jar of water. To keep track of the roots, I drew a small mark on the glass every evening. After a week the jars looked like three tiny railway maps.",
+            "zh": "我把三枝薄荷分别插进装了水的罐子里。为了记录根的生长，我每晚都在玻璃上画个小记号。一周过后，罐子看起来就像三幅迷你铁路图。"
+          },
+          {
+            "en": "The shortest stem surprised me. It grew a thick knot of roots while the tallest one spent all its energy on a single pair of leaves. I had nearly thrown the short one away.",
+            "zh": "最短的那一枝让我很意外。它长出了密密的一团根，最高的那枝却把力气全花在一对叶子上。我差一点就把矮个子扔掉了。"
+          },
+          {
+            "en": "In May I moved the mint into pots. By June I had enough for a pot of tea and a handful to give away. The new tenant downstairs had just moved in, so I knocked on her door.",
+            "zh": "五月，我把薄荷移进花盆。六月，叶子已经够我泡一壶茶，还能多摘一把送人。楼下刚搬来新住户，我就去敲了敲她的门。"
+          },
+          {
+            "en": "“I’d love some,” she said, looking at the newspaper in my hands. “But you should see the view from my kitchen.” I told her I knew the wall quite well.",
+            "zh": "“好呀，”她看着我手里的报纸说，“可你真该看看我家厨房窗外是什么样子。”我告诉她，那堵墙我熟得很。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sample-repair-bench",
+    "title": "An Hour at the Repair Café · 修理咖啡馆的一小时",
+    "author": "原语读本",
+    "kind": "article",
+    "license": "项目原创 · 中英对照",
+    "chapters": [
+      {
+        "id": "thimble",
+        "title": "An Hour at the Repair Café · 修理咖啡馆的一小时",
+        "paragraphs": [
+          {
+            "en": "On the last Saturday of each month, volunteers set up a repair café in our town hall. You bring a broken object and sit beside someone who knows how to mend it. The coffee costs a coin. The lesson is free.",
+            "zh": "每个月的最后一个星期六，志愿者都会在镇公所开一家修理咖啡馆。你带来一件坏掉的东西，坐到会修它的人身边。咖啡收一枚硬币，学手艺免费。"
+          },
+          {
+            "en": "I took a coat with a torn pocket. Across the table, a retired tailor named Rosa gave me a choice of red or gray thread. “Gray will hide the stitches,” she said. “Red will let you see what your hands are doing.”",
+            "zh": "我带了件口袋破掉的大衣。桌子对面坐着一位叫罗莎的退休裁缝，她让我在红线和灰线之间挑一种。“灰线能把针脚藏起来，”她说，“红线能让你看清自己缝到了哪儿。”"
+          },
+          {
+            "en": "I chose red. My first few stitches were wide enough to let a coin slip through. Rosa put a coin in the pocket, shook the coat, and waited for the familiar ring on the floor.",
+            "zh": "我选了红色。起头几针缝得太稀，硬币都能从缝里漏过去。罗莎往口袋里放了枚硬币，抖了抖大衣，等着地板上传来那声熟悉的脆响。"
+          },
+          {
+            "en": "On my second attempt, the coin stayed put. I asked Rosa how she had developed the ability to judge a seam at a glance. She laughed. “Why do you think I carry a coin?”",
+            "zh": "第二次，硬币老老实实地待在了口袋里。我问罗莎是怎么练出一眼看出缝线好坏的本事的。她笑了。“那你说，我干吗随身带着硬币呢？”"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sample-last-ferry",
+    "title": "The Last Ferry · 末班渡船",
+    "author": "原语读本",
+    "kind": "book",
+    "license": "项目原创 · 中英对照",
+    "chapters": [
+      {
+        "id": "ticket",
+        "title": "1 · A Ticket for Two 双人船票",
+        "paragraphs": [
+          {
+            "en": "The ticket office was about to close when a girl in a yellow raincoat slid a coin under the glass. “Two to Gull Island,” she said. Behind her, the empty road shone in the rain.",
+            "zh": "售票处正准备关门，一个穿黄色雨衣的女孩从玻璃底下推过来一枚硬币。“两张去海鸥岛的票。”她说。她身后，空荡荡的路面在雨里泛着光。"
+          },
+          {
+            "en": "Mara leaned forward. The girl held a round blue tin against her chest. Something inside it tapped twice, paused, and tapped again.",
+            "zh": "玛拉探过身去。女孩胸前抱着一只蓝色圆铁盒。盒里有什么东西敲了两下，停了一会儿，又敲了一下。"
+          },
+          {
+            "en": "“My grandfather is waiting at the other end,” the girl explained. “He said the second passenger must travel by the window.”",
+            "zh": "“我爷爷在对岸等着呢，”女孩解释道，“他说，第二位乘客一定得坐在窗边。”"
+          },
+          {
+            "en": "Mara tore off a ticket and reached for her umbrella. She lived on the island too. She could ask about the tin on the way home.",
+            "zh": "玛拉撕下一张票，伸手去拿雨伞。她也住在岛上。回家的路上，有的是时间打听那只铁盒的事。"
+          }
+        ]
+      },
+      {
+        "id": "passenger",
+        "title": "2 · The Passenger 乘客",
+        "paragraphs": [
+          {
+            "en": "Halfway across the bay, the rain stopped. A pale strip of light appeared above the water. The girl set the tin on the window ledge and lifted the lid.",
+            "zh": "船行至海湾中央，雨停了。水面上方露出一道淡淡的亮光。女孩把铁盒放上窗台，揭开盖子。"
+          },
+          {
+            "en": "Inside stood a little brass bird on a spring. The ferry rolled gently, and the bird dipped its head. Its beak tapped the side of the tin.",
+            "zh": "盒子里，一只黄铜小鸟立在弹簧上。渡船轻轻一晃，小鸟便低下头，鸟喙敲在铁盒边上。"
+          },
+          {
+            "en": "“Grandpa made it for the old clock on the pier,” the girl said. “It’s been away for repairs. We were afraid the clockmaker would abandon the job, but yesterday he called.”",
+            "zh": "“爷爷给码头上那座老钟做了这只鸟，”女孩说，“后来送去修了。我们还担心钟表师傅会放弃呢，昨天他终于打来了电话。”"
+          },
+          {
+            "en": "Mara knew that clock. For thirty years, a brass bird had stepped out on the hour to greet the ferry. As a child she had always waved back.",
+            "zh": "玛拉认得那座钟。三十年来，每到整点，就有一只黄铜小鸟探出身来迎接渡船。小时候，她总会挥手回应。"
+          }
+        ]
+      },
+      {
+        "id": "arrival",
+        "title": "3 · Six O’Clock 六点整",
+        "paragraphs": [
+          {
+            "en": "An old man in a wool cap waited on the pier beside a ladder. He had six minutes before the hour. The girl passed him the tin, and Mara held the ladder steady.",
+            "zh": "一位戴毛线帽的老人守在码头的梯子旁。离整点还剩六分钟。女孩把铁盒递给他，玛拉帮忙扶稳梯子。"
+          },
+          {
+            "en": "At six, a small door swung open above their heads. The bird took one stiff step, bowed to the ferry, and disappeared. From the deck came a burst of applause.",
+            "zh": "六点整，他们头顶的一扇小门打开了。小鸟略显僵硬地迈出一步，朝渡船鞠了个躬，又消失了。甲板上传来一阵掌声。"
+          },
+          {
+            "en": "“Why did it need a window seat?” Mara asked as they folded the ladder.",
+            "zh": "收梯子时，玛拉问：“它为什么非得坐在窗边呢？”"
+          },
+          {
+            "en": "The old man looked out across the bay. “All its life it’s watched that boat come in. I thought it might like to see what the island looks like when you’re coming home.”",
+            "zh": "老人望向海湾。“它这辈子一直都在看那条船靠岸。我想，兴许它也想看看，坐船回家的时候，岛是什么模样。”"
+          }
+        ]
+      }
+    ]
+  }
+]
