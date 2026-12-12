@@ -11,7 +11,7 @@
     "prepreview": "node prepare-local-content.mjs",
     "preview": "node ../scripts/serve-web-preview.mjs",
     "prepare:local": "node prepare-local-content.mjs",
-    "verify:reading": "node --experimental-strip-types ../scripts/build-reading-samples.mjs --check",
+    "verify:reading": "node --experimental-strip-types ../scripts/build-reading-samples.mjs --check && node --experimental-strip-types ../scripts/build-storybooks-preview.mjs --check",
     "pretest": "npm run verify:reading",
     "test": "node --test ../scripts/local-api-offline-study.test.mjs ../scripts/offline-preview-worker.test.mjs && jest --runInBand",
     "typecheck": "tsc -p tsconfig.json --noEmit"

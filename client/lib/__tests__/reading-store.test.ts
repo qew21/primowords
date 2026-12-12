@@ -2,6 +2,7 @@ import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { parseReadingLocation } from '../../../shared/reading-library';
 import { finishReadingImport, parseReadingText } from '../reading-material';
 import { readingSamples } from '../reading-material-samples';
+import { storyPreview } from '../reading-story-preview';
 import {
   deletePrivateMaterial, getReadingUserId, importReadingMaterial, listShelf, makeReadingExample,
   getBookVocabulary, getReadingExamples, listReadingMarks, setPreferredReadingExample, setReadingSaved, saveReadingWords, getParagraphMarks,
@@ -37,6 +38,29 @@ const entry = finishReadingImport(parseReadingText(
   '## Day one\nI walked on the pavement.\t我走在人行道上。\n一场阵雨。\n## Day two\nThe pavement was wet.\nA second pavement.',
 ), 'Weather', 'Alex');
 const id = entry.material.id;
+
+test('the licensed story stays opt-in and importing its words is optional', async () => {
+  const { indexed, words } = storyPreview;
+  const { id, revision, chapters, credit } = indexed.material;
+  const account = 'story-reader';
+  expect((await listShelf(account)).some(book => book.id === id)).toBe(false);
+  await importReadingMaterial(account, { ...indexed, readingWords: words });
+  const book = (await listShelf(account)).find(item => item.id === id)!;
+  expect(book.credit).toEqual(credit);
+  expect(book.license).toBe('CC BY 3.0');
+  const chapter = await readChapter(account, book, { materialId: id, chapterId: chapters[0].id, revision, paragraphIndex: 0 });
+  expect(chapter.paragraphs).toEqual(chapters[0].paragraphs);
+  expect(chapter.paragraphs).toHaveLength(8);
+  const hits = (await getReadingExamples(account, 'change')).filter(ex => ex.materialId === id);
+  expect(hits).toHaveLength(3);
+  expect(hits.every(ex => ex.zh && ex.en.includes('change'))).toBe(true);
+  const planned = () => sqlite.prepare('SELECT word FROM reading_plan WHERE account=? AND book=?').all(account, id);
+  expect(planned()).toHaveLength(3);
+  await expect(importReadingMaterial(account, indexed)).rejects.toThrow('已导入');
+  await deletePrivateMaterial(account, id);
+  await importReadingMaterial(account, indexed);
+  expect(planned()).toHaveLength(0);
+});
 
 test('imports checked web references and study words atomically', async () => {
   const account = 'browser';

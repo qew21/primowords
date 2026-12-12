@@ -1,0 +1,800 @@
+{
+  "indexed": {
+    "material": {
+      "id": "private-cb6a3c827679cffc41f0177f",
+      "revision": "cb6a3c827679cffc41f0177f",
+      "title": "Goat, Dog, and Cow · 山羊、野狗、和水牛",
+      "author": "Fabian Wakholi",
+      "kind": "article",
+      "url": "https://www.storybookscanada.ca/stories/zh/0004/",
+      "license": "CC BY 3.0",
+      "credit": {
+        "publisher": "Storybooks Canada",
+        "translator": "dohliam",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+      },
+      "glossary": {
+        "driver": "司机",
+        "fare": "车费",
+        "change": "找回的零钱"
+      },
+      "chapters": [
+        {
+          "id": "c0001",
+          "title": "Goat, Dog, and Cow · 山羊、野狗、和水牛",
+          "paragraphs": [
+            {
+              "en": "Goat, Dog, and Cow were great friends. One day they went on a journey in a taxi.",
+              "zh": "山羊、野狗、和水牛是很要好的朋友。有一天，他们一起坐出租车。"
+            },
+            {
+              "en": "When they reached the end of their journey, the driver asked them to pay their fares. Cow paid her fare.",
+              "zh": "当他们到了目的地的时候，司机叫他们交车费。水牛把她自己的那份交了。"
+            },
+            {
+              "en": "Dog paid a bit extra, because he did not have the correct money.",
+              "zh": "野狗没有带零钱，所以他就多给了一点儿。"
+            },
+            {
+              "en": "The driver was about to give Dog his change when Goat ran away without paying anything.",
+              "zh": "司机正要找钱给野狗，没想到山羊没有给钱就跑掉了。"
+            },
+            {
+              "en": "The driver was very annoyed. He drove away without giving Dog his change.",
+              "zh": "司机很生气，结果他没有给野狗找钱就开走了。"
+            },
+            {
+              "en": "That is why, even today, Dog runs towards a car to peep inside and find the driver who owes him his change.",
+              "zh": "所以，现在你可以看到野狗看到车子就拼命追上去，因为他想叫司机给他找钱。"
+            },
+            {
+              "en": "Goat runs away from the sound of a car. She is afraid she will be arrested for not paying her fare.",
+              "zh": "山羊呢，一听到有车来就吓得赶快逃走，因为她怕没交车费被人抓起来。"
+            },
+            {
+              "en": "And Cow is not bothered when a car is coming. Cow takes her time crossing the road because she knows she paid her fare in full.",
+              "zh": "可是水牛听到车来一点儿都不急。她不慌不忙地过马路，因为她知道她已经把她自己那份交了。"
+            }
+          ]
+        }
+      ]
+    },
+    "index": {
+      "goat": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "dog": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "and": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "cow": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "were": [
+        [
+          0,
+          0
+        ]
+      ],
+      "great": [
+        [
+          0,
+          0
+        ]
+      ],
+      "friends": [
+        [
+          0,
+          0
+        ]
+      ],
+      "one": [
+        [
+          0,
+          0
+        ]
+      ],
+      "day": [
+        [
+          0,
+          0
+        ]
+      ],
+      "they": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "went": [
+        [
+          0,
+          0
+        ]
+      ],
+      "on": [
+        [
+          0,
+          0
+        ]
+      ],
+      "a": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "journey": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "in": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "taxi": [
+        [
+          0,
+          0
+        ]
+      ],
+      "when": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "reached": [
+        [
+          0,
+          1
+        ]
+      ],
+      "the": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "end": [
+        [
+          0,
+          1
+        ]
+      ],
+      "of": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "their": [
+        [
+          0,
+          1
+        ]
+      ],
+      "driver": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "asked": [
+        [
+          0,
+          1
+        ]
+      ],
+      "them": [
+        [
+          0,
+          1
+        ]
+      ],
+      "to": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "pay": [
+        [
+          0,
+          1
+        ]
+      ],
+      "fares": [
+        [
+          0,
+          1
+        ]
+      ],
+      "paid": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "her": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "fare": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "bit": [
+        [
+          0,
+          2
+        ]
+      ],
+      "extra": [
+        [
+          0,
+          2
+        ]
+      ],
+      "because": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "he": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "did": [
+        [
+          0,
+          2
+        ]
+      ],
+      "not": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "have": [
+        [
+          0,
+          2
+        ]
+      ],
+      "correct": [
+        [
+          0,
+          2
+        ]
+      ],
+      "money": [
+        [
+          0,
+          2
+        ]
+      ],
+      "was": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "about": [
+        [
+          0,
+          3
+        ]
+      ],
+      "give": [
+        [
+          0,
+          3
+        ]
+      ],
+      "his": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "change": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "ran": [
+        [
+          0,
+          3
+        ]
+      ],
+      "away": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "without": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "paying": [
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "anything": [
+        [
+          0,
+          3
+        ]
+      ],
+      "very": [
+        [
+          0,
+          4
+        ]
+      ],
+      "annoyed": [
+        [
+          0,
+          4
+        ]
+      ],
+      "drove": [
+        [
+          0,
+          4
+        ]
+      ],
+      "giving": [
+        [
+          0,
+          4
+        ]
+      ],
+      "that": [
+        [
+          0,
+          5
+        ]
+      ],
+      "is": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "why": [
+        [
+          0,
+          5
+        ]
+      ],
+      "even": [
+        [
+          0,
+          5
+        ]
+      ],
+      "today": [
+        [
+          0,
+          5
+        ]
+      ],
+      "runs": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "towards": [
+        [
+          0,
+          5
+        ]
+      ],
+      "car": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "peep": [
+        [
+          0,
+          5
+        ]
+      ],
+      "inside": [
+        [
+          0,
+          5
+        ]
+      ],
+      "find": [
+        [
+          0,
+          5
+        ]
+      ],
+      "who": [
+        [
+          0,
+          5
+        ]
+      ],
+      "owes": [
+        [
+          0,
+          5
+        ]
+      ],
+      "him": [
+        [
+          0,
+          5
+        ]
+      ],
+      "from": [
+        [
+          0,
+          6
+        ]
+      ],
+      "sound": [
+        [
+          0,
+          6
+        ]
+      ],
+      "she": [
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "afraid": [
+        [
+          0,
+          6
+        ]
+      ],
+      "will": [
+        [
+          0,
+          6
+        ]
+      ],
+      "be": [
+        [
+          0,
+          6
+        ]
+      ],
+      "arrested": [
+        [
+          0,
+          6
+        ]
+      ],
+      "for": [
+        [
+          0,
+          6
+        ]
+      ],
+      "bothered": [
+        [
+          0,
+          7
+        ]
+      ],
+      "coming": [
+        [
+          0,
+          7
+        ]
+      ],
+      "takes": [
+        [
+          0,
+          7
+        ]
+      ],
+      "time": [
+        [
+          0,
+          7
+        ]
+      ],
+      "crossing": [
+        [
+          0,
+          7
+        ]
+      ],
+      "road": [
+        [
+          0,
+          7
+        ]
+      ],
+      "knows": [
+        [
+          0,
+          7
+        ]
+      ],
+      "full": [
+        [
+          0,
+          7
+        ]
+      ]
+    }
+  },
+  "words": [
+    "driver",
+    "fare",
+    "change"
+  ],
+  "count": 148,
+  "level": 2
+}

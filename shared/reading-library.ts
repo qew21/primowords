@@ -5,6 +5,8 @@ export type ReadingChapter = { id: string; title: string; paragraphs: ReadingPar
 export type ReadingMaterial = {
   id: string; title: string; author: string; kind: 'article' | 'book'; revision: string;
   chapters: ReadingChapter[]; license?: string; url?: string;
+  credit?: { publisher: string; translator: string; licenseUrl: string };
+  glossary?: Record<string, string>;
 };
 export type ReadingIndex = Record<string, [chapterIndex: number, paragraphIndex: number][]>;
 export type IndexedMaterial = { material: ReadingMaterial; index: ReadingIndex; readingWords?: string[] };
