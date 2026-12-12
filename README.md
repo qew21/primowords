@@ -51,3 +51,5 @@ The [MIT license](LICENSE) applies to this project's original source code and do
 PrimoWords is an independent learning project. It is not affiliated with, endorsed by, or sponsored by miHoYo / HoYoverse. The demo content bundle includes Genshin Impact quest text, game settings, character and battle dialogue, and derived search indexes. Genshin Impact, its names, characters, game text, and trademarks belong to miHoYo / HoYoverse or their respective rights holders. Their inclusion does not mean this project owns them or grants permission to reuse or redistribute them. The MIT license above does not cover third-party game content.
 
 The content bundle does not include Genshin Impact voice recordings. The three separate MP3 files are word recordings for the demo cards; they remain subject to their applicable rights and are not covered by the project's source-code license.
+
+The optional reading sample *Goat, Dog, and Cow* includes 16 English and Mandarin audio clips from Storybooks Canada under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [text, translation, and narration credits](docs/reading-library.md).
