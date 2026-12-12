@@ -13,6 +13,8 @@ This repository contains the client source and a self-contained local web previe
 - **Data** — view learning statistics and progress.
 - **Me** — manage favorites and preferences.
 
+In **Game → Content catalog → Reading shelf** (游戏 → 内容目录 → 阅读书架), try the original bilingual stories, import a book or browser excerpts, or open a personal Anki deck. Select an English word to save its context, choose a preferred example, or make a card. Books and cards stay in the current browser profile and site. Keep the original files. See the [reading and import guide](docs/reading-library.md) for formats and limitations.
+
 ![Study screen](docs/screenshots/local-study.jpg)
 
 ![Quest catalog](docs/screenshots/local-quests.jpg)
