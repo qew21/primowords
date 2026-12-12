@@ -7,7 +7,13 @@ import { ReadingBook } from '../components/ReadingBook';
 import { ReadingShelf } from '../components/ReadingShelf';
 import { ReadingImport } from '../components/ReadingImport';
 import { ReadingStoryPreview } from '../components/ReadingStoryPreview';
-import { storyPreview } from '../lib/reading-story-preview';
+import { storyPreview, storySource } from '../lib/reading-story-preview';
+import { clipUri } from '../lib/reading-audio';
+import { useReadingNarration } from '../hooks/useReadingNarration';
+import { SentencePressable } from '../components/SentencePressable';
+import { ReadingSentencePanel } from '../components/ReadingSentencePanel';
+import { FavoriteIcon } from '../components/FavoriteIcon';
+import { DialoguePlaybackButton } from '../components/DialoguePlaybackButton';
 import { ReadingPlan } from '../components/ReadingPlan';
 import { PersonalDecks } from '../components/PersonalDecks';
 import { useThemeStyles } from '../components/AppThemeProvider';
@@ -19,7 +25,9 @@ import {
 import type { ThemePalette } from '../theme';
 
 const PAGE_SIZE = 40;
-function Excerpts({ account, word, onBack }: { account:string;word:string;onBack:()=>void }) {
+function Excerpts({ account, books, word, onBack, onLookup }: {
+  account:string; books:ShelfEntry[]; word:string; onBack:()=>void; onLookup:(word:string)=>void;
+}) {
   const router = useRouter();
   const s = useThemeStyles(styles);
   const [list,setList] = useState<ReadingExample[]>();
@@ -28,6 +36,23 @@ function Excerpts({ account, word, onBack }: { account:string;word:string;onBack
   const [error,setError] = useState('');
   const [busy,setBusy] = useState(false);
   const locked = useRef(false);
+  const [selection, select] = useState<ReadingExample>();
+  const [playingId, setPlayingId] = useState<string>();
+  const byId = useMemo(() => new Map(books.map(book => [book.id, book])), [books]);
+  const selectedBook = selection && byId.get(selection.materialId);
+  const narrated = useMemo(() => new Set(list?.filter(item => storySource(item, item)).map(item => item.id)), [list]);
+  const story = storyPreview.indexed.material;
+  const audio = useReadingNarration(story.id, story.revision, story.chapters[0].id, narrated.size > 0);
+  const openPanel = (item: ReadingExample) => {
+    if (locked.current) return;
+    if (byId.get(item.materialId)?.revision !== item.revision) {
+      setError('找不到对应版本的原文，请重新打开书架。');
+      return;
+    }
+    audio.stop();
+    select(item);
+  };
+  const dismiss = () => { select(undefined); refresh(v=>v+1); };
   useFocusEffect(useCallback(()=>{
     let active = true;
     setError('');
@@ -53,24 +78,50 @@ function Excerpts({ account, word, onBack }: { account:string;word:string;onBack
       <Text style={s.title} numberOfLines={1}>{word ? word + ' · 阅读出处' : '我的摘录'}</Text>
     </View>
     {!!error && <Pressable onPress={()=>refresh(v=>v+1)} style={s.card}><Text accessibilityRole="alert" style={s.error}>{error}　点此重试</Text></Pressable>}
+    {!!audio.error && <Text accessibilityRole="alert" style={s.error}>{audio.error}</Text>}
     {list ? <FlatList data={list.slice(0,limit)} keyExtractor={item=>item.id} contentContainerStyle={s.items}
       ListEmptyComponent={<Text style={s.muted}>{word ? '书架中还没有这个词的原文。' : '还没有摘录。阅读时长按段落收藏原文，或点单词收藏出处。'}</Text>}
       ListFooterComponent={list.length>limit ? <Pressable style={s.button} onPress={()=>setLimit(n=>n+PAGE_SIZE)}><Text style={s.link}>加载更多</Text></Pressable>
         : word && list.length === 20 ? <Text style={s.muted}>优先展示收藏和主例句，最多显示 20 处。</Text> : null}
-      renderItem={({item})=><View style={s.card}>
-        <Pressable accessibilityRole="button" onPress={()=>router.push(readingLocation(item))}>
-          <Text style={s.muted}>{[item.title,item.chapterTitle===item.title ? null : item.chapterTitle].filter(Boolean).join(' · ')}</Text>
+      renderItem={({item}) => {
+        const playing = playingId === item.id && audio.active;
+        return <View style={s.card}>
+          <View style={s.sourceRow}>
+            <Text style={[s.muted,s.grow]}>{[item.title,item.chapterTitle===item.title ? null : item.chapterTitle].filter(Boolean).join(' · ')}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={item.saved ? '取消收藏' : '收藏出处'}
+              accessibilityState={{ selected: item.saved, disabled: busy }}
+              disabled={busy} style={s.star} onPress={()=>{ if (playing) audio.stop(); void update(item,false); }}>
+              <FavoriteIcon selected={item.saved} />
+            </Pressable>
+          </View>
           {!!item.word && <Text style={s.word}>{item.word}{item.preferred ? '　★ 主例句' : ''}</Text>}
-          {!!item.en && <Text numberOfLines={6} style={s.body}>{item.en}</Text>}
-          {!!item.zh && <Text numberOfLines={4} style={s.muted}>{item.zh}</Text>}
-        </Pressable>
-        <View style={s.row}>
-          <Pressable accessibilityRole="button" style={s.button} onPress={()=>router.push(readingLocation(item))}><Text style={s.link}>查看原文</Text></Pressable>
-          {!!item.word && <Pressable accessibilityRole="button" disabled={busy} style={s.button} onPress={()=>void update(item,true)}><Text style={s.link}>{item.preferred ? '取消主例句' : '设为主例句'}</Text></Pressable>}
-          <Pressable accessibilityRole="button" disabled={busy} style={s.button} onPress={()=>void update(item,false)}><Text style={s.link}>{item.saved ? '取消收藏' : '收藏出处'}</Text></Pressable>
-        </View>
-      </View>}
+          <View style={s.sourceRow}>
+            <SentencePressable accessibilityRole="button" accessibilityHint="长按打开选词与收藏面板"
+              style={s.grow} onPress={()=>router.push(readingLocation(item))} onLongPress={()=>openPanel(item)}>
+              {!!item.en && <Text numberOfLines={6} style={s.body}>{item.en}</Text>}
+              {!!item.zh && <Text numberOfLines={4} style={s.muted}>{item.zh}</Text>}
+            </SentencePressable>
+            {audio.voice && narrated.has(item.id) && <DialoguePlaybackButton isPlaying={playing}
+              loading={playing && audio.state?.phase === 'loading'} accessibilityLabel={playing ? '停止语音' : '播放语音'}
+              onPress={() => {
+                if (playingId !== item.id) audio.stop();
+                setPlayingId(item.id);
+                audio.single('en', item.paragraphIndex);
+              }} />}
+          </View>
+          <View style={s.row}>
+            <Pressable accessibilityRole="button" style={s.button} onPress={()=>router.push(readingLocation(item))}><Text style={s.link}>查看原文</Text></Pressable>
+            {!!item.word && <Pressable accessibilityRole="button" disabled={busy} style={s.button} onPress={()=>void update(item,true)}><Text style={s.link}>{item.preferred ? '取消主例句' : '设为主例句'}</Text></Pressable>}
+          </View>
+        </View>;
+      }}
     /> : !error && <ActivityIndicator />}
+    {selection && selectedBook && <ReadingSentencePanel account={account} book={selectedBook}
+      anchor={{ materialId: selection.materialId, revision: selection.revision, chapterId: selection.chapterId,
+        paragraphIndex: selection.paragraphIndex }} paragraph={selection} onClose={dismiss}
+      playback={audio.voice && narrated.has(selection.id)
+        ? { uri: clipUri(audio.voice,'en',selection.paragraphIndex), playbackRate: audio.rate } : undefined}
+      lookup={value => { dismiss(); if (value !== word) onLookup(value); }} />}
   </View>;
 }
 
@@ -122,7 +173,7 @@ export default function ReadingScreen() {
       resume={params.resume==='yes'} onBack={back} onLookup={lookup} onPlan={()=>go('plan',{book:book.id})} />;
     if (params.view==='plan' && book) return <ReadingPlan account={account} book={book} onBack={back} onOpen={open} />;
     if (params.view==='decks') return <PersonalDecks userId={account} onBack={back} onLookup={lookup} />;
-    if (params.view==='excerpts') return <Excerpts key={account+'-'+route.word} account={account} word={route.word} onBack={back} />;
+    if (params.view==='excerpts') return <Excerpts key={account+'-'+route.word} account={account} books={books} word={route.word} onLookup={lookup} onBack={back} />;
     if (params.view === 'story') {
       const existing = books.find(entry => entry.id === storyPreview.indexed.material.id);
       return <ReadingStoryPreview added={!!existing} onBack={back} onRead={async item => {
@@ -162,6 +213,9 @@ const styles = (c:ThemePalette)=>StyleSheet.create({
   button:{minHeight:44,justifyContent:'center'},
   title:{color:c.foreground,fontWeight:'700',fontSize:20,flex:1},
   row:{flexDirection:'row',flexWrap:'wrap',gap:18},
+  sourceRow:{flexDirection:'row',alignItems:'flex-start',gap:10},
+  grow:{flex:1,minWidth:0},
+  star:{width:40,height:40,alignItems:'center',justifyContent:'center'},
   items:{padding:16,gap:12},
   card:{padding:16,backgroundColor:c.surface,borderRadius:16,gap:8,borderWidth:1,borderColor:c.border},
   word:{color:c.primaryDark,fontWeight:'700',fontSize:18,marginVertical:6},

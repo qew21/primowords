@@ -5,11 +5,11 @@ import { useFocusEffect } from 'expo-router';
 import { createNarrationPlayer, readingNarration, type Narration, type Playback, type Voice } from '../lib/reading-audio';
 import { QUEST_AUDIO_RATE_KEY, QUEST_AUDIO_RATES, savePlaybackRate } from '../lib/reader-playback-rate';
 
-export function useReadingNarration(id: string, revision: string, chapterId: string) {
+export function useReadingNarration(id: string, revision: string, chapterId: string, enabled = true) {
   let voice: Narration | null = null;
   let issue = '';
   try {
-    if (Platform.OS === 'web') voice = readingNarration(id, revision, chapterId);
+    if (enabled && Platform.OS === 'web') voice = readingNarration(id, revision, chapterId);
   } catch (error) {
     issue = error instanceof Error ? error.message : String(error);
   }
