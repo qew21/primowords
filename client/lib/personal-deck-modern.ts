@@ -112,15 +112,27 @@ export async function verifyModernMedia(bytes: Uint8Array, entry: MediaEntry) {
   return result;
 }
 
+// Expo Web's multi-row worker holds column_blob() views into SQLite's WASM heap.
+// A later sqlite3_step() can overwrite an earlier row before the worker posts
+// the batch. Return stable text for the small protobuf configs in both queries.
+function configBytes(hex: string) {
+  if (typeof hex !== 'string' || hex.length % 2 || /[^a-f0-9]/i.test(hex)) {
+    throw new Error('Anki 笔记或卡面配置读取失败，请检查导出包。');
+  }
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(2 * i, 2 * i + 2), 16);
+  return bytes;
+}
+
 export async function readModernModels(db: SQLiteDatabase) {
   const col = await db.getFirstAsync<{ ver: number }>('SELECT ver FROM col LIMIT 1');
   if (col?.ver !== 18) throw new Error('不支持此 Anki 数据库版本，请按兼容模式重新导出。');
   const models: Record<string, AnkiModel> = Object.create(null);
-  type ModelRow = { id: string; name: string; config: Uint8Array };
-  const notes = await db.getAllAsync<ModelRow>('SELECT CAST(id AS TEXT) AS id, name, config FROM notetypes');
+  type ModelRow = { id: string; name: string; configHex: string };
+  const notes = await db.getAllAsync<ModelRow>('SELECT CAST(id AS TEXT) AS id, name, hex(config) AS configHex FROM notetypes');
   for (const row of notes) {
     let type = 0; // Protobuf omits KIND_NORMAL=0.
-    for (const [tag, val] of fields(row.config)) if (tag === 8 && typeof val === 'number') type = val;
+    for (const [tag, val] of fields(configBytes(row.configHex))) if (tag === 8 && typeof val === 'number') type = val;
     if (type !== 0 && type !== 1) throw new Error('暂不支持此 Anki 笔记类型。');
     models[row.id] = { name: row.name, type, flds: [], tmpls: [] };
   }
@@ -133,12 +145,12 @@ export async function readModernModels(db: SQLiteDatabase) {
     model.flds.push({ name: field.name });
   }
   const templates = await db.getAllAsync<ModelRow & { ord: number }>(
-    'SELECT CAST(t.ntid AS TEXT) AS id, t.ord, t.name, t.config FROM templates t JOIN notetypes n ON n.id=t.ntid ORDER BY t.ntid, t.ord',
+    'SELECT CAST(t.ntid AS TEXT) AS id, t.ord, t.name, hex(t.config) AS configHex FROM templates t JOIN notetypes n ON n.id=t.ntid ORDER BY t.ntid, t.ord',
   );
   for (const template of templates) {
     const model = models[template.id];
     let question = '';
-    for (const [tag, val] of fields(template.config)) if (tag === 10 && typeof val !== 'number') question = decoder.decode(val);
+    for (const [tag, val] of fields(configBytes(template.configHex))) if (tag === 10 && typeof val !== 'number') question = decoder.decode(val);
     if (template.ord !== model?.tmpls.length || !question) throw new Error(damaged);
     model.tmpls.push({ name: template.name, qfmt: question });
   }

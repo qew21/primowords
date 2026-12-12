@@ -91,9 +91,12 @@ test('anki21b validates package metadata, reads WAL snapshots and expands Zstd m
     execAsync: jest.fn(), closeAsync,
     getAllAsync: jest.fn()
       .mockResolvedValueOnce(['notes', 'cards', 'col', 'notetypes', 'fields', 'templates'].map(name => ({ name })))
-      .mockResolvedValueOnce([{ id: '10', name: 'Cloze', config: hex('0801') }])
+      .mockResolvedValueOnce([{ id: '9', name: 'Basic', configHex: '' }, { id: '10', name: 'Cloze', configHex: '0801' }])
       .mockResolvedValueOnce([field('Text', 0), field('Back Extra', 1)])
-      .mockResolvedValueOnce([{ ...field('Card', 0), config: hex('0a0e7b7b636c6f7a653a546578747d7d') }])
+      .mockResolvedValueOnce([
+        { id: '9', ord: 0, name: 'Basic', configHex: '0A097B7B46726F6E747D7D' },
+        { ...field('Card', 0), configHex: '0A0E7B7B636C6F7A653A546578747D7D' },
+      ])
       .mockResolvedValueOnce([{ mid: '10', id: '3', ord: 0, flds, tags: 'trial' }]),
     getFirstAsync: jest.fn().mockResolvedValueOnce({ ver: 18 }).mockResolvedValueOnce({ count: 1 }),
   } as never);
@@ -104,6 +107,10 @@ test('anki21b validates package metadata, reads WAL snapshots and expands Zstd m
   });
   const result = await preparePersonalCards(await parsePersonalApkg(archive), true);
   const calls = jest.mocked(deserializeDatabaseAsync).mock.calls;
+  const db = await jest.mocked(deserializeDatabaseAsync).mock.results.at(-1)!.value;
+  // Reading raw BLOBs here aliases rows on Expo Web, unlike sqlite3.row().
+  expect(db.getAllAsync).toHaveBeenCalledWith(expect.stringContaining('hex(config) AS configHex'));
+  expect(db.getAllAsync).toHaveBeenCalledWith(expect.stringContaining('hex(t.config) AS configHex'));
   expect(calls.at(-1)![0].slice(18, 20)).toEqual(hex('0101'));
   expect(result.cards).toMatchObject([{ front: 'Read the […].', back: 'clock\n时钟', tags: 'trial' }]);
   expect(result.files.get('clock.wav')?.size).toBe(844);
