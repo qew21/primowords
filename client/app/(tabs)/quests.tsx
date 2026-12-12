@@ -1,4 +1,8 @@
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
+import {
+  ReaderAudioPlayer, ReaderDockButton, ReaderPlaybackDock, ReaderPlayButton, ReaderSpeedModal, type ReaderAudioPlayerProps,
+} from '../../components/ReaderPlaybackControls';
+import { QUEST_AUDIO_RATE_KEY, QUEST_AUDIO_RATES } from '../../lib/reader-playback-rate';
 import { StackActions, useIsFocused } from '@react-navigation/native';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
 import { desktopShortcut, useDesktopWeb } from '../../lib/web-desktop';
@@ -167,11 +171,9 @@ function perfLog(label: string, startedAt?: number) {
   // buffer, and surfaces in logcat (ReactNativeJS) for emulator/adb debugging.
   console.info(`[perf][quests] ${label}${startedAt ? ` +${Date.now() - startedAt}ms` : ''}`);
 }
-const QUEST_AUDIO_RATE_KEY = 'questAudioPlaybackRate';
 const QUEST_SELECTED_VERSION_KEY = 'questSelectedVersion:v1';
 const QUEST_LATEST_SNAPSHOT_KEY = 'questLatestSnapshotSeen:v1';
 const VERSION_AUDIO_POSITION_PREFIX = 'questVersionAudioPosition:v1:';
-const QUEST_AUDIO_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 const AUDIO_START_TIMEOUT_MS = 12_000;
 
 function yieldToNextFrame() {
@@ -364,13 +366,6 @@ function QuestRoleSummary({ roles }: { roles: NonNullable<QuestSummary['roleSumm
     </View>
   </View>;
 }
-
-function SegmentedButton({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
-  const styles = useThemeStyles(createStyles);
-
-  return <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: active }} onPress={onPress} activeOpacity={0.85} style={[styles.segmentButton, active && styles.segmentButtonActive]}><Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text></TouchableOpacity>;
-}
-
 
 function FilterGlyph({ active }: { active: boolean }) {
   const styles = useThemeStyles(createStyles);
@@ -3281,9 +3276,7 @@ function QuestsContent() {
     <View style={[styles.center, { flex: 1 }]}>
       {webQuestRoute && webRouteError ? <>
         <Text accessibilityRole="alert" style={styles.emptyText}>{webRouteError}</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={() => setWebRouteAttempt((attempt) => attempt + 1)} style={styles.readerDockButton}>
-          <Text style={styles.readerDockButtonText}>重试</Text>
-        </TouchableOpacity>
+        <ReaderDockButton label="重试" onPress={() => setWebRouteAttempt((attempt) => attempt + 1)} />
       </> : <><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在展开任务档案…</Text></>}
     </View>
   </View> : null;
@@ -3292,17 +3285,11 @@ function QuestsContent() {
       <View style={styles.detailTopBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
         <View style={styles.detailTopText}><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{detail.title.zh || detail.title.en}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeNames[detail.type] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></View>
-        {playableDialogue.length && autoPlayIndex === null && !versionPlayback ? <View style={styles.autoPlayControls}>
-          <TouchableOpacity
-            accessibilityLabel="Start continuous task voice playback"
-            onPress={toggleAutoPlay}
-            style={styles.detailPlayButton}
-          ><PlaybackIcon
-              state="play"
-              size={11}
-              color="#fff"
-            /><Text style={styles.detailPlayButtonText}>{locale === 'zh' ? '播放' : 'Play'}</Text></TouchableOpacity>
-        </View> : null}
+        {playableDialogue.length && autoPlayIndex === null && !versionPlayback ? <ReaderPlayButton
+          label={locale === 'zh' ? '播放' : 'Play'}
+          accessibilityLabel="Start continuous task voice playback"
+          onPress={toggleAutoPlay}
+        /> : null}
       </View>
       <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}
         {...(desktop ? { dataSet: { wordPreviewReader: '' } } : {})}>
@@ -3404,39 +3391,36 @@ function QuestsContent() {
       {readerFollowPaused && playingAudioId !== null ? <View style={styles.readerFollowBar}>
         <PlaybackFollowButton label={locale === 'zh' ? '回到当前播放' : 'Back to playing line'} onPress={returnToPlayingDialogue} />
       </View> : null}
-      <View style={styles.readerDock}>
-        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage, Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
-        <View style={styles.readerDockActions}>
-          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
-          {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
-        </View>
-      </View>
+      <ReaderPlaybackDock
+        language={taskLanguage}
+        options={voiceReaderLanguageOptions(voiceLanguage, Boolean(detail.hasAudio))}
+        onLanguage={chooseLanguage}
+      >
+        {detail.steps.length > 0 ? <ReaderDockButton
+          label={`步骤 ${activeStepIndex + 1}/${detail.steps.length}`}
+          onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }}
+        /> : null}
+        {favoritesAccess ? <ReaderDockButton
+          label={`${locale === 'zh' ? '词汇' : 'Words'} ${visibleWords.length}`}
+          onPress={() => setWordsOpen(true)}
+        /> : null}
+      </ReaderPlaybackDock>
       {sentenceContext ? <SentenceWordPanel
         sentence={{ ...sentenceContext, playback: sentencePlayback }}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}
       /> : null}
-      <Modal visible={speedOpen} transparent animationType="fade" onRequestClose={() => setSpeedOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <TouchableOpacity style={styles.modalDismiss} onPress={() => setSpeedOpen(false)} />
-          <View style={[styles.speedSheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.sheetHeader}>
-              <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '播放速度' : 'Playback speed'}</Text><Text style={styles.sheetSubtitle}>{locale === 'zh' ? '应用于连续播放和逐句播放' : 'Applies to continuous and single-line playback'}</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放速度" onPress={() => setSpeedOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
-            </View>
-            <View style={styles.speedOptions}>
-              {QUEST_AUDIO_RATES.map((rate) => <TouchableOpacity
-                key={rate}
-                accessibilityLabel={`Set task voice playback speed to ${rate}x`}
-                onPress={() => choosePlaybackRate(rate)}
-                style={[styles.speedOption, playbackRate === rate && styles.speedOptionActive]}
-              ><Text style={[styles.speedOptionText, playbackRate === rate && styles.speedOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <ReaderSpeedModal
+        visible={speedOpen}
+        playbackRate={playbackRate}
+        rates={QUEST_AUDIO_RATES}
+        insetsBottom={insets.bottom}
+        locale={locale}
+        rateAccessibilityLabel={rate => `Set task voice playback speed to ${rate}x`}
+        onSelect={choosePlaybackRate}
+        onClose={() => setSpeedOpen(false)}
+      />
       <Modal visible={stepsOpen} transparent animationType="slide" onRequestClose={() => setStepsOpen(false)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setStepsOpen(false)} />
@@ -3659,36 +3643,14 @@ function QuestAudioPlayer({
   language,
   dialogueIndex,
   dialogueCount,
-  playbackRate,
-  isPlaying,
-  loading,
-  previousDisabled,
-  nextDisabled,
-  onPrevious,
-  onToggle,
-  onNext,
-  onSpeed,
-  onClose,
-}: {
+  ...controls
+}: Omit<ReaderAudioPlayerProps, 'title' | 'meta' | 'progress'> & {
   versionPlayback: VersionPlaybackState | null;
   questTitle: QuestLocalizedText;
   language: LanguageMode;
   dialogueIndex: number;
   dialogueCount: number;
-  playbackRate: number;
-  isPlaying: boolean;
-  loading: boolean;
-  previousDisabled: boolean;
-  nextDisabled: boolean;
-  onPrevious: () => void;
-  onToggle: () => void;
-  onNext: () => void;
-  onSpeed: () => void;
-  onClose: () => void;
 }) {
-  const styles = useThemeStyles(createStyles);
-  const { colors } = useAppTheme();
-
   const queuedQuest = versionPlayback?.quests[versionPlayback.questIndex];
   const title = queuedQuest?.title ?? questTitle;
   const progress = versionPlayback
@@ -3700,22 +3662,12 @@ function QuestAudioPlayer({
       ? `Version ${versionPlayback.version} · Quest ${versionPlayback.questIndex + 1}/${versionPlayback.quests.length} · ${lineNumber}/${dialogueCount}`
       : `版本 ${versionPlayback.version} · 任务 ${versionPlayback.questIndex + 1}/${versionPlayback.quests.length} · 配音 ${lineNumber}/${dialogueCount}`)
     : (language === 'en' ? `Current quest · Line ${lineNumber}/${dialogueCount}` : `当前任务 · 配音 ${lineNumber}/${dialogueCount}`);
-  return <View style={styles.versionPlayer}>
-    <View style={styles.versionPlayerProgressTrack}><View style={[styles.versionPlayerProgress, { width: `${progress * 100}%` }]} /></View>
-    <View style={styles.versionPlayerBody}>
-      <View style={styles.versionPlayerText}>
-        <Text maxFontSizeMultiplier={1.15} style={styles.versionPlayerTitle} numberOfLines={1}>{localizedValue(title, language)}</Text>
-        <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={styles.versionPlayerMeta}>{playbackMeta}</Text>
-      </View>
-      <View style={styles.versionPlayerControls}>
-        <TouchableOpacity accessibilityLabel="上一个播放项" disabled={previousDisabled} onPress={onPrevious} style={[styles.versionPlayerSkip, previousDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="previous" size={10} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="播放速度" onPress={onSpeed} style={styles.versionPlayerRate}><Text style={styles.versionPlayerRateText}>{playbackRate}×</Text></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel={isPlaying ? '暂停' : '继续'} disabled={loading} onPress={onToggle} style={styles.versionPlayerToggle}>{loading ? <ActivityIndicator size="small" color="#fff" /> : <PlaybackIcon state={isPlaying ? 'pause' : 'play'} size={13} color="#fff" />}</TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="下一个播放项" disabled={nextDisabled} onPress={onNext} style={[styles.versionPlayerSkip, nextDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="next" size={10} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="关闭播放器" onPress={onClose} style={styles.versionPlayerClose}><PlaybackIcon state="close" size={12} color={colors.mutedForeground} /></TouchableOpacity>
-      </View>
-    </View>
-  </View>;
+  return <ReaderAudioPlayer
+    {...controls}
+    title={localizedValue(title, language)}
+    meta={playbackMeta}
+    progress={progress}
+  />;
 }
 
 function QuestFilterSheet({
@@ -3937,23 +3889,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   detailTopTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
   detailTopMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   readerBottomSurface: { flexShrink: 0, backgroundColor: colors.surface },
-  versionPlayer: { backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-  versionPlayerProgressTrack: { height: 3, backgroundColor: colors.muted },
-  versionPlayerProgress: { height: 3, backgroundColor: colors.primary },
-  versionPlayerBody: { height: 64, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  versionPlayerText: { flex: 1, minWidth: 0 },
-  versionPlayerTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold },
-  versionPlayerMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
-  versionPlayerControls: { minWidth: 180, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs },
-  versionPlayerSkip: { width: 30, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  versionPlayerDisabled: { opacity: 0.32 },
-  versionPlayerToggle: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
-  versionPlayerClose: { width: 26, height: 34, alignItems: 'center', justifyContent: 'center' },
-  versionPlayerRate: { minWidth: 36, height: 34, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  versionPlayerRateText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold },
-  autoPlayControls: { flexShrink: 0, marginRight: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  detailPlayButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primary },
-  detailPlayButtonText: { color: '#fff', fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   readerContent: { padding: spacing.md, paddingBottom: spacing.xl },
   tabletReaderContent: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: spacing['3xl'], paddingTop: spacing.xl },
   detailHero: { marginBottom: layoutSpacing.group, padding: spacing.xl, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
@@ -3985,10 +3920,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   segmentNavMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   searchResultHint: { marginTop: spacing.md, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   segmentGroup: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: borderRadius.md, backgroundColor: colors.muted },
-  segmentButton: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: borderRadius.sm },
-  segmentButtonActive: { backgroundColor: colors.surface, ...shadows.sm },
-  segmentText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
-  segmentTextActive: { color: colors.foreground },
   dialogueRow: { padding: spacing.md, borderRadius: surfaceRadius.card },
   dialogueHighlighted: { backgroundColor: colors.warningLight },
   dialoguePlaying: { backgroundColor: colors.primarySoft },
@@ -4021,12 +3952,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   stepNumber: { width: 32, height: 32, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   stepNumberText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   stepBody: { flex: 1, paddingTop: spacing.xs },
-  readerDock: { minHeight: 58, flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   readerFollowBar: { alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-  readerLanguage: { flexDirection: 'row', padding: 3, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
-  readerDockActions: { minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs },
-  readerDockButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
-  readerDockButtonText: { color: colors.foreground, fontSize: 10, fontWeight: typography.weights.bold },
   wordSelectionBar: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   selectionCancel: { paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
   selectionCancelText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
@@ -4037,12 +3963,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   selectionAddText: { color: '#fff', fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0f172a66' },
   modalDismiss: { flex: 1 },
-  speedSheet: { paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
-  speedOptions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: spacing.md },
-  speedOption: { flexGrow: 0, flexBasis: '21%', minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border },
-  speedOptionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  speedOptionText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold },
-  speedOptionTextActive: { color: '#fff' },
   wordSheet: { height: '72%', paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
   stepSheet: { height: '62%', paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
   stepSheetList: { paddingBottom: spacing.lg, gap: spacing.sm },
