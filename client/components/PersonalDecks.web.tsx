@@ -163,7 +163,7 @@ function DeckScreen({ userId, onBack, onLookup }: Props) {
       {!draft && !queue && <>
         <section>
           <strong>从文件导入</strong>
-          <small>支持兼容旧版本的 Anki 牌组（.apkg）和 UTF-8 词表（.tsv、.csv、.txt）。保留同词不同卡，重新开始 FSRS 复习。卡片和进度仅保存在此账号的当前浏览器，清除站点数据会丢失。</small>
+          <small>支持新版和旧版 Anki 牌组（.apkg）和 UTF-8 词表（.tsv、.csv、.txt）。保留同词不同卡，重新开始 FSRS 复习。卡片和进度仅保存在此账号的当前浏览器，清除站点数据会丢失。</small>
           <input hidden type="file" accept=".apkg,.tsv,.csv,.txt" ref={filePicker} onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = '';

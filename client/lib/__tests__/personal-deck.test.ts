@@ -3,6 +3,7 @@ import { strToU8, zipSync } from 'fflate';
 import { deserializeDatabaseAsync } from 'expo-sqlite';
 import { mapPersonalCard, parseDelimitedDeck, preparePersonalCards } from '../personal-deck';
 import { parsePersonalApkg } from '../personal-deck-apkg.web';
+import { expandAnkiFrame, readModernMedia, verifyModernMedia } from '../personal-deck-modern';
 import {
   addReadingCard, personalDecks, personalQueue, ratePersonalCard, removePersonalDeck, savePersonalDeck,
 } from '../personal-deck-store';
@@ -52,7 +53,7 @@ test('APKG chooses anki21 over the legacy placeholder, preserves forward/reverse
   const flds = 'map[sound:word.mp3]\x1f地图<img src="map.png">';
   jest.mocked(deserializeDatabaseAsync).mockResolvedValueOnce({
     execAsync: jest.fn(), closeAsync,
-    getAllAsync: jest.fn().mockResolvedValueOnce(['notes', 'cards', 'col']).mockResolvedValueOnce([
+    getAllAsync: jest.fn().mockResolvedValueOnce(['notes', 'cards', 'col'].map(name => ({ name }))).mockResolvedValueOnce([
       { mid: '12', id: '9007199254740995', ord: 0, flds, tags: ' test ' },
       { mid: '12', id: '9007199254740996', ord: 1, flds },
     ]),
@@ -73,6 +74,51 @@ test('APKG chooses anki21 over the legacy placeholder, preserves forward/reverse
   expect(result.files.get('map.png')?.type).toEqual('image/png');
   expect(closeAsync).toHaveBeenCalledTimes(1);
   await expect(parsePersonalApkg(zipSync({ 'collection.anki21b': strToU8('unsupported'), 'collection.anki2': archive }))).rejects.toThrow(/支持旧版本/);
+});
+
+// Media entries from a local Anki 26.11 export with a generated 100 ms silent
+// WAV and 1px PNG. The mock database returns the schema-18 columns separately.
+const hex = (text: string) => Uint8Array.from(Buffer.from(text, 'hex'));
+const mediaIndex = hex('28b52ffd00584902000a240a09636c6f636b2e77617610cc061a14ec4a985d9916d8f2ccd215a976f65389664837640a210a076f6e652e706e6710441a142115a1d881432165b3be8d5059cd4a2ba1c0f58e');
+const sound = hex('28b52ffd00589501008402524946464403000057415645666d74201000000001000100401f000100080064617461200300008002001c71f5bf7563');
+const picture = hex('28b52ffd005821020089504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da6364f80f00010501012718e3660000000049454e44ae426082');
+
+test('anki21b validates package metadata, reads WAL snapshots and expands Zstd media and schema-18 cloze templates', async () => {
+  const closeAsync = jest.fn();
+  const field = (name: string, ord: number) => ({ id: '10', name, ord });
+  const flds = 'Read the {{c1::clock}}.[sound:clock.wav]\x1f时钟<img src="one.png">';
+  jest.mocked(deserializeDatabaseAsync).mockResolvedValueOnce({
+    execAsync: jest.fn(), closeAsync,
+    getAllAsync: jest.fn()
+      .mockResolvedValueOnce(['notes', 'cards', 'col', 'notetypes', 'fields', 'templates'].map(name => ({ name })))
+      .mockResolvedValueOnce([{ id: '10', name: 'Cloze', config: hex('0801') }])
+      .mockResolvedValueOnce([field('Text', 0), field('Back Extra', 1)])
+      .mockResolvedValueOnce([{ ...field('Card', 0), config: hex('0a0e7b7b636c6f7a653a546578747d7d') }])
+      .mockResolvedValueOnce([{ mid: '10', id: '3', ord: 0, flds, tags: 'trial' }]),
+    getFirstAsync: jest.fn().mockResolvedValueOnce({ ver: 18 }).mockResolvedValueOnce({ count: 1 }),
+  } as never);
+  const archive = zipSync({
+    meta: hex('0803'), 'collection.anki2': strToU8('placeholder'),
+    'collection.anki21b': hex('28b52ffd2014a1000053514c69746520666f726d617420330010000202'),
+    media: mediaIndex, 0: sound, 1: picture,
+  });
+  const result = await preparePersonalCards(await parsePersonalApkg(archive), true);
+  const calls = jest.mocked(deserializeDatabaseAsync).mock.calls;
+  expect(calls.at(-1)![0].slice(18, 20)).toEqual(hex('0101'));
+  expect(result.cards).toMatchObject([{ front: 'Read the […].', back: 'clock\n时钟', tags: 'trial' }]);
+  expect(result.files.get('clock.wav')?.size).toBe(844);
+  expect(result.files.get('one.png')?.size).toBe(68);
+  expect(closeAsync).toHaveBeenCalledTimes(1);
+});
+
+test('invalid compressed frames, unknown packages and corrupt modern media fail without using the placeholder', async () => {
+  expect(() => expandAnkiFrame(mediaIndex, 100)).toThrow(/超限/);
+  expect(() => expandAnkiFrame(mediaIndex.slice(0, -2), 8 * 1024 ** 2)).toThrow(/损坏/);
+  const metadata = readModernMedia(expandAnkiFrame(mediaIndex, 8 * 1024 ** 2));
+  const corrupted = new Uint8Array(picture);
+  corrupted[22] ^= 0x20;
+  await expect(verifyModernMedia(corrupted, metadata.get('one.png')!)).rejects.toThrow(/校验失败/);
+  await expect(parsePersonalApkg(zipSync({ meta: hex('0804'), 'collection.anki2': strToU8('placeholder') }))).rejects.toThrow(/版本/);
 });
 
 test('account-scoped import is atomic, idempotent and stores media and independent FSRS due times', async () => {

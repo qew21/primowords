@@ -1,6 +1,10 @@
 import { unzip, unzipSync, type Unzipped } from 'fflate';
 import { deserializeDatabaseAsync } from 'expo-sqlite';
 import { detectMapping, MAX_CARDS, type PersonalGroup, type PersonalImport } from './personal-deck';
+import {
+  expandAnkiFrame, packageVersion, readModernMedia, readModernModels, verifyModernMedia,
+  type AnkiModel, type MediaEntry,
+} from './personal-deck-modern';
 
 const MiB = 1024 * 1024;
 const formats = new Map([
@@ -10,12 +14,6 @@ const formats = new Map([
 ]);
 const legacyExportHint = '请在 Anki 中勾选「支持旧版本」重新导出牌组，或使用 UTF-8 制表符文本。';
 
-type AnkiModel = {
-  name: string;
-  type: number;
-  flds: { name: string }[];
-  tmpls: { name: string; qfmt: string }[];
-};
 type AnkiRecord = { id: string; mid: string; ord: number; flds: string; tags: string };
 
 function parseObject<T>(json: string, label: string) {
@@ -25,18 +23,26 @@ function parseObject<T>(json: string, label: string) {
   return value as Record<string, T>;
 }
 
-async function readGroups(bytes: Uint8Array, warnings: string[]) {
+async function readGroups(bytes: Uint8Array, warnings: string[], modern: boolean) {
   if (new TextDecoder().decode(bytes.subarray(0, 16)) !== 'SQLite format 3\u0000') throw new Error('找不到有效的 Anki 数据库。' + legacyExportHint);
+  // Anki 26.11 exports standalone schema-18 snapshots with WAL header bytes.
+  // Only change our in-memory copy, per https://sqlite.org/c3ref/deserialize.html.
+  if (bytes[18] === 2 && bytes[19] === 2) bytes[18] = bytes[19] = 1;
   const db = await deserializeDatabaseAsync(bytes, { useNewConnection: true });
   try {
     await db.execAsync('PRAGMA trusted_schema = OFF; PRAGMA query_only = ON;');
     const tables = await db.getAllAsync<{ name: string }>(
-      "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('notes', 'cards', 'col') AND sql NOT LIKE 'CREATE VIRTUAL TABLE%'",
+      "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('notes', 'cards', 'col', 'notetypes', 'fields', 'templates') AND sql NOT LIKE 'CREATE VIRTUAL TABLE%'",
     );
-    if (tables.length !== 3) throw new Error('Anki 牌组缺少笔记、卡片或模板表。' + legacyExportHint);
-    const col = await db.getFirstAsync<{ models: string }>('SELECT models FROM col LIMIT 1');
-    if (!col?.models) throw new Error('Anki 牌组缺少字段说明。' + legacyExportHint);
-    const models = parseObject<AnkiModel>(col.models, 'Anki 字段说明');
+    const required = modern ? ['notes', 'cards', 'col', 'notetypes', 'fields', 'templates'] : ['notes', 'cards', 'col'];
+    if (!required.every(name => tables.some(row => row.name === name))) throw new Error('Anki 牌组缺少笔记、卡片或模板表。' + legacyExportHint);
+    let models: Record<string, AnkiModel>;
+    if (modern) models = await readModernModels(db);
+    else {
+      const col = await db.getFirstAsync<{ models: string }>('SELECT models FROM col LIMIT 1');
+      if (!col?.models) throw new Error('Anki 牌组缺少字段说明。' + legacyExportHint);
+      models = parseObject<AnkiModel>(col.models, 'Anki 字段说明');
+    }
     const size = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM cards');
     if (!size?.count) throw new Error('牌组没有卡片。');
     if (size.count > MAX_CARDS) throw new Error('单次最多导入 5 万张卡，请拆分牌组。');
@@ -88,27 +94,32 @@ async function readGroups(bytes: Uint8Array, warnings: string[]) {
   }
 }
 
-async function extractMedia(bytes: Uint8Array, index: Map<string, string>, names: Set<string>) {
+async function extractMedia(bytes: Uint8Array, index: Map<string, MediaEntry>, names: Set<string>) {
   const requested = new Map<string, { filename: string; mime: string }>();
   const hint = '请检查原始媒体或取消「导入媒体」后重试。';
   for (const filename of names) {
     const mime = formats.get(filename.split('.').pop()!.toLowerCase());
     if (!mime) throw new Error('不支持媒体「' + filename.slice(0, 80) + '」。' + hint);
-    const key = index.get(filename);
-    if (!key) throw new Error('牌组未包含「' + filename.slice(0, 80) + '」。' + hint);
-    requested.set(key, { filename, mime });
+    const item = index.get(filename);
+    if (!item) throw new Error('牌组未包含「' + filename.slice(0, 80) + '」。' + hint);
+    requested.set(item.key, { filename, mime });
   }
   let total = 0;
   const result = new Map<string, Blob>();
   const media = unzipSync(bytes, { filter({ name, originalSize }) {
-    if (!requested.has(name)) return false;
-    total += originalSize;
-    if (!originalSize || originalSize > 16 * MiB || total > 256 * MiB) throw new Error('媒体为空或超过限制（单个 16 MB、合计 256 MB）。' + hint);
+    const item = requested.get(name);
+    if (!item) return false;
+    const actual = index.get(item.filename)!.size ?? originalSize;
+    total += actual;
+    if (!originalSize || originalSize > 17 * MiB || actual > 16 * MiB || total > 256 * MiB) throw new Error('媒体为空或超过限制（单个 16 MB、合计 256 MB）。' + hint);
     return true;
   } });
   for (const [key, { filename, mime }] of requested) {
     if (!media[key]?.length) throw new Error('媒体缺失「' + filename + '」。' + hint);
-    result.set(filename, new Blob([new Uint8Array(media[key])], { type: mime }));
+    const info = index.get(filename)!;
+    const data = info.sha1 ? await verifyModernMedia(media[key], info) : media[key];
+    result.set(filename, new Blob([new Uint8Array(data)], { type: mime }));
+    delete media[key];
   }
   return result;
 }
@@ -124,26 +135,35 @@ export async function parsePersonalApkg(bytes: Uint8Array): Promise<PersonalImpo
     return false;
   } });
   // New Anki packages may also contain a placeholder .anki2 with a single upgrade notice.
-  if (sizes.has('collection.anki21b')) throw new Error('暂不支持 Zstandard 压缩的新版 APKG。' + legacyExportHint);
-  const database = sizes.has('collection.anki21') ? 'collection.anki21' : 'collection.anki2';
+  const modern = sizes.has('collection.anki21b');
+  const database = modern ? 'collection.anki21b' : sizes.has('collection.anki21') ? 'collection.anki21' : 'collection.anki2';
+  const version = modern ? 3 : sizes.has('collection.anki21') ? 2 : 1;
+  if (sizes.has(database + '-wal') || (sizes.get('meta') ?? 0) > 1024) throw new Error('Anki 导出包不完整。' + legacyExportHint);
   if (!sizes.get(database)) throw new Error('未找到 Anki 数据库。' + legacyExportHint);
   if (sizes.get(database)! > 128 * MiB || (sizes.get('media') ?? 0) > 8 * MiB) throw new Error('Anki 数据库超过 128 MB 或媒体目录超过 8 MB，请拆分牌组。');
   const files = await new Promise<Unzipped>((resolve, reject) => {
-    unzip(bytes, { filter: file => file.name === database || file.name === 'media' },
+    unzip(bytes, { filter: file => file.name === database || file.name === 'media' || file.name === 'meta' },
       (error, data) => error ? reject(error) : resolve(data));
   });
-  const media = new Map<string, string>();
-  if (files.media) {
+  if ((modern && !files.meta) || (files.meta && packageVersion(files.meta) !== version)) {
+    throw new Error('Anki 导出包版本与数据库不匹配。' + legacyExportHint);
+  }
+  let media = new Map<string, MediaEntry>();
+  if (modern) {
+    if (!files.media) throw new Error('新版 Anki 导出包缺少媒体清单。' + legacyExportHint);
+    media = readModernMedia(expandAnkiFrame(files.media, 8 * MiB));
+  } else if (files.media) {
     const entries = parseObject<string>(new TextDecoder().decode(files.media), 'Anki 媒体目录');
     for (const [key, name] of Object.entries(entries)) {
       if (!/^\d+$/.test(key) || typeof name !== 'string' || !name || media.has(name)) throw new Error('Anki 媒体目录异常。' + legacyExportHint);
-      media.set(name, key);
+      media.set(name, { key });
     }
   }
   const warnings: string[] = [];
-  const groups = await readGroups(files[database], warnings);
+  const collection = modern ? expandAnkiFrame(files[database], 128 * MiB) : files[database];
+  const groups = await readGroups(collection, warnings, modern);
   return {
     groups, warnings, media: names => extractMedia(bytes, media, names),
-    hasMedia: name => formats.has(name.split('.').pop()!.toLowerCase()) && !!sizes.get(media.get(name) ?? ''),
+    hasMedia: name => formats.has(name.split('.').pop()!.toLowerCase()) && !!sizes.get(media.get(name)?.key ?? ''),
   };
 }

@@ -33,6 +33,7 @@
     "expo-status-bar": "~3.0.9",
     "expo-system-ui": "~6.0.9",
     "fflate": "^0.8.3",
+    "fzstd": "0.1.1",
     "html2canvas": "1.4.1",
     "htmlparser2": "7.2.0",
     "markdown-it": "^14.3.3",
