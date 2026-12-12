@@ -5,6 +5,23 @@ import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { PlaybackIcon } from './PlaybackIcon';
 import { ReaderControlIcon } from './ReaderControlIcon';
 
+export function ReaderHeader({ onBack, backLabel, title, meta, children }: {
+  onBack: () => void; backLabel: string; title?: string; meta?: string; children?: ReactNode;
+}) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+  return <View style={styles.detailTopBar}>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack} style={styles.backButton}>
+      <ReaderControlIcon kind="back" size={24} color={colors.foreground} />
+    </TouchableOpacity>
+    {title !== undefined && <View style={styles.detailTopText}>
+      <Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{title}</Text>
+      {!!meta && <Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{meta}</Text>}
+    </View>}
+    {children}
+  </View>;
+}
+
 export function ReaderPlayButton({ label, accessibilityLabel, onPress }: {
   label: string;
   accessibilityLabel: string;
@@ -27,7 +44,7 @@ export function ReaderPlaybackDock<Mode extends string>({ language, options, onL
 }) {
   const styles = useThemeStyles(createStyles);
   return <View style={styles.readerDock}>
-    <View style={styles.readerLanguage}>
+    {!!options.length && <View style={styles.readerLanguage}>
       {options.map(({ mode, label }) => {
         const active = mode === language;
         return <TouchableOpacity
@@ -41,7 +58,7 @@ export function ReaderPlaybackDock<Mode extends string>({ language, options, onL
           <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
         </TouchableOpacity>;
       })}
-    </View>
+    </View>}
     <View style={styles.readerDockActions}>{children}</View>
   </View>;
 }
@@ -161,6 +178,11 @@ export function ReaderSpeedModal({
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  detailTopBar: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
+  backButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
+  detailTopText: { flex: 1, minWidth: 0, paddingHorizontal: spacing.md },
+  detailTopTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
+  detailTopMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   autoPlayControls: { flexShrink: 0, marginRight: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   detailPlayButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primary },
   detailPlayButtonText: { color: '#fff', fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },

@@ -1,11 +1,12 @@
 import type { ReadingParagraph } from '../../shared/reading-library';
+import { voiceReaderLanguageOptions } from './reader-language';
 
-export const readingLanguages = [
-  { mode: 'zh', label: '中文' },
-  { mode: 'en', label: '英文' },
-  { mode: 'both', label: '双语' },
-] as const;
-export type ReadingLanguage = typeof readingLanguages[number]['mode'];
+export type ReadingLanguage = 'zh' | 'en' | 'both';
+// Imported text has three display modes, even when the edition has narration.
+export const readingLanguages = voiceReaderLanguageOptions('en-US', false).filter(
+  (entry): entry is { mode: ReadingLanguage; label: string } =>
+    entry.mode === 'zh' || entry.mode === 'en' || entry.mode === 'both',
+);
 
 // A mixed book may contain standalone paragraphs in either language. A
 // single-language display may hide a translation, never an entire paragraph.

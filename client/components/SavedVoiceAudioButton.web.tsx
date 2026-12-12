@@ -5,7 +5,7 @@ import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import { DialoguePlaybackButton } from './DialoguePlaybackButton';
 import type { SentencePlaybackButtonProps } from '../lib/sentence-playback';
 
-export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: SentencePlaybackButtonProps) {
+export function SavedVoiceAudioButton({ uri, dialogue, locale, playbackRate = 1, onErrorChange }: SentencePlaybackButtonProps) {
   const owner = useRef(Symbol('saved-sentence-audio'));
   const requestId = useRef(0);
   const player = useRef<HTMLAudioElement | null>(null);
@@ -54,6 +54,8 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
       if (!source) throw new Error(locale === 'zh' ? '这句配音的地址缺失。' : 'Voice audio is unavailable.');
       const audio = new Audio(source);
       player.current = audio;
+      audio.defaultPlaybackRate = playbackRate;
+      audio.playbackRate = playbackRate;
       audio.onended = stop;
       audio.onerror = () => {
         if (request !== requestId.current) return;
@@ -69,7 +71,7 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     } finally {
       if (request === requestId.current) setLoading(false);
     }
-  }, [dialogue, loading, locale, onErrorChange, playing, stop, uri]);
+  }, [dialogue, loading, locale, onErrorChange, playbackRate, playing, stop, uri]);
 
   return <DialoguePlaybackButton
     isPlaying={playing}

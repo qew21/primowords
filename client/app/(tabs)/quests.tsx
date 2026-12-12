@@ -1,8 +1,8 @@
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import {
-  ReaderAudioPlayer, ReaderDockButton, ReaderPlaybackDock, ReaderPlayButton, ReaderSpeedModal, type ReaderAudioPlayerProps,
+  ReaderAudioPlayer, ReaderDockButton, ReaderHeader, ReaderPlaybackDock, ReaderPlayButton, ReaderSpeedModal, type ReaderAudioPlayerProps,
 } from '../../components/ReaderPlaybackControls';
-import { QUEST_AUDIO_RATE_KEY, QUEST_AUDIO_RATES } from '../../lib/reader-playback-rate';
+import { QUEST_AUDIO_RATE_KEY, QUEST_AUDIO_RATES, savePlaybackRate, subscribePlaybackRate } from '../../lib/reader-playback-rate';
 import { StackActions, useIsFocused } from '@react-navigation/native';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
 import { desktopShortcut, useDesktopWeb } from '../../lib/web-desktop';
@@ -737,6 +737,7 @@ function QuestsContent() {
     questId: number; language: GameVoiceLanguage; ids: Set<number>;
   } | null>(null);
   const [playbackRate, setPlaybackRate] = useState<number>(1);
+  useEffect(() => subscribePlaybackRate(setPlaybackRate), []);
   const [playingAudioId, setPlayingAudioId] = useState<number | null>(null);
   const [autoPlayIndex, setAutoPlayIndex] = useState<number | null>(null);
   const [autoPlayPaused, setAutoPlayPaused] = useState(false);
@@ -2825,7 +2826,7 @@ function QuestsContent() {
     } catch (caught) {
       setAudioError(caught instanceof Error ? caught.message : 'Unable to change playback speed');
     }
-    void AsyncStorage.setItem(QUEST_AUDIO_RATE_KEY, String(rate));
+    void savePlaybackRate(rate).catch(() => setAudioError('速度已切换，但未能保存，请重新选择。'));
   }, [voicePlayer]);
 
   const playDialogueAudio = useCallback(async (dialogId: number, dialogueIndex: number, restart = false) => {
@@ -3270,9 +3271,7 @@ function QuestsContent() {
   }, [desktop, detail, playableDialogue.length, readerFocused, sentenceContext, speedOpen, stepsOpen, toggleAutoPlay, toggleVersionPlayback, versionPlayback, wordsOpen]);
 
   let readerView = readerPresented ? <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-    <View style={styles.detailTopBar}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
-    </View>
+    <ReaderHeader onBack={goBack} backLabel={locale === 'zh' ? '返回' : 'Back'} />
     <View style={[styles.center, { flex: 1 }]}>
       {webQuestRoute && webRouteError ? <>
         <Text accessibilityRole="alert" style={styles.emptyText}>{webRouteError}</Text>
@@ -3282,15 +3281,15 @@ function QuestsContent() {
   </View> : null;
   if (detail) {
     readerView = <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.detailTopBar}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
-        <View style={styles.detailTopText}><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{detail.title.zh || detail.title.en}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeNames[detail.type] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></View>
+      <ReaderHeader onBack={goBack} backLabel={locale === 'zh' ? '返回' : 'Back'}
+        title={detail.title.zh || detail.title.en}
+        meta={`${detail.version} · ${questTypeNames[detail.type] ?? detail.type}${detail.hasAudio ? ' · ♪' : ''}`}>
         {playableDialogue.length && autoPlayIndex === null && !versionPlayback ? <ReaderPlayButton
           label={locale === 'zh' ? '播放' : 'Play'}
           accessibilityLabel="Start continuous task voice playback"
           onPress={toggleAutoPlay}
         /> : null}
-      </View>
+      </ReaderHeader>
       <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}
         {...(desktop ? { dataSet: { wordPreviewReader: '' } } : {})}>
       <Animated.View style={[styles.readerListSurface, { opacity: readerTargetOpacity }]}>
@@ -3406,7 +3405,7 @@ function QuestsContent() {
         /> : null}
       </ReaderPlaybackDock>
       {sentenceContext ? <SentenceWordPanel
-        sentence={{ ...sentenceContext, playback: sentencePlayback }}
+        sentence={{ ...sentenceContext, playback: sentencePlayback ? { ...sentencePlayback, playbackRate } : undefined }}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}
@@ -3883,11 +3882,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   versionGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm },
   versionTile: { width: '48.5%' },
   versionSectionLabel: { paddingHorizontal: spacing.xs, paddingVertical: spacing.sm, color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.bold, letterSpacing: 1 },
-  detailTopBar: { minHeight: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
-  backButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  detailTopText: { flex: 1, minWidth: 0, paddingHorizontal: spacing.md },
-  detailTopTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
-  detailTopMeta: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
   readerBottomSurface: { flexShrink: 0, backgroundColor: colors.surface },
   readerContent: { padding: spacing.md, paddingBottom: spacing.xl },
   tabletReaderContent: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: spacing['3xl'], paddingTop: spacing.xl },

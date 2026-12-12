@@ -1,11 +1,14 @@
 import manifest from '../../data/storybooks-0004-audio.json';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from './audio-focus';
 
+const AUDIO_START_TIMEOUT_MS = 12_000;
+
 export type Voice = 'en' | 'zh';
 export type Narration = typeof manifest;
 export type Playback = {
   language: Voice;
   position: number;
+  single: boolean;
   phase: 'loading' | 'playing' | 'paused' | 'error';
 };
 
@@ -38,12 +41,20 @@ export function createNarrationPlayer(
   let player: HTMLAudioElement | undefined;
   let request = 0;
   let current: Playback | null = null;
+  let rate = 1;
+  let end = 0;
+  let startTimer: ReturnType<typeof setTimeout> | undefined;
+  function cancelStartTimer() {
+    clearTimeout(startTimer);
+    startTimer = undefined;
+  }
   function update(next: Playback | null) {
     current = next;
     notify(next);
   }
   function clear() {
     request++;
+    cancelStartTimer();
     if (player) {
       player.onended = player.onerror = null;
       player.pause();
@@ -58,38 +69,77 @@ export function createNarrationPlayer(
     update(null);
   }
   const unregister = registerAudioFocus(owner, stop);
-  function play(language: Voice, position: number, end: number, resume = false) {
+  function setRate(value: number) {
+    if (player) {
+      // Browsers reset playbackRate to defaultPlaybackRate when changing src.
+      player.defaultPlaybackRate = value;
+      player.playbackRate = value;
+    }
+    rate = value;
+  }
+  function start(language: Voice, position: number, single: boolean, resume = false) {
+    cancelStartTimer();
     claimAudioFocus(owner);
     const id = ++request;
+    const item = { language, position, single };
     const failed = () => {
       if (id !== request) return;
       clear();
-      update({ language, position, phase: 'error' });
+      update({ ...item, phase: 'error' });
     };
     try {
       const audio = player ??= createAudio();
       if (!resume) audio.src = clipUri(voice, language, position);
+      setRate(rate);
       audio.onended = () => {
         if (id !== request) return;
-        if (position + 1 < end) play(language, position + 1, end);
+        if (!single && position + 1 < end) start(language, position + 1, false);
         else stop();
       };
       audio.onerror = failed;
-      update({ language, position, phase: 'loading' });
+      update({ ...item, phase: 'loading' });
+      // A stalled media request may never reject play() or fire an error.
+      startTimer = setTimeout(failed, AUDIO_START_TIMEOUT_MS);
       void audio.play().then(() => {
-        if (id === request) update({ language, position, phase: 'playing' });
+        if (id !== request) return;
+        cancelStartTimer();
+        update({ ...item, phase: 'playing' });
       }).catch(failed);
     } catch { failed(); }
   }
+  function play(language: Voice, position: number, limit: number) {
+    end = limit;
+    start(language, position, false);
+  }
   return {
-    play, stop,
-    toggle(language: Voice, position: number, end: number) {
-      if (!current || current.language !== language || !player) {
-        play(language, position, end);
-      } else if (current.phase === 'paused') {
-        play(language, current.position, end, true);
+    play, stop, setRate,
+    single(language: Voice, position: number) {
+      if (current?.language === language && current.position === position && current.phase !== 'error') {
+        stop();
       } else {
+        start(language, position, true);
+      }
+    },
+    changeVoice(language: Voice) {
+      if (!current || current.language === language) return;
+      if (current.phase === 'error') return stop();
+      if (current.phase === 'paused') {
+        // Keep the paragraph and mode, but do not fetch or claim audio focus
+        // until the listener resumes in the new language.
+        clear();
+        update({ ...current, language });
+      } else {
+        start(language, current.position, current.single);
+      }
+    },
+    toggle(language: Voice, position: number, limit: number) {
+      if (!current || current.language !== language || current.phase === 'error') {
+        play(language, position, limit);
+      } else if (current.phase === 'paused') {
+        start(language, current.position, current.single, !!player);
+      } else if (player) {
         request++;
+        cancelStartTimer();
         player.pause();
         releaseAudioFocus(owner);
         update({ ...current, phase: 'paused' });

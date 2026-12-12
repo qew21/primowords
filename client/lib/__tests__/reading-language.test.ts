@@ -1,6 +1,8 @@
 import { paragraphDisplay, readingLanguages } from '../reading-language';
 
-test('reading and long-press details use the selected language', () => {
+jest.mock('@react-native-async-storage/async-storage', () => ({}));
+
+test('the article uses the shared language tabs and the chosen display mode', () => {
   const pair = { en: 'Wait.', zh: '稍等。' };
   expect(readingLanguages.map(item => paragraphDisplay(pair, item.mode))).toEqual(['zh', 'en', 'en-zh']);
 });
