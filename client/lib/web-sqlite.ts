@@ -12,6 +12,9 @@ type WebSQLiteOpenOptions = SQLiteOpenOptions & {
 };
 
 const DATABASES_TO_MIGRATE = ['study-sync-v1.db', 'reading-progress-v1.db'] as const;
+// Books have only ever used the multi-tab VFS. Never include them in the
+// destructive rebuild of destinations from legacy copies.
+const WEB_DATABASES = new Set<string>([...DATABASES_TO_MIGRATE, 'reading-library-v1.db']);
 const MIGRATION_KEY = 'custom-anki:web-sqlite-vfs-migration-v1';
 const MIGRATION_LOCK = 'custom-anki:web-sqlite-vfs-migration-v1';
 const MIGRATION_PROBE_DATABASE = 'custom-anki-vfs-migration-probe.db';
@@ -261,7 +264,7 @@ async function ensureMultiTabDatabasesReady(): Promise<void> {
 
 export async function openAppDatabaseAsync(databaseName: string): Promise<SQLiteDatabase> {
   if (Platform.OS !== 'web') return openDatabaseAsync(databaseName);
-  if (!DATABASES_TO_MIGRATE.includes(databaseName as (typeof DATABASES_TO_MIGRATE)[number])) {
+  if (!WEB_DATABASES.has(databaseName)) {
     throw new Error(`Web SQLite 数据库 ${databaseName} 尚未加入本机数据迁移清单。`);
   }
   await ensureMultiTabDatabasesReady();
