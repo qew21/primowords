@@ -4,6 +4,8 @@ import Feather from '@expo/vector-icons/Feather';
 import { readingSourceUrl, type IndexedMaterial } from '../../shared/reading-library';
 import type { BookInfo } from '../lib/reading-library';
 import { storyPreview } from '../lib/reading-story-preview';
+import type { Narration } from '../lib/reading-audio';
+import { useReadingNarration } from '../hooks/useReadingNarration';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import type { ThemePalette } from '../theme';
@@ -14,7 +16,7 @@ type Props = {
   onRead: (item: IndexedMaterial) => Promise<void>;
 };
 
-export function ReadingCredit({ book }: { book: BookInfo | IndexedMaterial['material'] }) {
+export function ReadingCredit({ book, voice }: { book: BookInfo | IndexedMaterial['material']; voice: Narration | null }) {
   const s = useThemeStyles(styles);
   const [error, setError] = useState('');
   if (!book.credit) return null;
@@ -34,8 +36,15 @@ export function ReadingCredit({ book }: { book: BookInfo | IndexedMaterial['mate
       <Pressable accessibilityRole="link" onPress={() => void open(book.credit?.licenseUrl)} style={s.link}>
         <Text style={s.linkText}>{book.license} ↗</Text>
       </Pressable>
-      <Text style={s.note}>仅收录文字，按原书分页对照</Text>
     </View>
+    {voice && <View style={s.links}>
+      <Pressable accessibilityRole="link" onPress={() => void open(voice.en.source)} style={s.link}>
+        <Text style={s.linkText}>英文朗读 {voice.en.narrator} ↗</Text>
+      </Pressable>
+      <Pressable accessibilityRole="link" onPress={() => void open(voice.zh.source)} style={s.link}>
+        <Text style={s.linkText}>中文朗读 {voice.zh.narrator} ↗</Text>
+      </Pressable>
+    </View>}
     {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
   </View>;
 }
@@ -51,11 +60,14 @@ export function ReadingStoryPreview({ added, onBack, onRead }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const lock = useRef(false);
-  const passage = paragraphs[index.change[0][1]];
+  const position = index.change[0][1];
+  const passage = paragraphs[position];
+  const audio = useReadingNarration(material.id, material.revision, material.chapters[0].id);
   const read = async () => {
     if (lock.current) return;
     setBusy(true);
     lock.current = true;
+    audio.stop();
     setError('');
     try {
       await onRead(selected.length && !added ? { ...indexed, readingWords: selected } : indexed);
@@ -88,6 +100,17 @@ export function ReadingStoryPreview({ added, onBack, onRead }: Props) {
         <Text style={s.english}>{passage.en.split(/(\bchange\b)/i).map((part, i) =>
           i % 2 ? <Text key={i} style={s.highlight}>{part}</Text> : part)}</Text>
         <Text style={s.chinese}>{passage.zh}</Text>
+        {audio.voice && <View style={s.pills}>
+          {(['en','zh'] as const).map(language => {
+            const playing = audio.active && audio.state?.language === language;
+            return <Pressable key={language} style={[s.pill, playing && s.checked]} accessibilityRole="button"
+              disabled={busy} onPress={() => audio.toggle(language, position, position + 1)}>
+              <Feather name={playing ? 'pause' : 'volume-2'} size={16} color={colors.primaryDark} />
+              <Text style={s.label}>{playing ? '暂停' : '试听'}{language === 'en' ? '英文' : '中文'}原声</Text>
+            </Pressable>;
+          })}
+        </View>}
+        {!!audio.error && <Text accessibilityRole="alert" style={s.error}>{audio.error}</Text>}
         {!added && <View style={s.selection}>
           <Text style={s.headingSmall}>加入本篇待学词</Text>
           <View style={s.pills}>
@@ -113,7 +136,7 @@ export function ReadingStoryPreview({ added, onBack, onRead }: Props) {
           : '只导入文章，稍后可以在词表中选择待学词。'}</Text>
       </View>
     </View>
-    <View style={s.source}><ReadingCredit book={material} /></View>
+    <View style={s.source}><ReadingCredit book={material} voice={audio.voice} /></View>
   </ScrollView>;
 }
 

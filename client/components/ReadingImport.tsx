@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { IndexedMaterial } from '../../shared/reading-library';
 import { finishReadingImport, parseReadingText, type ReadingDraft } from '../lib/reading-material';
@@ -79,7 +79,7 @@ export function ReadingImport({ onImport, onBack, onStory }: Props) {
       <Feather name="book-open" size={22} color={colors.primaryDark} />
       <View style={styles.grow}>
         <Text style={styles.action}>试读双语故事 · Goat, Dog, and Cow</Text>
-        <Text style={styles.hint}>Storybooks Canada · 预览后可加入书架</Text>
+        <Text style={styles.hint}>Storybooks Canada · {Platform.OS === 'web' ? '双语真人朗读' : '中英对照'}</Text>
       </View>
       <ReaderControlIcon kind="forward" color={colors.primaryDark} />
     </Pressable>}

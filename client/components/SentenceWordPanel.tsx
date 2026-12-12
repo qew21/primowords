@@ -274,7 +274,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const close = () => { if (!blockChange()) { pronunciation.stop(); onClose(); } };
 
   const compactReading = !!sentence.localActions && !word && !layoutError;
-  const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, !compactReading && oneHanded && styles.reachableSentence, !compactReading && contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
+  const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, compactReading && styles.compactSentence, !compactReading && oneHanded && styles.reachableSentence, !compactReading && contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
     <ScrollView style={styles.sentenceTextScroll} contentContainerStyle={styles.sentenceTextContent} nestedScrollEnabled>
       {englishSelection ? <Text style={styles.sentence}>{parts.map((part, index) => <Text key={index}
         onPress={part.word ? () => selectWord(index, part.word!) : undefined}
@@ -394,6 +394,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   content: { flex: 1, minHeight: 0, gap: spacing.md },
   compactReading: { height: 'auto', maxHeight: '86%' },
   compactContent: { flexShrink: 1, minHeight: 0 },
+  compactSentence: { borderBottomWidth: 0, paddingBottom: 0 },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
   sentenceArea: { flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },

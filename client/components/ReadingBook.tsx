@@ -6,6 +6,8 @@ import { readingAnchorKey, readingSourceUrl, type ReadingAnchor, type ReadingCha
 import { vocabularyLookupTokens } from '../../shared/study-word-forms.js';
 import { readChapter, setReadingPosition, type BookInfo } from '../lib/reading-library';
 import { paragraphDisplay, readingLanguages, type ReadingLanguage } from '../lib/reading-language';
+import { clipUri } from '../lib/reading-audio';
+import { useReadingNarration } from '../hooks/useReadingNarration';
 import { readReadingPlan, type PlanMarks } from '../lib/reading-plan';
 import { sentenceParts } from '../lib/sentence-tools';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
@@ -30,7 +32,8 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const [anchor, setAnchor] = useState(initial);
   const [savePosition, allowSave] = useState(resume);
   const [page, setPage] = useState<Page>();
-  const restoreParagraph = useRef<number | null>(null);
+  const restoreParagraph = useRef<number | null>(initial.paragraphIndex % pageSize ? initial.paragraphIndex : null);
+  const followOffset = useRef<number | null>(null);
   const [visible, setVisible] = useState(initial.paragraphIndex);
   const positions = useRef(new Map<number,number>());
   const [error, setError] = useState('');
@@ -38,15 +41,29 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const [retry, setRetry] = useState(0);
   const [picker, showPicker] = useState(false);
   const [selection, setSelection] = useState<Selection>();
+  const longPressed = useRef(false);
   const [language, setLanguage] = useState<ReadingLanguage>('both');
   const scroll = useRef<ScrollView>(null);
   const infoIndex = book.chapters.findIndex(c => c.id === anchor.chapterId);
   const info = book.chapters[infoIndex];
-  const start = anchor.paragraphIndex;
+  const start = Math.floor(anchor.paragraphIndex / pageSize) * pageSize;
   const end = Math.min(start + pageSize, info?.count ?? 0);
   const selected = selection && page?.chapter.paragraphs[selection.paragraphIndex];
   const key = readingAnchorKey(anchor);
   const chapterId = anchor.chapterId;
+  const audio = useReadingNarration(book.id, book.revision, chapterId);
+  const playing = audio.state?.position;
+  const follow = useCallback((index: number, y: number) => {
+    const offset = index === start ? 0 : Math.max(0, y - 16);
+    followOffset.current = offset;
+    setVisible(index);
+    scroll.current?.scrollTo({ y: offset, animated: false });
+  }, [start]);
+  useEffect(() => {
+    if (playing === undefined || !audio.active) return;
+    const y = positions.current.get(playing);
+    if (y !== undefined) follow(playing, y);
+  }, [playing, audio.active, follow]);
   const activeChapter = useRef<ReadingChapter | undefined>(undefined);
   const lastPosition = useRef<string>('');
   const pendingPosition = useRef<(() => void) | undefined>(undefined);
@@ -65,7 +82,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
     return () => { active = false; };
   }, [account, book, chapterId, retry]));
 
-  useEffect(() => { scroll.current?.scrollTo({y:0, animated:false}); setStatus(''); }, [key]);
+  useEffect(() => { setStatus(''); }, [key]);
   // Flush only on actual blur. Replacing a scroll timer or reopening the plan
   // must not save an old paragraph over a newer, explicitly visited location.
   useFocusEffect(useCallback(() => {
@@ -76,7 +93,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
     };
   }, []));
   useFocusEffect(useCallback(() => {
-    if (!savePosition || page?.chapter.id !== chapterId || start >= page.chapter.paragraphs.length) return;
+    if (!savePosition || page?.chapter.id !== chapterId || visible >= page.chapter.paragraphs.length) return;
     const position = { ...anchor, paragraphIndex:visible };
     const id = readingAnchorKey(position);
     if (lastPosition.current === id) return;
@@ -94,12 +111,15 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
     pendingPosition.current = commit;
     const timer = setTimeout(commit, 500);
     return () => { clearTimeout(timer); };
-  }, [account, anchor, book, chapterId, page, savePosition, start, visible, retry]));
+  }, [account, anchor, book, chapterId, page, savePosition, visible, retry]));
 
   function move(index:number, pos:number) {
+    audio.stop();
     allowSave(true);
     restoreParagraph.current = null;
-    positions.current.clear();
+    followOffset.current = null;
+    if (index === infoIndex && pos === anchor.paragraphIndex) scroll.current?.scrollTo({y:0, animated:false});
+    else positions.current.clear();
     setVisible(pos);
     setSelection(undefined);
     setAnchor({ materialId:book.id, revision:book.revision, chapterId:book.chapters[index].id, paragraphIndex:pos });
@@ -109,23 +129,30 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const bilingual = page?.chapter.paragraphs.some(p => !!p.en && !!p.zh);
   const mixed = bilingual && page?.chapter.paragraphs.some(p => !p.en || !p.zh);
   const displayLanguage = bilingual ? language : 'both';
+  const spoken = displayLanguage === 'zh' ? 'zh' : 'en';
+  const speakFrom = playing ?? visible;
   const canSelectWords = page?.chapter.paragraphs.some(p => p.en && (!p.zh || displayLanguage !== 'zh'));
-  const openParagraph = (paragraphIndex: number) => {
-    setSelection({ paragraphIndex });
+  const openParagraph = (paragraphIndex: number, offset?: number) => {
+    audio.stop();
+    // The click dispatched on release must not override an active long press.
+    setSelection(current => current ?? { paragraphIndex, offset });
   };
   const chooseLanguage = (next: ReadingLanguage) => {
     if (next === language) return;
-    restoreParagraph.current = visible > start ? visible : null;
+    audio.stop();
+    setVisible(speakFrom);
+    followOffset.current = null;
+    restoreParagraph.current = speakFrom > start ? speakFrom : null;
     positions.current.clear();
     setLanguage(next);
   };
-  const disabled = !info || start >= info.count;
+  const disabled = !info || anchor.paragraphIndex >= info.count;
   return <View style={s.root}>
     <View style={s.bar}>
       <Pressable accessibilityRole="button" accessibilityLabel="返回上一页" onPress={onBack} style={s.icon}>
         <ReaderControlIcon kind="back" color={colors.foreground} />
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="打开章节目录" onPress={() => showPicker(true)} style={s.chapter}>
+      <Pressable accessibilityRole="button" accessibilityLabel="打开章节目录" onPress={() => { audio.stop(); showPicker(true); }} style={s.chapter}>
         <Text numberOfLines={1} style={s.title}>{book.chapters.length === 1 ? '阅读目录' : info?.title ?? book.title}</Text>
         <Ionicons name="chevron-down" color={colors.mutedForeground} size={16} />
       </Pressable>
@@ -140,13 +167,19 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           scrollEventThrottle={120} onScroll={({nativeEvent:event})=>{
             const top = event.contentOffset.y;
             if (!focused.current || restoreParagraph.current !== null || !positions.current.size || top < 0 || !event.layoutMeasurement.height) return;
-            const bottom = top + event.layoutMeasurement.height;
+            // Short translations can clamp several paragraphs to the same scroll
+            // offset. Keep the requested paragraph until the reader scrolls away.
+            if (followOffset.current !== null) {
+              const max = Math.max(0, event.contentSize.height - event.layoutMeasurement.height);
+              if (Math.abs(top - Math.min(max, followOffset.current)) < 2) return;
+              followOffset.current = null;
+            }
             let current = start;
             for (const [pos,y] of positions.current) if (y <= top + 48) current = Math.max(current,pos);
-            if (top > 0 && bottom >= event.contentSize.height - 2) current = end - 1;
+            if (top > 0 && top + event.layoutMeasurement.height >= event.contentSize.height - 2) current = end - 1;
             setVisible(current);
           }}>
-        {book.credit ? <ReadingCredit book={book} /> :
+        {book.credit ? <ReadingCredit book={book} voice={audio.voice} /> :
           <Text style={s.kicker}>{book.author}{book.license ? '   /   ' + book.license : ''}</Text>}
         <Text selectable style={s.heading}>{info.title}</Text>
         {info.title !== book.title && <Text style={s.kicker}>{book.title}</Text>}
@@ -162,9 +195,16 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           const display = paragraphDisplay(p, displayLanguage);
           const target = !resume && paragraphIndex === initial.paragraphIndex && chapterId === initial.chapterId;
           let offset = 0;
-          return <Pressable key={paragraphIndex} style={[s.paragraph, target && s.target]}
+          return <Pressable key={paragraphIndex} style={[s.paragraph, target && s.target,
+            playing === paragraphIndex && !audio.error && s.playing]}
             delayLongPress={350}
-            onLongPress={() => openParagraph(paragraphIndex)}
+            onTouchStart={() => { longPressed.current = false; }}
+            onLongPress={() => { longPressed.current = true; openParagraph(paragraphIndex); }}
+            onTouchEnd={event => {
+              // A browser can dispatch a compatibility click to the newly opened
+              // backdrop or a panel button at the original finger position.
+              if (longPressed.current) event.preventDefault();
+            }}
             accessibilityHint="长按打开选词与收藏面板"
             accessibilityActions={[{ name:'longpress', label:'选词与收藏' }]}
             onAccessibilityAction={({nativeEvent}) => { if (nativeEvent.actionName === 'longpress') openParagraph(paragraphIndex); }}
@@ -173,7 +213,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
               positions.current.set(paragraphIndex,y);
               if (restoreParagraph.current === paragraphIndex) {
                 restoreParagraph.current = null;
-                scroll.current?.scrollTo({y, animated:false});
+                follow(paragraphIndex, y);
               }
             }}>
             <View style={s.body}>
@@ -185,7 +225,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
                 const match = variants.includes(highlight);
                 const study = variants.some(w=>page.plan[w]==='study');
                 return <Text key={k} style={match ? s.match : study ? s.study : undefined}
-                  onPress={()=>setSelection(current => current ?? {paragraphIndex,offset:index})}>{part.text}</Text>;
+                  onPress={()=>openParagraph(paragraphIndex,index)}>{part.text}</Text>;
               })}</Text>}
               {display !== 'en' && <Text selectable={false} style={display === 'zh' ? s.english : s.chinese}>{p.zh}</Text>}
             </View>
@@ -204,6 +244,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
         <Text style={next ? s.action : s.kicker}>{next ? (end<info.count ? '下一页' : '下一章') : '已到末尾'}</Text>
       </Pressable>
     </View>}
+    {!!audio.error && <Text accessibilityRole="alert" style={[s.tip,s.error]}>{audio.error}</Text>}
     {!disabled && !!bilingual && !error && <View style={s.dock}>
       <View style={s.languages}>
         {readingLanguages.map(({mode, label}) => <Pressable key={mode} accessibilityRole="button"
@@ -212,6 +253,20 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           <Text style={[s.language, language === mode && s.selected]}>{label}</Text>
         </Pressable>)}
       </View>
+      {audio.voice && <View style={s.transport}>
+        <Pressable accessibilityRole="button" accessibilityLabel="播放上一段" style={s.skip}
+          disabled={speakFrom <= start} onPress={() => audio.play(spoken, speakFrom - 1, end)}>
+          <Ionicons name="play-skip-back" size={16} color={speakFrom <= start ? colors.mutedForeground : colors.primaryDark} />
+        </Pressable>
+        <Pressable accessibilityRole="button" style={s.play} onPress={() => audio.toggle(spoken, speakFrom, end)}>
+          <Ionicons name={audio.active ? 'pause' : 'play'} size={16} color={colors.primaryDark} />
+          <Text style={s.action}>{audio.active ? '暂停' : audio.state?.phase === 'paused' ? '继续' : '播放'}{spoken === 'zh' ? '中文' : '英文'}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="播放下一段" style={s.skip}
+          disabled={speakFrom >= end - 1} onPress={() => audio.play(spoken, speakFrom + 1, end)}>
+          <Ionicons name="play-skip-forward" size={16} color={speakFrom >= end - 1 ? colors.mutedForeground : colors.primaryDark} />
+        </Pressable>
+      </View>}
     </View>}
     {picker && <Modal visible transparent onRequestClose={()=>showPicker(false)}>
       <SelectionSheet title="章节目录" onClose={()=>showPicker(false)}>
@@ -221,6 +276,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
     </Modal>}
     {selection && selected && <SentenceWordPanel title={paragraphDisplay(selected, displayLanguage) === 'zh' ? '收藏原文' : '阅读选词'} definitions={book.glossary} sentence={{
       presentation: paragraphDisplay(selected, displayLanguage),
+      playback: audio.voice ? { uri: clipUri(audio.voice, spoken, selection.paragraphIndex) } : undefined,
       en:selected.en, zh:selected.zh ?? '', initialWordOffset:selection.offset,
       localActions:(word, words, definition)=><ReadingActions account={account} book={book}
         anchor={{...anchor,paragraphIndex:selection.paragraphIndex}} paragraph={selected}
@@ -242,7 +298,8 @@ const styles = (c:ThemePalette) => StyleSheet.create({
   heading:{ fontSize:25,lineHeight:35,fontWeight:'700',color:c.foreground,marginVertical:10 },
   kicker:{ color:c.mutedForeground,fontSize:13,lineHeight:20 },
   tip:{ color:c.mutedForeground,fontSize:13,lineHeight:22, marginBottom:14 },
-  paragraph:{ flexDirection:'row',paddingVertical:14, borderBottomWidth:StyleSheet.hairlineWidth,borderColor:c.border },
+  paragraph:{ flexDirection:'row',paddingVertical:14,paddingHorizontal:10,marginHorizontal:-10,
+    borderBottomWidth:StyleSheet.hairlineWidth,borderColor:c.border },
   body:{ flex:1,gap:10 }, english:{ fontSize:19,lineHeight:33,color:c.foreground },
   chinese:{ fontSize:16,lineHeight:28,color:c.mutedForeground },
   dock:{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap',
@@ -252,8 +309,13 @@ const styles = (c:ThemePalette) => StyleSheet.create({
   active:{ backgroundColor:c.surface },
   language:{ fontSize:13, fontWeight:'600', color:c.mutedForeground },
   selected:{ color:c.primaryDark, fontWeight:'700' },
+  transport:{ flexDirection:'row', alignItems:'center', gap:2 },
+  skip:{ width:38, height:44, alignItems:'center', justifyContent:'center' },
+  play:{ flexDirection:'row', alignItems:'center', justifyContent:'center', gap:5,
+    backgroundColor:c.primarySoft, minHeight:42, borderRadius:12, paddingHorizontal:10 },
+  playing:{ backgroundColor:c.primarySoft, borderRadius:10 },
   match:{ backgroundColor:c.primarySoft,color:c.primaryDark,fontWeight:'700' },
   study:{ color:c.primaryDark,textDecorationLine:'underline',fontWeight:'600' },
-  target:{ backgroundColor:c.background,paddingHorizontal:10,borderRadius:12 },
+  target:{ backgroundColor:c.background,borderRadius:12 },
   notice:{ padding:24,gap:16 }, error:{ color:c.error },
 });
