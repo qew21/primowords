@@ -87,6 +87,7 @@ async function openLibrary() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS one_preferred ON marks(account, word) WHERE preferred=1;
     CREATE INDEX IF NOT EXISTS recent_marks ON marks(account, created DESC);
+    CREATE INDEX IF NOT EXISTS paragraph_marks ON marks(account,ref);
     CREATE TABLE IF NOT EXISTS reading_plan (
       account TEXT,book TEXT,revision TEXT,word TEXT,state TEXT NOT NULL,
       PRIMARY KEY(account,book,revision,word)
@@ -237,6 +238,14 @@ export function listReadingMarks(account: string, limit = 60, offset = 0) {
   )).map(row => fromLocation(row)));
 }
 
+export function getParagraphMarks(account:string, anchor:ReadingAnchor) {
+  return run(account, async db => {
+    const rows = await db.getAllAsync<{word:string;preferred:number}>(
+      'SELECT word,preferred FROM marks WHERE account=? AND ref=?', account, readingAnchorKey(anchor));
+    return new Map(rows.map(row => [row.word, Boolean(row.preferred)]));
+  });
+}
+
 export function getReadingExamples(account: string, key: string) {
   const word = readingWord(key);
   return run(account, async db => {
@@ -306,6 +315,11 @@ export function getBookVocabulary(account:string, book:BookInfo) {
       if (sample.material.revision !== book.revision) throw new Error(stale);
       return Object.entries(sample.index).map(([word, list]) => location(word,list.length,book.chapters[list[0][0]].id,list[0][1]));
     }
+    const current = await db.getFirstAsync(
+      "SELECT 1 FROM books WHERE account=? AND book=? AND json_extract(metadata,'$.revision')=?",
+      account, book.id, book.revision,
+    );
+    if (!current) throw new Error(stale);
     const rows = await db.getAllAsync<{word:string;chapter:string;pos:number;total:number}>(`
       SELECT word,chapter,pos,total FROM (
         SELECT word,chapter,pos,count(*) OVER (PARTITION BY word) total,

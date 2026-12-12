@@ -155,6 +155,7 @@ test('one preferred example per word survives saving, switching and failed stale
     paragraphs: 3, anchor: { chapterId: book.chapters[0].id, paragraphIndex: 0 },
   });
   await deletePrivateMaterial(account, id);
+  await expect(getBookVocabulary(account, book)).rejects.toThrow('素材版本');
   expect(await listReadingMarks(account)).toEqual([]);
   expect((await getReadingExamples(account, 'pavement')).some(e => e.materialId === id)).toBe(false);
 });
