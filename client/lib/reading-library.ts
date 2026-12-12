@@ -4,12 +4,12 @@ import { openAppDatabaseAsync } from './web-sqlite';
 import { withPlatformTransactionAsync } from './sqlite-transaction';
 import { readingSamples } from './reading-material-samples';
 import {
-  checkReadingParagraph, paragraphWords, readingAnchorKey, readingId, readingWord,
+  checkReadingParagraph, paragraphWords, readingAnchorKey, readingId, readingWord, readingSourceUrl,
   type IndexedMaterial, type ReadingAnchor, type ReadingChapter, type ReadingMaterial, type ReadingParagraph,
 } from '../../shared/reading-library';
 
 export type BookInfo = Omit<ReadingMaterial, 'chapters'> & {
-  chapters: { id: string; title: string; count: number }[];
+  chapters: { id: string; title: string; count: number; url?: string }[];
 };
 export type ShelfEntry = BookInfo & { position?: ReadingAnchor; lastRead?: number; starred: boolean };
 export type ReadingExample = ReadingAnchor & ReadingParagraph & {
@@ -36,7 +36,10 @@ export function readingLocation(example: ReadingAnchor & { word?: string }): { p
 }
 
 function describe({ chapters, ...book }: ReadingMaterial): BookInfo {
-  return { ...book, chapters: chapters.map(c => ({ id: c.id, title: c.title, count: c.paragraphs.length })) };
+  return { ...book, chapters: chapters.map(c => ({
+    id: c.id, title: c.title, count: c.paragraphs.length,
+    ...(c.url !== undefined && { url: readingSourceUrl(c.url) }),
+  })) };
 }
 const samples = readingSamples.map(({ material }) => describe(material));
 const stale = '素材版本或定位信息已变化，请核对版本，重新导入原文件或从书架打开。';
@@ -120,7 +123,7 @@ function decodeInfo(metadata: string): BookInfo {
   return value;
 }
 
-export function importReadingMaterial(account: string, { material, index }: IndexedMaterial) {
+export function importReadingMaterial(account: string, { material, index, readingWords }: IndexedMaterial) {
   return write(account, async db => {
     if (!readingId(material.id).startsWith('private-')) throw new Error('个人素材编号无效。');
     const exists = await db.getFirstAsync('SELECT 1 FROM books WHERE account=? AND book=?', account, material.id);
@@ -153,6 +156,15 @@ export function importReadingMaterial(account: string, { material, index }: Inde
       }
     }
     await insert();
+    if (readingWords !== undefined) {
+      for (const word of readingWords) {
+        if (readingWord(word) !== word || !Object.hasOwn(index, word) || !index[word].length) {
+          throw new Error('收藏词与正文不匹配，请核对导入内容。');
+        }
+      }
+      await db.runAsync(`INSERT INTO reading_plan SELECT ?,?,?,value,'study' FROM json_each(?)`,
+        account, material.id, material.revision, JSON.stringify(readingWords));
+    }
   });
 }
 
@@ -274,7 +286,7 @@ export function getReadingExamples(account: string, key: string) {
   });
 }
 
-function updateMark(account: string, e: ReadingExample, action: 'save'|'remove'|'prefer'|'unpin') {
+function updateMark(account: string, e: ReadingExample, action: 'save'|'remove'|'prefer'|'unpin', batch?: string[]) {
   return write(account, async db => {
     const ref = readingAnchorKey(e);
     if (!e.word && (action === 'prefer' || action === 'unpin')) throw new Error('请选择需要设置例句的单词。');
@@ -295,6 +307,17 @@ function updateMark(account: string, e: ReadingExample, action: 'save'|'remove'|
       metadata:location?.metadata ?? null, en:location?.en ?? null, zh:location?.zh ?? null,
     });
     if (current.en !== e.en || current.zh !== e.zh || current.id !== e.id) throw new Error(stale);
+    if (batch) {
+      const words = paragraphWords(current.en);
+      if (!batch.length || batch.length > 20 || !batch.every(word => words.has(word))) {
+        throw new Error('所选单词与原文不一致，请重新选词。');
+      }
+      await db.runAsync(`INSERT INTO marks
+        SELECT ?,value,?,?,?,?,?,0,? FROM json_each(?) WHERE true
+        ON CONFLICT(account,word,ref) DO NOTHING`,
+        account, ref, e.materialId, e.revision, e.chapterId, e.paragraphIndex, Date.now(), JSON.stringify(batch));
+      return;
+    }
     if (action === 'prefer') await db.runAsync('UPDATE marks SET preferred=0 WHERE account=? AND word=? AND preferred=1', account, e.word);
     await db.runAsync(`INSERT INTO marks VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(account,word,ref)
       DO UPDATE SET preferred=max(preferred,excluded.preferred)`,
@@ -302,6 +325,7 @@ function updateMark(account: string, e: ReadingExample, action: 'save'|'remove'|
   });
 }
 
+export const saveReadingWords = (account:string, e:ReadingExample, words:string[]) => updateMark(account, e, 'save', words);
 export const setPreferredReadingExample = (account:string, e:ReadingExample, prefer:boolean) => updateMark(account, e, prefer ? 'prefer' : 'unpin');
 export const setReadingSaved = (account:string, e:ReadingExample, saved:boolean) => updateMark(account, e, saved ? 'save' : 'remove');
 

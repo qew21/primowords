@@ -1,13 +1,21 @@
 import { normalizeVocabularyWord, vocabularyLookupTokens } from './study-word-forms.js';
 
 export type ReadingParagraph = { en: string; zh?: string };
-export type ReadingChapter = { id: string; title: string; paragraphs: ReadingParagraph[] };
+export type ReadingChapter = { id: string; title: string; paragraphs: ReadingParagraph[]; url?: string };
 export type ReadingMaterial = {
   id: string; title: string; author: string; kind: 'article' | 'book'; revision: string;
   chapters: ReadingChapter[]; license?: string; url?: string;
 };
 export type ReadingIndex = Record<string, [chapterIndex: number, paragraphIndex: number][]>;
-export type IndexedMaterial = { material: ReadingMaterial; index: ReadingIndex };
+export type IndexedMaterial = { material: ReadingMaterial; index: ReadingIndex; readingWords?: string[] };
+
+export function readingSourceUrl(value: string) {
+  const url = new URL(value);
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || value.length > 4096) {
+    throw new Error('收藏网址无效，请检查网页来源。');
+  }
+  return url.href;
+}
 
 export function readingId(value: string) {
   if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,120}$/.test(value)) throw new Error('阅读内容编号或版本无效，请检查素材包。');

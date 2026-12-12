@@ -4,7 +4,7 @@ import { finishReadingImport, parseReadingText } from '../reading-material';
 import { readingSamples } from '../reading-material-samples';
 import {
   deletePrivateMaterial, getReadingUserId, importReadingMaterial, listShelf, makeReadingExample,
-  getBookVocabulary, getReadingExamples, listReadingMarks, setPreferredReadingExample, setReadingSaved,
+  getBookVocabulary, getReadingExamples, listReadingMarks, setPreferredReadingExample, setReadingSaved, saveReadingWords, getParagraphMarks,
   readChapter, readingLocation, setReadingPosition, starMaterial, subscribeReadingLibrary,
 } from '../reading-library';
 
@@ -37,6 +37,19 @@ const entry = finishReadingImport(parseReadingText(
   '## Day one\nI walked on the pavement.\t我走在人行道上。\n一场阵雨。\n## Day two\nThe pavement was wet.\nA second pavement.',
 ), 'Weather', 'Alex');
 const id = entry.material.id;
+
+test('imports checked web references and study words atomically', async () => {
+  const account = 'browser';
+  const source = structuredClone(entry);
+  source.material.chapters[0].url = 'https://example.org/article';
+  await expect(importReadingMaterial(account, { ...source, readingWords: ['missingterm'] })).rejects.toThrow('不匹配');
+  await importReadingMaterial(account, { ...source, readingWords: ['pavement'] });
+  expect((await listShelf(account))[0].chapters[0].url).toBe('https://example.org/article');
+  expect(sqlite.prepare('SELECT word,state FROM reading_plan WHERE account=?').all(account))
+    .toEqual([{word:'pavement', state:'study'}]);
+  source.material.chapters[0].url = 'javascript:alert(1)';
+  await expect(importReadingMaterial('other-web-user', source)).rejects.toThrow('网址无效');
+});
 const location = { materialId: id, revision: entry.material.revision, chapterId: entry.material.chapters[1].id, paragraphIndex: 1 };
 
 async function addBook(account: string) {
@@ -59,6 +72,18 @@ test('login is required and shared samples need no per-user import', async () =>
   expect(await readChapter(account, sample, anchor)).toEqual(readingSamples[0].material.chapters[0]);
   expect(() => deletePrivateMaterial(account, sample.id)).toThrow('个人');
   await expect(importReadingMaterial(account, readingSamples[0])).rejects.toThrow('编号');
+});
+
+test('a batch is all-or-nothing and repeated saves preserve the main example', async () => {
+  const account = 'batch';
+  const book = await addBook(account);
+  const p = entry.material.chapters[1].paragraphs[1];
+  const example = makeReadingExample(book,location,p,'pavement');
+  await expect(saveReadingWords(account,example,['second','invalid'])).rejects.toThrow('不一致');
+  expect((await getParagraphMarks(account,location)).size).toEqual(0);
+  await setPreferredReadingExample(account,example,true);
+  await saveReadingWords(account,example,['second','pavement']);
+  expect(await getParagraphMarks(account,location)).toEqual(new Map([['second',false],['pavement',true]]));
 });
 
 test('duplicate import preserves exact chapter position, star and chapter text', async () => {

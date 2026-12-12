@@ -1,4 +1,5 @@
 import { unzipSync } from 'fflate';
+import { readingSourceUrl, readingTokens, readingWord } from '../../shared/reading-library';
 import { parseReadingText, readingParagraph, type ReadingDraft } from './reading-material';
 
 const MiB = 1024 * 1024;
@@ -153,13 +154,72 @@ export function parseReadingEpub(data: Uint8Array): ReadingDraft {
   };
 }
 
+/** The extension exports a local array. Never fetch URLs or carry account, timestamp or definition fields into the library. */
+export function parseBrowserFavorites(text: string): ReadingDraft {
+  let rows: unknown;
+  try { rows = JSON.parse(text.replace(/^\uFEFF/, '')); }
+  catch { throw new Error('收藏 JSON 无法解析，请从原语浏览器扩展重新导出。'); }
+  if (!Array.isArray(rows) || !rows.length) throw new Error('请选择原语浏览器扩展导出的非空收藏 JSON 数组。');
+
+  const groups = new Map<string, { chapter: ReadingDraft['chapters'][number]; seen: Set<string> }>();
+  const missing: string[] = [], unmatched: string[] = [];
+  const matched = new Set<string>();
+  let duplicates = 0;
+  for (const [i, row] of rows.entries()) {
+    const label = '收藏 JSON 第 ' + (i + 1) + ' 条';
+    if (!row || typeof row !== 'object' || typeof row.word !== 'string' || !row.word.trim() ||
+      ['title', 'url', 'sentence', 'sentenceTranslation', 'sentenceSource', 'definition'].some(field =>
+        row[field] !== undefined && typeof row[field] !== 'string')) {
+      throw new Error(label + '格式错误，请检查单词和例句字段。');
+    }
+    const rawWord = row.word.trim();
+    const en = row.sentence?.trim();
+    if (!en) { missing.push(rawWord); continue; }
+    const zh = row.sentenceTranslation?.trim();
+    let url: string | undefined;
+    if (row.url?.trim()) {
+      try { url = readingSourceUrl(row.url.trim()); }
+      catch { throw new Error(label + '的网址无效，请使用不含账号凭据的 HTTP 或 HTTPS 网址。'); }
+    }
+    const title = row.title?.trim() || (url ? new URL(url).hostname : '未标注网页标题');
+    const bing = row.sentenceSource === 'bing';
+    const key = JSON.stringify([title, url, bing]);
+    let group = groups.get(key);
+    if (!group) {
+      const heading = bing ? '必应词典例句 · ' + title : title;
+      if (heading.length > 300) throw new Error(label + '的网页标题超过 300 字，请缩短标题后重试。');
+      group = { chapter: { title: heading, url, paragraphs: [] }, seen: new Set() };
+      groups.set(key, group);
+    }
+
+    // A different sentence in the same export must not turn an unrelated favorite into a study target.
+    let word: string | undefined;
+    try { word = readingWord(rawWord); } catch { /* Phrases remain readable but cannot be individual study words. */ }
+    if (word && readingTokens(en).includes(word)) matched.add(word);
+    else unmatched.push(rawWord);
+    const paragraph = zh ? { en, zh } : { en };
+    const fingerprint = JSON.stringify(paragraph);
+    if (group.seen.has(fingerprint)) { duplicates++; continue; }
+    group.seen.add(fingerprint);
+    group.chapter.paragraphs.push(paragraph);
+  }
+
+  if (!groups.size) throw new Error('这 ' + rows.length + ' 条收藏都没有原句。请在扩展中添加例句，或导出 TSV 到「个人牌组」学习单词和释义。');
+  return {
+    title: '网页收藏', author: '原语浏览器扩展',
+    chapters: [...groups.values()].map(group => group.chapter),
+    favorites: { total: rows.length, missing, duplicates, unmatched, words: [...matched] },
+  };
+}
+
 export async function readReadingFile(file: File): Promise<ReadingDraft> {
-  if (!/\.(txt|md|markdown|epub)$/i.test(file.name)) throw new Error('请选择 TXT、Markdown 或 EPUB 文件。');
+  if (!/\.(txt|md|markdown|epub|json)$/i.test(file.name)) throw new Error('请选择 TXT、Markdown、EPUB 或浏览器收藏 JSON。');
   const epub = /\.epub$/i.test(file.name);
   if (!file.size || file.size > (epub ? EPUB_LIMIT : TEXT_LIMIT)) {
-    throw new Error('请检查文件大小。TXT 和 Markdown 支持 6 MB 以内，EPUB 支持 20 MB 以内，文件不能为空。');
+    throw new Error('请检查文件大小。TXT、Markdown 和收藏 JSON 支持 6 MB 以内，EPUB 支持 20 MB 以内，文件不能为空。');
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
+  if (/\.json$/i.test(file.name)) return parseBrowserFavorites(decode(bytes, file.name));
   const draft = epub ? parseReadingEpub(bytes) : parseReadingText(decode(bytes, file.name), /\.(md|markdown)$/i.test(file.name));
   return { ...draft, title: draft.title || file.name.replace(/\.[^.]+$/, '') };
 }
@@ -167,7 +227,7 @@ export async function readReadingFile(file: File): Promise<ReadingDraft> {
 export const pickReadingFile = typeof document === 'undefined' ? null : (onSelect: (fileName: string, draft: Promise<ReadingDraft>) => void) => {
   const input = document.createElement('input');
   input.type = 'file';
-  input.accept = '.txt,.md,.markdown,.epub';
+  input.accept = '.txt,.md,.markdown,.epub,.json';
   input.onchange = () => {
     const file = input.files?.[0];
     if (file) onSelect(file.name, readReadingFile(file));

@@ -6,7 +6,8 @@ export type ReadingDraft = {
   title: string;
   author?: string;
   book?: boolean;
-  chapters: Array<Pick<ReadingChapter, 'title' | 'paragraphs'>>;
+  chapters: Array<Pick<ReadingChapter, 'title' | 'paragraphs' | 'url'>>;
+  favorites?: { total: number; missing: string[]; duplicates: number; unmatched: string[]; words: string[] };
 };
 
 export const READING_TEXT_LIMIT = 2_000_000;
@@ -69,18 +70,19 @@ export function parseReadingText(text: string, markdown = false): ReadingDraft {
   return { title, chapters };
 }
 
-export function finishReadingImport(draft: ReadingDraft, title: string, author?: string) {
+export function finishReadingImport(draft: ReadingDraft, title: string, author?: string, studyFavorites = false) {
   const name = title.trim();
   if (!name) throw new Error('请填写标题。');
-  const chapters = draft.chapters.map(({ title: heading, paragraphs }, i) => ({
+  const chapters = draft.chapters.map(({ title: heading, paragraphs, url }, i) => ({
     // SQLite orders chapter IDs lexically when choosing the first vocabulary hit.
     id: 'c' + String(i + 1).padStart(4, '0'),
     title: heading || (draft.chapters.length > 1 ? '序' : name),
+    ...(url ? { url } : {}),
     paragraphs,
   }));
   const byline = (author ?? draft.author)?.trim() || '个人导入';
   const revision = gameTextHash(JSON.stringify({ title: name, author: byline, chapters }));
-  return indexReadingMaterial({
+  const indexed = indexReadingMaterial({
     id: 'private-' + revision,
     revision,
     title: name,
@@ -88,4 +90,6 @@ export function finishReadingImport(draft: ReadingDraft, title: string, author?:
     kind: draft.book || chapters.length > 1 ? 'book' : 'article',
     chapters,
   });
+  if (studyFavorites && draft.favorites?.words.length) indexed.readingWords = draft.favorites.words;
+  return indexed;
 }
