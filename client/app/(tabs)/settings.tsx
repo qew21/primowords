@@ -18,6 +18,7 @@ import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
+import { isDialogueAiDebug } from '../../agent/story-agent-host';
 import {
   signOutSession,
   changePassword,
@@ -1197,6 +1198,10 @@ function SettingsContent() {
               <View style={styles.group}>
                 <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
                 {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '修改密码' : 'Change password'} onPress={beginPasswordChange} />}
+                {isDialogueAiDebug() ? <SettingRow title={locale === 'zh' ? 'AI 服务' : 'AI services'} detail={Platform.OS === 'web' ? 'DeepSeek' : undefined} onPress={() => {
+                  setAccountOpen(false);
+                  router.push('/ai-settings');
+                }} /> : null}
                 {!isLocalWebDemo && <SettingRow
                   title={locale === 'zh' ? '通知与公告' : 'Notifications'}
                   detail={announcementState.unreadCount > 0 ? String(announcementState.unreadCount) : undefined}

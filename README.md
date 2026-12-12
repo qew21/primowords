@@ -30,7 +30,7 @@ npm run export
 npm run preview
 ```
 
-Open <http://127.0.0.1:4173> in your browser. The export prepares local content from `data/local-content-1.4.0.zip` and creates a default `web/.env.local`; no API key, external content source, or machine-specific path is required.
+Open <http://127.0.0.1:4173> in your browser. The export prepares local content from `data/local-content-1.4.0.zip` and creates a default `web/.env.local`; no API key is required for the core preview. To use the optional story companion, open **My → Account management → AI services** and enter your own DeepSeek key.
 
 ## What is included
 

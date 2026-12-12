@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const HISTORY_KEY = 'playbackHistory:v1';
-const MAX_HISTORY_ITEMS = 20;
+export const PLAYBACK_HISTORY_KEY = 'playbackHistory:v1';
+export const MAX_HISTORY_ITEMS = 20;
 let writeQueue = Promise.resolve();
 
 export type PlaybackHistoryEntry = {
@@ -10,6 +10,7 @@ export type PlaybackHistoryEntry = {
   title: string;
   subtitle: string;
   playedAt: number;
+  accountId?: string;
   questId?: number;
   version?: string;
   itemId?: string;
@@ -20,7 +21,7 @@ export type PlaybackHistoryEntry = {
 };
 
 export async function readPlaybackHistory() {
-  const raw = await AsyncStorage.getItem(HISTORY_KEY).catch(() => null);
+  const raw = await AsyncStorage.getItem(PLAYBACK_HISTORY_KEY).catch(() => null);
   if (!raw) return [] as PlaybackHistoryEntry[];
   try {
     const value = JSON.parse(raw);
@@ -38,8 +39,8 @@ export async function readPlaybackHistory() {
 export async function recordPlaybackHistory(entry: PlaybackHistoryEntry) {
   writeQueue = writeQueue.then(async () => {
     const current = await readPlaybackHistory();
-    const next = [entry, ...current.filter((item) => item.id !== entry.id)].slice(0, MAX_HISTORY_ITEMS);
-    await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(next)).catch(() => undefined);
+    const next = [entry, ...current.filter((item) => item.id !== entry.id || (item.accountId && item.accountId !== entry.accountId))].slice(0, MAX_HISTORY_ITEMS);
+    await AsyncStorage.setItem(PLAYBACK_HISTORY_KEY, JSON.stringify(next)).catch(() => undefined);
   }).catch(() => undefined);
   await writeQueue;
 }

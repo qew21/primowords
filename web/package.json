@@ -12,7 +12,8 @@
     "preview": "node ../scripts/serve-web-preview.mjs",
     "prepare:local": "node prepare-local-content.mjs",
     "test": "node --test ../scripts/local-api-offline-study.test.mjs ../scripts/offline-preview-worker.test.mjs && jest --runInBand",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:agent": "jest --config jest.agent.config.cjs --runInBand"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

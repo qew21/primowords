@@ -30,6 +30,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { addKoreanQuestText, prefetchKoreanQuest, useKoreanReaderLocales } from '../../lib/reader-locales';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
@@ -95,6 +96,7 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestR
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
+import { isDialogueAiDebug } from '../../agent/story-agent-host';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
@@ -505,6 +507,7 @@ function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef,
 }
 
 function QuestsContent() {
+  const storyAiDebug = isDialogueAiDebug();
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const desktop = useDesktopWeb();
@@ -513,7 +516,7 @@ function QuestsContent() {
 
 
   const favoriteSnapshot = useFavorites();
-  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; citationLanguage?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
   const webQuestRoute = Platform.OS === 'web' && routeParams.questId !== undefined && !routeParams.characterId;
   const catalogSelection = webQuestRoute && !routeParams.openRequestId && !routeParams.returnToStudy && !routeParams.returnToHistory
     && webCatalogSelection && String(webCatalogSelection.summary.id) === routeParams.questId
@@ -696,7 +699,10 @@ function QuestsContent() {
   [detail, savedPosition]);
   const restoredProgressRef = useRef('');
   const [detailLoading, setDetailLoading] = useState(false);
-  const [language, setLanguage] = useState<LanguageMode>('both');
+  const [readerPreference, setLanguage] = useState<LanguageMode>('both');
+  const [dismissedCitationLanguage, setDismissedCitationLanguage] = useState<string>();
+  const citationLanguageRequest = webQuestRoute && routeParams.citationLanguage === 'en' ? routeParams.openRequestId : undefined;
+  const language = citationLanguageRequest && citationLanguageRequest !== dismissedCitationLanguage ? 'en' : readerPreference;
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
   const [locale, setLocale] = useState<AppLocale>('zh');
@@ -2311,13 +2317,14 @@ function QuestsContent() {
     if (nextLanguage === 'zh' || nextLanguage === 'none') closeSentenceWordLookup();
     perfLog(`reader:language-switch:apply from=${language} to=${nextLanguage} index=${anchorIndex}`);
     readerLanguageRevisionRef.current += 1;
+    setDismissedCitationLanguage(citationLanguageRequest);
     setLanguage(nextLanguage);
     if (detail?.dialogue[anchorIndex]) setPendingWordTarget({ section: 'dialogue', index: anchorIndex });
     void saveReaderLanguagePreference(nextLanguage).catch((caught) => {
       recordAppLog('error', ['[reader-language] 无法保存阅读语言', caught]);
       Alert.alert('阅读语言未能保存', '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。');
     });
-  }, [cancelScrollCorrection, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
+  }, [cancelScrollCorrection, citationLanguageRequest, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
 
 
   useEffect(() => {
@@ -2491,6 +2498,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${target.index + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[target.index]?.id ?? ''),
@@ -2675,7 +2683,8 @@ function QuestsContent() {
       void recordPlaybackHistory({
         id: `quest:${quest.id}`, kind: 'quest', title: quest.title.zh || quest.title.en,
         subtitle: `${quest.version} · ${questTypeNames[quest.type] ?? quest.type} · ${line.index + 1}`,
-        playedAt: Date.now(), questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
+        playedAt: Date.now(), accountId: progressAccount ?? undefined,
+        questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
       });
     } else if (line.questId === detail?.id) {
       rememberPlaybackDialogue(line.index);
@@ -2890,6 +2899,7 @@ function QuestsContent() {
             title: detail.title.zh || detail.title.en,
             subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
             playedAt: Date.now(),
+            accountId: progressAccount ?? undefined,
             questId: detail.id,
             version: detail.version,
             itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
@@ -2917,6 +2927,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
@@ -2930,7 +2941,7 @@ function QuestsContent() {
       setPlayingAudioId(null);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
+  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
   const playFromDialogue = useCallback((dialogueIndex: number) => {
     const sourceDialogId = detail?.dialogue[dialogueIndex] ? getQuestDialogId(detail.dialogue[dialogueIndex]) : null;
@@ -3072,6 +3083,9 @@ function QuestsContent() {
       presentation: readerSentencePresentation(taskLanguage, voiceLanguage),
       quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId, dialogId },
       ...(initialWordOffset === undefined ? {} : { initialWordOffset }),
+      ...(section === 'dialogue' && initialWordOffset === undefined
+        ? { follow: { audioTarget: dialogId ? { type: 'quest', dialogId } : null } }
+        : {}),
     });
   }, [autoPlayIndex, autoPlayPaused, detail, playingAudioId, resetVoicePlayer, taskLanguage, versionPlayback?.status, voiceLanguage, voiceStatus.playing]);
   const handleDialogueLongPress = useCallback((itemId: string) => {
@@ -3226,6 +3240,11 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
+      {storyAiDebug ? <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel="剧情伴学" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
+        <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
+        <Text style={styles.storyAgentLinkText}>AI</Text>
+      </TouchableOpacity> : null}
     </View>
   );
 
@@ -3852,8 +3871,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   filterGlyphBarNarrow: { width: 7 },
   filterBadge: { position: 'absolute', right: -4, top: -5, minWidth: 18, height: 18, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
   filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: typography.weights.bold },
-  filterRow: { paddingTop: spacing.md },
-  versionSelect: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  filterRow: { paddingTop: spacing.md, flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+  storyAgentLink: { width: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  storyAgentLinkText: { color: colors.primaryDark, fontSize: 10, lineHeight: 12, fontWeight: typography.weights.bold },
+  versionSelect: { flex: 1, minWidth: 0, minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   filterLabel: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.medium },
   versionSelectText: { marginTop: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
   selectChevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },

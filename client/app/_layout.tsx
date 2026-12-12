@@ -14,6 +14,7 @@ import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
+import { isDialogueAiDebug } from '../agent/story-agent-host';
 import { SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
 import { webQuestLoginReturn } from '../lib/web-quest-link';
 
@@ -181,6 +182,10 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
             <Stack.Screen name="vocabulary" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="help" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="history" options={PUSHED_SCREEN_OPTIONS} />
+            <Stack.Protected guard={isDialogueAiDebug()}>
+              <Stack.Screen name="story-companion" options={PUSHED_SCREEN_OPTIONS} />
+              <Stack.Screen name="ai-settings" options={PUSHED_SCREEN_OPTIONS} />
+            </Stack.Protected>
             <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
           </Stack.Protected>
         </Stack>

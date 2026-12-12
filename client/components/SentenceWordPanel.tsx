@@ -22,6 +22,8 @@ import { FavoriteIcon } from './FavoriteIcon';
 import { readOneHandedMode } from '../lib/one-handed-mode';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
+import { useAgentFollowPanel } from '../agent/story-agent-host';
+import type { FollowTarget } from '../agent/story-agent-types';
 import { canExportSentencePoster } from '../lib/export-sentence-poster';
 import { SHARED_SENTENCE_PATH, sharedSentenceParams, sharedSentenceReaderHref } from '../lib/shared-sentence';
 import { DEFAULT_SENTENCE_PRESENTATION, presentSentence, type SentencePresentation } from '../lib/sentence-presentation';
@@ -40,6 +42,7 @@ export type SentenceContext = {
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
   initialWordOffset?: number;
+  follow?: FollowTarget;
 };
 
 export function SentenceWordPanel({ sentence, title, favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
@@ -289,12 +292,13 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
-  const closePanel = posterOpen ? () => setPosterOpen(false) : close;
-  return <Modal visible transparent animationType="none" onRequestClose={closePanel}>
+  const follow = useAgentFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
+  const closePanel = posterOpen ? () => setPosterOpen(false) : follow.back;
+  return <Modal visible={!follow.hideModal} transparent animationType="none" onRequestClose={closePanel}>
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel={posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
+      <Pressable accessibilityLabel={posterOpen ? '关闭分享预览' : follow.view ? '返回选词' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-        {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : <>
+        {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : follow.view ?? <>
         <View style={styles.row}>
           <Text style={styles.title}>{title ?? (englishSelection ? '例句选词' : '原句')}</Text>
           <View style={styles.actions}>
@@ -340,6 +344,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
           <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>重试</Text></TouchableOpacity>
         </View>}
         <View style={styles.footer}>
+          {follow.open ? <TouchableOpacity accessibilityRole="button" disabled={busy} style={[styles.batchSave, busy && styles.disabled]} onPress={follow.open}>
+            <Text style={styles.saveText}>跟读评分</Text>
+          </TouchableOpacity> : null}
           {!genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
             <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
             {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}
@@ -383,7 +390,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   genshinTermAttribution: { gap: spacing.xs, paddingTop: spacing.xs },
   batchSave: { minWidth: 64, height: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
   saveText: { color: colors.primary, fontWeight: '600' },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
   doneButton: { marginLeft: 'auto', minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.lg },
   layoutError: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.45 },
