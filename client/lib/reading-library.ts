@@ -11,7 +11,7 @@ import {
 export type BookInfo = Omit<ReadingMaterial, 'chapters'> & {
   chapters: { id: string; title: string; count: number; url?: string }[];
 };
-export type ShelfEntry = BookInfo & { position?: ReadingAnchor; lastRead?: number; starred: boolean };
+export type ShelfEntry = BookInfo & { position?: ReadingAnchor; lastRead?: number; starred: boolean; sampleUpdated?: boolean };
 export type ReadingExample = ReadingAnchor & ReadingParagraph & {
   id: string; word: string; title: string; chapterTitle: string; saved: boolean; preferred: boolean;
 };
@@ -42,6 +42,8 @@ function describe({ chapters, ...book }: ReadingMaterial): BookInfo {
   })) };
 }
 const samples = readingSamples.map(({ material }) => describe(material));
+const sampleVersions = JSON.stringify(samples.map(book => [book.id, book.revision]));
+const currentSamples = "SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]') FROM json_each(?)";
 const stale = '素材版本或定位信息已变化，请核对版本，重新导入原文件或从书架打开。';
 
 function chapterInfo(book: BookInfo, anchor: ReadingAnchor) {
@@ -91,6 +93,7 @@ async function openLibrary() {
     CREATE UNIQUE INDEX IF NOT EXISTS one_preferred ON marks(account, word) WHERE preferred=1;
     CREATE INDEX IF NOT EXISTS recent_marks ON marks(account, created DESC);
     CREATE INDEX IF NOT EXISTS paragraph_marks ON marks(account,ref);
+    CREATE INDEX IF NOT EXISTS sample_marks ON marks(account,book,revision);
     CREATE TABLE IF NOT EXISTS reading_plan (
       account TEXT,book TEXT,revision TEXT,word TEXT,state TEXT NOT NULL,
       PRIMARY KEY(account,book,revision,word)
@@ -173,13 +176,34 @@ export function listShelf(account: string): Promise<ShelfEntry[]> {
     const rows = await db.getAllAsync<{ metadata: string }>('SELECT metadata FROM books WHERE account=? ORDER BY rowid DESC', account);
     const states = await db.getAllAsync<{book:string;position:string|null;recent:number|null;starred:number}>('SELECT * FROM shelf WHERE account=?', account);
     const byId = new Map(states.map(s => [s.book, s]));
-    return [...rows.map(row => decodeInfo(row.metadata)), ...samples].map(book => {
+    return [...rows.map(row => decodeInfo(row.metadata)), ...samples].map<ShelfEntry>(book => {
       const state = byId.get(book.id);
-      const position: ReadingAnchor | undefined = state?.position ? JSON.parse(state.position) : undefined;
-      if (position) chapterInfo(book, position);
+      const position: ReadingAnchor | undefined = state?.position != null ? JSON.parse(state.position) : undefined;
+      if (position !== undefined) {
+        if (!position || position.materialId !== book.id) throw new Error(stale);
+        if (book.id.startsWith('sample-') && position.revision !== book.revision) {
+          // Never resolve a previous edition's paragraph offset against new text.
+          readingAnchorKey(position);
+          return { ...book, sampleUpdated: true, starred: state?.starred === 1 };
+        }
+        chapterInfo(book, position);
+      }
       return { ...book, position, lastRead: state?.recent ?? undefined, starred: state?.starred === 1 };
     }).sort((a, b) => (b.lastRead ?? 0) - (a.lastRead ?? 0));
   });
+}
+
+// Only the shelf needs this notice. Keep unavailable sample references intact for
+// the matching edition, without reading the full marks list on every card or route.
+export function hasArchivedSampleData(account: string) {
+  return run(account, async db => Boolean(await db.getFirstAsync(`
+    WITH current(book,revision) AS (${currentSamples})
+    SELECT 1 FROM marks WHERE account=? AND book GLOB 'sample-*' AND (book,revision) NOT IN current
+    UNION ALL
+    SELECT 1 FROM reading_plan WHERE account=? AND book GLOB 'sample-*' AND (book,revision) NOT IN current
+    UNION ALL
+    SELECT 1 FROM shelf WHERE account=? AND book GLOB 'sample-*' AND book NOT IN (SELECT book FROM current)
+    LIMIT 1`, sampleVersions, account, account, account)));
 }
 
 export function setReadingPosition(account: string, book: BookInfo, anchor: ReadingAnchor) {
@@ -230,7 +254,8 @@ type Mark = {
 export { run as readingQuery, write as readingWrite };
 const markQuery = `SELECT m.*, b.metadata,p.en,p.zh FROM marks m
   LEFT JOIN books b ON b.account=m.account AND b.book=m.book
-  LEFT JOIN paragraphs p ON p.account=m.account AND p.book=m.book AND p.chapter=m.chapter AND p.pos=m.pos`;
+  LEFT JOIN paragraphs p ON p.account=m.account AND p.book=m.book AND p.chapter=m.chapter AND p.pos=m.pos
+  WHERE m.account=? AND (m.book NOT GLOB 'sample-*' OR (m.book,m.revision) IN (${currentSamples}))`;
 
 function fromLocation(row: Mark, saved = true) {
   const sample = readingSamples.find(s => s.material.id === row.book);
@@ -246,7 +271,7 @@ function fromLocation(row: Mark, saved = true) {
 
 export function listReadingMarks(account: string, limit = 60, offset = 0) {
   return run(account, async db => (await db.getAllAsync<Mark>(
-    markQuery + ' WHERE m.account=? ORDER BY m.created DESC,m.rowid DESC LIMIT ? OFFSET ?', account, limit, offset,
+    markQuery + ' ORDER BY m.created DESC,m.rowid DESC LIMIT ? OFFSET ?', account, sampleVersions, limit, offset,
   )).map(row => fromLocation(row)));
 }
 
@@ -258,11 +283,21 @@ export function getParagraphMarks(account:string, anchor:ReadingAnchor) {
   });
 }
 
+export function chapterBookmarks(account: string, anchor: ReadingAnchor) {
+  return run(account, async db => {
+    const rows = await db.getAllAsync<{pos:number}>(
+      "SELECT pos FROM marks WHERE account=? AND word='' AND book=? AND revision=? AND chapter=?",
+      account, anchor.materialId, anchor.revision, anchor.chapterId,
+    );
+    return new Set(rows.map(row => row.pos));
+  });
+}
+
 export function getReadingExamples(account: string, key: string) {
   const word = readingWord(key);
   return run(account, async db => {
     const records = await db.getAllAsync<Mark>(markQuery +
-      ' WHERE m.account=? AND m.word=? ORDER BY m.preferred DESC,m.created DESC LIMIT 20', account, word);
+      ' AND m.word=? ORDER BY m.preferred DESC,m.created DESC LIMIT 20', account, sampleVersions, word);
     const found = new Map<string, ReadingExample>();
     const add = (e: ReadingExample) => { if (!found.has(e.id) && found.size < 20) found.set(e.id, e); };
     for (const row of records) add(fromLocation(row));

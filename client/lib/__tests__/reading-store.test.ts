@@ -5,7 +5,7 @@ import { readingSamples } from '../reading-material-samples';
 import {
   deletePrivateMaterial, getReadingUserId, importReadingMaterial, listShelf, makeReadingExample,
   getBookVocabulary, getReadingExamples, listReadingMarks, setPreferredReadingExample, setReadingSaved, saveReadingWords, getParagraphMarks,
-  readChapter, readingLocation, setReadingPosition, starMaterial, subscribeReadingLibrary,
+  hasArchivedSampleData, readChapter, readingLocation, setReadingPosition, starMaterial, subscribeReadingLibrary,
 } from '../reading-library';
 
 // Only replace the platform adapter. Execute the real schema, JSON batches, indexes and transactions.
@@ -84,6 +84,59 @@ test('a batch is all-or-nothing and repeated saves preserve the main example', a
   await setPreferredReadingExample(account,example,true);
   await saveReadingWords(account,example,['second','pavement']);
   expect(await getParagraphMarks(account,location)).toEqual(new Map([['second',false],['pavement',true]]));
+});
+
+test('a revised sample starts from the new text and keeps old references without blocking private books or paging', async () => {
+  const account = 'sample-upgrade';
+  const imported = await addBook(account);
+  const [personal] = await getReadingExamples(account, 'pavement');
+  await setReadingSaved(account, personal, true);
+  const [sample] = await getReadingExamples(account, 'abstract');
+  await starMaterial(account, sample.materialId, true);
+  await setPreferredReadingExample(account, sample, true);
+  const previous = { materialId: sample.materialId, revision: 'previous', chapterId: 'no-longer-shipped', paragraphIndex: 200 };
+  sqlite.prepare('UPDATE shelf SET position=? WHERE account=? AND book=?').run(JSON.stringify(previous), account, sample.materialId);
+  sqlite.prepare("UPDATE marks SET revision=?, chapter=?, pos=?, ref=? WHERE account=? AND book=?")
+    .run(previous.revision, previous.chapterId, previous.paragraphIndex, previous.materialId + '/previous/no-longer-shipped/200', account, sample.materialId);
+  const shelf = await listShelf(account);
+  const revised = shelf.find(book => book.id === sample.materialId)!;
+  expect(revised).toMatchObject({ sampleUpdated: true, starred: true });
+  expect(revised.position).toBeUndefined();
+  expect(await readChapter(account, imported, location)).toEqual(entry.material.chapters[1]);
+  expect(await hasArchivedSampleData(account)).toBe(true);
+  expect(await hasArchivedSampleData('different-account')).toBe(false);
+  expect(await listReadingMarks(account, 1)).toMatchObject([{ id: personal.id }]);
+  expect(await listReadingMarks(account, 1, 1)).toEqual([]);
+  expect((await getReadingExamples(account, 'abstract'))[0]).toMatchObject({ id: sample.id, preferred: false, saved: false });
+  const start = { materialId: revised.id, revision: revised.revision, chapterId: revised.chapters[0].id, paragraphIndex: 0 };
+  await readChapter(account, revised, start);
+  await setReadingPosition(account, revised, start);
+  expect((await listShelf(account)).find(book => book.id === revised.id)?.position).toEqual(start);
+  expect(sqlite.prepare('SELECT revision,preferred FROM marks WHERE account=? AND book=?').get(account, revised.id))
+    .toEqual({ revision: 'previous', preferred: 1 });
+});
+
+test('a removed sample is explicitly reported and never blocks other excerpts', async () => {
+  const account = 'sample-unavailable';
+  const [sample] = await getReadingExamples(account, 'abstract');
+  await starMaterial(account, sample.materialId, true);
+  sqlite.prepare("UPDATE shelf SET book='sample-unavailable' WHERE account=?").run(account);
+  expect(await hasArchivedSampleData(account)).toBe(true);
+  await setReadingSaved(account, sample, true);
+  sqlite.prepare("UPDATE marks SET book='sample-unavailable' WHERE account=?").run(account);
+  expect(await listReadingMarks(account)).toEqual([]);
+  expect(await listShelf(account)).toHaveLength(readingSamples.length);
+  expect(sqlite.prepare('SELECT count(*) n FROM marks WHERE account=?').get(account)?.n).toBe(1);
+});
+
+test('sample revision compatibility never hides a corrupt current bookmark or a stale private book', async () => {
+  for (const sample of [true, false]) {
+    const account = 'invalid-position-' + sample;
+    const book = sample ? (await listShelf(account))[0] : await addBook(account);
+    const invalid = { materialId: book.id, revision: sample ? book.revision : 'previous', chapterId: 'wrong', paragraphIndex: 0 };
+    sqlite.prepare('INSERT INTO shelf(account,book,position) VALUES (?,?,?)').run(account, book.id, JSON.stringify(invalid));
+    await expect(listShelf(account)).rejects.toThrow('版本');
+  }
 });
 
 test('duplicate import preserves exact chapter position, star and chapter text', async () => {
