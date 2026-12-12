@@ -25,7 +25,6 @@ import { restoreAuthentication } from '../lib/api';
 import { borderRadius, spacing, type ThemePalette } from '../theme';
 
 const ATTACHED: StoryScope = { kind: 'attached' };
-const DEFAULT_VISIBLE_SOURCES = 6;
 type Panel = 'history' | 'scope' | 'scope-update' | 'preference';
 type Recent = { anchor: StoryAnchor; title: string; version: string };
 type PendingSave = {
@@ -169,8 +168,11 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [expandedSourceTurn, setExpandedSourceTurn] = useState<string | undefined>();
-  const [trace, setTrace] = useState<{ turn: StoryTurn; kind: 'tools' | 'context' } | null>(null);
+  const [trace, setTrace] = useState<{
+    turn: StoryTurn;
+    kind: 'tools' | 'context' | 'sources';
+    sourceIndex?: number;
+  } | null>(null);
   const [preference, setPreference] = useState('');
   const [preferenceDraft, setPreferenceDraft] = useState('');
   const [editingPreference, setEditingPreference] = useState(false);
@@ -608,7 +610,11 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   </View>;
 
   const traceTurn = trace && (turns.find(item => item.id && item.id === trace.turn.id) ?? trace.turn);
-  const traceEnglish = traceTurn?.language === 'en';
+  const traceEnglish = traceTurn ? (traceTurn.language ?? storyReplyLanguage(traceTurn.question)) === 'en' : false;
+  const traceSources = traceTurn?.sources ?? (traceTurn?.source ? [traceTurn.source] : []);
+  const traceTitle = trace?.kind === 'sources' ? (traceEnglish ? 'Sources' : '剧情出处')
+    : trace?.kind === 'tools' ? (traceEnglish ? 'Activity' : '处理过程')
+      : (traceEnglish ? 'Model context' : '本轮上下文');
 
   return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.header}>
@@ -640,61 +646,60 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           : /^本轮已停止/u.test(item.error ?? '') ? 'stopped'
             : /^DeepSeek 拒绝访问/u.test(item.error ?? '') ? 'credential' : 'unknown');
         const allSources = item.sources ?? (item.source ? [item.source] : []);
-        const sourcesExpanded = expandedSourceTurn === item.id && Boolean(item.id);
-        const visibleSources = !item.id || sourcesExpanded ? allSources : allSources.slice(0, DEFAULT_VISIBLE_SOURCES);
-        const steps = item.status === 'pending' ? item.tools.filter(tool =>
-          ['plan_search', 'search_dialogue', 'read_named_tasks', 'read_dialogue_context', 'model_format_retry'].includes(tool.name)) : [];
+        const pending = item.status === 'pending';
+        const failed = item.status === 'failed';
+        const sourcesLabel = (english ? 'Sources' : '剧情出处') + ' (' + allSources.length + ')';
         return <View style={styles.turn}>
         <View style={styles.questionMeta}><Text style={styles.hint}>你</Text><Text style={styles.hint}>{formatTurnTime(item.createdAt)}</Text></View>
         <Text selectable style={styles.question}>{item.question}</Text>
         <View style={styles.assistant}>
           <View style={styles.assistantMeta}>
-            <Ionicons name={item.status === 'failed' && failureKind !== 'stopped' ? 'alert-circle' : 'sparkles-outline'} size={17}
+            <Ionicons aria-hidden name={item.status === 'failed' && failureKind !== 'stopped' ? 'alert-circle' : 'sparkles-outline'} size={17}
               color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
             <Text style={styles.assistantLabel}>剧情伴学</Text>
             <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
-            {item.status === 'pending' ? <ActivityIndicator size="small" color={colors.primary} /> : null}
           </View>
-          {item.status !== 'pending' && formatStoryTurnCacheStatus(item.usage)
-            ? <View style={styles.cacheNotice}><Ionicons name="archive-outline" size={15} color={colors.primaryDark} />
-              <Text selectable style={styles.cacheNoticeText}>{formatStoryTurnCacheStatus(item.usage)}</Text></View> : null}
-          {item.status !== 'pending' && formatStoryTurnUsage(item.usage)
-            ? <Text selectable style={styles.hint}>{formatStoryTurnUsage(item.usage)}</Text> : null}
-          {item.status === 'failed' ? <>
-            <Text accessibilityLiveRegion="polite" style={styles.body}>{storyFailureMessage(failureKind, language)}</Text>
+          <View style={styles.row}>
+            <Pressable accessibilityRole="button"
+              accessibilityLabel={english ? 'Activity details' : '处理过程详情'}
+              onPress={() => setTrace({ turn: item, kind: 'tools' })} style={styles.detailButton}>
+              {pending ? <ActivityIndicator size="small" color={colors.primary} />
+                : <Ionicons aria-hidden name="time-outline" size={15} color={colors.mutedForeground} />}
+              <Text accessibilityLiveRegion={pending ? 'polite' : undefined} style={styles.detailText}>
+                {pending ? step : (english ? 'Activity' : '处理过程')}
+              </Text>
+              <Ionicons aria-hidden name="chevron-forward" size={13} color={colors.mutedForeground} />
+            </Pressable>
+            {!pending && !failed && allSources.length > 0
+              ? <Pressable accessibilityRole="button" accessibilityLabel={sourcesLabel}
+                onPress={() => setTrace({ turn: item, kind: 'sources' })}
+                style={styles.detailButton}>
+                <Ionicons aria-hidden name="book-outline" size={15} color={colors.mutedForeground} />
+                <Text style={styles.detailText}>{sourcesLabel}</Text>
+                <Ionicons aria-hidden name="chevron-forward" size={13} color={colors.mutedForeground} />
+              </Pressable> : null}
+          </View>
+          {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
+          {failed ? <>
+            <Text accessibilityLiveRegion="polite" style={styles.answer}>{storyFailureMessage(failureKind, language)}</Text>
             <View style={styles.row}>
               {failureKind === 'credential'
                 ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } }), true) :
                   action(english ? 'Retry' : '重试', () => void retryTurn(item), true, busy || !!unsaved)}
             </View>
-          </> : item.status === 'pending'
-            ? <View style={styles.progress}>
-              {steps.slice(-3).map((tool, index) => {
-                const summary = storyToolSummary(tool, english);
-                return <Text key={index} numberOfLines={2} style={styles.hint}>
-                  {storyToolName(tool.name, english)}{summary ? ' · ' + summary.replaceAll('\n', ' · ') : ''}
-                </Text>;
-              })}
-              <Text accessibilityLiveRegion="polite" style={styles.hint}>{step}</Text>
-            </View>
-            : <Text selectable style={styles.body}>{item.reply}</Text>}
-          {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
-          {item.status === 'complete' || !item.status ? visibleSources.map((source, index) => <View key={source.id} style={styles.card}>
-            <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
-            {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
-            <Text selectable numberOfLines={4} style={styles.quote}>{english ? source.en || source.zh : source.zh || source.en}</Text>
-            {!english && source.en && source.zh ? <Text selectable numberOfLines={3} style={styles.hint}>{source.en}</Text> : null}
-            {english && !source.en ? <Text style={styles.hint}>English text unavailable</Text> : null}
-            {action(english ? 'Open source' : '查看原文', () => openSource(source, english), false, busy)}
-          </View>) : null}
-          {(item.status === 'complete' || !item.status) && item.id && allSources.length > DEFAULT_VISIBLE_SOURCES
-            ? action(sourcesExpanded ? (english ? 'Show fewer sources' : '收起更多出处')
-              : (english ? 'Show all ' + allSources.length + ' sources' : '查看全部 ' + allSources.length + ' 条出处'),
-              () => setExpandedSourceTurn(sourcesExpanded ? undefined : item.id)) : null}
-          <View style={styles.row}>
-            {action((english ? 'Tools' : '工具调用') + ' (' + item.tools.length + ')', () => setTrace({ turn: item, kind: 'tools' }))}
-            {action(english ? 'Model context' : '本轮上下文', () => setTrace({ turn: item, kind: 'context' }))}
-          </View>
+          </> : pending ? null : <Text selectable style={styles.answer}>
+            {allSources.length ? item.reply.split(/(\[[1-9]\d*\])/u).map((part, index) => {
+              const sourceIndex = index % 2 === 1 ? Number(part.slice(1, -1)) - 1 : -1;
+              const source = allSources[sourceIndex];
+              return source ? <button key={index} type="button"
+                aria-label={english ? 'Source ' + (sourceIndex + 1) + ', ' + source.title : '出处 ' + (sourceIndex + 1) + '，' + source.title}
+                style={{ color: colors.primaryDark, fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
+                  textDecoration: 'underline', background: 'transparent', border: 0, padding: 0, cursor: 'pointer' }}
+                onClick={() => setTrace({ turn: item, kind: 'sources', sourceIndex })}>
+                {part}
+              </button> : part;
+            }) : item.reply}
+          </Text>}
         </View>
       </View>;
       }}
@@ -736,18 +741,42 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         else { setPanel(null); setTrace(null); }
       }}>
       <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
+        <View style={[styles.sheet, trace && styles.detailsSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
           <View style={styles.sheetHeader}>
-            <Text style={styles.title}>{trace ? (trace.kind === 'tools' ? (traceEnglish ? 'Tools' : '工具调用') : (traceEnglish ? 'Model context' : '本轮上下文')) : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
+            <Text style={styles.title}>{trace ? traceTitle : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
             {action(panel === 'scope-update' ? '以后再说' : traceEnglish ? 'Close' : '关闭', () => {
               if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
               else { setPanel(null); setTrace(null); }
             }, false, changing)}
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
-            {trace?.kind === 'tools' ? traceTurn?.tools.length ? traceTurn.tools.map((tool, index) =>
-              <StoryToolCard key={index} tool={tool} english={traceEnglish} />) : <Text style={styles.hint}>{traceEnglish ? 'No tool results yet.' : '本轮没有检索记录。'}</Text> : null}
+            {trace?.kind === 'sources' ? traceSources.map((source, index) =>
+              (trace.sourceIndex === undefined || trace.sourceIndex === index) ? <View key={index} style={styles.sourceEntry}>
+                <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
+                {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
+                <Text selectable style={styles.body}>{traceEnglish ? source.en || source.zh : source.zh || source.en}</Text>
+                {!traceEnglish && source.en && source.zh ? <Text selectable style={styles.hint}>{source.en}</Text> : null}
+                {traceEnglish && !source.en ? <Text style={styles.hint}>English text unavailable</Text> : null}
+                <View style={styles.row}>{action(traceEnglish ? 'Open source' : '查看原文', () => {
+                  setTrace(null);
+                  openSource(source, traceEnglish);
+                }, false, busy)}</View>
+              </View> : null) : null}
+            {trace?.kind === 'tools' && traceTurn ? <>
+              {formatStoryTurnCacheStatus(traceTurn.usage) ? <Text selectable style={styles.hint}>
+                {formatStoryTurnCacheStatus(traceTurn.usage)}</Text> : null}
+              {formatStoryTurnUsage(traceTurn.usage) ? <Text selectable style={styles.hint}>
+                {formatStoryTurnUsage(traceTurn.usage)}</Text> : null}
+              {traceTurn.tools.length ? traceTurn.tools.map((tool, index) => <StoryToolCard key={index} tool={tool} english={traceEnglish} />)
+                : <Text style={styles.hint}>{traceEnglish ? 'No tool results yet.' : '本轮没有检索记录。'}</Text>}
+              {traceTurn.requests.length ? <View style={styles.row}>
+                {action(traceEnglish ? 'Model context' : '本轮上下文', () => setTrace({ turn: traceTurn, kind: 'context' }))}
+              </View> : null}
+            </> : null}
             {trace?.kind === 'context' && traceTurn ? <>
+              <View style={styles.row}>
+                {action(traceEnglish ? 'Back to activity' : '返回处理过程', () => setTrace({ turn: traceTurn, kind: 'tools' }))}
+              </View>
               <Text style={styles.hint}>{traceTurn.provider} · {traceTurn.model}</Text>
               {traceTurn.requests.map((messages, index) => <View key={index} style={styles.card}>
                 <Text style={styles.label}>{traceEnglish ? 'Model request ' + (index + 1) : '第 ' + (index + 1) + ' 次模型请求'}</Text>
@@ -865,13 +894,13 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   questionMeta: { alignSelf: 'flex-end', width: '100%', flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.xs },
   question: { alignSelf: 'flex-end', maxWidth: 680, borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, color: colors.foreground, fontSize: 15, lineHeight: 22 },
   assistant: { alignSelf: 'flex-start', width: '100%', maxWidth: 900, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, padding: spacing.md, gap: spacing.sm },
-  progress: { gap: spacing.xs },
+  detailButton: { minHeight: 36, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingRight: spacing.sm },
+  detailText: { color: colors.mutedForeground, fontSize: 13, lineHeight: 19, flexShrink: 1 },
+  answer: { color: colors.foreground, fontSize: 16, lineHeight: 26 },
+  sourceEntry: { paddingVertical: spacing.sm, gap: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   assistantMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  cacheNotice: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: borderRadius.sm, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  cacheNoticeText: { color: colors.primaryDark, fontSize: 12, lineHeight: 17, fontWeight: '600' },
   assistantLabel: { color: colors.foreground, fontSize: 14, fontWeight: '600', marginRight: 'auto' },
   card: { backgroundColor: colors.surface, padding: spacing.md, borderRadius: borderRadius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, gap: spacing.xs },
-  quote: { color: colors.foreground, fontSize: 18, lineHeight: 26, fontWeight: '600' },
   label: { color: colors.foreground, fontSize: 14, fontWeight: '600' },
   body: { color: colors.foreground, fontSize: 15, lineHeight: 22 },
   hint: { color: colors.mutedForeground, fontSize: 13, lineHeight: 19 },
@@ -887,6 +916,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   flex: { flex: 1 },
   backdrop: { flex: 1, backgroundColor: '#0007', justifyContent: 'flex-end' },
   sheet: { maxHeight: '90%', backgroundColor: colors.surface, borderTopLeftRadius: borderRadius.xl, borderTopRightRadius: borderRadius.xl },
+  detailsSheet: { width: '100%', maxWidth: 820, alignSelf: 'center' },
   sheetHeader: { paddingLeft: spacing.md, paddingRight: spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   sheetBody: { padding: spacing.md, gap: spacing.sm },
   choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.sm, backgroundColor: colors.muted, borderRadius: borderRadius.md },
