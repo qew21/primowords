@@ -3,11 +3,17 @@ import type { StoryAnchor, StoryScope, StoryTurn } from './story-agent';
 import type { StoryScopePreference } from './story-scope';
 import { withPlatformTransactionAsync } from '../lib/sqlite-transaction';
 import { storyInterestTopic, storyMemoryNote, storyMemoryTextKey, storyMemoryTextLimit, STORY_MEMORY_TEXT_LIMIT, STORY_MEMORY_TOTAL_LIMIT, type StoryMemory, type StoryMemoryEntry } from './story-memory';
-import { practiceQuestPrefix, storyThreadTitle, validateThreadPractice } from './reading-conversations';
+import { practiceQuestPrefix, storyThreadTitle, threadForRoute, validateThreadPractice } from './reading-conversations';
 import { storyKeywords } from './story-retrieval';
+import { lightTurnProjection, loadTurnDiagnostics, migrateDiagnosticBatch, pruneDiagnostics, saveTurnDiagnostics, storyDiagnosticSchema } from './story-diagnostics.web';
 
+export { STORY_DIAGNOSTIC_LIMITS } from './story-diagnostics.web';
+export const STORY_THREAD_PAGE_SIZE = 30;
+export const STORY_TURN_PAGE_SIZE = 20;
 export type StoryThread = { id: string; title: string; updatedAt: number };
-export type StoryConversation = { scope: StoryScope; anchor: StoryAnchor | null; turns: StoryTurn[]; updatedAt: number };
+export type StoryConversation = {
+  scope: StoryScope; anchor: StoryAnchor | null; turns: StoryTurn[]; updatedAt: number; beforePosition: number | null;
+};
 export class StoryMemoryValidationError extends Error {}
 
 export function memoryErrorMessage(error: unknown) {
@@ -43,11 +49,13 @@ function storyDatabase() {
         PRIMARY KEY (account, id)
       );
       CREATE INDEX IF NOT EXISTS story_threads_recency ON story_threads(account, updated_at DESC);
+      CREATE INDEX IF NOT EXISTS story_threads_page ON story_threads(account, updated_at DESC, id DESC);
       CREATE TABLE IF NOT EXISTS story_turns (
         position INTEGER PRIMARY KEY AUTOINCREMENT, account TEXT NOT NULL, thread_id TEXT NOT NULL,
         request_id TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(account, thread_id, request_id)
       );
       CREATE INDEX IF NOT EXISTS story_turns_order ON story_turns(account, thread_id, position);
+      ${storyDiagnosticSchema}
       CREATE TABLE IF NOT EXISTS story_preferences (account TEXT PRIMARY KEY NOT NULL, preference TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS story_scope_preferences (
         account TEXT PRIMARY KEY NOT NULL, through_version TEXT NOT NULL, acknowledged_latest_version TEXT NOT NULL
@@ -61,15 +69,72 @@ function storyDatabase() {
         account TEXT PRIMARY KEY NOT NULL, enabled INTEGER NOT NULL CHECK (enabled IN (0, 1))
       );
     `);
+    // Defer the first legacy batch until the foreground operation has
+    // completed. A failed background pass is retried by explicit requests.
+    if (typeof window !== 'undefined') {
+      void finishDiagnosticMigration().catch(error => console.warn('[AI] 旧版处理记录迁移暂停，请重新打开处理过程重试。', error));
+    }
     return db;
   }).catch(error => { database = undefined; throw error; });
   return database;
 }
 
-export async function listStoryThreads(account: string) {
-  return serialize(async () => (await storyDatabase()).getAllAsync<StoryThread>(
-    'SELECT id, title, updated_at AS updatedAt FROM story_threads WHERE account = ? ORDER BY updated_at DESC', account,
-  ));
+let migration: Promise<void> | undefined;
+function finishDiagnosticMigration() {
+  migration ??= (async () => {
+    while (await serialize(async () => migrateDiagnosticBatch(await storyDatabase()))) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  })().finally(() => { migration = undefined; });
+  return migration;
+}
+
+export async function readStoryDiagnostics(account: string, threadId: string, requestId: string) {
+  await finishDiagnosticMigration();
+  return serialize(async () => loadTurnDiagnostics(await storyDatabase(), account, threadId, requestId));
+}
+
+export async function readStoryDiagnosticStats(account: string) {
+  await finishDiagnosticMigration();
+  return serialize(async () => {
+    const db = await storyDatabase();
+    await pruneDiagnostics(db, account);
+    const row = await db.getFirstAsync<{ count: number; bytes: number }>(
+      'SELECT COUNT(*) AS count, COALESCE(SUM(bytes), 0) AS bytes FROM story_diagnostics WHERE account = ?', account,
+    );
+    if (!row || !Number.isSafeInteger(row.count) || !Number.isSafeInteger(row.bytes)) {
+      throw new Error('无法确认本机处理记录用量，请重试。');
+    }
+    return row;
+  });
+}
+
+export async function clearStoryDiagnostics(account: string) {
+  await finishDiagnosticMigration();
+  await serialize(async () => (await storyDatabase()).runAsync('DELETE FROM story_diagnostics WHERE account = ?', account));
+}
+
+export async function listStoryThreadPage(account: string, after?: StoryThread) {
+  return serialize(async () => {
+    const rows = await (await storyDatabase()).getAllAsync<StoryThread>(`
+      SELECT id, title, updated_at AS updatedAt FROM story_threads WHERE account = ?
+      ${after ? 'AND (updated_at, id) < (?, ?)' : ''}
+      ORDER BY updated_at DESC, id DESC LIMIT ?
+    `, account, ...(after ? [after.updatedAt, after.id] : []), STORY_THREAD_PAGE_SIZE + 1);
+    return { threads: rows.slice(0, STORY_THREAD_PAGE_SIZE), hasMore: rows.length > STORY_THREAD_PAGE_SIZE };
+  });
+}
+
+export async function resolveStoryThread(account: string, target?: { questId: number; questionId: string }, conversation?: string) {
+  if (conversation === 'new') return;
+  return serialize(async () => {
+    const predicate = conversation !== undefined ? 'id = ?' : target ? 'id GLOB ?' : 'id NOT GLOB ?';
+    const value = conversation ?? (target ? practiceQuestPrefix(target.questId) + target.questionId + ':*' : 'practice:*');
+    const rows = await (await storyDatabase()).getAllAsync<{ id: string }>(`
+      SELECT id FROM story_threads WHERE account = ? AND ${predicate} ORDER BY updated_at DESC, id DESC LIMIT 1
+    `, account, value);
+    return threadForRoute(rows, target, conversation);
+  });
 }
 
 // One indexed lookup for the current quest. Do not load the conversation
@@ -101,22 +166,91 @@ export async function assertStoryThreadCurrent(account: string, id: string, expe
   });
 }
 
-export async function readStoryThread(account: string, id: string): Promise<StoryConversation> {
+type StoredTurn = { position: number; request_id: string; payload: string };
+
+function decodeTurns(id: string, rows: StoredTurn[]): StoryTurn[] {
+  const turns = rows.map(({ request_id, payload }) => {
+    const turn = JSON.parse(payload) as StoryTurn;
+    if (!turn || typeof turn.question !== 'string' || typeof turn.reply !== 'string'
+      || typeof turn.scopeKey !== 'string' || !Array.isArray(turn.tools) || !Array.isArray(turn.requests)
+      || (turn.status !== undefined && turn.status !== 'complete' && turn.status !== 'failed')
+      || (turn.status === 'failed' && typeof turn.error !== 'string')
+      || (turn.status !== 'failed' && !turn.reply.trim())) {
+      throw new Error('对话记录无法读取，原记录已保留。');
+    }
+    return { ...turn, id: request_id, status: turn.status ?? 'complete' };
+  });
+  if (turns.length) validateThreadPractice(id, turns);
+  return turns;
+}
+
+// The visible page is not the context window. Skip failures and unrelated
+// scopes in SQLite, and cut off a retry at the original position.
+export async function readStoryContext(
+  account: string, id: string, expectedUpdatedAt: number | null, pending: StoryTurn, retryRequestId?: string,
+): Promise<StoryTurn[]> {
+  validateThreadPractice(id, [pending]);
+  if (expectedUpdatedAt !== null) checkRevision(expectedUpdatedAt);
+  return serialize(async () => {
+    const db = await storyDatabase();
+    let rows: StoredTurn[] = [];
+    await withPlatformTransactionAsync(db, async txn => {
+      const current = await txn.getFirstAsync<{ updatedAt: number }>(
+        'SELECT updated_at AS updatedAt FROM story_threads WHERE account = ? AND id = ?', account, id,
+      );
+      if ((current === null ? null : current.updatedAt) !== expectedUpdatedAt) throw new StoryHistoryConflictError();
+      if (!current) {
+        if (retryRequestId !== undefined) throw new StoryHistoryConflictError();
+        return;
+      }
+      let before: number | undefined;
+      if (retryRequestId !== undefined) {
+        const retry = await txn.getFirstAsync<{ position: number }>(`
+          SELECT position FROM story_turns WHERE account = ? AND thread_id = ? AND request_id = ?
+          AND json_extract(payload, '$.status') = 'failed'
+        `, account, id, retryRequestId);
+        if (!retry) throw new StoryHistoryConflictError();
+        before = retry.position;
+      }
+      const item = pending.practice;
+      const match = item
+        ? "json_extract(payload, '$.practice.questId') = ? AND json_extract(payload, '$.practice.questionId') = ? AND json_extract(payload, '$.practice.question') = ?"
+        : "json_extract(payload, '$.practice') IS NULL AND json_extract(payload, '$.anchorItemId') IS ?";
+      rows = await txn.getAllAsync<StoredTurn>(`
+        SELECT ${lightTurnProjection} FROM story_turns WHERE account = ? AND thread_id = ?
+        ${before === undefined ? '' : 'AND position < ?'}
+        AND COALESCE(json_extract(payload, '$.status'), 'complete') = 'complete'
+        AND json_extract(payload, '$.scopeKey') = ? AND ${match}
+        ORDER BY position DESC LIMIT ?
+      `, account, id, ...(before === undefined ? [] : [before]), pending.scopeKey,
+      ...(item ? [item.questId, item.questionId, item.question] : [pending.anchorItemId ?? null]), item ? 2 : 4);
+    });
+    return decodeTurns(id, rows.reverse());
+  });
+}
+
+export async function readStoryThread(
+  account: string, id: string, older?: { beforePosition: number; expectedUpdatedAt: number },
+): Promise<StoryConversation> {
+  if (older && (!Number.isSafeInteger(older.beforePosition) || older.beforePosition < 1)) {
+    throw new Error('对话位置无效，请重新打开历史。');
+  }
   return serialize(async () => {
     const db = await storyDatabase();
     // The revision must identify the exact snapshot used for follow-up questions.
     let thread!: { scope: string; anchor: string | null; updatedAt: number };
-    let turns!: { request_id: string; payload: string }[];
+    let turns!: StoredTurn[];
     await withPlatformTransactionAsync(db, async txn => {
       const row = await txn.getFirstAsync<typeof thread>(
         'SELECT scope, anchor, updated_at AS updatedAt FROM story_threads WHERE account = ? AND id = ?', account, id,
       );
-      if (!row) throw new StoryHistoryConflictError();
+      if (!row || (older && row.updatedAt !== older.expectedUpdatedAt)) throw new StoryHistoryConflictError();
       checkRevision(row.updatedAt);
       thread = row;
-      turns = await txn.getAllAsync<{ request_id: string; payload: string }>(
-        'SELECT request_id, payload FROM story_turns WHERE account = ? AND thread_id = ? ORDER BY position', account, id,
-      );
+      turns = await txn.getAllAsync<StoredTurn>(`
+        SELECT ${lightTurnProjection} FROM story_turns WHERE account = ? AND thread_id = ?
+        ${older ? 'AND position < ?' : ''} ORDER BY position DESC LIMIT ?
+      `, account, id, ...(older ? [older.beforePosition] : []), STORY_TURN_PAGE_SIZE + 1);
     });
     const scope: StoryScope = JSON.parse(thread.scope);
     const anchor: StoryAnchor | null = thread.anchor === null ? null : JSON.parse(thread.anchor);
@@ -124,19 +258,10 @@ export async function readStoryThread(account: string, id: string): Promise<Stor
       || (anchor && (!Number.isSafeInteger(anchor.questId) || !anchor.itemId))) {
       throw new Error('对话的剧情范围无法读取，原记录已保留。');
     }
-    const messages: StoryTurn[] = turns.map(({ request_id, payload }) => {
-      const turn = JSON.parse(payload) as StoryTurn;
-      if (!turn || typeof turn.question !== 'string' || typeof turn.reply !== 'string'
-        || typeof turn.scopeKey !== 'string' || !Array.isArray(turn.tools) || !Array.isArray(turn.requests)
-        || (turn.status !== undefined && turn.status !== 'complete' && turn.status !== 'failed')
-        || (turn.status === 'failed' && typeof turn.error !== 'string')
-        || (turn.status !== 'failed' && !turn.reply.trim())) {
-        throw new Error('对话记录无法读取，原记录已保留。');
-      }
-      return { ...turn, id: turn.id || request_id, status: turn.status ?? 'complete' };
-    });
-    validateThreadPractice(id, messages);
-    return { scope, anchor, turns: messages, updatedAt: thread.updatedAt };
+    if (!turns.length) throw new Error('找不到对话内容，请重新打开历史。');
+    const beforePosition = turns.length > STORY_TURN_PAGE_SIZE ? turns[STORY_TURN_PAGE_SIZE - 1].position : null;
+    const messages = decodeTurns(id, turns.slice(0, STORY_TURN_PAGE_SIZE).reverse());
+    return { scope, anchor, turns: messages, updatedAt: thread.updatedAt, beforePosition };
   });
 }
 
@@ -166,8 +291,9 @@ export async function appendStoryTurn(
       if (write.changes !== 1) throw new StoryHistoryConflictError();
       await txn.runAsync(
         'INSERT INTO story_turns(account, thread_id, request_id, payload) VALUES (?, ?, ?, ?) ON CONFLICT(account, thread_id, request_id) DO UPDATE SET payload = excluded.payload',
-        account, id, requestId, JSON.stringify(turn),
+        account, id, requestId, JSON.stringify({ ...turn, id: requestId, tools: [], requests: [] }),
       );
+      await saveTurnDiagnostics(txn, account, id, requestId, turn);
     });
     return updatedAt;
   });

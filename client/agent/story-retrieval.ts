@@ -11,8 +11,15 @@ export function storyKeywords(values: string[]) {
   ))].slice(0, MAX_STORY_TERMS);
 }
 
+function quotedPhrases(text: string) {
+  // A title can contain another kind of quotation mark. Only its own closing
+  // delimiter ends the phrase, so inner punctuation stays part of the title.
+  const phrases = /《[^《》\n]+》|「[^「」\n]+」|『[^『』\n]+』|“[^“”\n]+”|"[^"\n]+"/gu;
+  return Array.from(text.matchAll(phrases), match => match[0].slice(1, -1).trim());
+}
+
 export function literalStoryKeywords(question: string) {
-  const literals = Array.from(question.matchAll(/[《「『“"]([^》」』”"\n]+)[》」』”"]/gu), match => match[1]);
+  const literals = quotedPhrases(question);
   const after = question.match(/^\s*(?:请问|我想知道|想知道|原神里|原神中)?\s*([\p{Script=Han}·A-Za-z ]{2,22}?)(?:后来|最后|现在)(?:怎么|怎样|有没有|发生|结局|去了|怎么样|死|还|活)/u);
   const englishAfter = question.match(/\bwhat (?:ever )?happened to ([\p{L}][\p{L}\p{N}' -]{1,40})[?!.]?$/iu);
   const identity = question.match(/^\s*(?:请问|原神里|原神中)?\s*([\p{Script=Han}·A-Za-z ]{2,22}?)(?:是谁|是什么(?:角色|人物|怪物)?)[？?。\s]*$/u);
@@ -26,7 +33,7 @@ export function explicitlyNamedQuest(question: string, title: QuestDetail['title
   const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[’‘]/gu, "'").replace(/[‐‑–—]/gu, '-').trim();
   const withoutBoundaryPunctuation = (text: string) => text.replace(/^[,.:;!?，。；：！？]+|[,.:;!?，。；：！？]+$/gu, '').trim();
   const text = normalize(question);
-  const quoted = [...text.matchAll(/[《「『“"]([^》」』”"\n]+)[》」』”"]/gu)].map(match => match[1].trim());
+  const quoted = quotedPhrases(text);
   return Object.values(title).some(value => {
     if (!value) return false;
     const name = normalize(value);

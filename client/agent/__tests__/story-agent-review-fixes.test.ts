@@ -33,6 +33,26 @@ const previous = (reply: string): StoryTurn => ({
   question: '给我两个英语例句', reply, scopeKey: 'version:1.0.0', tools: [], requests: [], provider: 'DeepSeek', model: 'test',
 });
 
+test('concurrent turns with the same query and quest ID keep evidence, retries and cache usage local to each host', async () => {
+  const first = setup({ ...quest(), description: { zh: '旧蒙德的飞鸟', en: '' } });
+  const second = setup({ ...quest(), description: { zh: '旧蒙德的高塔', en: '' } });
+  first.requestModel.mockResolvedValueOnce(plan()).mockResolvedValueOnce(answer(['d99'])).mockResolvedValueOnce(answer(['d1']));
+  second.requestModel.mockResolvedValueOnce(plan()).mockResolvedValueOnce({ ...answer(['d1']), cacheHit: true });
+
+  const [retried, cached] = await Promise.all([
+    runStoryTurn(params(), first.dependencies), runStoryTurn(params(), second.dependencies),
+  ]);
+  expect(retried.sources?.[0]).toMatchObject({ id: 'd1', zh: '旧蒙德的飞鸟' });
+  expect(cached.sources?.[0]).toMatchObject({ id: 'd1', zh: '旧蒙德的高塔' });
+  expect(retried.requests).toHaveLength(3);
+  expect(cached.requests).toHaveLength(2);
+  expect(retried.usage).toMatchObject({ localCacheHits: 0, finalAnswerFromCache: false });
+  expect(cached.usage).toMatchObject({ localCacheHits: 1, finalAnswerFromCache: true });
+  expect(cached.tools.map(tool => tool.name)).not.toContain('model_format_retry');
+  expect(JSON.stringify(retried.requests)).not.toContain('旧蒙德的高塔');
+  expect(JSON.stringify(cached.requests)).not.toContain('旧蒙德的飞鸟');
+});
+
 test('a language follow-up receives the prior answer in both planning and answering, separate from evidence', async () => {
   const { dependencies, requestModel } = setup();
   requestModel.mockResolvedValueOnce(plan([], 'language', true)).mockResolvedValueOnce(answer([], 'answered', 'He walked to the city.'));

@@ -4,7 +4,7 @@
 
 本仓库提供客户端源码和可直接运行的本地内容包。无需配置后端即可体验学习卡片、任务目录与任务阅读。
 
-剧情 Agent 的提示词、检索策略和工具调用可以在开源仓库独立修改、回归测试。参见 [剧情 Agent 开发说明](client/agent/README.md)。
+剧情 Agent 的提示词、检索策略和工具调用可以在开源仓库独立修改、回归测试。参见 [剧情 Agent 开发说明](client/agent/README.md)。安装 Web 依赖后运行 `npm --prefix web run eval:agent` 可离线检查 70 个中英文场景，录制回放和按需实测见[质量回归说明](scripts/agent-eval/README.md)。
 
 ## 页面预览
 

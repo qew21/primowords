@@ -49,7 +49,7 @@ test('saves a story turn using the supported web transaction API', async () => {
 
   expect(database.withTransactionAsync).toHaveBeenCalledTimes(1);
   expect(database.withExclusiveTransactionAsync).not.toHaveBeenCalled();
-  expect(database.runAsync).toHaveBeenCalledTimes(2);
+  expect(database.runAsync).toHaveBeenCalledTimes(3);
   expect(database.runAsync.mock.calls[0][0]).toContain('DO NOTHING');
   expect(database.runAsync.mock.calls[1][0]).toContain('DO UPDATE SET payload = excluded.payload');
 });

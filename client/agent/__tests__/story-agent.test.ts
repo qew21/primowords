@@ -1,7 +1,7 @@
 import { createFailedStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, normalizeStoryModelUsage, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
 import { storyReplyLanguage } from '../story-language';
-import { explicitlyNamedQuest, storyCitationText } from '../story-retrieval';
+import { explicitlyNamedQuest, literalStoryKeywords, storyCitationText } from '../story-retrieval';
 
 const dependencies = {
   requestModel: jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>(),
@@ -103,6 +103,15 @@ test('publishes local tool results before composing in English with official Eng
   });
   expect(result).toMatchObject({ language: 'en', reply: 'A witness said Ronova was defeated.[1]',
     sources: [expect.objectContaining({ title: 'The Aftermath', speaker: 'Witness' })] });
+});
+
+test('matches each outer quote pair while preserving punctuation inside a quest title', () => {
+  const title = { zh: '「蒙德最强战力」之争', en: 'Who Is the Strongest?' };
+  const question = '《「蒙德最强战力」之争》中谁给可莉写了“生存守则”？';
+  expect(explicitlyNamedQuest(question, title)).toBe(true);
+  expect(explicitlyNamedQuest(question, { zh: '「蒙德最强战力', en: 'Other' })).toBe(false);
+  expect(literalStoryKeywords(question).terms).toEqual(['蒙德最强战力 之争', '生存守则']);
+  expect(literalStoryKeywords('Explain “one” and 「two」 and 《three」.').terms).toEqual(['one', 'two']);
 });
 
 test('recognizes a quoted quest title with English punctuation inside the quotation marks', () => {

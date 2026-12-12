@@ -6,6 +6,8 @@
 
 This repository contains the client source and a self-contained local web preview. The preview runs with bundled content and does not need the production backend or external content services.
 
+Run `npm --prefix web run eval:agent` after installing the Web dependencies to check 70 bilingual AI scenarios against the bundled quests. The default run is offline. See the [evaluation guide](scripts/agent-eval/README.md) for recording, replay and opt-in live checks.
+
 ## Explore the app
 
 - **Study** — review vocabulary, read example sentences, and listen to pronunciations.

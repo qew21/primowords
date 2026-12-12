@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,8 +12,13 @@ import {
 import { RADEON_BASE_URL, RADEON_MODEL } from './model-services';
 import { draftBaseUrl, isLocalRadeonPreview, suggestedModel } from './radeon-preview.web';
 import { clearStoryModelResponseCache } from './browser-story-model-cache.web';
+import { getReadingProgressSnapshot, subscribeReadingProgress } from '../lib/reading-progress';
+import { readStoryDiagnosticStats, clearStoryDiagnostics, STORY_DIAGNOSTIC_LIMITS } from './browser-story-history.web';
+
+const getAccount = () => getReadingProgressSnapshot().account;
 
 export default function BrowserAiSettings() {
+  const account = useSyncExternalStore(subscribeReadingProgress, getAccount, getAccount);
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
@@ -242,8 +247,77 @@ export default function BrowserAiSettings() {
             </Pressable>
           </View>}
         </View> : null}
+        {account ? <StoryDiagnosticSettings key={account} account={account} /> : null}
       </>}
     </ScrollView>
+  </View>;
+}
+
+function StoryDiagnosticSettings({ account }: { account: string }) {
+  const styles = useThemeStyles(createStyles);
+  const [confirm, setConfirm] = useState(false);
+  const [stats, setStats] = useState<Awaited<ReturnType<typeof readStoryDiagnosticStats>>>();
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [clearing, setClearing] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    setStats(undefined);
+    setError('');
+    void readStoryDiagnosticStats(account).then(value => {
+      if (active) setStats(value);
+    }).catch(() => {
+      if (active) setError('无法读取处理记录，请关闭其他旧版页面后重试。');
+    });
+    return () => { active = false; };
+  }, [account, revision]);
+
+  async function clear() {
+    if (clearing || !confirm) return;
+    setClearing(true);
+    setError('');
+    try {
+      await clearStoryDiagnostics(account);
+      setMessage('已清除当前账号的处理详情。');
+      setConfirm(false);
+      setRevision(value => value + 1);
+    } catch {
+      setError('清除处理详情失败，请重试。');
+    } finally {
+      setClearing(false);
+    }
+  }
+
+  const limits = STORY_DIAGNOSTIC_LIMITS;
+  const size = stats && (stats.bytes < 1024 ? stats.bytes + ' B' : stats.bytes < 1024 * 1024
+    ? (stats.bytes / 1024).toFixed(1) + ' KiB' : (stats.bytes / (1024 * 1024)).toFixed(2) + ' MiB');
+  return <View style={styles.card}>
+    <View style={styles.row}>
+      <Text style={[styles.title, styles.grow]}>对话处理详情</Text>
+      {stats ? <Text style={styles.hint}>{stats.count} 轮 · {size}</Text> : null}
+    </View>
+    <Text style={styles.hint}>当前账号的工具记录和模型上下文在本机保留 {limits.days} 天，最多 {limits.turns} 轮或 {limits.bytes / (1024 * 1024)} MiB。达到上限时优先移除较早的记录。</Text>
+    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+    {message ? <Text accessibilityLiveRegion="polite" style={styles.success}>{message}</Text> : null}
+    {!stats ? error ? <Pressable accessibilityRole="button" style={styles.textButton} onPress={() => setRevision(value => value + 1)}>
+      <Text style={styles.link}>重新读取</Text>
+    </Pressable> : <ActivityIndicator accessibilityLabel="正在读取处理记录" />
+      : confirm ? <>
+        <Text style={styles.label}>清除后无法恢复处理详情。对话正文、出处、用量、记忆和模型缓存都会保留。</Text>
+        <View style={styles.actions}>
+          <Pressable accessibilityRole="button" disabled={clearing} style={styles.removeButton} onPress={() => void clear()}>
+            <Text style={styles.removeText}>{clearing ? '正在清除…' : '确认清除处理详情'}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" disabled={clearing} style={styles.textButton} onPress={() => { setConfirm(false); setError(''); }}>
+            <Text style={styles.link}>取消</Text>
+          </Pressable>
+        </View>
+      </> : stats.count ? <Pressable accessibilityRole="button" style={styles.textButton}
+        onPress={() => { setConfirm(true); setMessage(''); }}>
+        <Text style={styles.link}>清除处理详情</Text>
+      </Pressable> : null}
   </View>;
 }
 
