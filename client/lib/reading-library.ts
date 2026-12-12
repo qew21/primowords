@@ -283,16 +283,6 @@ export function getParagraphMarks(account:string, anchor:ReadingAnchor) {
   });
 }
 
-export function chapterBookmarks(account: string, anchor: ReadingAnchor) {
-  return run(account, async db => {
-    const rows = await db.getAllAsync<{pos:number}>(
-      "SELECT pos FROM marks WHERE account=? AND word='' AND book=? AND revision=? AND chapter=?",
-      account, anchor.materialId, anchor.revision, anchor.chapterId,
-    );
-    return new Set(rows.map(row => row.pos));
-  });
-}
-
 export function getReadingExamples(account: string, key: string) {
   const word = readingWord(key);
   return run(account, async db => {

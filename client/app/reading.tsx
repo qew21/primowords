@@ -54,7 +54,7 @@ function Excerpts({ account, word, onBack }: { account:string;word:string;onBack
     </View>
     {!!error && <Pressable onPress={()=>refresh(v=>v+1)} style={s.card}><Text accessibilityRole="alert" style={s.error}>{error}　点此重试</Text></Pressable>}
     {list ? <FlatList data={list.slice(0,limit)} keyExtractor={item=>item.id} contentContainerStyle={s.items}
-      ListEmptyComponent={<Text style={s.muted}>{word ? '书架中还没有这个词的原文。' : '还没有摘录。阅读时点书签保存原文，或点单词收藏出处。'}</Text>}
+      ListEmptyComponent={<Text style={s.muted}>{word ? '书架中还没有这个词的原文。' : '还没有摘录。阅读时长按段落收藏原文，或点单词收藏出处。'}</Text>}
       ListFooterComponent={list.length>limit ? <Pressable style={s.button} onPress={()=>setLimit(n=>n+PAGE_SIZE)}><Text style={s.link}>加载更多</Text></Pressable>
         : word && list.length === 20 ? <Text style={s.muted}>优先展示收藏和主例句，最多显示 20 处。</Text> : null}
       renderItem={({item})=><View style={s.card}>

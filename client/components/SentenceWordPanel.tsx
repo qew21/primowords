@@ -273,7 +273,8 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const bilingualText = display.primary ? [display.primary, display.translation].filter(Boolean).join('\n') : '';
   const close = () => { if (!blockChange()) { pronunciation.stop(); onClose(); } };
 
-  const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, oneHanded && styles.reachableSentence, contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
+  const compactReading = !!sentence.localActions && !word && !layoutError;
+  const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, !compactReading && oneHanded && styles.reachableSentence, !compactReading && contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
     <ScrollView style={styles.sentenceTextScroll} contentContainerStyle={styles.sentenceTextContent} nestedScrollEnabled>
       {englishSelection ? <Text style={styles.sentence}>{parts.map((part, index) => <Text key={index}
         onPress={part.word ? () => selectWord(index, part.word!) : undefined}
@@ -318,7 +319,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   return <Modal visible transparent animationType="none" onRequestClose={closePanel}>
     <View style={styles.backdrop}>
       <Pressable accessibilityLabel={posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
-      <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
+      <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, compactReading && styles.compactReading, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : <>
         <View style={styles.row}>
           <Text style={styles.title}>{title ?? (englishSelection ? '例句选词' : '原句')}</Text>
@@ -357,8 +358,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
         {sentence.playback ? <View style={styles.actions}>
           <SavedVoiceAudioButton {...sentence.playback} locale="zh" onErrorChange={(message) => setError(message ?? '')} />
         </View> : null}
-        <View style={styles.content} onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
-          {!englishSelection ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel="正在读取单手模式设置" /></View>
+        <View style={compactReading ? styles.compactContent : styles.content}
+          onLayout={compactReading ? undefined : ({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
+          {!englishSelection || compactReading ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel="正在读取单手模式设置" /></View>
             : oneHanded !== null ? (oneHanded ? [wordDetail, sentenceView] : [sentenceView, wordDetail]) : null}
         </View>
         {!!error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
@@ -390,6 +392,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   title: { flexShrink: 1, fontSize: 20, fontWeight: '600', color: colors.foreground },
   hint: { fontSize: 13, color: colors.mutedForeground },
   content: { flex: 1, minHeight: 0, gap: spacing.md },
+  compactReading: { height: 'auto', maxHeight: '86%' },
+  compactContent: { flexShrink: 1, minHeight: 0 },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
   sentenceArea: { flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },

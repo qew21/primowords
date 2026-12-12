@@ -4,8 +4,8 @@ import { useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { readingAnchorKey, readingSourceUrl, type ReadingAnchor, type ReadingChapter } from '../../shared/reading-library';
 import { vocabularyLookupTokens } from '../../shared/study-word-forms.js';
-import { chapterBookmarks, makeReadingExample, readChapter, setReadingPosition, setReadingSaved,
-  type BookInfo } from '../lib/reading-library';
+import { readChapter, setReadingPosition, type BookInfo } from '../lib/reading-library';
+import { paragraphDisplay, readingLanguages, type ReadingLanguage } from '../lib/reading-language';
 import { readReadingPlan, type PlanMarks } from '../lib/reading-plan';
 import { sentenceParts } from '../lib/sentence-tools';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
@@ -22,7 +22,7 @@ type Props = {
 };
 const pageSize = 8;
 type Page = { chapter:ReadingChapter; plan:PlanMarks };
-type Selection = { paragraphIndex:number; offset:number };
+type Selection = { paragraphIndex:number; offset?:number };
 
 export function ReadingBook({ account, book, initial, highlight, resume, onBack, onPlan, onLookup }: Props) {
   const { colors } = useAppTheme();
@@ -30,9 +30,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const [anchor, setAnchor] = useState(initial);
   const [savePosition, allowSave] = useState(resume);
   const [page, setPage] = useState<Page>();
-  const [bookmarks, setBookmarks] = useState<Set<number>>();
-  const [bookmarkRevision, refreshBookmarks] = useState(0);
-  const [saving, setSaving] = useState(false);
+  const restoreParagraph = useRef<number | null>(null);
   const [visible, setVisible] = useState(initial.paragraphIndex);
   const positions = useRef(new Map<number,number>());
   const [error, setError] = useState('');
@@ -40,7 +38,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const [retry, setRetry] = useState(0);
   const [picker, showPicker] = useState(false);
   const [selection, setSelection] = useState<Selection>();
-  const [translations, setTranslations] = useState(true);
+  const [language, setLanguage] = useState<ReadingLanguage>('both');
   const scroll = useRef<ScrollView>(null);
   const infoIndex = book.chapters.findIndex(c => c.id === anchor.chapterId);
   const info = book.chapters[infoIndex];
@@ -53,14 +51,6 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const lastPosition = useRef<string>('');
   const pendingPosition = useRef<(() => void) | undefined>(undefined);
   const focused = useRef(false);
-
-  useFocusEffect(useCallback(() => {
-    if (selection) return;
-    let live = true;
-    void chapterBookmarks(account,anchor).then(data => { if (live) setBookmarks(data); })
-      .catch(err=>{ if(live) setError(String(err)); });
-    return ()=>{live=false;};
-  },[account,anchor,selection,retry,bookmarkRevision]));
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -108,7 +98,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
 
   function move(index:number, pos:number) {
     allowSave(true);
-    setBookmarks(undefined);
+    restoreParagraph.current = null;
     positions.current.clear();
     setVisible(pos);
     setSelection(undefined);
@@ -116,7 +106,19 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   }
   const previous = start > 0 || infoIndex > 0;
   const next = (info && end < info.count) || infoIndex < book.chapters.length - 1;
-  const canTranslate = page?.chapter.paragraphs.some(p => !!p.en && !!p.zh);
+  const bilingual = page?.chapter.paragraphs.some(p => !!p.en && !!p.zh);
+  const mixed = bilingual && page?.chapter.paragraphs.some(p => !p.en || !p.zh);
+  const displayLanguage = bilingual ? language : 'both';
+  const canSelectWords = page?.chapter.paragraphs.some(p => p.en && (!p.zh || displayLanguage !== 'zh'));
+  const openParagraph = (paragraphIndex: number) => {
+    setSelection({ paragraphIndex });
+  };
+  const chooseLanguage = (next: ReadingLanguage) => {
+    if (next === language) return;
+    restoreParagraph.current = visible > start ? visible : null;
+    positions.current.clear();
+    setLanguage(next);
+  };
   const disabled = !info || start >= info.count;
   return <View style={s.root}>
     <View style={s.bar}>
@@ -127,9 +129,6 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
         <Text numberOfLines={1} style={s.title}>{book.chapters.length === 1 ? '阅读目录' : info?.title ?? book.title}</Text>
         <Ionicons name="chevron-down" color={colors.mutedForeground} size={16} />
       </Pressable>
-      {canTranslate && <Pressable accessibilityRole="button" onPress={()=>setTranslations(t=>!t)} style={s.button}>
-        <Text style={s.action}>{translations ? '隐藏译文' : '显示译文'}</Text>
-      </Pressable>}
       <Pressable accessibilityRole="button" onPress={onPlan} style={s.button}><Text style={s.action}>词表</Text></Pressable>
     </View>
     {disabled || !!error ? <View style={s.notice}>
@@ -137,10 +136,10 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
       {disabled ? <Pressable onPress={()=>move(0,0)}><Text style={s.action}>从头阅读</Text></Pressable>
         : <Pressable onPress={()=>{ activeChapter.current=undefined; setRetry(n=>n+1); }}><Text style={s.action}>重试</Text></Pressable>}
     </View> : !page || page.chapter.id !== chapterId ? <ActivityIndicator style={s.root} color={colors.primary}/>
-      : <ScrollView key={key} ref={scroll} contentContainerStyle={s.article} keyboardShouldPersistTaps="handled"
+      : <ScrollView key={key + displayLanguage} ref={scroll} contentContainerStyle={s.article} keyboardShouldPersistTaps="handled"
           scrollEventThrottle={120} onScroll={({nativeEvent:event})=>{
             const top = event.contentOffset.y;
-            if (!focused.current || !savePosition || !positions.current.size || top < 0 || !event.layoutMeasurement.height) return;
+            if (!focused.current || restoreParagraph.current !== null || !positions.current.size || top < 0 || !event.layoutMeasurement.height) return;
             const bottom = top + event.layoutMeasurement.height;
             let current = start;
             for (const [pos,y] of positions.current) if (y <= top + 48) current = Math.max(current,pos);
@@ -155,17 +154,30 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           try { await Linking.openURL(readingSourceUrl(info.url!)); }
           catch (err) { setStatus('无法打开收藏网页，' + String(err)); }
         }}><Text style={s.action}>打开收藏网页 ↗</Text></Pressable>}
-        <Text style={s.tip}>点英文单词查义、收藏或制卡，点书签摘录整段</Text>
+        <Text style={s.tip}>{canSelectWords ? '点英文单词查义，长按段落选词或收藏' : '长按段落可收藏原文'}
+          {mixed && displayLanguage !== 'both' ? '。没有对照的段落保留原文。' : ''}</Text>
         {!!status && <Text accessibilityLiveRegion="polite" style={s.action}>{status}</Text>}
         {page.chapter.paragraphs.slice(start,end).map((p,i) => {
           const paragraphIndex = i + start;
-          const current = { ...anchor, paragraphIndex };
+          const display = paragraphDisplay(p, displayLanguage);
           const target = !resume && paragraphIndex === initial.paragraphIndex && chapterId === initial.chapterId;
           let offset = 0;
-          return <View key={paragraphIndex} style={[s.paragraph, target && s.target]}
-            onLayout={e=>{ positions.current.set(paragraphIndex,e.nativeEvent.layout.y); }}>
+          return <Pressable key={paragraphIndex} style={[s.paragraph, target && s.target]}
+            delayLongPress={350}
+            onLongPress={() => openParagraph(paragraphIndex)}
+            accessibilityHint="长按打开选词与收藏面板"
+            accessibilityActions={[{ name:'longpress', label:'选词与收藏' }]}
+            onAccessibilityAction={({nativeEvent}) => { if (nativeEvent.actionName === 'longpress') openParagraph(paragraphIndex); }}
+            onLayout={e=>{
+              const y = e.nativeEvent.layout.y;
+              positions.current.set(paragraphIndex,y);
+              if (restoreParagraph.current === paragraphIndex) {
+                restoreParagraph.current = null;
+                scroll.current?.scrollTo({y, animated:false});
+              }
+            }}>
             <View style={s.body}>
-              {!!p.en && <Text style={s.english}>{sentenceParts(p.en).map((part,k) => {
+              {display !== 'zh' && <Text selectable={false} style={s.english}>{sentenceParts(p.en).map((part,k) => {
                 const index = offset;
                 offset += part.text.length;
                 if (!part.word) return part.text;
@@ -173,24 +185,11 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
                 const match = variants.includes(highlight);
                 const study = variants.some(w=>page.plan[w]==='study');
                 return <Text key={k} style={match ? s.match : study ? s.study : undefined}
-                  onPress={()=>setSelection({paragraphIndex,offset:index})}>{part.text}</Text>;
+                  onPress={()=>setSelection(current => current ?? {paragraphIndex,offset:index})}>{part.text}</Text>;
               })}</Text>}
-              {!!p.zh && (translations || !p.en) && <Text selectable style={p.en ? s.chinese : s.english}>{p.zh}</Text>}
+              {display !== 'en' && <Text selectable={false} style={display === 'zh' ? s.english : s.chinese}>{p.zh}</Text>}
             </View>
-            <Pressable accessibilityRole="button" disabled={saving || !bookmarks} accessibilityState={{selected:bookmarks?.has(paragraphIndex)}}
-              accessibilityLabel={(bookmarks?.has(paragraphIndex) ? '取消摘录第 ' : '摘录第 ') + (paragraphIndex+1) + ' 段'}
-              style={s.bookmark} onPress={async () => {
-                if (!bookmarks || saving) return;
-                setSaving(true);
-                try {
-                  await setReadingSaved(account,makeReadingExample(book,current,p),!bookmarks.has(paragraphIndex));
-                  setBookmarks(undefined);
-                  refreshBookmarks(value => value+1);
-                } catch (err) { setError(String(err)); } finally {setSaving(false);}
-              }}>
-              <Ionicons name={bookmarks?.has(paragraphIndex) ? 'bookmark' : 'bookmark-outline'} color={colors.primary} size={19} />
-            </Pressable>
-          </View>;
+          </Pressable>;
         })}
       </ScrollView>}
     {!disabled && (previous || next) && <View style={[s.bar,s.footer]}>
@@ -205,13 +204,23 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
         <Text style={next ? s.action : s.kicker}>{next ? (end<info.count ? '下一页' : '下一章') : '已到末尾'}</Text>
       </Pressable>
     </View>}
+    {!disabled && !!bilingual && !error && <View style={s.dock}>
+      <View style={s.languages}>
+        {readingLanguages.map(({mode, label}) => <Pressable key={mode} accessibilityRole="button"
+          accessibilityState={{selected: language === mode}} onPress={() => chooseLanguage(mode)}
+          style={[s.segment, language === mode && s.active]}>
+          <Text style={[s.language, language === mode && s.selected]}>{label}</Text>
+        </Pressable>)}
+      </View>
+    </View>}
     {picker && <Modal visible transparent onRequestClose={()=>showPicker(false)}>
       <SelectionSheet title="章节目录" onClose={()=>showPicker(false)}>
         {book.chapters.map((chapter,index)=><SelectionOption key={chapter.id} title={chapter.title}
           detail={chapter.count + ' 段'} selected={chapter.id===chapterId} onPress={()=>{showPicker(false); move(index,0);}} />)}
       </SelectionSheet>
     </Modal>}
-    {selection && selected && <SentenceWordPanel title="阅读选词" definitions={book.glossary} sentence={{
+    {selection && selected && <SentenceWordPanel title={paragraphDisplay(selected, displayLanguage) === 'zh' ? '收藏原文' : '阅读选词'} definitions={book.glossary} sentence={{
+      presentation: paragraphDisplay(selected, displayLanguage),
       en:selected.en, zh:selected.zh ?? '', initialWordOffset:selection.offset,
       localActions:(word, words, definition)=><ReadingActions account={account} book={book}
         anchor={{...anchor,paragraphIndex:selection.paragraphIndex}} paragraph={selected}
@@ -236,7 +245,13 @@ const styles = (c:ThemePalette) => StyleSheet.create({
   paragraph:{ flexDirection:'row',paddingVertical:14, borderBottomWidth:StyleSheet.hairlineWidth,borderColor:c.border },
   body:{ flex:1,gap:10 }, english:{ fontSize:19,lineHeight:33,color:c.foreground },
   chinese:{ fontSize:16,lineHeight:28,color:c.mutedForeground },
-  bookmark:{ width:36,height:44,alignItems:'flex-end',paddingTop:6 },
+  dock:{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap',
+    borderTopWidth:1, borderTopColor:c.border, paddingHorizontal:12, paddingVertical:8, gap:8 },
+  languages:{ flexDirection:'row', backgroundColor:c.muted, borderRadius:12, padding:3 },
+  segment:{ minWidth:46, minHeight:38, alignItems:'center', justifyContent:'center', paddingHorizontal:8, borderRadius:9 },
+  active:{ backgroundColor:c.surface },
+  language:{ fontSize:13, fontWeight:'600', color:c.mutedForeground },
+  selected:{ color:c.primaryDark, fontWeight:'700' },
   match:{ backgroundColor:c.primarySoft,color:c.primaryDark,fontWeight:'700' },
   study:{ color:c.primaryDark,textDecorationLine:'underline',fontWeight:'600' },
   target:{ backgroundColor:c.background,paddingHorizontal:10,borderRadius:12 },

@@ -95,7 +95,7 @@ export function ReadingActions({ account, book, anchor, paragraph, word, selecte
         await saveReadingWords(account, makeReadingExample(book,anchor,paragraph), batch);
         return '所选词已保存到本机';
       }))}
-      {action(marks.has('') ? '已摘录原文' : '摘录原文', () => void toggle(''), marks.has(''))}
+      {action(marks.has('') ? '取消收藏本段' : '收藏本段', () => void toggle(''), marks.has(''))}
     </View>)}
     {!!message && <Text accessibilityLiveRegion="polite" style={styles.label}>{message}</Text>}
   </View>;
