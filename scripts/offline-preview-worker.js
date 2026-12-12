@@ -30,6 +30,42 @@ self.addEventListener('activate', event => {
   })());
 });
 
+// Media elements seek with single byte ranges. Only full files are precached.
+async function localAudioRange(request, assetPath) {
+  try {
+    const cached = await (await caches.open(cacheName)).match(assetPath);
+    const response = cached ?? await fetch(request);
+    // Pass through network errors or a range already handled by the server.
+    if (response.status !== 200) return response;
+    // The preview server supplies no validators for If-Range.
+    if (request.headers.has('if-range')) return response;
+
+    const audio = await response.blob();
+    const size = audio.size;
+    const length = response.headers.get('content-length');
+    if (!size || (length !== null && Number(length) !== size)) throw new Error('Incomplete preview audio');
+
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('range'));
+    if (match && (match[1] || match[2])) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+      const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+      if (start <= end) {
+        const headers = new Headers(response.headers);
+        headers.set('Accept-Ranges', 'bytes');
+        headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+        headers.set('Content-Length', String(end - start + 1));
+        return new Response(audio.slice(start, end + 1), { status: 206, headers });
+      }
+    }
+    return new Response(null, {
+      status: 416, headers: { 'Accept-Ranges': 'bytes', 'Content-Range': `bytes */${size}` },
+    });
+  } catch (error) {
+    console.error('Preview audio unavailable:', assetPath, error);
+    return new Response('Preview audio is unavailable. Reopen the preview while online.', { status: 503 });
+  }
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -56,10 +92,15 @@ self.addEventListener('fetch', event => {
   } catch {
     return;
   }
-  if (assets.has(assetPath) && !request.headers.has('range')) {
-    event.respondWith((async () => {
-      const cached = await (await caches.open(cacheName)).match(assetPath);
-      return cached ?? fetch(request);
-    })());
+  if (!assets.has(assetPath)) return;
+  if (request.headers.has('range')) {
+    if (assetPath.startsWith('/local-study-audio/') && assetPath.endsWith('.mp3')) {
+      event.respondWith(localAudioRange(request, assetPath));
+    }
+    return;
   }
+  event.respondWith((async () => {
+    const cached = await (await caches.open(cacheName)).match(assetPath);
+    return cached ?? fetch(request);
+  })());
 });
