@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20017,
+  "title": "Urgent Repairs",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was Farrah carrying in her broken cart?",
+        "zh": "法拉损坏的货车里装着什么？"
+      },
+      "expectedAnswer": {
+        "en": "She was carrying fruit.",
+        "zh": "她的货车装着水果。"
+      },
+      "evidenceDialogIds": [
+        "2001701-200170104",
+        "2001701-200170106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What material did Farrah first ask the Traveler to find?",
+        "zh": "法拉先请旅行者寻找什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "She asked for a Sturdy Plank.",
+        "zh": "她请旅行者找一块坚固木板。"
+      },
+      "evidenceDialogIds": [
+        "2001701-200170107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Farrah need to take the repaired cart?",
+        "zh": "修好的货车需要把法拉送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She needed to reach the city.",
+        "zh": "她需要赶到城里。"
+      },
+      "evidenceDialogIds": [
+        "2001701-200170104",
+        "2001706-200170601"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why was a quick repair important for the fruit?",
+        "zh": "为什么必须尽快修好货车？"
+      },
+      "expectedAnswer": {
+        "en": "The fruit was beginning to spoil, and Farrah feared losing it and being left with a terrible smell.",
+        "zh": "水果已经开始变质，法拉担心货物毁掉，还会留下难闻气味。"
+      },
+      "evidenceDialogIds": [
+        "2001701-200170104",
+        "2001701-200170105",
+        "2001701-200170106",
+        "2001702-200170201"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the monsters create a new repair problem when they returned?",
+        "zh": "怪物再次袭击时，怎样造成了新的修理问题？"
+      },
+      "expectedAnswer": {
+        "en": "They damaged the cart again and stole the rope Farrah planned to use, so she needed the Traveler to find more.",
+        "zh": "它们又弄坏了货车，还偷走法拉准备使用的绳子，因此她得请旅行者再找一根。"
+      },
+      "evidenceDialogIds": [
+        "2001704-200170403",
+        "2001704-200170404"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Farrah choose a makeshift repair instead of fixing the cart perfectly?",
+        "zh": "法拉为什么选择临时修理，而不把货车彻底修好？"
+      },
+      "expectedAnswer": {
+        "en": "Staying there was too dangerous, so wrapping the cart with rope only needed to make it far enough to reach the city.",
+        "zh": "留在原地太危险，所以她只需用绳子把货车捆好，让它能撑到城里即可。"
+      },
+      "evidenceDialogIds": [
+        "2001704-200170402",
+        "2001704-200170403",
+        "2001706-200170601"
+      ]
+    }
+  ]
+}

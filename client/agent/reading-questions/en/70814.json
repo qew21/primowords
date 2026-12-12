@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 70814,
+  "title": "...What Do Adventurers Do Again?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 49,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kinds of commissions does Tiantian first imagine giving adventurers?",
+        "zh": "甜甜起初设想让冒险家接什么类型的委托？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests work such as speed-gliding, outdoor survival instruction, and free-climbing lessons.",
+        "zh": "她提议速降滑翔、野外生存教学和徒手攀岩课程等工作。"
+      },
+      "evidenceDialogIds": [
+        "7081403-708140301",
+        "7081403-708140302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Tiantian worried about asking people to fight monsters?",
+        "zh": "甜甜为什么担心让普通人去打怪？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks ordinary people cannot handle the monsters and could get hurt.",
+        "zh": "她觉得普通人对付不了怪物，可能会受伤。"
+      },
+      "evidenceDialogIds": [
+        "7081403-708140306",
+        "7081403-708140307",
+        "7081403-708140308"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which group does Tiantian think should handle Treasure Hoarders along the roads?",
+        "zh": "甜甜认为道路上的盗宝团应该由哪一方处理？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks that work may belong to the Millelith.",
+        "zh": "她认为这类工作可能该由千岩军负责。"
+      },
+      "evidenceDialogIds": [
+        "7081405-708140505",
+        "7081405-708140506"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's success change Tiantian's view of monster-fighting commissions?",
+        "zh": "看到旅行者顺利完成任务后，甜甜如何改变了对讨伐怪物委托的看法？"
+      },
+      "expectedAnswer": {
+        "en": "Seeing the Traveler finish quickly and finding many similar commissions teaches her that defeating monsters is routine work for adventurers.",
+        "zh": "她看到旅行者很快完成委托，也发现类似委托很多，因而明白打败怪物是冒险家的日常工作。"
+      },
+      "evidenceDialogIds": [
+        "7081405-708140501",
+        "7081405-708140503",
+        "7081405-708140504",
+        "7081407-708140703"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Tiantian question whether dealing with Treasure Hoarders falls within the Guild's role?",
+        "zh": "甜甜为什么怀疑处理盗宝团是否属于冒险家协会的职责？"
+      },
+      "expectedAnswer": {
+        "en": "She sees reports of criminals along the roads as a public-safety issue that may be the Millelith's responsibility rather than an adventuring commission.",
+        "zh": "她认为道路上的罪犯关系公共安全，可能应由千岩军负责，而不是作为冒险委托处理。"
+      },
+      "evidenceDialogIds": [
+        "7081405-708140505",
+        "7081405-708140506"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What broad lesson does Tiantian learn about the work adventurers can do?",
+        "zh": "甜甜学到了冒险家能承担哪些更广泛的工作？"
+      },
+      "expectedAnswer": {
+        "en": "They take on far more than combat, including repairs, gathering, fishing, deliveries, and helping children.",
+        "zh": "冒险家不只战斗，还会维修、采集、钓鱼、送货和帮助孩子。"
+      },
+      "evidenceDialogIds": [
+        "7081407-708140705",
+        "7081407-708140706",
+        "7081407-708140707",
+        "7081407-708140708",
+        "7081407-708140709"
+      ]
+    }
+  ]
+}

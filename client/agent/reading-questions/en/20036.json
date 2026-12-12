@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20036,
+  "title": "Whispers in the Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Glory hoping to contact?",
+        "zh": "格洛瑞娅希望联系谁？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes to reach her boyfriend, Godwin.",
+        "zh": "她希望联系自己的男朋友戈德温。"
+      },
+      "evidenceDialogIds": [
+        "2003601-200360104",
+        "2003602-200360206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many Dandelion Seeds did Glory request, and where should they come from?",
+        "zh": "格洛瑞娅要了几颗蒲公英籽，要求从哪里采？"
+      },
+      "expectedAnswer": {
+        "en": "She requested three seeds from Windrise.",
+        "zh": "她要三颗风起地的蒲公英籽。"
+      },
+      "evidenceDialogIds": [
+        "2003601-200360108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Glory ask the Traveler to release the seeds?",
+        "zh": "格洛瑞娅请旅行者在哪里放飞种子？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Traveler to release them into the wind from the top of the Anemo Archon statue.",
+        "zh": "她请旅行者从风神像顶部把种子放进风里。"
+      },
+      "evidenceDialogIds": [
+        "2003602-200360208"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Glory hope the seeds will carry her message to Godwin?",
+        "zh": "格洛瑞娅希望这些种子如何把她的话带给戈德温？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler releases them from the statue into the wind, and Glory hopes the Anemo Archon will guide them to Godwin with her words.",
+        "zh": "旅行者从神像上把种子放进风中，格洛瑞娅希望风神能带着她的话把种子送到戈德温身边。"
+      },
+      "evidenceDialogIds": [
+        "2003602-200360206",
+        "2003602-200360208",
+        "2003602-200360209",
+        "2003603-200360303",
+        "2003603-200360304"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do her worries reveal about the effect of Godwin being away for so long?",
+        "zh": "戈德温离开这么久，格洛瑞娅的担忧说明这对她有什么影响？"
+      },
+      "expectedAnswer": {
+        "en": "She has received no news, and the long absence makes her fear that he could be hurt or become interested in another knight.",
+        "zh": "她一直没有收到消息；漫长的分离让她担心戈德温可能受伤，或爱上别的骑士。"
+      },
+      "evidenceDialogIds": [
+        "2003601-200360104",
+        "2003601-200360105",
+        "2003601-200360106"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Glory ask the Traveler not to listen while she speaks to the seeds?",
+        "zh": "格洛瑞娅为什么请旅行者别听她对种子说的话？"
+      },
+      "expectedAnswer": {
+        "en": "She considers the words private messages shared between lovers and wants to keep them confidential.",
+        "zh": "她把那些话当作恋人之间的私密信息，希望保守秘密。"
+      },
+      "evidenceDialogIds": [
+        "2003602-200360206",
+        "2003602-200360207"
+      ]
+    }
+  ]
+}

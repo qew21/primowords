@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20073,
+  "title": "Emergency Supplies",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the Acting Grand Master order Herman to do at Dragonspine?",
+        "zh": "代理团长命令赫尔曼在龙脊雪山做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Stand guard and warn citizens not to go up the mountain.",
+        "zh": "驻守并提醒市民不要上山。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many supply locations did Herman mark, and what should be left at each one?",
+        "zh": "赫尔曼标记了几个补给点？每处要放什么？"
+      },
+      "expectedAnswer": {
+        "en": "Three locations, with one serving of Ham at each.",
+        "zh": "三个地点，每处放一份火腿。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730117",
+        "2007316-200731601"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which adventurers are the emergency supplies meant to help?",
+        "zh": "这些应急补给主要想帮助哪些冒险家？"
+      },
+      "expectedAnswer": {
+        "en": "Adventurers who suffer a setback and are preparing to turn back.",
+        "zh": "遭遇挫折、正准备下山返回的冒险家。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730108",
+        "2007301-200730109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Herman mark supplies for adventurers who ignore his warning?",
+        "zh": "赫尔曼为什么为不听劝告的冒险家标记补给？"
+      },
+      "expectedAnswer": {
+        "en": "They keep coming despite his warnings, so marked supplies give those who decide to turn back a better chance to get off the mountain.",
+        "zh": "冒险家不顾劝告仍不断上山，因此标记补给点能让决定折返的人更有机会脱离雪山。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730105",
+        "2007301-200730107",
+        "2007301-200730108",
+        "2007301-200730109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why might the supplies fail to help an adventurer who climbs too far recklessly?",
+        "zh": "鲁莽地爬得太深入的冒险家，为什么可能无法从这些补给中获益？"
+      },
+      "expectedAnswer": {
+        "en": "Herman says someone who goes too far while relying on luck will have only themselves to depend on.",
+        "zh": "赫尔曼说，仗着好运爬得太深入的人只能依靠自己。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730109",
+        "2007301-200730110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Herman balance warning adventurers with respecting their decision to climb?",
+        "zh": "赫尔曼如何兼顾提醒冒险家风险与尊重他们上山的选择？"
+      },
+      "expectedAnswer": {
+        "en": "He warns citizens about the danger and hopes they prepare well, but since adventurers keep going, he places emergency food where it may help them turn back.",
+        "zh": "他提醒市民山上危险并希望大家做好准备；但冒险家仍会前往，所以他在途中放置应急食物，帮助他们折返。"
+      },
+      "evidenceDialogIds": [
+        "2007301-200730104",
+        "2007301-200730108",
+        "2007301-200730109",
+        "2007302-200730204"
+      ]
+    }
+  ]
+}

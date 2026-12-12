@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 21021,
+  "title": "The Chi of Yore",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 187,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to Yan'er, how did the Chi's body change after Rex Lapis defeated it?",
+        "zh": "据燕儿说，岩王帝君打败螭之后，它的身体发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "She says its body became rock, its blood became water, and its scales became the terraced fields around Qingce.",
+        "zh": "她说螭的身体化为岩石、血液化为水，鳞片则变成轻策庄周围的梯田。"
+      },
+      "evidenceDialogIds": [
+        "2102106-210210611"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Granny Ruoxin say the fragment depicts, and why is one piece insufficient?",
+        "zh": "若心奶奶说残片描绘了什么，为什么一块残片不够？"
+      },
+      "expectedAnswer": {
+        "en": "It depicts the battle between the Geo Lord and the Chi, but it is only part of a much larger image, so more fragments are needed to understand it.",
+        "zh": "残片描绘了岩君与螭的战争，但它只是更大图像的一部分，还需要更多碎片才能看明白。"
+      },
+      "evidenceDialogIds": [
+        "2102108-210210803",
+        "2102108-210210805",
+        "2102108-210210806",
+        "2102108-210210809"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Granny suggest searching for the remaining Chi fragments?",
+        "zh": "若心奶奶建议去哪里寻找其他螭的残片？"
+      },
+      "expectedAnswer": {
+        "en": "She recommends high places, ruins, and areas with many Geo Statues, especially west of Qingce Village.",
+        "zh": "她建议搜索高处、遗迹和岩元素雕像较多的地方，尤其是轻策庄以西。"
+      },
+      "evidenceDialogIds": [
+        "2102108-210210813",
+        "2102108-210210814",
+        "2102108-210210816",
+        "2102108-210210817"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the fragments help the Traveler infer where the sealed vault might be?",
+        "zh": "残片如何帮助旅行者推断封印宝库的位置？"
+      },
+      "expectedAnswer": {
+        "en": "They say water was used to seal the Chi's corpse and treasure pinned it inside a vault; Granny concludes the entrance should be near water and blockable, leading the Traveler to consider the waterfall northwest of Qingce.",
+        "zh": "残片提到用水封住螭的尸体，并把宝物钉在宝库里；若心奶奶据此判断入口应靠近水边且能被封堵，于是旅行者想到轻策庄西北的瀑布。"
+      },
+      "evidenceDialogIds": [
+        "2102111-210211111",
+        "2102111-210211120",
+        "2102111-210211121",
+        "2102111-210211122",
+        "2102111-210211124"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Do the fragments prove that the Chi's corpse still exists beneath Qingce?",
+        "zh": "这些残片能证明螭的尸体仍在轻策庄地下吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; they preserve an old legend about sealing the Chi, but Granny says no one except Rex Lapis can know whether the corpse still exists and admits the story may not be true.",
+        "zh": "不能。它们保存的是封印螭的古老传说；若心奶奶说只有岩王帝君知道尸体是否还在，并承认故事未必是真的。"
+      },
+      "evidenceDialogIds": [
+        "2102111-210211113",
+        "2102111-210211114",
+        "2102199-210219909",
+        "2102199-210219913"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can the expedition help Qingce even if it finds no valuable treasure?",
+        "zh": "即使没找到值钱的宝藏，这次探索如何帮助轻策庄？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler helps drive away the Treasure Hoarders, protecting the village from the intruders, and Granny offers a reward on the villagers' behalf for that help.",
+        "zh": "旅行者赶走了盗宝团，保护村庄不再受他们侵扰；若心奶奶还代表村民答谢旅行者。"
+      },
+      "evidenceDialogIds": [
+        "2102124-210212507",
+        "2102124-210212508",
+        "2102124-210212509",
+        "2102124-210212516",
+        "2102124-210212517"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 22701,
+  "title": "The Sparrow Studies the Blade",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 47,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is wrong with Que'er?",
+        "zh": "雀儿怎么了？"
+      },
+      "expectedAnswer": {
+        "en": "She caught a cold and has a sore throat.",
+        "zh": "她受了风寒，喉咙疼。"
+      },
+      "evidenceDialogIds": [
+        "2270104-227010404"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Que'er's senior ask the Traveler to collect for her?",
+        "zh": "雀儿的师兄请旅行者为她采集什么？"
+      },
+      "expectedAnswer": {
+        "en": "Three Qingxin flowers to steep in hot water for relief.",
+        "zh": "三朵清心花，用热水泡开来缓解喉咙不适。"
+      },
+      "evidenceDialogIds": [
+        "2270104-227010405"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Que'er's senior ask the Traveler for help instead of leaving to find medicine himself?",
+        "zh": "雀儿的师兄为什么请旅行者帮忙，而不亲自离开去找药？"
+      },
+      "expectedAnswer": {
+        "en": "He does not want to leave Que'er alone in the cold, and she would likely reject the offer if she heard him suggest medicine for her.",
+        "zh": "他不想把雀儿独自留在寒风中，而且如果她听到他提议为她找药，很可能会拒绝。"
+      },
+      "evidenceDialogIds": [
+        "2270104-227010410",
+        "2270104-227010411"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Que'er's pride complicate her senior's effort to care for her?",
+        "zh": "雀儿的自尊心如何让师兄照顾她变得更困难？"
+      },
+      "expectedAnswer": {
+        "en": "She refuses to feel disadvantaged or weak, so he hides that the Qingxin flowers are for her throat; when she learns the truth, she reacts as if the offer questions her strength.",
+        "zh": "她不愿承认自己处于弱势或身体虚弱，所以师兄隐瞒清心花是为她的喉咙准备；得知真相后，她觉得这像是在质疑她的强壮。"
+      },
+      "evidenceDialogIds": [
+        "2270104-227010409",
+        "2270104-227010410",
+        "2270107-227010703"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler a useful intermediary between the two martial-arts companions?",
+        "zh": "为什么旅行者适合在这对习武伙伴之间充当中间人？"
+      },
+      "expectedAnswer": {
+        "en": "The senior cannot leave Que'er alone, and she would reject his direct offer of help, so an outsider can gather the flowers discreetly while he stays with her.",
+        "zh": "师兄不能把雀儿独自留下，而她又会拒绝他直接提出的帮助，因此由外人悄悄采花、他留在她身边更合适。"
+      },
+      "evidenceDialogIds": [
+        "2270104-227010408",
+        "2270104-227010410",
+        "2270104-227010411"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Que'er show both distrust of the Traveler and concern for her senior?",
+        "zh": "雀儿如何同时表现出对旅行者的不信任和对师兄的关心？"
+      },
+      "expectedAnswer": {
+        "en": "She questions the Traveler's background and warns that they do not know them, yet quickly worries that her senior may be cold or have a headache and offers to take him somewhere warm and make tea.",
+        "zh": "她质疑旅行者的来历，提醒两人并不了解对方；但她很快又担心师兄受冷或头疼，主动带他去暖和处并泡茶。"
+      },
+      "evidenceDialogIds": [
+        "2270106-227010603",
+        "2270106-227010606",
+        "2270106-227010607"
+      ]
+    }
+  ]
+}

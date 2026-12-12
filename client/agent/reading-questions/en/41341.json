@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 41341,
+  "title": "Little Lantern, Little Wish",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 68,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mengmeng want to make a Xiao Lantern for Yu?",
+        "zh": "萌萌为什么想替阿佑做一盏霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "Yu is busy looking after the tea shop and has no time to make one, though she believes he still has a wish.",
+        "zh": "阿佑忙着照看茶铺，没有时间制作；她相信他心里仍有愿望。"
+      },
+      "evidenceDialogIds": [
+        "4134101-413410105",
+        "4134101-413410107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mengmeng ask the Traveler to teach her lantern-making?",
+        "zh": "萌萌为什么请旅行者教她制作霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to make the lantern herself and learn the method so she can teach Yu too.",
+        "zh": "她想亲手制作，也想学会方法后教阿佑。"
+      },
+      "evidenceDialogIds": [
+        "4134101-413410110",
+        "4134101-413410112"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't Yu hang the lantern on the shop door himself?",
+        "zh": "阿佑为什么不能自己把霄灯挂在店门上？"
+      },
+      "expectedAnswer": {
+        "en": "His father is unwell and Yu is too short to reach the door, so he needs someone else's help.",
+        "zh": "他父亲身体不好，而阿佑个子太矮够不到门，需要别人帮忙。"
+      },
+      "evidenceDialogIds": [
+        "4134102-413410212",
+        "4134102-413410213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's help give Yu and Mengmeng time together?",
+        "zh": "旅行者如何帮阿佑和萌萌腾出相处的时间？"
+      },
+      "expectedAnswer": {
+        "en": "By offering to clean the shop, the Traveler lets Yu leave his work briefly and go with Mengmeng to see the flowers.",
+        "zh": "旅行者主动提出打扫店铺，让阿佑能暂时离开工作，陪萌萌去看花。"
+      },
+      "evidenceDialogIds": [
+        "4134104-413410404",
+        "4134104-413410405",
+        "4134104-413410407",
+        "4134104-413410410"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Mengmeng's gestures show care for both Yu and his father?",
+        "zh": "萌萌的举动如何体现她同时关心阿佑和他的父亲？"
+      },
+      "expectedAnswer": {
+        "en": "She makes Yu a lantern because he is busy, then suggests a flower garland for his father and hopes it will cheer him while he recovers.",
+        "zh": "她因阿佑太忙而替他做霄灯，又建议给他父亲编花环，希望能让养病的父亲开心。"
+      },
+      "evidenceDialogIds": [
+        "4134101-413410105",
+        "4134101-413410107",
+        "4134107-413410705",
+        "4134107-413410707",
+        "4134107-413410711"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the ending show about how Yu understands kindness?",
+        "zh": "结尾如何体现阿佑对善意的理解？"
+      },
+      "expectedAnswer": {
+        "en": "He accepts the help with the shop and lantern, then offers the Traveler a thank-you gift because his father taught him to return people's kindness.",
+        "zh": "他接受了店铺和霄灯方面的帮助，随后送给旅行者谢礼，因为父亲教他要回报别人的好意。"
+      },
+      "evidenceDialogIds": [
+        "4134102-413410216",
+        "4134107-413410722"
+      ]
+    }
+  ]
+}

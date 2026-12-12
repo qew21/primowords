@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 41213,
+  "title": "Uninvited Guests",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 159,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Sucrose want the Traveler to investigate about Albedo?",
+        "zh": "砂糖想让旅行者调查阿贝多的什么秘密？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted to discover what secret Albedo was concealing.",
+        "zh": "她想查明阿贝多隐瞒着什么秘密。"
+      },
+      "evidenceDialogIds": [
+        "4121301-412130111",
+        "4121301-412130116",
+        "4121301-412130118"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Sucrose ask the Traveler to test the sword for her?",
+        "zh": "砂糖为什么请旅行者替她测试这把剑？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to study it but says she is unable to use it herself.",
+        "zh": "她想研究这把剑，但说自己无法使用它。"
+      },
+      "evidenceDialogIds": [
+        "4121301-412130140",
+        "4121301-412130141"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who do the Fatui plan to give the sword to?",
+        "zh": "愚人众打算把这把剑交给谁？"
+      },
+      "expectedAnswer": {
+        "en": "They intend to give it to Harbinger Signora.",
+        "zh": "他们打算把剑交给执行官女士。"
+      },
+      "evidenceDialogIds": [
+        "4121303-412130317",
+        "4121303-412130324"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Traveler suggest testing the sword somewhere hidden from view?",
+        "zh": "旅行者为什么建议在隐蔽处测试这把剑？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler wants to keep the experiment and Albedo's secret from being noticed.",
+        "zh": "旅行者想避免别人发现实验，也不想让阿贝多的秘密暴露。"
+      },
+      "evidenceDialogIds": [
+        "4121301-412130127",
+        "4121301-412130142",
+        "4121301-412130143"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What causes the sword to grow much stronger after the fight with the Fatui?",
+        "zh": "与愚人众交战后，是什么让这把剑变得强大许多？"
+      },
+      "expectedAnswer": {
+        "en": "The Fatui soldiers provide unfamiliar energy that the sword absorbs, causing its power to increase.",
+        "zh": "愚人众士兵带来了陌生的能量，被这把剑吸收后增强了它的力量。"
+      },
+      "evidenceDialogIds": [
+        "4121305-412130534",
+        "4121305-412130535",
+        "4121305-412130536",
+        "4121305-412130537",
+        "4121305-412130538"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the sword's leaked power revive and strengthen the Cryo Regisvine?",
+        "zh": "这把剑泄出的力量如何让急冻树复苏并变强？"
+      },
+      "expectedAnswer": {
+        "en": "After the sword falls and leaks energy, the Traveler's purification turns the dragon's corruption into pure elemental energy that revives the withered plant and enhances it.",
+        "zh": "剑落地并泄出能量后，旅行者的净化将巨龙的腐化转化为纯粹元素能量，使枯萎的植物复苏并增强。"
+      },
+      "evidenceDialogIds": [
+        "4121306-412130606",
+        "4121306-412130611",
+        "4121306-412130612",
+        "4121306-412130613"
+      ]
+    }
+  ]
+}

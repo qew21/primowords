@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 10200,
+  "title": "Who Is Mondstadt's Strongest Fighter?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 200,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two fighters dominate the debate in Mondstadt?",
+        "zh": "蒙德最强战士的争论主要围绕哪两位人选？"
+      },
+      "expectedAnswer": {
+        "en": "The Dandelion Knight and the Darknight Hero are the two leading candidates.",
+        "zh": "蒲公英骑士和暗夜英雄是最主要的两位候选者。"
+      },
+      "evidenceDialogIds": [
+        "1020002-102000214"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Charles consider Mondstadt’s strongest fighter, and why?",
+        "zh": "查尔斯认为谁是蒙德最强的战士，理由是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He favors the Darknight Hero because he has heard that the hero once rescued a city resident from the Abyss Order.",
+        "zh": "他支持暗夜英雄，因为听说对方曾从深渊教团手中救过一位城中居民。"
+      },
+      "evidenceDialogIds": [
+        "1020009-102000907",
+        "1020009-102000908"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Jack name as the strongest adventurer, and what danger has he faced?",
+        "zh": "杰克认为谁是最强的冒险家，他经历过什么危险？"
+      },
+      "expectedAnswer": {
+        "en": "Jack names Stanley, who he says can face the bloodthirsty beasts of the Mare Jivari.",
+        "zh": "杰克提名斯坦利，并说他能面对烬寂海嗜血的野兽。"
+      },
+      "evidenceDialogIds": [
+        "1020007-102000703",
+        "1020007-102000704"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Patton expect the strongest-fighter debate to resist a clear consensus?",
+        "zh": "帕顿为什么认为最强战士之争难以达成共识？"
+      },
+      "expectedAnswer": {
+        "en": "People choose different candidates using selectively chosen information, and the city’s polarized opinions keep the discussion lively instead of producing an agreed ranking.",
+        "zh": "人们会挑选对自己支持的人有利的信息；城市里两极化的看法让讨论热闹，却难以形成公认排名。"
+      },
+      "evidenceDialogIds": [
+        "1020002-102000211",
+        "1020002-102000213",
+        "1020002-102000214"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the evidence behind the Jean, Stanley, and Darknight Hero nominations differ?",
+        "zh": "琴、斯坦利和暗夜英雄的提名依据有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Bruce cites Jean’s public feats against monsters, Jack repeats Stanley’s legendary reputation, while Charles relies on a story that the Darknight Hero rescued a resident; these are different kinds of claims rather than a shared measured ranking.",
+        "zh": "布鲁斯引用琴公开对抗魔物的事迹；杰克转述斯坦利的传奇名声；查尔斯则依靠暗夜英雄救过居民的传闻。这些是不同类型的说法，并非统一标准下的比较。"
+      },
+      "evidenceDialogIds": [
+        "1020008-102000804",
+        "1020008-102000805",
+        "1020007-102000704",
+        "1020009-102000908"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does José’s story about the girl in red separate observation from speculation?",
+        "zh": "若泽关于红衣女孩的故事，如何区分亲眼所见与猜测？"
+      },
+      "expectedAnswer": {
+        "en": "José says he personally saw a red-clad girl leave a trail of destruction, but his claim that she had a powerful hidden treasure is only a guess, and he does not even know her name.",
+        "zh": "若泽说自己亲眼看见一名红衣女孩一路造成破坏；但她拥有强大秘宝只是他的猜测，而且他甚至不知道女孩的名字。"
+      },
+      "evidenceDialogIds": [
+        "1020010-102001005",
+        "1020010-102001011",
+        "1020010-102001014",
+        "1020010-102001024"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 71814,
+  "title": "Fishing For Jade",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 22,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Kun allow the Traveler to keep as compensation?",
+        "zh": "作为补偿，昆允许旅行者留下什么？"
+      },
+      "expectedAnswer": {
+        "en": "Kun lets the Traveler keep the Mora they found.",
+        "zh": "昆让旅行者留下捡到的摩拉。"
+      },
+      "evidenceDialogIds": [
+        "7181403-718140302",
+        "7181403-718140303"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Kun suggest can identify the unknown box?",
+        "zh": "昆建议向谁辨认那个不明箱子？"
+      },
+      "expectedAnswer": {
+        "en": "He suggests asking Baiwen.",
+        "zh": "他建议去问百闻。"
+      },
+      "evidenceDialogIds": [
+        "7181403-718140304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where is Baiwen attending to business?",
+        "zh": "百闻当时在哪里处理公务？"
+      },
+      "expectedAnswer": {
+        "en": "She is at Yuehai Pavilion.",
+        "zh": "她在月海亭。"
+      },
+      "evidenceDialogIds": [
+        "7181403-718140305"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Baiwen welcome the recovered documents before review?",
+        "zh": "公告尚未审核，百闻为什么仍欢迎找回的文件？"
+      },
+      "expectedAnswer": {
+        "en": "The preserved documents include an announcement awaiting review, and finding them saves the staff some work.",
+        "zh": "保存下来的文件中有一份待审核公告；找回文件也替工作人员省了些事。"
+      },
+      "evidenceDialogIds": [
+        "7181404-718140404",
+        "7181404-718140406",
+        "7181404-718140407"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Baiwen's comments suggest about the limits of this discovery during cleanup?",
+        "zh": "百闻的话说明清理工作中这次发现有哪些局限？"
+      },
+      "expectedAnswer": {
+        "en": "The documents help and save some work, but the cleanup remains an ongoing source of busywork.",
+        "zh": "文件确实有用、能省下一些工作，但清理仍是持续不断的杂务。"
+      },
+      "evidenceDialogIds": [
+        "7181404-718140407",
+        "7181407-718140706",
+        "7181407-718140707"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Kun's closing remark suggest about his view of the Jade Chamber's future?",
+        "zh": "昆最后的话透露了他对群玉阁未来有什么看法？"
+      },
+      "expectedAnswer": {
+        "en": "He seems surprised and encouraged that the Jade Chamber can truly be rebuilt.",
+        "zh": "他似乎惊讶又欣慰地发现群玉阁真的能够重建。"
+      },
+      "evidenceDialogIds": [
+        "7181402-718140201",
+        "7181408-718140801"
+      ]
+    }
+  ]
+}

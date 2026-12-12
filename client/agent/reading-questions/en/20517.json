@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 20517,
+  "title": "A Surprise Gift",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 392,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Rudolf want to surprise with a present?",
+        "zh": "鲁道夫想给谁准备一份惊喜礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to give a surprise present to his wife, Jilliana.",
+        "zh": "他想给妻子吉莉安娜一份惊喜。"
+      },
+      "evidenceDialogIds": [
+        "2051701-205170105",
+        "2051702-205170206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Rudolf ask the Traveler to find a present for him?",
+        "zh": "鲁道夫为什么请旅行者替他找礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to keep the gift a surprise and must stay with Lily while Jilliana is at work.",
+        "zh": "他想保密礼物的惊喜，而且吉莉安娜工作时，他得留下来照看莉莉。"
+      },
+      "evidenceDialogIds": [
+        "2051711-205171103",
+        "2051711-205171104",
+        "2051713-205171304",
+        "2051740-205174005"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Jilliana react after opening the present from Vile?",
+        "zh": "吉莉安娜打开薇尔送来的礼物后有什么反应？"
+      },
+      "expectedAnswer": {
+        "en": "She stammers that she has forgotten something, then runs off without explaining.",
+        "zh": "她结结巴巴地说自己忘了件事，随后没有解释就匆忙离开。"
+      },
+      "evidenceDialogIds": [
+        "2051743-205174305",
+        "2051743-205174306",
+        "2051743-205174307"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What led Jilliana to leave the Treasure Hoarders and build a new life in Mondstadt?",
+        "zh": "是什么促使吉莉安娜离开盗宝团、在蒙德重新开始生活？"
+      },
+      "expectedAnswer": {
+        "en": "She grew tired of the Treasure Hoarders' empty cycle, met Rudolf, had Lily, and chose to leave; Sister Victoria took her in and she later became a sister.",
+        "zh": "她厌倦了盗宝团空虚的循环，遇见鲁道夫并有了莉莉后决定离开；维多利亚修女收留了她，她后来也成为修女。"
+      },
+      "evidenceDialogIds": [
+        "2051745-205174513",
+        "2051745-205174514",
+        "2051745-205174515",
+        "2051745-205174516",
+        "2051745-205174517",
+        "2051745-205174518",
+        "2051745-205174522"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has Jilliana continued paying Scrooge instead of exposing her past?",
+        "zh": "吉莉安娜为什么一直向斯克鲁奇付钱，而没有揭露自己的过去？"
+      },
+      "expectedAnswer": {
+        "en": "Scrooge threatens Rudolf and Lily and can reveal her Treasure Hoarder past, so she pays him to protect her family and preserve their peaceful life.",
+        "zh": "斯克鲁奇威胁鲁道夫和莉莉，还能揭露她曾是盗宝团成员的过去；她因此付钱以保护家人、维持平静生活。"
+      },
+      "evidenceDialogIds": [
+        "2051745-205174523",
+        "2051745-205174524",
+        "2051745-205174525",
+        "2051745-205174526",
+        "2051745-205174527"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Vile use the present to push Jilliana toward confronting Scrooge?",
+        "zh": "薇尔为什么借礼物推动吉莉安娜正面处理斯克鲁奇的问题？"
+      },
+      "expectedAnswer": {
+        "en": "She wants Jilliana to stop submitting to extortion before it becomes more dangerous, while avoiding a public Knight operation that could expose Jilliana's past and might not defeat the Treasure Hoarders.",
+        "zh": "她想让吉莉安娜别再屈从于勒索，避免事态变得更危险；同时避免骑士团公开介入，暴露吉莉安娜的过去，而且骑士团也未必能击败盗宝团。"
+      },
+      "evidenceDialogIds": [
+        "2051793-205179308",
+        "2051793-205179309",
+        "2051793-205179310",
+        "2051793-205179315",
+        "2051793-205179316"
+      ]
+    }
+  ]
+}

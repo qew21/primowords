@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 20042,
+  "title": "Stop, Albert. Stop!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Whom was Victoria trying to chase away from the Cathedral?",
+        "zh": "维多利亚想把谁从大教堂赶走？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted Albert to leave.",
+        "zh": "她想让阿尔伯特离开。"
+      },
+      "evidenceDialogIds": [
+        "2004201-200420104",
+        "2004201-200420106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Victoria say Albert usually spent time during the day?",
+        "zh": "维多利亚说阿尔伯特白天通常在哪里徘徊？"
+      },
+      "expectedAnswer": {
+        "en": "She said he lurked around the Cathedral.",
+        "zh": "她说他总在大教堂附近徘徊。"
+      },
+      "evidenceDialogIds": [
+        "2004201-200420104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What role did Albert hold in the Barbara fan club?",
+        "zh": "阿尔伯特在芭芭拉粉丝俱乐部担任什么职务？"
+      },
+      "expectedAnswer": {
+        "en": "He was the head of the fan club.",
+        "zh": "他是粉丝俱乐部的负责人。"
+      },
+      "evidenceDialogIds": [
+        "2004210-200421004"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Victoria think the Knights of Favonius could not act against Albert?",
+        "zh": "维多利亚为什么认为西风骑士团不能对付阿尔伯特？"
+      },
+      "expectedAnswer": {
+        "en": "She had no concrete evidence that he was doing anything wrong.",
+        "zh": "她没有确凿证据证明他做了错事。"
+      },
+      "evidenceDialogIds": [
+        "2004203-200420301",
+        "2004203-200420303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did his explanation for staying near the Cathedral differ from the suspicion?",
+        "zh": "阿尔伯特解释自己留在大教堂附近的理由，与维多利亚的怀疑有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Victoria suspected he was plotting something bad, but he wanted to sweep leaves as a service to Mondstadt and Barbara.",
+        "zh": "维多利亚怀疑他在策划坏事，但他只是想为蒙德和芭芭拉扫落叶、尽一份心力。"
+      },
+      "evidenceDialogIds": [
+        "2004201-200420105",
+        "2004210-200421006",
+        "2004210-200421007",
+        "2004210-200421009",
+        "2004205-200420501"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Albert ask the Traveler not to tell Barbara about the cleanup?",
+        "zh": "阿尔伯特为什么请旅行者不要把清理的事告诉芭芭拉？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted to reduce her burden, and believed that telling her would add to it.",
+        "zh": "他想减轻芭芭拉的负担，认为告诉她只会增加她的操心。"
+      },
+      "evidenceDialogIds": [
+        "2004206-200420604",
+        "2004206-200420605"
+      ]
+    }
+  ]
+}

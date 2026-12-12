@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20026,
+  "title": "Food Delivery",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What special change did Ernest request for the Fried Radish Balls?",
+        "zh": "欧内斯特希望对炸萝卜丸子作什么特别改动？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for an egg to be added.",
+        "zh": "他请莎拉在里面加一个鸡蛋。"
+      },
+      "evidenceDialogIds": [
+        "2002601-200260105",
+        "2002601-200260106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredient was Sara out of?",
+        "zh": "莎拉手头缺少什么食材？"
+      },
+      "expectedAnswer": {
+        "en": "She was out of eggs.",
+        "zh": "她没有鸡蛋了。"
+      },
+      "evidenceDialogIds": [
+        "2002601-200260106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Sara suggest the Traveler look for Bird Eggs?",
+        "zh": "莎拉建议旅行者去哪里找鸟蛋？"
+      },
+      "expectedAnswer": {
+        "en": "She suggested looking around Windrise.",
+        "zh": "她建议去风起地附近找。"
+      },
+      "evidenceDialogIds": [
+        "2002601-200260109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the egg change the dish, and what kept its aroma balanced?",
+        "zh": "加鸡蛋后菜品有什么变化，什么又让香气保持平衡？"
+      },
+      "expectedAnswer": {
+        "en": "Ernest says the egg improved the texture and aroma, while the freshness of the carrot kept the eggy aroma from becoming overpowering.",
+        "zh": "欧内斯特说鸡蛋改善了口感和香味，而新鲜胡萝卜避免蛋味变得过重。"
+      },
+      "evidenceDialogIds": [
+        "2002603-200260303",
+        "2002607-200260701"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Sara fulfill the custom request despite being out of eggs?",
+        "zh": "莎拉缺蛋时如何完成这份定制订单？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Traveler to collect Bird Eggs, then used them to prepare the requested Fried Radish Balls before delivery.",
+        "zh": "她请旅行者去收集鸟蛋，之后用这些蛋做好炸萝卜丸子再送出去。"
+      },
+      "evidenceDialogIds": [
+        "2002601-200260106",
+        "2002601-200260107",
+        "2002602-200260201",
+        "2002602-200260203"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Sara reward the hungry Traveler for helping with the order?",
+        "zh": "莎拉如何感谢帮忙送单、又饿了的旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "She promised a special Good Hunter meal and later gave the Traveler a freshly baked Crab, Ham and Veggie Bake.",
+        "zh": "她答应提供猎鹿人的特别餐点，之后还给了旅行者一份新鲜出炉的蟹黄火腿焗时蔬。"
+      },
+      "evidenceDialogIds": [
+        "2002601-200260104",
+        "2002601-200260113",
+        "2002602-200260205",
+        "2002604-200260405"
+      ]
+    }
+  ]
+}

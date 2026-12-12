@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 20701,
+  "title": "A Returning Customer",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 37,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Siegfria first meet the Traveler?",
+        "zh": "西格弗里娅最初在哪里遇见旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "She met the Traveler during the cooking contest with Xiangling.",
+        "zh": "她在与香菱参加的烹饪比赛中遇见旅行者。"
+      },
+      "evidenceDialogIds": [
+        "2070101-207010103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Siegfria ask the Traveler to make for her again?",
+        "zh": "西格弗里娅请旅行者再为她做什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for Jade Parcels.",
+        "zh": "她想再吃一次翡玉什锦袋。"
+      },
+      "evidenceDialogIds": [
+        "2070101-207010106",
+        "2070101-207010110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Siegfria want to understand before trying other dishes?",
+        "zh": "西格弗里娅想先弄明白什么，再去尝试其他菜肴？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to get a firm grasp on the taste of Jade Parcels first.",
+        "zh": "她想先充分掌握翡玉什锦袋的味道。"
+      },
+      "evidenceDialogIds": [
+        "2070103-207010302",
+        "2070103-207010303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Siegfria keep asking for another serving even though she knows the recipe?",
+        "zh": "西格弗里娅明明知道食谱，为什么还不断想再尝一份？"
+      },
+      "expectedAnswer": {
+        "en": "She can make the dish, but its flavor still differs from the Traveler's version, so repeated tastings may help her identify the remaining subtleties.",
+        "zh": "她虽然会做这道菜，味道却仍与旅行者做的不同；反复品尝或许能帮助她找出细微差别。"
+      },
+      "evidenceDialogIds": [
+        "2070104-207010402",
+        "2070104-207010403"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Which details help Siegfria recognize the familiar flavor in a successful serving?",
+        "zh": "哪些细节帮助西格弗里娅在成功的菜肴中认出熟悉的味道？"
+      },
+      "expectedAnswer": {
+        "en": "She notices the vegetables' texture, the pairing of ham and lotus, and the soup, which together reproduce the flavor she remembers.",
+        "zh": "她注意到蔬菜的口感、火腿与莲子的搭配，以及汤汁；这些共同重现了她记忆中的味道。"
+      },
+      "evidenceDialogIds": [
+        "2070106-207010503",
+        "2070106-207010504"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Siegfria respond when a serving turns out poorly?",
+        "zh": "一份翡玉什锦袋做得不理想时，西格弗里娅如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "She notices the dry vegetables and undercooked ingredients, says it differs greatly from the version she remembers, but still treats it as a useful reference for her notes.",
+        "zh": "她发现蔬菜很干、部分食材没熟透，也觉得味道与记忆相差甚远，但仍把它当作有用的参考并准备记录。"
+      },
+      "evidenceDialogIds": [
+        "2070108-207010520",
+        "2070108-207010521",
+        "2070108-207010522",
+        "2070108-207010531"
+      ]
+    }
+  ]
+}

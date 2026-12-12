@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 11042,
+  "title": "The First Experiment: Elements",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 131,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo ask the Traveler to do to observe their external elemental power?",
+        "zh": "为了观察旅行者如何向外运用元素力量，阿贝多请他们做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to fight slimes so he can directly observe how elemental power manifests.",
+        "zh": "他请旅行者与史莱姆战斗，以便直接观察元素力量如何显现。"
+      },
+      "evidenceDialogIds": [
+        "1104201-110420131",
+        "1104201-110420133",
+        "1104201-110420135"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the potion designed to test inside the Traveler’s body?",
+        "zh": "这种药剂要测试旅行者体内的什么情况？"
+      },
+      "expectedAnswer": {
+        "en": "It is meant to reveal whether elemental power is physically stored or accumulated in the body by provoking an internal elemental reaction.",
+        "zh": "它旨在通过引发体内元素反应，观察元素力量是否储存在身体里或在体内积累。"
+      },
+      "evidenceDialogIds": [
+        "1104203-110420306",
+        "1104203-110420308",
+        "1104203-110420309"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What conclusion does Albedo draw from the elemental experiments?",
+        "zh": "完成元素实验后，阿贝多得出了什么结论？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler’s elemental flow and reactions appear normal, with nothing peculiar compared with people in this world.",
+        "zh": "旅行者的元素流动和反应看起来正常，与这个世界的人相比没有特别之处。"
+      },
+      "evidenceDialogIds": [
+        "1104203-110420305",
+        "1104207-110420714",
+        "1104207-110420725"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo use a slime battle and a potion as separate tests?",
+        "zh": "为什么阿贝多用史莱姆战斗和药剂分别进行测试？"
+      },
+      "expectedAnswer": {
+        "en": "The battle lets him observe elemental power as it flows outward, while the potion tests whether power is stored internally, helping him distinguish external manifestation from the body’s internal flow.",
+        "zh": "战斗让他观察元素力量如何向外流动，药剂则测试力量是否储存在体内，从而区分外在显现与身体内部的流动。"
+      },
+      "evidenceDialogIds": [
+        "1104201-110420131",
+        "1104201-110420133",
+        "1104203-110420306",
+        "1104203-110420308",
+        "1104203-110420317"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo drink the experimental potion before giving it to the Traveler?",
+        "zh": "阿贝多为什么先喝下实验药剂，再让旅行者服用？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to test his own concoction first rather than place its risk on his assistant, even though he admits that scholarly confidence also speeds the process.",
+        "zh": "他想先测试自己的配方，不把风险直接交给助手；尽管他承认，学者的自信也让实验进度更快。"
+      },
+      "evidenceDialogIds": [
+        "1104207-110420705",
+        "1104207-110420708",
+        "1104207-110420709",
+        "1104207-110420710",
+        "1104207-110420711",
+        "1104207-110420713"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo consider an ordinary result meaningful despite the Traveler’s otherworldly origin?",
+        "zh": "旅行者有异世界来历，为什么阿贝多仍认为普通的实验结果有意义？"
+      },
+      "expectedAnswer": {
+        "en": "An ordinary elemental response means people can understand, empathize with, and help the Traveler through shared experience, whereas a fundamentally peculiar life form might lack that support.",
+        "zh": "元素反应普通，意味着人们可以凭共同经验理解、同情和帮助旅行者；如果旅行者是本质上完全不同的生命体，反而可能得不到这种支持。"
+      },
+      "evidenceDialogIds": [
+        "1104207-110420716",
+        "1104207-110420718",
+        "1104207-110420719",
+        "1104207-110420720",
+        "1104207-110420721",
+        "1104207-110420722"
+      ]
+    }
+  ]
+}

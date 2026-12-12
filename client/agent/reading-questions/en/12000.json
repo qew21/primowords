@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "questId": 12000,
+  "title": "Justice, for Books' Sake",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 128,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Wanwen Bookhouse stop stocking the Liyue volume of the Teyvat Travel Guide?",
+        "zh": "万文集舍为什么不再进货《提瓦特游览指南》的璃月篇？"
+      },
+      "expectedAnswer": {
+        "en": "It was too personal, sold poorly, and disappointed the few travelers who bought it.",
+        "zh": "那一卷内容太私人、卖得不好，少数买家也觉得失望。"
+      },
+      "evidenceDialogIds": [
+        "1200003-120000303",
+        "1200003-120000305",
+        "1200003-120000306",
+        "1200003-120000307"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Changhu try to force Chang the Ninth to sell?",
+        "zh": "常胪试图强迫常九爷卖掉什么？"
+      },
+      "expectedAnswer": {
+        "en": "He pressures Chang to sell his Cor Lapis to Gentry Maocai at a steep discount.",
+        "zh": "他施压要求常九爷以大幅折价把石珀卖给茂才公。"
+      },
+      "evidenceDialogIds": [
+        "1200005-120000523",
+        "1200005-120000524",
+        "1200005-120000527",
+        "1200005-120000528"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book did Chang keep after pawning his collection?",
+        "zh": "常九爷典当藏书后，留下了哪本书？"
+      },
+      "expectedAnswer": {
+        "en": "He kept the rare original-edition sixth volume of Legend of the Shattered Halberd.",
+        "zh": "他留下了《碎梦奇珍论》第六卷的珍贵初版。"
+      },
+      "evidenceDialogIds": [
+        "1200005-120000520",
+        "1200005-120000521",
+        "1200005-120000522"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Chang's financial troubles put both his books and business at risk?",
+        "zh": "常九爷的经济困境如何同时危及藏书和生意？"
+      },
+      "expectedAnswer": {
+        "en": "After the Chasm closed and his mining business declined, Fatui pressure worsened his debts, forcing him to pawn his books and consider selling Cor Lapis cheaply.",
+        "zh": "层岩巨渊封闭后，他的采矿生意衰退；愚人众施压又让债务加重，迫使他典当藏书，还考虑低价出售石珀。"
+      },
+      "evidenceDialogIds": [
+        "1200005-120000506",
+        "1200005-120000507",
+        "1200005-120000510",
+        "1200005-120000524",
+        "1200005-120000527",
+        "1200005-120000528"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xingqiu plan to repay Chang for lending him the rare book?",
+        "zh": "行秋打算如何报答常九爷借出珍本？"
+      },
+      "expectedAnswer": {
+        "en": "He takes responsibility for the book and promises to help Chang buy back the rest of his collection, while defending him from coercion.",
+        "zh": "他承担起保护书本的责任，并承诺帮常九爷赎回其他藏书，同时阻止别人胁迫常九爷。"
+      },
+      "evidenceDialogIds": [
+        "1200005-120000543",
+        "1200005-120000544",
+        "1200005-120000545",
+        "1200006-120000614",
+        "1200006-120000615",
+        "1200006-120000616",
+        "1200006-120000626"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xingqiu balance his sense of justice with his reluctance to use his Vision?",
+        "zh": "行秋如何在追求正义与不愿使用神之眼之间取得平衡？"
+      },
+      "expectedAnswer": {
+        "en": "He says he dislikes the unfair advantage his Vision gives him, but still uses his abilities when necessary to stop the Fatui-backed coercion and protect Chang.",
+        "zh": "他说自己不喜欢神之眼带来的不公平优势，但在需要阻止愚人众支持的胁迫、保护常九爷时，仍会使用能力。"
+      },
+      "evidenceDialogIds": [
+        "1200010-120001003",
+        "1200010-120001004",
+        "1200010-120001006",
+        "1200010-120001009",
+        "1200010-120001010",
+        "1200010-120001011"
+      ]
+    }
+  ]
+}

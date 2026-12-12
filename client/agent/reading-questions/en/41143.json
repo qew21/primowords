@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 41143,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Wallit order from Good Hunter?",
+        "zh": "瓦利特在猎鹿人点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered a Sweet Madame.",
+        "zh": "他点了一份甜甜花酿鸡。"
+      },
+      "evidenceDialogIds": [
+        "4114303-411430302",
+        "4114303-411430303"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Wallit ask for his meal to be delivered?",
+        "zh": "瓦利特请把餐点送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for it to be delivered west of the Dawn Winery.",
+        "zh": "他请旅行者送到晨曦酒庄以西。"
+      },
+      "evidenceDialogIds": [
+        "4114303-411430303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When did Wallit want the delivery to arrive?",
+        "zh": "瓦利特希望什么时候收到外送？"
+      },
+      "expectedAnswer": {
+        "en": "He requested delivery later in the day.",
+        "zh": "他希望晚些时候送达。"
+      },
+      "evidenceDialogIds": [
+        "4114303-411430303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What three risks do the delivery instructions tell the Traveler to avoid?",
+        "zh": "外送要求提醒旅行者避免哪三种风险？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler must keep strange elements away from the food, avoid monsters that might knock it over, and deliver it before it gets cold.",
+        "zh": "旅行者要避免奇怪元素接触食物，避开可能撞翻餐点的魔物，并赶在食物变凉前送到。"
+      },
+      "evidenceDialogIds": [
+        "4114301-411430103",
+        "4114301-411430104",
+        "4114301-411430105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can the Traveler not simply rush to deliver the order by any means?",
+        "zh": "为什么旅行者不能只顾着尽快送达？"
+      },
+      "expectedAnswer": {
+        "en": "Speed matters because the dish gets worse when cold, but careless travel could expose it to strange elements or let monsters knock it over.",
+        "zh": "菜变凉后口味会变差，所以速度重要；但如果旅途不小心，食物也可能沾上奇怪元素或被魔物撞翻。"
+      },
+      "evidenceDialogIds": [
+        "4114301-411430103",
+        "4114301-411430104",
+        "4114301-411430105"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Wallit react after receiving the order, and what might explain his earlier impatience?",
+        "zh": "瓦利特收餐后的反应如何解释他先前的不耐烦？"
+      },
+      "expectedAnswer": {
+        "en": "He thanks the Traveler but says he still has many things to do, suggesting his impatience came partly from being busy and short on time.",
+        "zh": "他向旅行者道谢，却说自己还有许多事要做；这说明他之前可能因为忙、时间紧才显得不耐烦。"
+      },
+      "evidenceDialogIds": [
+        "4114302-411430201",
+        "4114306-411430602",
+        "4114306-411430603"
+      ]
+    }
+  ]
+}

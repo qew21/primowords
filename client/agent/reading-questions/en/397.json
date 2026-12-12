@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 397,
+  "title": "Abyss Mage",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 63,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What role do the Archons play in Teyvat?",
+        "zh": "七神在提瓦特各自承担什么职责？"
+      },
+      "expectedAnswer": {
+        "en": "Each Archon presides over a part of Teyvat, and Venti says they attain power by performing that duty.",
+        "zh": "每位神明都统辖提瓦特的一部分；温迪说，他们履行这份职责便能获得力量。"
+      },
+      "evidenceDialogIds": [
+        "39702-3970206",
+        "39702-3970207",
+        "39702-3970208"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where have Diluc's contacts tracked the Abyss Mage?",
+        "zh": "迪卢克的人脉追踪到深渊法师在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "They tracked it to the vicinity of the winery.",
+        "zh": "他们追踪到深渊法师出现在晨曦酒庄附近。"
+      },
+      "evidenceDialogIds": [
+        "39702-3970218",
+        "39702-3970219"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was the energy released by the defeated Abyss Mage doing?",
+        "zh": "被击败的深渊法师释放出的能量正在做什么？"
+      },
+      "expectedAnswer": {
+        "en": "It was cutting off the connection between Venti and Dvalin.",
+        "zh": "它正在切断温迪与特瓦林之间的联系。"
+      },
+      "evidenceDialogIds": [
+        "39704-3970401",
+        "39704-3970402",
+        "39704-3970403"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti say he is now the weakest of the Seven Archons?",
+        "zh": "温迪为什么说自己如今是七神中最弱的一位？"
+      },
+      "expectedAnswer": {
+        "en": "He says he has been away from Mondstadt for an extended period, rather than actively performing the role that grants an Archon power.",
+        "zh": "他说自己长期离开蒙德，没有积极履行能赋予神明力量的职责。"
+      },
+      "evidenceDialogIds": [
+        "39702-3970208",
+        "39702-3970212",
+        "39702-3970213"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti call the Traveler the group's real trump card?",
+        "zh": "温迪为什么称旅行者为一行人真正的底牌？"
+      },
+      "expectedAnswer": {
+        "en": "The curse binding Dvalin and the impurities in the tears come from the same power, and the Traveler can purify those impurities.",
+        "zh": "束缚特瓦林的诅咒与泪滴中的杂质都来自同一种力量，而旅行者能够净化这些杂质。"
+      },
+      "evidenceDialogIds": [
+        "39704-3970422",
+        "39704-3970423",
+        "39704-3970425",
+        "39704-3970429",
+        "39704-3970430",
+        "39704-3970431"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jean's responsibility as Acting Grand Master shape her view of a direct fight with Dvalin?",
+        "zh": "代理团长的职责如何影响琴对直接迎战特瓦林的看法？"
+      },
+      "expectedAnswer": {
+        "en": "She would prefer to avoid direct confrontation, but accepts that she must change course and lead the charge if no other option remains.",
+        "zh": "她更希望避免正面交战，但也承认若别无选择，就必须改变计划并带头迎战。"
+      },
+      "evidenceDialogIds": [
+        "39704-3970415",
+        "39704-3970416",
+        "39704-3970417",
+        "39704-3970418",
+        "39704-3970419"
+      ]
+    }
+  ]
+}

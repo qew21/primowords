@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "questId": 41160,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What soup did Tingfang order from Chef Mao?",
+        "zh": "婷芳向卯师傅点了什么汤？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Jewelry Soup.",
+        "zh": "她点了珍珠翡翠白玉汤。"
+      },
+      "evidenceDialogIds": [
+        "4116003-411600302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where was Tingfang heading when she ordered the soup?",
+        "zh": "婷芳点汤时正要去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She was heading to Qingxu Pool.",
+        "zh": "她正要去青墟浦。"
+      },
+      "evidenceDialogIds": [
+        "4116003-411600302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What travel method does Mao warn the Traveler not to use?",
+        "zh": "卯师傅提醒旅行者不要使用什么出行方式？"
+      },
+      "expectedAnswer": {
+        "en": "He warns the Traveler not to use the wind glider.",
+        "zh": "他提醒旅行者不要使用风之翼。"
+      },
+      "evidenceDialogIds": [
+        "4116003-411600304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the instructions address both food protection and personal safety?",
+        "zh": "这些提醒如何兼顾保护食物和人身安全？"
+      },
+      "expectedAnswer": {
+        "en": "Avoiding the wind glider helps prevent spills, while avoiding strange elements and injury protects the food and the Traveler.",
+        "zh": "不使用风之翼可以防止汤洒出；避开奇怪的元素和受伤，则能保护食物和旅行者。"
+      },
+      "evidenceDialogIds": [
+        "4116003-411600304",
+        "4116001-411600103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast does Chef Mao draw between the planned trip and the soup?",
+        "zh": "卯师傅如何对比顾客此行的目的和这碗汤？"
+      },
+      "expectedAnswer": {
+        "en": "He does not know what matter the customer must attend to, but he confidently says the soup has no fault.",
+        "zh": "他不知道顾客要去处理什么事，却肯定地说这碗汤没有问题。"
+      },
+      "evidenceDialogIds": [
+        "4116003-411600303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What preference does Tingfang express between Mao and Yanxiao, and does she explain why?",
+        "zh": "婷芳如何比较卯师傅和言笑？她解释原因了吗？"
+      },
+      "expectedAnswer": {
+        "en": "She says Mao is better than Yanxiao, but gives no specific reason for that preference.",
+        "zh": "她说卯师傅比言笑好，但没有说明具体原因。"
+      },
+      "evidenceDialogIds": [
+        "4116006-411600602"
+      ]
+    }
+  ]
+}

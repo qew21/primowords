@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41120,
+  "title": "That Which Fell From the Sky",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 89,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Grace ask the Traveler to warn people outside Mondstadt?",
+        "zh": "格蕾丝为什么请旅行者提醒蒙德城外的人？"
+      },
+      "expectedAnswer": {
+        "en": "Meteorites have fallen outside the city, and Grace worries that people in the wilderness may be in danger, so she asks them to seek shelter inside.",
+        "zh": "陨石落在城外，她担心荒野中的人有危险，因此请旅行者劝他们进城避难。"
+      },
+      "evidenceDialogIds": [
+        "4112001-411200103",
+        "4112001-411200104",
+        "4112001-411200105",
+        "4112001-411200106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Patchi refuse to leave the Thousand Winds Temple?",
+        "zh": "帕奇为什么拒绝离开千风神殿？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes a meteorite might open a path into the temple's inner chambers and fears someone else will discover it first.",
+        "zh": "他希望陨石能打开通往神殿内室的路，也怕别人先发现那里。"
+      },
+      "evidenceDialogIds": [
+        "4112003-411200304",
+        "4112003-411200306",
+        "4112003-411200309"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vind insist on staying at Stormbearer Point?",
+        "zh": "温德为什么坚持留在望风角？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to watch for a storm at sea so she can warn Mondstadt immediately if one approaches.",
+        "zh": "她想监视海上的风暴，以便风暴逼近时立刻警告蒙德。"
+      },
+      "evidenceDialogIds": [
+        "4112006-411200603",
+        "4112006-411200604",
+        "4112006-411200605"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Guild's staffing shortage affect efforts to warn people in the wilderness?",
+        "zh": "冒险家协会人手不足，如何影响他们向荒野中的人发出警告？"
+      },
+      "expectedAnswer": {
+        "en": "Lynn has warned some people near the city, but too few adventurers are available to reach everyone, leaving several people unnotified and requiring the Traveler's help.",
+        "zh": "琳已经通知了城外附近的一些人，但冒险家太少，无法联系所有人；仍有几人不知情，需要旅行者帮忙。"
+      },
+      "evidenceDialogIds": [
+        "4112002-411200208",
+        "4112002-411200209",
+        "4112002-411200210",
+        "4112002-411200218"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Patchi and Doolan differ in judging the risk of staying at the temple?",
+        "zh": "帕奇和杜兰如何看待留在神殿的风险？"
+      },
+      "expectedAnswer": {
+        "en": "Patchi prioritizes the chance to discover the temple's inner chambers and fears someone else will arrive first, while Doolan sees a possible meteorite strike as too dangerous and believes they can return when it is safe.",
+        "zh": "帕奇优先考虑发现神殿内室的机会，怕别人抢先；杜兰则认为陨石可能砸中他们，太危险，应该等安全后再回来。"
+      },
+      "evidenceDialogIds": [
+        "4112003-411200304",
+        "4112003-411200307",
+        "4112003-411200308",
+        "4112003-411200309"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Schuster's experience reveal about the risks of warning people outdoors?",
+        "zh": "舒斯特的经历揭示了户外警告工作有哪些风险？"
+      },
+      "expectedAnswer": {
+        "en": "Although he was trying to notify people, monsters attacked him and left him disoriented and hiding, showing that the warning effort itself exposes messengers to danger.",
+        "zh": "他本来想通知人们，却遭魔物袭击后迷失方向、只能躲起来，说明传递警告的人自己也会陷入危险。"
+      },
+      "evidenceDialogIds": [
+        "4112008-411200803",
+        "4112008-411200809",
+        "4112008-411200810",
+        "4112008-411200811",
+        "4112008-411200812"
+      ]
+    }
+  ]
+}

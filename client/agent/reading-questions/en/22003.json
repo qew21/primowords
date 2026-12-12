@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22003,
+  "title": "Yanxiao's Dilemma",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 46,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who prepares the food that the Traveler delivers to Jiangxue?",
+        "zh": "旅行者送给江雪的食物是谁做的？"
+      },
+      "expectedAnswer": {
+        "en": "Smiley Yanxiao prepares it.",
+        "zh": "言笑做的。"
+      },
+      "evidenceDialogIds": [
+        "2200303-220030303",
+        "2200303-220030304",
+        "2200305-220030502"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two ingredients does Yanxiao ask the Traveler to fetch?",
+        "zh": "言笑请旅行者去取哪两种食材？"
+      },
+      "expectedAnswer": {
+        "en": "One Jueyun Chili and one Lotus Head.",
+        "zh": "一份绝云椒椒和一个莲蓬。"
+      },
+      "evidenceDialogIds": [
+        "2200301-220030109"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jiangxue ask the Traveler to tell Yanxiao after the meal arrives?",
+        "zh": "饭菜送到后，江雪请旅行者转告言笑什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to thank Yanxiao profusely.",
+        "zh": "他请旅行者替他好好感谢言笑。"
+      },
+      "evidenceDialogIds": [
+        "2200305-220030503",
+        "2200305-220030504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Yanxiao keep cooking for someone he complains about?",
+        "zh": "言笑为什么一直给一个自己常抱怨的人做饭？"
+      },
+      "expectedAnswer": {
+        "en": "Jiangxue has no one else in Liyue and has nowhere else he dares to stay; Yanxiao is willing to help because he worries Jiangxue may do something reckless at Dihua Marsh if left alone.",
+        "zh": "江雪在璃月没有其他熟人，也不敢去别处落脚；言笑愿意照顾他，因为担心他独自一人时会在荻花洲做出鲁莽之事。"
+      },
+      "evidenceDialogIds": [
+        "2200304-220030403",
+        "2200304-220030404",
+        "2200304-220030405"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Jiangxue and Yanxiao differ in how they express their friendship?",
+        "zh": "江雪和言笑表达友情的方式有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Jiangxue openly praises Yanxiao's cooking and asks the Traveler to thank him, while Yanxiao resents hearing repeated thanks and instead urges his old friend to work at the inn and earn his keep.",
+        "zh": "江雪公开称赞言笑的厨艺并请旅行者代为致谢；言笑却厌烦反复听到感谢，转而催这位老友到客栈做事、自食其力。"
+      },
+      "evidenceDialogIds": [
+        "2200305-220030503",
+        "2200305-220030504",
+        "2200306-220030603",
+        "2200306-220030605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Jiangxue reveal about his past without explaining the full story?",
+        "zh": "江雪没有讲完整故事，却透露了哪些关于自己过去的信息？"
+      },
+      "expectedAnswer": {
+        "en": "He says he once went to Dihua Marsh to do something bad but necessary, and that the inn is the only place in Liyue where he is allowed to stay and be fed.",
+        "zh": "他说自己曾去荻花洲做过一件坏事、但又不得不做的事；客栈是璃月唯一允许他留下并给他饭吃的地方。"
+      },
+      "evidenceDialogIds": [
+        "2200307-220030703",
+        "2200307-220030704",
+        "2200307-220030705",
+        "2200307-220030706"
+      ]
+    }
+  ]
+}

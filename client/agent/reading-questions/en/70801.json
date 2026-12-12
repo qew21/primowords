@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 70801,
+  "title": "Question and Answer",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 42,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the Knights' official name for Dvalin's ruins?",
+        "zh": "骑士团对特瓦林遗迹的正式称呼是什么？"
+      },
+      "expectedAnswer": {
+        "en": "They are officially called Stormterror's Lair.",
+        "zh": "正式名称是风龙废墟。"
+      },
+      "evidenceDialogIds": [
+        "7080110-708011002",
+        "7080115-708011502",
+        "7080113-708011301",
+        "7080114-708011401"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How should Knights address an unfamiliar traveler from beyond Mondstadt?",
+        "zh": "骑士应该如何称呼来自蒙德之外、尚不熟悉的旅人？"
+      },
+      "expectedAnswer": {
+        "en": "They should say “strange yet respectable traveler.”",
+        "zh": "他们应该称对方为“陌生而可敬的旅人”。"
+      },
+      "evidenceDialogIds": [
+        "7080120-708012002",
+        "7080125-708012501",
+        "7080124-708012401"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Jean's official title?",
+        "zh": "琴的正式头衔是什么？"
+      },
+      "expectedAnswer": {
+        "en": "Her title is Acting Grand Master.",
+        "zh": "她的头衔是代理团长。"
+      },
+      "evidenceDialogIds": [
+        "7080130-708013002",
+        "7080132-708013201",
+        "7080134-708013401"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Swan expect an Honorary Knight to know these official details?",
+        "zh": "斯万为什么认为荣誉骑士理应了解这些正式信息？"
+      },
+      "expectedAnswer": {
+        "en": "He believes an Honorary Knight should understand Mondstadt's names, forms of address, and leadership rather than remain unfamiliar with the city.",
+        "zh": "他认为荣誉骑士应该熟悉蒙德的地名、称呼方式和领导职务，不该对这座城一无所知。"
+      },
+      "evidenceDialogIds": [
+        "7080125-708012501",
+        "7080135-708013501",
+        "7080193-708019302",
+        "7080193-708019303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What kinds of knowledge does Swan use to test the Traveler's familiarity with Mondstadt?",
+        "zh": "斯万用哪些知识测试旅行者对蒙德的熟悉程度？"
+      },
+      "expectedAnswer": {
+        "en": "He tests an official place name, the proper address for outsiders, and Jean's official position.",
+        "zh": "他考查正式地名、对外来者的恰当称呼，以及琴的正式职位。"
+      },
+      "evidenceDialogIds": [
+        "7080110-708011003",
+        "7080120-708012002",
+        "7080130-708013002"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Swan respond differently to perfect, partial, and poor quiz results?",
+        "zh": "斯万如何分别回应满分、部分答错和成绩不佳的情况？"
+      },
+      "expectedAnswer": {
+        "en": "He praises a perfect score, offers encouragement and a gift for some mistakes, and tells the Traveler to reread the handbook after a poor result.",
+        "zh": "满分时他会称赞；答错几题时他会鼓励并送礼；成绩不好时则建议旅行者重读手册。"
+      },
+      "evidenceDialogIds": [
+        "7080191-708019102",
+        "7080191-708019104",
+        "7080192-708019202",
+        "7080192-708019203",
+        "7080193-708019302",
+        "7080194-708019402",
+        "7080194-708019403"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20023,
+  "title": "Presumption of Innocence",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 40,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who did Victoria ask the Traveler to check on?",
+        "zh": "维多利亚请旅行者去看看谁？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Traveler to check on Nimrod.",
+        "zh": "她请旅行者去看看尼姆罗德。"
+      },
+      "evidenceDialogIds": [
+        "2002301-200230106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What evidence did Charles lend the Traveler?",
+        "zh": "查尔斯借给旅行者什么证据？"
+      },
+      "expectedAnswer": {
+        "en": "A tavern bill showing Nimrod had been drinking for hours.",
+        "zh": "一张酒馆账单，显示尼姆罗德已经喝了好几个小时。"
+      },
+      "evidenceDialogIds": [
+        "2002303-200230303",
+        "2002303-200230305"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Victoria say is not a sin by itself?",
+        "zh": "维多利亚说什么行为本身并不算罪过？"
+      },
+      "expectedAnswer": {
+        "en": "Drinking alone is not a sin.",
+        "zh": "独自喝酒本身并不算罪过。"
+      },
+      "evidenceDialogIds": [
+        "2002301-200230111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "According to Victoria, what makes drinking sinful?",
+        "zh": "按维多利亚的说法，什么情况会让饮酒成为罪过？"
+      },
+      "expectedAnswer": {
+        "en": "She says it becomes sinful when someone drinks enough to cause undue distress to other people.",
+        "zh": "如果喝到给他人造成不必要的困扰，就算有过。"
+      },
+      "evidenceDialogIds": [
+        "2002301-200230111",
+        "2002301-200230112"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Victoria doubt that Nimrod has changed despite his repeated confessions?",
+        "zh": "尼姆罗德多次认错后，维多利亚为什么仍怀疑他已经改变？"
+      },
+      "expectedAnswer": {
+        "en": "He has confessed about alcohol abuse many times but has not changed his behavior, so she wants evidence of what he is doing.",
+        "zh": "他多次承认酗酒，却没有改变行为，因此她想弄清他实际在做什么。"
+      },
+      "evidenceDialogIds": [
+        "2002301-200230104",
+        "2002301-200230105",
+        "2002301-200230108"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Victoria apply the presumption of innocence when evidence is absent or present?",
+        "zh": "没有证据或出现证据时，维多利亚如何运用无罪推定？"
+      },
+      "expectedAnswer": {
+        "en": "Without evidence of drinking, she is willing to believe Nimrod has changed; when the tavern bill provides evidence, she concludes that he drank again.",
+        "zh": "没有饮酒证据时，她愿意相信尼姆罗德已经改过；酒馆账单提供证据后，她便认定他又喝了酒。"
+      },
+      "evidenceDialogIds": [
+        "2002304-200230402",
+        "2002304-200230403",
+        "2002309-200230904",
+        "2002309-200230905",
+        "2002309-200230906"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 396,
+  "title": "Ending Note",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 159,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Barbara at the Cathedral when the group returns the Holy Lyre?",
+        "zh": "一行人带着天空之琴返回大教堂时，芭芭拉为什么在那里？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Church's Deaconess and has come to retrieve the lyre.",
+        "zh": "她是教会的修女，前来取回天空之琴。"
+      },
+      "evidenceDialogIds": [
+        "39602-3960201",
+        "39602-3960210",
+        "39602-3960211"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti call the magical focus held by each Archon?",
+        "zh": "温迪把每位神明持有的神秘力量核心称作什么？"
+      },
+      "expectedAnswer": {
+        "en": "He calls it a Gnosis, an internal focus that resonates directly with Celestia.",
+        "zh": "他称之为“神之心”，是能与天空岛直接共鸣的内在核心。"
+      },
+      "evidenceDialogIds": [
+        "39606-3960609",
+        "39606-3960610"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Venti urge the Traveler to reach Liyue before the Rite of Descension?",
+        "zh": "温迪为什么催促旅行者赶在请仙典仪前抵达璃月？"
+      },
+      "expectedAnswer": {
+        "en": "The Geo Archon gives predictions only once a year, and this year's rite is about to begin.",
+        "zh": "岩神每年只会作出一次预言，而今年的请仙典仪即将开始。"
+      },
+      "evidenceDialogIds": [
+        "39606-3960627",
+        "39606-3960628",
+        "39606-3960631",
+        "39606-3960632"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti distinguish a Vision from a Gnosis?",
+        "zh": "温迪如何区分神之眼与神之心？"
+      },
+      "expectedAnswer": {
+        "en": "A Vision is an external focus that lets a wielder channel elemental power, while a Gnosis is an Archon's internal focus that resonates with Celestia.",
+        "zh": "神之眼是让持有者引导元素力量的外在媒介；神之心则是神明体内、能与天空岛共鸣的内在核心。"
+      },
+      "evidenceDialogIds": [
+        "39606-3960606",
+        "39606-3960607",
+        "39606-3960609",
+        "39606-3960610"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti refuse to force Dvalin to keep serving as one of the Four Winds?",
+        "zh": "温迪为什么不强迫特瓦林继续担任四风守护之一？"
+      },
+      "expectedAnswer": {
+        "en": "Dvalin remembered his duty, but Venti wants him to understand freedom and choose his own life rather than have Venti impose his ideals.",
+        "zh": "特瓦林已经想起自己的职责，但温迪希望它理解自由并自行选择生活，而不是由温迪把自己的理念强加给它。"
+      },
+      "evidenceDialogIds": [
+        "39608-3960702",
+        "39608-3960703",
+        "39608-3960704",
+        "39608-3960705",
+        "39608-3960706"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What lesson does Venti offer about the Traveler's journey?",
+        "zh": "温迪为旅行者的旅程提出了什么启示？"
+      },
+      "expectedAnswer": {
+        "en": "The journey matters beyond its final destination, so the Traveler should stay attentive to the people, places, and events encountered along the way.",
+        "zh": "旅途的意义不只在最终目的地；旅行者也应留心沿途遇见的人、地方和事情。"
+      },
+      "evidenceDialogIds": [
+        "39606-3960638",
+        "39606-3960639",
+        "39606-3960640",
+        "39606-3960641",
+        "39606-3960642"
+      ]
+    }
+  ]
+}

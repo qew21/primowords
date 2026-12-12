@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 11021,
+  "title": "Vortex's Wake",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Zhongli say Guyun Stone Forest was formed?",
+        "zh": "钟离说孤云阁是如何形成的？"
+      },
+      "expectedAnswer": {
+        "en": "He says Rex Lapis’s stone spears pierced the Overlord of the Vortex, then wind, seawater, gravity, and collapsing pillars shaped the formations over time.",
+        "zh": "他说岩王帝君的石枪刺穿漩涡之魔神，之后风、海水、重力和倒塌的石柱经过漫长岁月塑造出如今的地貌。"
+      },
+      "evidenceDialogIds": [
+        "1102102-110210204",
+        "1102102-110210206",
+        "1102102-110210209",
+        "1102102-110210210"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which object does Zhongli identify as part of Ningguang’s collection?",
+        "zh": "钟离认出哪件物品属于凝光的收藏？"
+      },
+      "expectedAnswer": {
+        "en": "He identifies the teacup as an item from Ningguang’s collection that fell with the Jade Chamber.",
+        "zh": "他认出那只茶杯属于凝光的收藏，并在群玉阁坠落时一同落下。"
+      },
+      "evidenceDialogIds": [
+        "1102106-110210624",
+        "1102106-110210626"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What unusual feature does Zhongli notice on the stone slab?",
+        "zh": "钟离在石板上注意到什么不同寻常之处？"
+      },
+      "expectedAnswer": {
+        "en": "It has a mysterious pattern and a faint aura of divine power.",
+        "zh": "上面有神秘的图案，还带着微弱的神力气息。"
+      },
+      "evidenceDialogIds": [
+        "1102106-110210614"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Wanyan's and Kliment's motives for archaeology differ?",
+        "zh": "婉言和克列门特研究考古的动机有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Wanyan values what artifacts reveal about culture and beliefs, while Kliment focuses on their monetary value and becomes most excited by an object carrying divine power that he can take.",
+        "zh": "婉言看重遗物所揭示的文化和信仰；克列门特则关注金钱价值，最兴奋的是找到可据为己有、带有神力的物品。"
+      },
+      "evidenceDialogIds": [
+        "1102106-110210609",
+        "1102106-110210614",
+        "1102106-110210616",
+        "1102106-110210619",
+        "1102106-110210620",
+        "1102106-110210629"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli dismiss most of the recovered objects as evidence about the Overlord of the Vortex?",
+        "zh": "钟离为什么不把大部分出土物品当作漩涡之魔神的证据？"
+      },
+      "expectedAnswer": {
+        "en": "Although the waves washed them ashore after the battle, most were merely nearby at the time and had no direct connection to the god; only the slab shows a possible trace of divine power.",
+        "zh": "虽然海浪在战后把它们冲上岸，但大部分物品只是当时恰好在附近，与魔神没有直接关联；只有石板显出可能的神力痕迹。"
+      },
+      "evidenceDialogIds": [
+        "1102102-110210213",
+        "1102106-110210613",
+        "1102106-110210614"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why could selling the teacup create trouble for Kliment?",
+        "zh": "出售茶杯为什么可能给克列门特惹来麻烦？"
+      },
+      "expectedAnswer": {
+        "en": "It is not an ancient relic but part of Ningguang’s collection, so selling it would mean disposing of property connected to the Qixing.",
+        "zh": "它不是古代遗物，而是凝光的收藏；出售它就等于处置与七星有关的财物。"
+      },
+      "evidenceDialogIds": [
+        "1102106-110210624",
+        "1102106-110210626"
+      ]
+    }
+  ]
+}

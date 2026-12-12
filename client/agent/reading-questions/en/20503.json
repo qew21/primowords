@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 20503,
+  "title": "Sharpening the Axe Won't Hinder the Work",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Wagner say Paimon needs a purpose-built weapon?",
+        "zh": "瓦格纳为什么说派蒙需要一件专门打造的武器？"
+      },
+      "expectedAnswer": {
+        "en": "He points out that Paimon is tiny, so a regular weapon would need to be specially adapted for her.",
+        "zh": "他指出派蒙个子很小，普通武器需要特别改造才能适合她。"
+      },
+      "evidenceDialogIds": [
+        "2050302-205030205",
+        "2050302-205030206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What services does Wagner offer as a blacksmith?",
+        "zh": "瓦格纳作为铁匠提供哪些服务？"
+      },
+      "expectedAnswer": {
+        "en": "He sells weapons, makes them to order, and refines them.",
+        "zh": "他出售武器、接受定制锻造，也能精炼武器。"
+      },
+      "evidenceDialogIds": [
+        "2050302-205030208"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Wagner tell the Traveler to find ore somewhere else?",
+        "zh": "瓦格纳为什么让旅行者去别处找矿石？"
+      },
+      "expectedAnswer": {
+        "en": "He does not sell ore because he barely has enough for his own work.",
+        "zh": "他不卖矿石，因为自己工作用的都不太够。"
+      },
+      "evidenceDialogIds": [
+        "2050302-205030209",
+        "2050302-205030211",
+        "2050302-205030213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does a custom weapon solve the problem Wagner identifies about arming Paimon?",
+        "zh": "定制武器如何解决瓦格纳指出的派蒙武器问题？"
+      },
+      "expectedAnswer": {
+        "en": "Because Paimon is unusually small, Wagner says the weapon must be made specifically for her rather than chosen from the standard weapons on display.",
+        "zh": "派蒙身材特别小，因此瓦格纳说必须专门为她打造武器，而不是从展柜里的标准武器中挑选。"
+      },
+      "evidenceDialogIds": [
+        "2050302-205030203",
+        "2050302-205030204",
+        "2050302-205030206",
+        "2050302-205030208"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Wagner's attitude reveal about how he defines good blacksmithing?",
+        "zh": "瓦格纳的态度体现了他如何看待优秀的铁匠手艺？"
+      },
+      "expectedAnswer": {
+        "en": "He values focused, high-quality craft over conversation, believing that good work brings good business and that claims beyond that may be a con.",
+        "zh": "他重视专注而高质量的工艺，认为把活做好就会带来生意，其他夸口可能都是骗人的。"
+      },
+      "evidenceDialogIds": [
+        "2050306-205030604",
+        "2050306-205030605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How is the work divided between Wagner and the Traveler before the weapon can be forged?",
+        "zh": "锻造武器前，瓦格纳和旅行者如何分工？"
+      },
+      "expectedAnswer": {
+        "en": "Wagner identifies nearby ore deposits and offers to forge the item, while the Traveler must gather and bring back materials such as Iron Chunks because Wagner has too little ore to spare.",
+        "zh": "瓦格纳指出附近矿点并愿意锻造武器；旅行者需要采集并带回铁块等材料，因为瓦格纳没有足够的矿石可用。"
+      },
+      "evidenceDialogIds": [
+        "2050302-205030209",
+        "2050302-205030213",
+        "2050302-205030214",
+        "2050302-205030215",
+        "2050305-205030502",
+        "2050305-205030505"
+      ]
+    }
+  ]
+}

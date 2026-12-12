@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 11002,
+  "title": "Secret Ingredient",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Does Xiangling decide in advance which ingredient she wants?",
+        "zh": "香菱会提前决定自己想找哪种食材吗？"
+      },
+      "expectedAnswer": {
+        "en": "No. She prefers exploring until she finds something that inspires her.",
+        "zh": "不会。她喜欢边探索边寻找，直到遇见能激发灵感的东西。"
+      },
+      "evidenceDialogIds": [
+        "1100202-110020201",
+        "1100202-110020203",
+        "1100202-110020205",
+        "1100202-110020209"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xiangling say the dish is still missing?",
+        "zh": "香菱说这道菜还缺什么？"
+      },
+      "expectedAnswer": {
+        "en": "She says it needs a little more excitement, which she calls “boom shaka-laka.”",
+        "zh": "她说还需要一点刺激感，并把它形容为“砰嚓嚓”。"
+      },
+      "evidenceDialogIds": [
+        "1100207-110020701",
+        "1100207-110020704"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which unusual dish does Xiangling consider for the cook-off?",
+        "zh": "香菱考虑在厨艺比试中做哪道奇特的菜？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests sea-serpent salad, stir-fried Qingxin flower, or wild mushrooms in slime jus.",
+        "zh": "她提议过海蛇沙拉、清心花炒菜，或史莱姆汁野蘑菇中的一道。"
+      },
+      "evidenceDialogIds": [
+        "1100207-110020710",
+        "1100207-110020711"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiangling trust her spontaneous way of choosing ingredients?",
+        "zh": "为什么香菱相信自己这种随兴选择食材的方法？"
+      },
+      "expectedAnswer": {
+        "en": "She says this surprise-driven approach helped her invent Wanmin Restaurant's signature dishes.",
+        "zh": "她说这种由惊喜驱动的方法曾帮她创作出万民堂的招牌菜。"
+      },
+      "evidenceDialogIds": [
+        "1100202-110020205",
+        "1100202-110020206",
+        "1100202-110020208"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Brook's expected use of premium ingredients affect Xiangling's plan?",
+        "zh": "布洛克可能会使用优质食材，这如何影响香菱的计划？"
+      },
+      "expectedAnswer": {
+        "en": "Because Brook is a talented chef with access to high-quality ingredients, Xiangling believes she needs an unusually creative dish that can make a strong impression.",
+        "zh": "布洛克是有实力又能取得高品质食材的厨师，因此香菱认为自己需要做一道特别有创意、让人印象深刻的菜。"
+      },
+      "evidenceDialogIds": [
+        "1100207-110020709",
+        "1100207-110020710",
+        "1100207-110020711"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling balance experimentation with the pressure to win?",
+        "zh": "香菱如何在尝试新做法和争取获胜之间取得平衡？"
+      },
+      "expectedAnswer": {
+        "en": "She trusts her instincts to find a fresh ingredient, then aims to turn it into a surprising, memorable dish that can compete with Brook's polished cooking.",
+        "zh": "她相信直觉会帮自己找到新鲜食材，再努力把它做成出人意料、令人难忘的菜，与布洛克成熟的厨艺竞争。"
+      },
+      "evidenceDialogIds": [
+        "1100202-110020205",
+        "1100202-110020209",
+        "1100207-110020710",
+        "1100207-110020719",
+        "1100207-110020720"
+      ]
+    }
+  ]
+}

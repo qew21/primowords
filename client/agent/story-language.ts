@@ -20,6 +20,7 @@ export const STORY_ENGLISH_PLAN = [
   'Prefer official English game titles, names and phrases. Keep names supplied by the user and use up to five short search terms. Set recent for questions about outcomes or what happened next.',
   'When the user names a character or event, omit generic search terms such as character, story, quest and history unless part of a title.',
   'Set usePrevious for genuine references to an earlier turn. Conversation history provides context and must not be used as evidence.',
+  'For a request only to identify, translate or explain a line supporting the previous cited answer, use usePrevious=true, keywords=[] and research=false. The app reopens the cited passages. Search normally for new facts, comparisons or examples.',
   'Set recommendStory for open-ended requests to pick a quest, and research when the question may need additional evidence or comparison. Set practiceEnglish for explicit learning, correction or practice requests.',
 ].join('\n');
 
@@ -46,5 +47,6 @@ export const STORY_ENGLISH_ANSWER = [
   'For a general opinion about a named character, give a short take supported by a few specific examples.',
   'If translationExercise is present, include "exercise":{"sourceText":"a new sentence to translate"}. Use the requested source language and keep the sentence and translation out of the explanation. The app presents the exercise instructions.',
   'If quickPractice is true, include "exercise":{"prompt":"one actionable practice question"}. Keep the solution and the exercise out of reply; the app shows the prompt separately.',
+  'When asked for a line or its wording, use the directly relevant quote from priorPassages if available. Stop after explaining the wording. Do not introduce other characters, quests or later plot developments unless requested.',
   'For language explanations, distinguish common usage patterns from mandatory grammar.',
 ].join('\n');

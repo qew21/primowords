@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 11101,
+  "title": "Glimmers of the Vigilant Yaksha",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 78,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the title of the book that Starsnatcher buys?",
+        "zh": "星天演买的书叫什么？"
+      },
+      "expectedAnswer": {
+        "en": "He buys a copy of Yakshas: The Guardian Adepti.",
+        "zh": "他买了一本《护法仙众夜叉录》。"
+      },
+      "evidenceDialogIds": [
+        "1110101-111010201",
+        "1110101-111010207"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to the book, what are yakshas known for doing?",
+        "zh": "书中说夜叉以做什么闻名？"
+      },
+      "expectedAnswer": {
+        "en": "They are a group of adepti who defend Liyue.",
+        "zh": "夜叉是一群守护璃月的仙人。"
+      },
+      "evidenceDialogIds": [
+        "1110104-111010402"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What item does Starsnatcher use in his supposed exorcisms?",
+        "zh": "星天演在所谓的驱魔仪式中使用什么物品？"
+      },
+      "expectedAnswer": {
+        "en": "He uses a Sigil of Permission, a keepsake of the adepti.",
+        "zh": "他使用一枚百无禁忌箓，那是仙人的信物。"
+      },
+      "evidenceDialogIds": [
+        "1110107-111010701",
+        "1110107-111010705",
+        "1110107-111010706"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why doesn't the Sigil prove Starsnatcher is an adeptus?",
+        "zh": "百无禁忌箓为何不能证明星天演是仙人？"
+      },
+      "expectedAnswer": {
+        "en": "The keepsake still carries traces of adeptal power that can frighten some monsters, but Starsnatcher cannot control the more threatening hilichurls himself.",
+        "zh": "这件信物还留有仙力痕迹，能吓退一些魔物；但星天演自己无法控制更危险的丘丘人。"
+      },
+      "evidenceDialogIds": [
+        "1110107-111010701",
+        "1110107-111010706",
+        "1110107-111010707",
+        "1110107-111010710",
+        "1110107-111010711"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two questions do Paimon and the Traveler plan to investigate after reading the book?",
+        "zh": "读完书后，派蒙和旅行者打算调查哪两个问题？"
+      },
+      "expectedAnswer": {
+        "en": "They want to learn where the unusually evil-looking hilichurls came from and what connection Starsnatcher has to the yakshas.",
+        "zh": "他们想查清这些看起来格外邪恶的丘丘人从哪里来，以及星天演和夜叉有什么关系。"
+      },
+      "evidenceDialogIds": [
+        "1110114-111011403",
+        "1110114-111011404"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Starsnatcher react when asked to repeat his exorcism, and what does that reveal?",
+        "zh": "被要求重做驱魔仪式时，星天演有什么反应，说明了什么？"
+      },
+      "expectedAnswer": {
+        "en": "After the Sigil fails, he claims he is underslept or has overused his power, then avoids trying on another group, revealing that his earlier display depended on the talisman rather than reliable personal abilities.",
+        "zh": "百无禁忌箓失效后，他声称自己没睡好或力量用过头，接着避开对另一群丘丘人施法；这说明之前的效果靠的是信物，而非他稳定的个人能力。"
+      },
+      "evidenceDialogIds": [
+        "1110105-111010501",
+        "1110105-111010503",
+        "1110107-111010708",
+        "1110107-111010711",
+        "1110107-111010712"
+      ]
+    }
+  ]
+}

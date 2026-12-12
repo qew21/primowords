@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 11044,
+  "title": "The Second Experiment: The World",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 114,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Albedo say elemental abilities might differ between worlds?",
+        "zh": "阿贝多说不同世界的人使用元素能力的方式可能有什么差异？"
+      },
+      "expectedAnswer": {
+        "en": "On Teyvat, people with Visions can manipulate the elements, while another world might let only one person—or everyone—do so.",
+        "zh": "在提瓦特，拥有神之眼的人能操纵元素；而在另一个世界，可能只有一个人或所有人都能做到。"
+      },
+      "evidenceDialogIds": [
+        "1104401-110440101",
+        "1104401-110440102",
+        "1104401-110440103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo ask the Traveler to try with the pillar?",
+        "zh": "阿贝多请旅行者对石柱尝试什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to use willpower to break it, but the attempt fails.",
+        "zh": "他请旅行者用意志力击碎石柱，但尝试失败了。"
+      },
+      "evidenceDialogIds": [
+        "1104401-110440109",
+        "1104401-110440110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two alchemical ingredients does Albedo say he misplaced?",
+        "zh": "阿贝多说自己弄丢了哪两种炼金材料？"
+      },
+      "expectedAnswer": {
+        "en": "He misplaced Anemo Crystalfly elemental extract and Electro Hypostasis powder.",
+        "zh": "他弄丢了风晶蝶元素精华和无相之雷的粉末。"
+      },
+      "evidenceDialogIds": [
+        "1104405-110440516",
+        "1104405-110440517"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the cooking experiment test, and what does its result suggest?",
+        "zh": "烹饪实验要测试什么，结果又暗示了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Albedo tests whether elemental power can change or proliferate through food, but the ordinary result suggests food responds to similar natural limits in both worlds.",
+        "zh": "阿贝多在测试元素力量能否通过食物改变或增殖；结果与普通烹饪无异，暗示两个世界里的食物都受类似的自然规律限制。"
+      },
+      "evidenceDialogIds": [
+        "1104401-110440116",
+        "1104401-110440117",
+        "1104405-110440501",
+        "1104405-110440502",
+        "1104405-110440503"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo decide that Elemental Sight is not the unique ability his research needs?",
+        "zh": "阿贝多为什么认为元素视野不是研究所需的独特能力？"
+      },
+      "expectedAnswer": {
+        "en": "Although it is uncommon, Elemental Sight is already known in Teyvat, while his research requires a power never before seen in this world.",
+        "zh": "元素视野虽然少见，却已为提瓦特人所知；而他的研究需要的是这个世界前所未见的力量。"
+      },
+      "evidenceDialogIds": [
+        "1104403-110440320",
+        "1104403-110440321",
+        "1104403-110440322",
+        "1104403-110440323",
+        "1104403-110440324"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What explanation does Albedo consider when the cooking test shows no unusual effect?",
+        "zh": "烹饪测试没有出现异常效果后，阿贝多考虑了什么解释？"
+      },
+      "expectedAnswer": {
+        "en": "He wonders whether natural laws in this world are limiting the Travelers unique abilities, so an ordinary result may reflect the test conditions rather than settle every question about the Traveler.",
+        "zh": "他怀疑这个世界的自然法则限制了旅行者的独特能力，因此普通结果可能反映了测试条件，而不能回答旅行者的所有问题。"
+      },
+      "evidenceDialogIds": [
+        "1104405-110440501",
+        "1104405-110440502",
+        "1104405-110440503",
+        "1104405-110440504"
+      ]
+    }
+  ]
+}

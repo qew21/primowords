@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 20601,
+  "title": "A Fine Opportunity?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 43,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Jack follow the hilichurls near the camp?",
+        "zh": "杰克为什么跟踪营地附近的丘丘人？"
+      },
+      "expectedAnswer": {
+        "en": "He saw a group gathering and suspected they were planning something, so he followed them to investigate.",
+        "zh": "他看见一群丘丘人在集合，怀疑它们要做什么，于是跟去调查。"
+      },
+      "evidenceDialogIds": [
+        "2060105-206010505"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jack ask the Traveler to keep his injury secret from Cyrus?",
+        "zh": "杰克为什么请旅行者不要把受伤的事告诉赛鲁斯？"
+      },
+      "expectedAnswer": {
+        "en": "He is about to take an Adventure Ranking test and fears that the injury and failed mission could hurt his ranking.",
+        "zh": "他马上要参加冒险等阶测试，担心受伤和任务失败会影响评级。"
+      },
+      "evidenceDialogIds": [
+        "2060106-206010606",
+        "2060106-206010607",
+        "2060106-206010608",
+        "2060106-206010609"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Cyrus say an adventurer must do to stay in the profession?",
+        "zh": "赛鲁斯说冒险家要怎样才能继续从事这行？"
+      },
+      "expectedAnswer": {
+        "en": "An adventurer must stay alive, so bravery needs to be balanced with steadiness.",
+        "zh": "冒险家必须活下来，因此勇敢也要与沉稳谨慎相平衡。"
+      },
+      "evidenceDialogIds": [
+        "2060108-206010805"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jack's wish to prove himself lead him into conflict with his own advice?",
+        "zh": "杰克想证明自己，如何导致他违背了自己应遵循的建议？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to show his ability before the ranking test, but he follows the hilichurls too closely, gets injured, and considers hiding what happened despite knowing Cyrus values honesty.",
+        "zh": "他想在评级测试前展现能力，却过分靠近丘丘人而受伤；之后还考虑隐瞒经过，尽管他知道赛鲁斯重视诚实。"
+      },
+      "evidenceDialogIds": [
+        "2060105-206010505",
+        "2060105-206010506",
+        "2060106-206010607",
+        "2060106-206010609",
+        "2060106-206010613"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Was Jack's investigation courageous, reckless, or both?",
+        "zh": "杰克的调查是勇敢、鲁莽，还是两者兼有？"
+      },
+      "expectedAnswer": {
+        "en": "It was courageous to investigate a growing threat, but reckless to get close enough to be discovered and injured; Cyrus's response shows that bravery alone is not enough without caution.",
+        "zh": "调查逐渐扩大的威胁很勇敢，但靠得太近导致暴露并受伤又很鲁莽；赛鲁斯的回应说明只有勇气还不够，也需要谨慎。"
+      },
+      "evidenceDialogIds": [
+        "2060105-206010505",
+        "2060105-206010506",
+        "2060105-206010508",
+        "2060108-206010805"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Cyrus's reaction reveal about how he mentors Jack?",
+        "zh": "赛鲁斯的反应体现了他如何指导杰克？"
+      },
+      "expectedAnswer": {
+        "en": "He recognizes that Jack wants to prove himself but prioritizes steady judgment and survival, then plans to speak with him rather than dismissing his ambition outright.",
+        "zh": "他理解杰克想证明自己的心情，却把稳妥判断和保命放在首位；他打算找杰克谈谈，而不是直接否定他的抱负。"
+      },
+      "evidenceDialogIds": [
+        "2060107-206010704",
+        "2060107-206010705",
+        "2060107-206010706",
+        "2060108-206010805",
+        "2060108-206010809",
+        "2060108-206010810"
+      ]
+    }
+  ]
+}

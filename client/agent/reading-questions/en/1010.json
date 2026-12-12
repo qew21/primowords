@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 1010,
+  "title": "An Organization Known as Wangsheng",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 83,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Childe arrange to meet the person who can break the stalemate?",
+        "zh": "达达利亚安排在哪里与能打破僵局的人见面？"
+      },
+      "expectedAnswer": {
+        "en": "He arranges a meeting at Liuli Pavilion.",
+        "zh": "他安排在琉璃亭会面。"
+      },
+      "evidenceDialogIds": [
+        "101002-10100207",
+        "101002-10100208",
+        "101002-10100209",
+        "101003-10100301",
+        "101003-10100304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Wangsheng Funeral Parlor do?",
+        "zh": "往生堂是做什么的？"
+      },
+      "expectedAnswer": {
+        "en": "It organizes burials and helps those who pass away do so in peace.",
+        "zh": "它负责安排葬仪，并帮助逝者安然离世。"
+      },
+      "evidenceDialogIds": [
+        "101005-10100508",
+        "101005-10100509",
+        "101005-10100510",
+        "101005-10100511"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhongli ask the Traveler to help prepare?",
+        "zh": "钟离请旅行者帮忙准备什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for help preparing the Geo Archon's last rites, called the Rite of Parting.",
+        "zh": "他请旅行者协助筹备岩神的送仙典仪。"
+      },
+      "evidenceDialogIds": [
+        "101005-10100526",
+        "101005-10100529",
+        "101005-10100530",
+        "101005-10100540"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli consider the Qixing's response to Rex Lapis's death disrespectful?",
+        "zh": "钟离为什么认为七星处理岩王帝君之死的方式不敬？"
+      },
+      "expectedAnswer": {
+        "en": "Liyue traditionally holds a memorial service for a passing adeptus, but the Qixing has made no attempt to provide that farewell after honoring Rex Lapis with a grand rite.",
+        "zh": "璃月传统上会为离世的仙人举行送别仪式，但七星为岩王帝君举行盛大典礼后，却没有安排这样的告别。"
+      },
+      "evidenceDialogIds": [
+        "101005-10100525",
+        "101005-10100526",
+        "101005-10100527",
+        "101005-10100528",
+        "101005-10100529"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhongli separate his own purpose from Childe's possible motives?",
+        "zh": "钟离如何把自己的目的与达达利亚可能的动机区分开？"
+      },
+      "expectedAnswer": {
+        "en": "He says he neither knows nor wants to know what Childe gains; he treats the Fatui as financial sponsors and focuses on preserving Liyue's traditions.",
+        "zh": "他说自己既不知道也不想知道达达利亚能得到什么；他把愚人众视作出资者，专注于保存璃月传统。"
+      },
+      "evidenceDialogIds": [
+        "101006-10100608",
+        "101006-10100609",
+        "101006-10100610",
+        "101006-10100611"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli say the Rite of Parting is the Traveler's only way to see Rex Lapis again?",
+        "zh": "为什么钟离说送仙典仪是旅行者再见岩王帝君的唯一途径？"
+      },
+      "expectedAnswer": {
+        "en": "The Qixing has forbidden access to Rex Lapis's vessel, and participating in the rite is the only route Zhongli gives for seeing its form again.",
+        "zh": "七星禁止任何人接近岩王帝君的遗体，而钟离给出的唯一途径就是参加仪式，重新见到祂的形体。"
+      },
+      "evidenceDialogIds": [
+        "101005-10100517",
+        "101005-10100519",
+        "101005-10100539",
+        "101005-10100540",
+        "101005-10100541",
+        "101005-10100542"
+      ]
+    }
+  ]
+}

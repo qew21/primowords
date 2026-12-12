@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 70107,
+  "title": "Low-Temperature Warning",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What can happen if a climber's body temperature drops too low?",
+        "zh": "攀登者体温过低时可能发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "The cold can slow the climber down and cause injury.",
+        "zh": "寒冷会让攀登者行动迟缓并导致受伤。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070106",
+        "7010701-701070107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What should a climber do when dangerously cold?",
+        "zh": "攀登者冷到危险程度时应该怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "They should find a heat source, warm up, and plan their next move.",
+        "zh": "他们应该寻找热源、让身体暖起来，再规划下一步行动。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Iris describe Dragonspine's danger among Mondstadt's locations?",
+        "zh": "艾瑞丝如何描述龙脊雪山在蒙德各地中的危险程度？"
+      },
+      "expectedAnswer": {
+        "en": "She calls it the most dangerous place in Mondstadt.",
+        "zh": "她称龙脊雪山是蒙德最危险的地方。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can low body temperature make a monster encounter more dangerous?",
+        "zh": "体温过低如何让遭遇怪物时更加危险？"
+      },
+      "expectedAnswer": {
+        "en": "The cold slows a climber and can cause injury, leaving them in a worse state if a monster attacks.",
+        "zh": "寒冷会使攀登者行动迟缓甚至受伤，怪物来袭时他们的处境就会更糟。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Iris connect warming up with planning the next move?",
+        "zh": "艾瑞丝为什么把取暖和规划下一步行动联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "She believes recovery should be followed by careful planning because acting without thought on the mountain has cost adventurers their lives.",
+        "zh": "她认为恢复体温后还要谨慎计划，因为在雪山上不经思考就行动曾让冒险者丧命。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070108",
+        "7010701-701070109",
+        "7010701-701070110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Iris balance respecting the Traveler's choice with warning about danger?",
+        "zh": "艾瑞丝如何兼顾尊重旅行者的选择与提醒危险？"
+      },
+      "expectedAnswer": {
+        "en": "She knows travelers may go despite warnings, so she does not try to stop the Traveler and instead gives practical advice for preparing and staying safe.",
+        "zh": "她知道旅行者可能不顾劝告仍会前往，因此没有试图阻止，而是提供实用建议帮助他们准备并保持安全。"
+      },
+      "evidenceDialogIds": [
+        "7010701-701070103",
+        "7010701-701070105",
+        "7010701-701070106",
+        "7010701-701070111"
+      ]
+    }
+  ]
+}

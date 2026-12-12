@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 40000,
+  "title": "Liyue: Theater Mechanicus",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 14,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who invented Theater Mechanicus?",
+        "zh": "谁发明了机关棋谭？"
+      },
+      "expectedAnswer": {
+        "en": "Ruijin says he invented the tabletop game himself.",
+        "zh": "睿金说这是他自己发明的桌面游戏。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ruijin say about the objects laid out on the table?",
+        "zh": "睿金说桌上摆放的物品是什么？"
+      },
+      "expectedAnswer": {
+        "en": "They are important items used in Theater Mechanicus.",
+        "zh": "它们是玩机关棋谭时会用到的重要物件。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000204"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ruijin ask visitors to bring to play?",
+        "zh": "睿金请来访者带什么东西来玩？"
+      },
+      "expectedAnswer": {
+        "en": "He asks them to bring a Xiao Lantern, although he offers the first round for free and lets them keep it.",
+        "zh": "他请来访者带一盏霄灯，不过第一局免费，霄灯也可以带回去。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000211",
+        "4000002-400000212",
+        "4000002-400000213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ruijin respond to the Traveler's concern that the game looks complicated?",
+        "zh": "旅行者担心游戏看起来复杂时，睿金如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "He acknowledges that it looks complicated but expects players to understand it after trying a couple of rounds, making practice part of the introduction.",
+        "zh": "他承认游戏看起来复杂，但相信玩过几局后大家就会明白，因此把实践作为介绍的一部分。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000205",
+        "4000002-400000206",
+        "4000002-400000207"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Ruijin collecting players' first impressions during Lantern Rite?",
+        "zh": "为什么睿金在海灯节期间收集玩家的第一印象？"
+      },
+      "expectedAnswer": {
+        "en": "He invented the game and wants initial feedback from visitors while introducing it during the festival.",
+        "zh": "他发明了这个游戏，希望在节日期间向游客介绍时收集他们的初步反馈。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000203",
+        "4000002-400000210"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ruijin's first-round offer lower the barrier to trying his game?",
+        "zh": "睿金的首局优惠如何降低尝试新游戏的门槛？"
+      },
+      "expectedAnswer": {
+        "en": "Although he initially asks for a Xiao Lantern, he makes the first round free and lets the player keep it, so visitors can try the unfamiliar game without giving up the lantern.",
+        "zh": "他起初请玩家带霄灯，但第一局免费且可以把灯带走，因此游客无需放弃霄灯就能尝试陌生游戏。"
+      },
+      "evidenceDialogIds": [
+        "4000002-400000208",
+        "4000002-400000210",
+        "4000002-400000211",
+        "4000002-400000213"
+      ]
+    }
+  ]
+}

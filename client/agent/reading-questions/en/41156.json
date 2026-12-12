@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41156,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Lingguan order from Yanxiao?",
+        "zh": "凌光向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Stir-Fried Filet.",
+        "zh": "她点了炒肉片。"
+      },
+      "evidenceDialogIds": [
+        "4115603-411560302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "In which direction had Lingguan headed before the delivery?",
+        "zh": "送餐前凌光朝哪个方向走了？"
+      },
+      "expectedAnswer": {
+        "en": "She had headed northwest.",
+        "zh": "她朝西北方向走了。"
+      },
+      "evidenceDialogIds": [
+        "4115603-411560302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Yanxiao ask the Traveler to do if an accident occurs?",
+        "zh": "如果途中发生意外，言笑请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should return so Yanxiao can make another serving.",
+        "zh": "旅行者应该回来，让言笑重新做一份。"
+      },
+      "evidenceDialogIds": [
+        "4115603-411560304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the delivery instructions protect both the food and its serving temperature?",
+        "zh": "送餐要求如何同时保护食物并保持上桌温度？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should avoid strange elements and moving too fast, then deliver the filet while it is hot.",
+        "zh": "旅行者应避开奇怪的元素、不要移动得太快，并趁菜还热时送达。"
+      },
+      "evidenceDialogIds": [
+        "4115603-411560303",
+        "4115601-411560102",
+        "4115601-411560103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the replacement plan suggest Yanxiao expects if the food is damaged?",
+        "zh": "重新制作的安排说明言笑预计食物受损后会怎么处理？"
+      },
+      "expectedAnswer": {
+        "en": "He expects the Traveler to return after an accident so he can prepare a fresh serving instead of sending damaged food.",
+        "zh": "他希望旅行者在意外发生后回来，由他重新准备一份，而不是送出受损的食物。"
+      },
+      "evidenceDialogIds": [
+        "4115603-411560304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Lingguan find surprising after delivery, and what does it suggest about the location?",
+        "zh": "送达后凌光觉得什么事令人意外？这说明送餐地点有什么特点？"
+      },
+      "expectedAnswer": {
+        "en": "She is surprised that Wangshu Inn delivers so far out, suggesting the delivery point is far from the inn.",
+        "zh": "她惊讶于望舒客栈竟能送到这么远的地方，说明送餐地点离客栈很远。"
+      },
+      "evidenceDialogIds": [
+        "4115606-411560602"
+      ]
+    }
+  ]
+}

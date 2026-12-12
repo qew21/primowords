@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 461,
+  "title": "Kaeya's Troubles",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 124,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What surprising secret does Kaeya reveal about his grandfather?",
+        "zh": "凯亚透露了关于祖父的什么令人意外的秘密？"
+      },
+      "expectedAnswer": {
+        "en": "He claims his grandfather was a pirate.",
+        "zh": "他声称祖父曾是海盗。"
+      },
+      "evidenceDialogIds": [
+        "46102-4610203",
+        "46102-4610204",
+        "46102-4610206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What treasure did Kaeya find in his grandfather's notes?",
+        "zh": "凯亚在祖父的笔记里发现了什么宝藏线索？"
+      },
+      "expectedAnswer": {
+        "en": "A supposedly magical sword said to grant its wielder unrivaled power.",
+        "zh": "笔记提到一把据说具有魔力、能赋予持有者无上力量的剑。"
+      },
+      "evidenceDialogIds": [
+        "46102-4610214",
+        "46102-4610216",
+        "46102-4610222",
+        "46102-4610223"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where will the informant meet the Traveler and Paimon?",
+        "zh": "线人会在哪里与旅行者和派蒙见面？"
+      },
+      "expectedAnswer": {
+        "en": "They will meet the black-market informant in the Whispering Woods.",
+        "zh": "他们会在低语森林与黑市线人碰面。"
+      },
+      "evidenceDialogIds": [
+        "46108-4610806",
+        "46108-4610807",
+        "46108-4610809",
+        "46108-4610810"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Kaeya worry that the Treasure Hoarders will find his grandfather's sword?",
+        "zh": "凯亚为什么担心盗宝团会找到祖父留下的剑？"
+      },
+      "expectedAnswer": {
+        "en": "They have recently been active and stealing relics from ruins, so he fears they will discover the Arcadian Ruins and take the sword first.",
+        "zh": "盗宝团最近频繁出没并从遗迹盗取文物，所以他担心他们先发现阿卡狄亚遗迹并拿走那把剑。"
+      },
+      "evidenceDialogIds": [
+        "46102-4610235",
+        "46102-4610236",
+        "46102-4610237"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon's excitement make it harder to keep the treasure hunt secret?",
+        "zh": "派蒙的兴奋为什么让寻宝行动更难保密？"
+      },
+      "expectedAnswer": {
+        "en": "She announces the sword's dramatic powers and origin to people she questions, then directly asks where the ruins are, revealing what they are searching for.",
+        "zh": "她向被询问的人大讲特讲宝剑的神奇力量和来历，还直接打听遗迹的位置，暴露了他们正在寻找什么。"
+      },
+      "evidenceDialogIds": [
+        "46104-4610405",
+        "46104-4610406",
+        "46104-4610412",
+        "46104-4610413"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya keep his search separate from his duties as a Knight?",
+        "zh": "凯亚如何将自己的寻宝行动与骑士职责分开？"
+      },
+      "expectedAnswer": {
+        "en": "He sends the Traveler to meet the black-market informant because a Knight should not deal with the black market, while promising official compensation from the Knights.",
+        "zh": "他让旅行者去见黑市线人，因为骑士不该与黑市打交道；同时承诺由骑士团提供正式报酬。"
+      },
+      "evidenceDialogIds": [
+        "46108-4610812",
+        "46108-4610813",
+        "46108-4610814",
+        "46108-4610815",
+        "46108-4610817"
+      ]
+    }
+  ]
+}

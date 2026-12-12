@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 354,
+  "title": "Wind-Riding Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Amber's position in the Knights of Favonius?",
+        "zh": "安柏在西风骑士团担任什么职位？"
+      },
+      "expectedAnswer": {
+        "en": "She is an Outrider for the Knights of Favonius.",
+        "zh": "她是西风骑士团的侦察骑士。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540402"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What threat does Amber warn the travelers about?",
+        "zh": "安柏提醒旅行者一行要提防什么威胁？"
+      },
+      "expectedAnswer": {
+        "en": "A large dragon has recently been sighted around Mondstadt.",
+        "zh": "最近有人在蒙德附近目击到一头巨龙。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540415"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Traveler jokingly describe Paimon?",
+        "zh": "旅行者开玩笑说派蒙是什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler calls Paimon emergency food, and she protests that this is worse than being called a mascot.",
+        "zh": "旅行者称派蒙是应急食品；派蒙抗议说这比被叫作吉祥物还过分。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540408",
+        "35404-3540412",
+        "35404-3540413"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber escort the travelers despite having another task?",
+        "zh": "安柏自己还有任务，为什么仍坚持护送旅行者一行？"
+      },
+      "expectedAnswer": {
+        "en": "She can continue her duty while keeping them safe, and the dragon threat makes an escort useful.",
+        "zh": "她可以在执行职责的同时保护他们，而且巨龙带来的威胁也让护送很有必要。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540415",
+        "35404-3540417",
+        "35404-3540418"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the exchange about friendship and emergency food reveal about the travelers' bond?",
+        "zh": "关于朋友和应急食品的对话展现了旅行者与派蒙怎样的关系？"
+      },
+      "expectedAnswer": {
+        "en": "They present themselves as close friends and travel partners, while the Traveler's teasing and Paimon's protest show they are comfortable joking with each other.",
+        "zh": "他们把彼此视作亲近的朋友和旅伴；旅行者的调侃与派蒙的抗议显示他们相处得很自在。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540409",
+        "35404-3540410",
+        "35404-3540411",
+        "35404-3540412",
+        "35404-3540413",
+        "35404-3540414"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber's final remark weaken the sincerity of her apology?",
+        "zh": "安柏最后的回应为什么让她的道歉显得不够真诚？"
+      },
+      "expectedAnswer": {
+        "en": "Her formal apology sounds forced, and she immediately defends the handbook's prescribed language instead of speaking naturally.",
+        "zh": "她的正式道歉听起来很生硬，紧接着又为手册规定的说法辩护，而不是自然地表达歉意。"
+      },
+      "evidenceDialogIds": [
+        "35404-3540422",
+        "35404-3540423",
+        "35404-3540424",
+        "35404-3540425"
+      ]
+    }
+  ]
+}

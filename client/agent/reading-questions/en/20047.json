@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 20047,
+  "title": "Step by Step",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where are Patchi and Doolan planning to explore?",
+        "zh": "帕奇和杜兰计划去哪里探险？"
+      },
+      "expectedAnswer": {
+        "en": "They plan to explore the Thousand Winds Temple.",
+        "zh": "他们计划探索千风神殿。"
+      },
+      "evidenceDialogIds": [
+        "2004701-200470104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dangers does Doolan mention near the temple?",
+        "zh": "杜兰提到神殿附近有哪些危险？"
+      },
+      "expectedAnswer": {
+        "en": "The temple has many monsters and a terrifying Ruin Guard at the entrance.",
+        "zh": "神殿里有许多魔物，入口处还有一台可怕的遗迹守卫。"
+      },
+      "evidenceDialogIds": [
+        "2004701-200470105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Doolan ask the Traveler to do?",
+        "zh": "杜兰请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asked the Traveler to survey the area and report everything observed.",
+        "zh": "他请旅行者勘察一带，并汇报看到的一切。"
+      },
+      "evidenceDialogIds": [
+        "2004701-200470109",
+        "2004701-200470112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Doolan worry that basic reconnaissance could become dangerous?",
+        "zh": "杜兰为什么担心简单的侦察也可能变得危险？"
+      },
+      "expectedAnswer": {
+        "en": "He fears Patchi may get excited and charge into the temple before they are prepared.",
+        "zh": "他怕帕奇一兴奋，就会在准备不足时冲进神殿。"
+      },
+      "evidenceDialogIds": [
+        "2004701-200470108"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Doolan favor a detailed plan for the temple exploration?",
+        "zh": "为什么杜兰支持为神殿探险制定详细计划？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters and a Ruin Guard threaten the group, and Patchi has no adventuring experience, so Doolan thinks detailed planning protects them.",
+        "zh": "魔物和遗迹守卫会威胁队伍，而帕奇又没有冒险经验，所以杜兰认为详细准备能保护大家。"
+      },
+      "evidenceDialogIds": [
+        "2004701-200470104",
+        "2004701-200470105",
+        "2004701-200470106",
+        "2004701-200470107"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Doolan use the survey findings?",
+        "zh": "杜兰打算如何利用勘察结果？"
+      },
+      "expectedAnswer": {
+        "en": "He sees the findings as important enough to make or break the adventure, and he announces a major change of plan after hearing them.",
+        "zh": "他认为这些发现足以决定冒险成败，听完后便宣布大幅调整计划。"
+      },
+      "evidenceDialogIds": [
+        "2004702-200470203",
+        "2004703-200470305",
+        "2004703-200470306"
+      ]
+    }
+  ]
+}

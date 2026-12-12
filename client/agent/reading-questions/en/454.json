@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 454,
+  "title": "Fate's Chosen Lupical",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 95,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Razor say the blood droplets belong to?",
+        "zh": "雷泽说地上的血滴属于谁？"
+      },
+      "expectedAnswer": {
+        "en": "They are the blood of one of his wolves, whom he calls his Lupical family.",
+        "zh": "那是他的一只狼的血；他把这只狼称作自己的卢皮卡家人。"
+      },
+      "evidenceDialogIds": [
+        "45411-4541101",
+        "45411-4541102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Razor mean by “Lupical”?",
+        "zh": "雷泽说的“卢皮卡”是什么意思？"
+      },
+      "expectedAnswer": {
+        "en": "It is the family fate gives him when a wolf accepts a human, or a human accepts a wolf, as its own.",
+        "zh": "这是命运赐予他的家人：当狼接纳人类，或人类接纳狼成为自己的家人时，他们便是卢皮卡。"
+      },
+      "evidenceDialogIds": [
+        "45411-4541103",
+        "45411-4541104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can Wolfhook seeds help an injured wolf?",
+        "zh": "钩钩果种子如何帮助受伤的狼？"
+      },
+      "expectedAnswer": {
+        "en": "Their coating can ease pain and stop bleeding, and Razor says the hooks help spread the seeds while the liquid protects the wound.",
+        "zh": "种子表层可以减轻疼痛并止血；雷泽说钩刺有助于散播种子，而其中的液体能保护伤口。"
+      },
+      "evidenceDialogIds": [
+        "45415-4541503",
+        "45415-4541504",
+        "45415-4541505",
+        "45415-4541509",
+        "45415-4541510"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Boreas explain Razor's place between humans and wolves?",
+        "zh": "北风狼如何解释雷泽在人类与狼群之间的身份？"
+      },
+      "expectedAnswer": {
+        "en": "He calls Razor human because he fights with a sword and lightning, yet also recognizes Razor as his noble human Lupical among people.",
+        "zh": "它称雷泽为人类，因为他用剑和雷电战斗；同时也承认雷泽是狼群在人类之中的高贵卢皮卡。"
+      },
+      "evidenceDialogIds": [
+        "45406-4540604",
+        "45406-4540605",
+        "45406-4540606",
+        "45406-4540608",
+        "45406-4540609"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence shifts suspicion from Razor toward an invading wolf pack?",
+        "zh": "什么证据让怀疑从雷泽转向了入侵的狼群？"
+      },
+      "expectedAnswer": {
+        "en": "Razor finds the wounded wolf's blood and says an outside black wolf and its pack are trying to take territory and have broken the wolven code.",
+        "zh": "雷泽找到受伤狼的血迹，并说一头外来的黑狼及其狼群正在争夺领地、违反狼群的规矩。"
+      },
+      "evidenceDialogIds": [
+        "45411-4541101",
+        "45411-4541102",
+        "45413-4541301",
+        "45413-4541305",
+        "45413-4541307"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber balance her suspicion of Razor with her duty to help?",
+        "zh": "安柏如何在怀疑雷泽与履行帮助职责之间取得平衡？"
+      },
+      "expectedAnswer": {
+        "en": "She still wants proof of his innocence, but follows his clues, helps treat the wounded wolf, and continues investigating instead of dismissing him.",
+        "zh": "她仍想确认雷泽清白，却顺着他的线索行动、帮助治疗受伤的狼，并继续调查，没有直接否定他。"
+      },
+      "evidenceDialogIds": [
+        "45411-4541112",
+        "45415-4541512",
+        "45415-4541513",
+        "45415-4541514"
+      ]
+    }
+  ]
+}

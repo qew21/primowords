@@ -1,9 +1,9 @@
 jest.mock('react-native', () => ({ Platform: { OS: 'web' } }), { virtual: true });
-jest.mock('expo-sqlite', () => {
+jest.mock('../../lib/web-sqlite', () => {
   // Use SQLite itself for migrations, uniqueness, account scoping and transactions.
   const { DatabaseSync } = jest.requireActual('node:sqlite');
   const database = new DatabaseSync(':memory:');
-  return { openDatabaseAsync: async () => ({
+  return { openStoryDatabaseAsync: async () => ({
     execAsync: async (sql: string) => database.exec(sql),
     getFirstAsync: async (sql: string, ...parameters: unknown[]) => database.prepare(sql).get(...parameters) ?? null,
     getAllAsync: async (sql: string, ...parameters: unknown[]) => database.prepare(sql).all(...parameters),
@@ -14,7 +14,7 @@ jest.mock('expo-sqlite', () => {
       catch (error) { database.exec('ROLLBACK'); throw error; }
     },
   }) };
-}, { virtual: true });
+});
 
 import { readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from '../browser-story-history.web';
 import { runStoryTurn, type StoryAgentDependencies } from '../story-agent';

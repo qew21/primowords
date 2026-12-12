@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20516,
+  "title": "Recuperating From a Severe Illness",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 53,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Anna's brother ask the Traveler to help find her?",
+        "zh": "安娜的哥哥为什么请旅行者帮忙找她？"
+      },
+      "expectedAnswer": {
+        "en": "She keeps slipping away even though she has not fully recovered, and his searches have not found her.",
+        "zh": "她尚未完全康复却总是偷偷跑出去，而哥哥到处寻找仍没找到她。"
+      },
+      "evidenceDialogIds": [
+        "2051601-205160104",
+        "2051601-205160105",
+        "2051601-205160109",
+        "2051601-205160110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler find Anna?",
+        "zh": "旅行者在哪里找到了安娜？"
+      },
+      "expectedAnswer": {
+        "en": "She is on the hand of the Anemo Archon statue.",
+        "zh": "她在风神像的手掌上。"
+      },
+      "evidenceDialogIds": [
+        "2051603-205160302",
+        "2051606-205160602"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Anna enjoy seeing from her hiding place?",
+        "zh": "安娜喜欢从藏身处欣赏什么景象？"
+      },
+      "expectedAnswer": {
+        "en": "She enjoys seeing all of Mondstadt from up high.",
+        "zh": "她喜欢从高处俯瞰整个蒙德。"
+      },
+      "evidenceDialogIds": [
+        "2051602-205160201"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Grace no longer stay angry after seeing Anna's sudden energy?",
+        "zh": "看到安娜突然恢复活力后，格蕾丝为什么气不起来了？"
+      },
+      "expectedAnswer": {
+        "en": "Anna has suffered from illness for a long time, so seeing her healthy makes Grace feel relieved despite her brief anger.",
+        "zh": "安娜长期受疾病折磨，如今看到她健康起来，格蕾丝虽一度生气，最终还是感到欣慰。"
+      },
+      "evidenceDialogIds": [
+        "2051604-205160407",
+        "2051604-205160408"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Anna's brother still concerned after learning where she is?",
+        "zh": "得知安娜所在位置后，她的哥哥为什么仍然担心？"
+      },
+      "expectedAnswer": {
+        "en": "She has not fully recovered, and strong winds on the statue could make her catch a cold.",
+        "zh": "她还没有完全康复，而且风神像上的强风可能让她着凉。"
+      },
+      "evidenceDialogIds": [
+        "2051601-205160105",
+        "2051603-205160303",
+        "2051604-205160409",
+        "2051609-205160901"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Anna's wish to leave Mondstadt and interest in gliding suggest about her future hopes?",
+        "zh": "安娜想离开蒙德、又对滑翔感兴趣，这透露了她对未来有什么期待？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to explore beyond the city and is curious about adventurous experiences like flying with a Wind Glider.",
+        "zh": "她想探索蒙德以外的地方，也对使用风之翼飞行等冒险体验充满好奇。"
+      },
+      "evidenceDialogIds": [
+        "2051605-205160507",
+        "2051608-205160801"
+      ]
+    }
+  ]
+}

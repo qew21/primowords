@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 71812,
+  "title": "Tianqiu Treasure Trail",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did the Traveler find the unusual item?",
+        "zh": "旅行者在哪里发现了那件奇怪的物品？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler found it near Dunyu Ruins.",
+        "zh": "旅行者在遁玉陵附近发现了它。"
+      },
+      "evidenceDialogIds": [
+        "7181202-718120202",
+        "7181202-718120205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which three locations does the note identify as places to search for treasure?",
+        "zh": "纸条指出哪三个地点可能藏有宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "It points to beneath an especially large tree, the middle of a path, and below a flight of stairs.",
+        "zh": "特别大的树下、道路中央以及楼梯下方。"
+      },
+      "evidenceDialogIds": [
+        "7181203-718120301",
+        "7181203-718120302",
+        "7181203-718120303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to the Adventurers' Code, what may the Traveler keep?",
+        "zh": "按照冒险家守则，旅行者可以留下什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler may keep the discovered item as well as the reward.",
+        "zh": "旅行者可以留下发现的物品和报酬。"
+      },
+      "evidenceDialogIds": [
+        "7181202-718120207"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Lan puzzled that the item was found near Dunyu Ruins?",
+        "zh": "岚为什么惊讶于那件物品是在遁玉陵附近发现的？"
+      },
+      "expectedAnswer": {
+        "en": "The area has been searched countless times, so she does not understand how earlier searches missed it.",
+        "zh": "那里已经被搜查过无数次，所以她不明白之前的人为何没发现。"
+      },
+      "evidenceDialogIds": [
+        "7181202-718120203",
+        "7181202-718120206",
+        "7181202-718120209"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Lan's response suggest about the thoroughness of earlier searches?",
+        "zh": "岚的反应透露之前的搜查有多彻底？"
+      },
+      "expectedAnswer": {
+        "en": "Although the area was repeatedly combed, the discovery shows that something was still overlooked, so Lan plans a more thorough search.",
+        "zh": "虽然那片区域反复被搜过，这次发现仍说明有人漏掉了东西，因此岚打算更仔细地搜查。"
+      },
+      "evidenceDialogIds": [
+        "7181202-718120208",
+        "7181202-718120209"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Lan value experience more than wealth in an adventurer's work?",
+        "zh": "岚为什么认为经验比财富更重要？"
+      },
+      "expectedAnswer": {
+        "en": "She believes money cannot solve most problems that adventurers encounter, making experience more valuable.",
+        "zh": "她相信冒险家遇到的大多数问题都不能靠金钱解决，因此经验更有价值。"
+      },
+      "evidenceDialogIds": [
+        "7181205-718120501",
+        "7181205-718120502"
+      ]
+    }
+  ]
+}

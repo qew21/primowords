@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, unzipSync } from 'fflate';
 import { loadWebEnvironment } from '../scripts/web-environment.mjs';
+import { loadReadingQuestionBank, prepareReadingQuestions } from './prepare-reading-questions.mjs';
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = path.resolve(webRoot, '..');
@@ -93,11 +94,12 @@ if (expectedRecordings.size !== 3 || recordings.length !== expectedRecordings.si
   throw new Error('Local demo must contain exactly one pronunciation recording for each of its three word cards.');
 }
 
-await updateEnvRevision(revision);
-process.env.EXPO_PUBLIC_CONTENT_REVISION = revision;
+const questions = await loadReadingQuestionBank(catalog, revision);
 
 const targetRoot = path.join(revisionRoot, revision);
 if (await isPrepared(targetRoot, revision, manifest.questCount)) {
+  await prepareReadingQuestions(targetRoot, questions, readDemoJson);
+  await updateEnvRevision(revision, questions.revision);
   await prunePreviousDemoRevisions();
   console.log(`Local content ${revision} is already prepared.`);
   process.exit(0);
@@ -124,6 +126,7 @@ try {
   }
 
   const stagedRoot = path.join(stagingRoot, 'edge-search-data', revision);
+  await prepareReadingQuestions(stagedRoot, questions, readDemoJson);
   if (!(await isPrepared(stagedRoot, revision, manifest.questCount))) {
     throw new Error('The extracted local content did not pass its manifest and task-count checks.');
   }
@@ -135,6 +138,7 @@ try {
     if (error?.code !== 'ENOENT') throw error;
   }
   await fs.rename(stagedRoot, targetRoot);
+  await updateEnvRevision(revision, questions.revision);
   await prunePreviousDemoRevisions();
   console.log(`Prepared the checked-in local content package at ${targetRoot}.`);
 } finally {
@@ -156,11 +160,15 @@ async function prunePreviousDemoRevisions() {
   }
 }
 
-async function updateEnvRevision(value) {
+async function updateEnvRevision(value, questionRevision) {
   let source = await fs.readFile(envFile, 'utf8');
   const revisionLine = /^[\t ]*EXPO_PUBLIC_CONTENT_REVISION[\t ]*=[^\r\n]*/mu;
   if (revisionLine.test(source)) source = source.replace(revisionLine, `EXPO_PUBLIC_CONTENT_REVISION=${value}`);
   else source = `${source.replace(/\s*$/u, '')}\nEXPO_PUBLIC_CONTENT_REVISION=${value}\n`;
+  const questionLine = /^[\t ]*EXPO_PUBLIC_READING_QUESTION_REVISION[\t ]*=[^\r\n]*/mu;
+  const questionValue = `EXPO_PUBLIC_READING_QUESTION_REVISION=${questionRevision}`;
+  if (questionLine.test(source)) source = source.replace(questionLine, questionValue);
+  else source = `${source.trimEnd()}\n${questionValue}\n`;
   await fs.writeFile(envFile, source, 'utf8');
 }
 

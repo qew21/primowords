@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 11000,
+  "title": "Little Chef on a Hunt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 71,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Xiangling come to Mondstadt?",
+        "zh": "香菱为什么来到蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "She is a chef searching across the world for rare and unusual ingredients.",
+        "zh": "她是一名厨师，正在四处寻找稀有又特别的食材。"
+      },
+      "evidenceDialogIds": [
+        "1100003-110000302",
+        "1100003-110000305"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xiangling ask the Traveler to hunt for her?",
+        "zh": "香菱请旅行者为她猎取什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for raw meat from the game in the area.",
+        "zh": "她请旅行者猎取当地野兽的生肉。"
+      },
+      "evidenceDialogIds": [
+        "1100003-110000319",
+        "1100003-110000320",
+        "1100003-110000328"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Allan stop Xiangling from hunting the boars there?",
+        "zh": "奥拉为什么阻止香菱在这里猎野猪？"
+      },
+      "expectedAnswer": {
+        "en": "They are in their natural habitat, and hunting there could drive them away.",
+        "zh": "这里是野猪的自然栖息地，在这里狩猎可能会把它们赶走。"
+      },
+      "evidenceDialogIds": [
+        "1100005-110000601",
+        "1100005-110000602"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling misunderstand Allan's warning about the boars?",
+        "zh": "香菱如何误解奥拉对野猪的提醒？"
+      },
+      "expectedAnswer": {
+        "en": "She first interprets it as a warning that disrupting their habitat would reduce meat quality, then realizes Allan means hunters must respect the animals and hunting rules.",
+        "zh": "她先以为对方是说破坏栖息地会让肉质变差，之后才明白奥拉是提醒猎人要尊重动物和狩猎规则。"
+      },
+      "evidenceDialogIds": [
+        "1100005-110000603",
+        "1100005-110000604",
+        "1100005-110000605",
+        "1100005-110000607",
+        "1100005-110000608",
+        "1100005-110000610"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling adapt cooking when she cannot bring her kitchen?",
+        "zh": "没带厨房时，香菱如何调整烹饪方法？"
+      },
+      "expectedAnswer": {
+        "en": "She uses a stone slab and boar fat for frying, builds a stove from rocks, gathers grass and twigs for fuel, and substitutes Sweet Flowers and cave salt for pantry ingredients.",
+        "zh": "她用石板和野猪油煎食物，用石头搭炉灶，以草和树枝作燃料，并用甜甜花和洞穴盐代替储备食材。"
+      },
+      "evidenceDialogIds": [
+        "1100005-110000515",
+        "1100005-110000516",
+        "1100005-110000519"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling respond after realizing her hunt could disrupt the boars?",
+        "zh": "意识到狩猎可能打扰野猪后，香菱怎么回应？"
+      },
+      "expectedAnswer": {
+        "en": "She admits she acted without considering the impact and agrees to apologize to Draff, while offering to cook more snacks after the problem is settled.",
+        "zh": "她承认自己没有考虑到影响，并同意向德拉夫道歉；等问题解决后，她还愿意再做些小吃。"
+      },
+      "evidenceDialogIds": [
+        "1100005-110000608",
+        "1100005-110000609",
+        "1100005-110000613",
+        "1100005-110000614",
+        "1100005-110000615",
+        "1100005-110000617"
+      ]
+    }
+  ]
+}

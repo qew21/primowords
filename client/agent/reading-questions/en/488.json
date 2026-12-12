@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 488,
+  "title": "Charles' Troubles",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Charles need help with an urgent delivery?",
+        "zh": "查尔斯为什么急需别人帮忙送货？"
+      },
+      "expectedAnswer": {
+        "en": "His stock has run out, a major order arrived at the last minute, and the winery's delivery is behind schedule.",
+        "zh": "他的库存已经用完，临时接到一笔大订单，而酒庄的货物配送又延误了。"
+      },
+      "evidenceDialogIds": [
+        "48800-4880006",
+        "48800-4880008",
+        "48800-4880009"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who robbed Ernest's delivery on the road?",
+        "zh": "谁在路上抢走了欧内斯特运送的货物？"
+      },
+      "expectedAnswer": {
+        "en": "Hilichurls robbed him while he was transporting the winery's goods.",
+        "zh": "欧内斯特运送酒庄货物时遭到了丘丘人抢劫。"
+      },
+      "evidenceDialogIds": [
+        "48801-4880102",
+        "48801-4880103"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ernest ask the Traveler to protect during the escort?",
+        "zh": "护送途中，欧内斯特请旅行者保护什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to keep the goods intact, since he cannot afford to replace them.",
+        "zh": "他请旅行者确保货物完好，因为自己赔不起损失。"
+      },
+      "evidenceDialogIds": [
+        "48801-4880106",
+        "48801-4880107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Charles's and Ernest's problems connect?",
+        "zh": "查尔斯和欧内斯特遇到的问题如何相互关联？"
+      },
+      "expectedAnswer": {
+        "en": "Charles's shortage is caused by a late winery delivery, and Ernest is the delivery worker whose cargo was stolen on the road, so escorting the shipment can restore the bar's stock.",
+        "zh": "查尔斯缺货是因为酒庄的货物迟迟未到，而欧内斯特正是货物被劫的送货员；护送这批货物就能补充酒吧库存。"
+      },
+      "evidenceDialogIds": [
+        "48800-4880006",
+        "48801-4880101",
+        "48801-4880103",
+        "48801-4880106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is simply defeating the hilichurls not enough to complete the job?",
+        "zh": "为什么只打败丘丘人还不算完成任务？"
+      },
+      "expectedAnswer": {
+        "en": "The cargo must survive the escort, because Ernest cannot afford to replace any goods that are damaged or lost.",
+        "zh": "护送途中必须保证货物完好，因为欧内斯特赔不起任何损坏或遗失的货物。"
+      },
+      "evidenceDialogIds": [
+        "48801-4880106",
+        "48801-4880107"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ernest's final comment imply about his trust in the Traveler?",
+        "zh": "欧内斯特最后的话暗示他有多信任旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "He notes that some delivery workers steal bottles for extra money but says the Traveler does not seem like that kind of person.",
+        "zh": "他提到有些送货员会偷酒换钱，但认为旅行者不像那种人。"
+      },
+      "evidenceDialogIds": [
+        "48804-4880401"
+      ]
+    }
+  ]
+}

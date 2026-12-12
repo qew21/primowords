@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 1008,
+  "title": "Moulder of Mountains",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 101,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Li Ding and Li Dang search Mount Hulao?",
+        "zh": "李丁和李当为什么去琥牢山寻找东西？"
+      },
+      "expectedAnswer": {
+        "en": "Their family was poor, so they hoped to find amber treasure they could sell to support them.",
+        "zh": "他们家境贫困，希望找到可以卖钱的琥珀宝藏来养家。"
+      },
+      "evidenceDialogIds": [
+        "100802-10080208",
+        "100802-10080209",
+        "100897-10089702",
+        "100897-10089703"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What creates the amber that traps intruders on the mountain?",
+        "zh": "困住闯入者的琥珀是怎样形成的？"
+      },
+      "expectedAnswer": {
+        "en": "Mountain Shaper planted karst crawlers, which produce amber when someone steps on them.",
+        "zh": "理水叠山真君种下了琥珀爬虫；有人踩到它们时，它们便会生成琥珀。"
+      },
+      "evidenceDialogIds": [
+        "100807-10080724",
+        "100807-10080725"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mountain Shaper say he cannot leave the mountain yet?",
+        "zh": "理水叠山真君为什么说自己暂时不能离开琥牢山？"
+      },
+      "expectedAnswer": {
+        "en": "He must attend to the karst crawlers because their amber could trap more innocent lives while he is away.",
+        "zh": "他必须看管琥珀爬虫，否则自己离开时它们的琥珀还可能困住更多无辜的人。"
+      },
+      "evidenceDialogIds": [
+        "100807-10080726",
+        "100807-10080728",
+        "100807-10080729"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mountain Shaper's view of the Traveler change after seeing the Sigil of Permission?",
+        "zh": "看到百无禁忌箓后，理水叠山真君对旅行者的态度发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "He first treats the Traveler as a trespasser who freed a thief, but the sigil and Moon Carver's message persuade him to hear the matter and verify it.",
+        "zh": "他起初把旅行者当作放走窃贼的闯入者，但百无禁忌箓和削月筑阳真君的留言说服他先听取情况并核实事实。"
+      },
+      "evidenceDialogIds": [
+        "100807-10080701",
+        "100807-10080702",
+        "100807-10080704",
+        "100807-10080705",
+        "100807-10080706",
+        "100807-10080707",
+        "100807-10080710"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mountain Shaper's defense of the mountain create a danger for innocent visitors?",
+        "zh": "理水叠山真君守护山林的方式如何也给无辜访客带来危险？"
+      },
+      "expectedAnswer": {
+        "en": "Karst crawlers keep the mountain undisturbed by trapping intruders, but their amber can also catch curious people such as Li Dang.",
+        "zh": "琥珀爬虫会用琥珀困住闯入者，避免山林受到打扰；但好奇的访客如李当也可能因此被困。"
+      },
+      "evidenceDialogIds": [
+        "100802-10080210",
+        "100807-10080724",
+        "100807-10080725",
+        "100807-10080726"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Mountain Shaper delay joining the other adepti?",
+        "zh": "理水叠山真君为什么延迟与其他仙人会合？"
+      },
+      "expectedAnswer": {
+        "en": "He needs to address the danger from the karst crawlers and trapped visitors before he can leave to convene with the others.",
+        "zh": "他必须先处理琥珀爬虫以及被困访客造成的危险，才能离开去与其他仙人商议。"
+      },
+      "evidenceDialogIds": [
+        "100807-10080717",
+        "100807-10080718",
+        "100807-10080724",
+        "100807-10080726",
+        "100807-10080728",
+        "100807-10080729"
+      ]
+    }
+  ]
+}

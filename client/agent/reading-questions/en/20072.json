@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20072,
+  "title": "Fresh Flora",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many flower containers did the Traveler recover in this outcome?",
+        "zh": "在这次结果中，旅行者取回了几个装花的容器？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler recovered only one container.",
+        "zh": "旅行者只取回了一个容器。"
+      },
+      "evidenceDialogIds": [
+        "2007201-200720101",
+        "2007201-200720102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where were the containers originally placed on Dragonspine?",
+        "zh": "这些容器最初被放在龙脊雪山的哪些地方？"
+      },
+      "expectedAnswer": {
+        "en": "Beside a Statue of The Seven, near mountain water, and by a cavern.",
+        "zh": "七天神像旁、山间水域附近，以及洞窟旁。"
+      },
+      "evidenceDialogIds": [
+        "2007204-200720408"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long after the storage experiment does Flora ask for the flowers back?",
+        "zh": "储存实验结束多久后，芙萝拉请旅行者把花取回来？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for them one day later.",
+        "zh": "她请旅行者在一天后取回。"
+      },
+      "evidenceDialogIds": [
+        "2007204-200720402",
+        "2007204-200720403"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does recovering only one container limit Flora's experiment?",
+        "zh": "只取回一个容器会怎样限制芙萝拉的实验？"
+      },
+      "expectedAnswer": {
+        "en": "She has no samples from other locations to compare, so she cannot judge how different conditions affected the flowers.",
+        "zh": "她没有其他地点的样本可供比较，因此无法判断不同环境对花朵造成的影响。"
+      },
+      "evidenceDialogIds": [
+        "2007201-200720102",
+        "2007201-200720103",
+        "2007201-200720104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Flora respond to the uncertainty of retrieving flowers from Dragonspine?",
+        "zh": "芙萝拉如何面对从龙脊雪山取回花朵的不确定性？"
+      },
+      "expectedAnswer": {
+        "en": "She recognizes that conditions on the mountain are hard to predict and decides to wait for another opportunity to compare the results.",
+        "zh": "她承认雪山环境难以预测，并决定等下次有机会再比较结果。"
+      },
+      "evidenceDialogIds": [
+        "2007201-200720103",
+        "2007201-200720104",
+        "2007201-200720105"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why will Flora need another preservation method even if cold storage works?",
+        "zh": "即使低温保存有效，芙萝拉为什么仍需要寻找其他方法？"
+      },
+      "expectedAnswer": {
+        "en": "Dragonspine is far from Mondstadt, and she cannot keep asking the Traveler to make the trip whenever she needs to store flowers.",
+        "zh": "龙脊雪山离蒙德很远，她不能每次保存花朵都请旅行者跑一趟。"
+      },
+      "evidenceDialogIds": [
+        "2007203-200720303",
+        "2007203-200720304",
+        "2007203-200720305"
+      ]
+    }
+  ]
+}

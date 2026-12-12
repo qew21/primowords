@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 71802,
+  "title": "An Adeptal Summons",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 74,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are the blueprints for?",
+        "zh": "这些图纸是做什么用的？"
+      },
+      "expectedAnswer": {
+        "en": "They are plans for Cloud Retainer's airborne Dwelling in the Clouds, which was built mainly from plaustrite.",
+        "zh": "它们是留云借风真君的浮空居所“云中仙居”的设计图，居所主要以霄灯矿建成。"
+      },
+      "evidenceDialogIds": [
+        "7180203-718020307",
+        "7180203-718020308"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Cloud Retainer place a seal on the blueprints?",
+        "zh": "留云借风真君为什么在图纸上施加封印？"
+      },
+      "expectedAnswer": {
+        "en": "She hoped someone with a true affinity for the blueprints would eventually obtain them.",
+        "zh": "她希望最终得到图纸的人是真正与它有缘的人。"
+      },
+      "evidenceDialogIds": [
+        "7180203-718020309",
+        "7180203-718020310"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the voice in the empty abode ask the visitor to do?",
+        "zh": "空置居所中的声音请访客做什么？"
+      },
+      "expectedAnswer": {
+        "en": "It asks the visitor to write a wish and place it in the chest.",
+        "zh": "它请访客写下愿望，并把愿望放进箱子里。"
+      },
+      "evidenceDialogIds": [
+        "7180213-718021301",
+        "7180213-718021306",
+        "7180213-718021309"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Cloud Retainer's seal make retrieving the blueprints a test of affinity?",
+        "zh": "留云借风真君的封印如何让取得图纸成为一场缘分考验？"
+      },
+      "expectedAnswer": {
+        "en": "She sealed the plans so that only someone truly suited to them would eventually obtain them, making successful retrieval evidence of that connection.",
+        "zh": "她封印图纸，只让真正适合它的人最终得到；成功取回就成了彼此有缘的证明。"
+      },
+      "evidenceDialogIds": [
+        "7180203-718020309",
+        "7180203-718020310",
+        "7180210-718021010",
+        "7180210-718021011"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What clues reveal that the voice in the abode is an automated message?",
+        "zh": "哪些线索表明居所里的声音是自动播放的信息？"
+      },
+      "expectedAnswer": {
+        "en": "It ignores the Traveler and Paimon's questions, repeats the same instruction, and is suspected to come from a device rather than Cloud Retainer herself.",
+        "zh": "它不理会旅行者和派蒙的问题，只重复同一条指示；他们怀疑声音来自装置，而非留云借风真君本人。"
+      },
+      "evidenceDialogIds": [
+        "7180210-718021002",
+        "7180210-718021007",
+        "7180210-718021008",
+        "7180210-718021015",
+        "7180210-718021017"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the Traveler and Paimon leave the wish chest unused?",
+        "zh": "旅行者和派蒙为什么没有使用许愿箱？"
+      },
+      "expectedAnswer": {
+        "en": "They feel it would be strange to ask an adeptus they already know for a wish, so they decide to leave the blueprint and go.",
+        "zh": "他们觉得向已经认识的仙人许愿很奇怪，于是决定留下图纸离开。"
+      },
+      "evidenceDialogIds": [
+        "7180213-718021309",
+        "7180213-718021310",
+        "7180213-718021311",
+        "7180213-718021312",
+        "7180213-718021313"
+      ]
+    }
+  ]
+}

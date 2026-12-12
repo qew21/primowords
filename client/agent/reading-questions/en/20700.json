@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 20700,
+  "title": "Reliable Helper",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 78,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What problem is preventing the merchant from carrying out his plans?",
+        "zh": "什么问题妨碍这名商人按计划行事？"
+      },
+      "expectedAnswer": {
+        "en": "Hilichurls have blocked the roads and occupied areas nearby, while the Knights have not provided him with clear information.",
+        "zh": "丘丘人堵住道路并占据附近区域，而骑士团也没有给他明确消息。"
+      },
+      "evidenceDialogIds": [
+        "2070001-207000103",
+        "2070001-207000104",
+        "2070031-207003103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What warning does the merchant give about the cargo on the mountainside?",
+        "zh": "商人对山腰处的货物提出了什么警告？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler must clear out the hilichurls without touching or breaking the fragile boxes, which contain his goods.",
+        "zh": "旅行者要赶走丘丘人，但不能碰坏易碎箱子，因为里面装着他的货物。"
+      },
+      "evidenceDialogIds": [
+        "2070031-207003105",
+        "2070033-207003305"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How much does the merchant offer for completing a task well?",
+        "zh": "顺利完成任务后，商人承诺支付多少报酬？"
+      },
+      "expectedAnswer": {
+        "en": "He offers 5,000 Mora for a successful job.",
+        "zh": "任务顺利完成可获得 5,000 摩拉。"
+      },
+      "evidenceDialogIds": [
+        "2070002-207000203",
+        "2070032-207003203"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the task instructions affect the merchant's reward when the Traveler succeeds or falls short?",
+        "zh": "旅行者完成任务或未达要求时，任务指示会如何影响商人的报酬？"
+      },
+      "expectedAnswer": {
+        "en": "Following the time limit and other instructions earns 5,000 Mora, while arriving late, damaging cargo, or ignoring the specified order can reduce the payment to 1,000 Mora.",
+        "zh": "遵守时限和其他要求可得 5,000 摩拉；迟到、损坏货物或不按指定顺序行动，报酬可能降至 1,000 摩拉。"
+      },
+      "evidenceDialogIds": [
+        "2070002-207000203",
+        "2070005-207000306",
+        "2070032-207003203",
+        "2070033-207003306",
+        "2070042-207004203",
+        "2070043-207004306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the merchant treat following his exact instructions as part of the job itself?",
+        "zh": "为什么商人把严格遵照指示也视为工作本身的一部分？"
+      },
+      "expectedAnswer": {
+        "en": "He is paying for a particular result under specific terms: his cargo must remain sellable, and in his view each instruction has meaning, so merely clearing the hilichurls is not enough if the goods are damaged or the order is ignored.",
+        "zh": "他付钱是为了按具体条件完成特定结果：货物必须仍可出售；在他看来每条指示都有意义，所以即使赶走丘丘人，若货物受损或不按要求行动，也不算完成工作。"
+      },
+      "evidenceDialogIds": [
+        "2070031-207003105",
+        "2070033-207003305",
+        "2070043-207004304",
+        "2070043-207004305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the merchant's complaint about the Knights echo his expectations of the Traveler?",
+        "zh": "商人对骑士团的抱怨如何呼应他对旅行者的要求？"
+      },
+      "expectedAnswer": {
+        "en": "He criticizes the Knights for being inefficient, then demands speed and obedience from the Traveler, sets a strict deadline, and penalizes delays or missed instructions.",
+        "zh": "他批评骑士团办事低效，转而要求旅行者迅速服从指示、设下严格时限，并因迟延或漏掉要求而扣减报酬。"
+      },
+      "evidenceDialogIds": [
+        "2070001-207000103",
+        "2070001-207000106",
+        "2070021-207002102",
+        "2070021-207002103",
+        "2070005-207000305",
+        "2070043-207004305"
+      ]
+    }
+  ]
+}

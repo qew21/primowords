@@ -56,6 +56,16 @@ export function isStoryRecommendation(question: string) {
   return /^(?:(?:请问|请)?(?:接下来|下一步|之后)?\s*(?:我|我们)?(?:该|应该|可以)?(?:读什么|看什么|做什么任务|玩哪个任务|学哪段剧情)|(?:请)?(?:根据我的兴趣|按我的兴趣)?(?:帮我|给我)?推荐(?:一下|一些|一段|一个|个|几个)?(?:任务|剧情|故事|篇章)(?:吧|好吗)?|what (?:should|could|can) i (?:read|play) next|(?:please )?recommend (?:me )?(?:a |some )?(?:quests?|stor(?:y|ies)))$/iu.test(text);
 }
 
+// A quoted phrase can itself be the topic of a lesson. Only treat a refusal
+// as an instruction when the negation directly governs a practice request.
+export function storyPracticeRequest(question: string) {
+  const prose = question.replace(/《[^》]*》|「[^」]*」|『[^』]*』|“[^”]*”|"[^"]*"/gu, ' ');
+  const noChinesePractice = /(?:不要|不用|不需要|无需|不必|不想|别|跳过)\s*再?(?:给我再?)?(?:出(?:一道)?题|练一[下题]|(?:出|布置|安排|提供|加上?|附上?|做)?(?:一[道个]|任何)?(?:(?:英译中|中译英|翻译)?练习题?|跟练题?|题目))/u;
+  const noEnglishPractice = /\b(?:no|without|skip|omit|avoid|(?:do not|don['’]t|no need to)\s+(?:include|add|give(?: me)?|ask(?: me)?|want|need|assign|provide|offer))\s+(?:(?:a|an|any|the|one|another|extra|more)\s+){0,2}(?:(?:practice|follow-up|quiz|translation)\s+(?:questions?|exercises?|prompts?)|exercises?|quiz(?:zes)?|practice)\b/iu;
+  if (noChinesePractice.test(prose) || noEnglishPractice.test(prose)) return 'skip';
+  if (/(?:练习题|跟练题|给我.{0,12}(?:练一下|练一题|出一道题))|\b(?:practice|follow-up|quiz)\s+(?:questions?|exercises?|prompts?)\b/iu.test(prose)) return 'quick';
+}
+
 export function storyTranslationExercise(question: string, notes: string[]) {
   const directionIn = (text: string) => {
     const match = /(?:不要|不用|无需|别)?\s*(英译中|英文译成中文|英文翻译成中文|中译英|中文译成英文|中文翻译成英文|English[- ]to[- ]Chinese|Chinese[- ]to[- ]English)/iu.exec(text);
@@ -64,7 +74,7 @@ export function storyTranslationExercise(question: string, notes: string[]) {
     const negated = /不要|不用|无需|别/u.test(match[0]);
     return { direction: enToZh ? 'en-to-zh' as const : 'zh-to-en' as const, negated };
   };
-  if (/(?:不要|不用|无需|别)(?:给我)?(?:出题|练习|布置练习)|(?:这次|本次)?只(?:要|给我|给)(?:英文|中文)/u.test(question)) return undefined;
+  if (/(?:这次|本次)?只(?:要|给我|给)(?:英文|中文)/u.test(question)) return undefined;
   const explicit = directionIn(question);
   if (explicit?.negated) return undefined;
   const preferred = notes.find(note => directionIn(note));

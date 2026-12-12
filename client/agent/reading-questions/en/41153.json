@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41153,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Tingfang order from Yanxiao?",
+        "zh": "婷芳向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Black-Back Perch Stew.",
+        "zh": "她点了水煮黑背鲈。"
+      },
+      "evidenceDialogIds": [
+        "4115303-411530302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where should Tingfang be headed, according to Yanxiao?",
+        "zh": "据言笑说，婷芳应该去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "Yanxiao says she should have headed to Qingce Village.",
+        "zh": "言笑说她应该去轻策庄。"
+      },
+      "evidenceDialogIds": [
+        "4115303-411530302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Yanxiao ask the Traveler to do after an accident?",
+        "zh": "发生意外后，言笑请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to return so he can make another serving.",
+        "zh": "他请旅行者回来，好重新做一份。"
+      },
+      "evidenceDialogIds": [
+        "4115303-411530304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How should the Traveler balance careful handling with the need for a quick delivery?",
+        "zh": "旅行者应如何兼顾小心拿稳和尽快送达？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should avoid flying or climbing so the soup does not spill, but still deliver quickly as Yanxiao advises.",
+        "zh": "旅行者不该飞行或攀爬，以免汤洒出来；但仍应按言笑的提醒尽快送达。"
+      },
+      "evidenceDialogIds": [
+        "4115303-411530303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What delivery standard is implied by the offer to prepare another serving?",
+        "zh": "言笑答应重新做一份，暗示了什么送餐标准？"
+      },
+      "expectedAnswer": {
+        "en": "Yanxiao would rather replace a serving after an accident than have the customer receive food that may no longer meet the expected quality.",
+        "zh": "如果途中发生意外，他宁愿重做，也不把品质不达标的食物交给顾客。"
+      },
+      "evidenceDialogIds": [
+        "4115303-411530303",
+        "4115303-411530304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What impression of Yanxiao does the customer give after delivery?",
+        "zh": "顾客送餐后的话给人什么关于言笑的印象？"
+      },
+      "expectedAnswer": {
+        "en": "She says Yanxiao is good, suggesting that she has a positive impression of him or the food he prepared.",
+        "zh": "她说言笑人不错，说明她对他本人或他做的菜印象很好。"
+      },
+      "evidenceDialogIds": [
+        "4115306-411530602",
+        "4115306-411530603"
+      ]
+    }
+  ]
+}

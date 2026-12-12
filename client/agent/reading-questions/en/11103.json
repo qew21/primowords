@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 11103,
+  "title": "Insights of Drifting Dreams",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 165,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What four steps does Xiao give for performing Dream Trawler?",
+        "zh": "魈说施展“梦之捕手”需要哪四个步骤？"
+      },
+      "expectedAnswer": {
+        "en": "The steps are offering incense, meditating, reciting the incantation, and loosing an arrow toward each yaksha statue.",
+        "zh": "上香、冥想、念诵咒文，再朝每尊夜叉像射出一支箭。"
+      },
+      "evidenceDialogIds": [
+        "1110305-111030511",
+        "1110305-111030516",
+        "1110305-111030517",
+        "1110305-111030518",
+        "1110305-111030519"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who was Pervases before becoming a lingering spirit?",
+        "zh": "成为徘徊的灵体之前，Pervases 是什么身份？"
+      },
+      "expectedAnswer": {
+        "en": "He was a junior yaksha named by Rex Lapis who died in battle while serving Liyue.",
+        "zh": "他是岩王帝君命名的年轻夜叉，曾为璃月效力并在战斗中牺牲。"
+      },
+      "evidenceDialogIds": [
+        "1110303-111030303",
+        "1110303-111030308"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What promise does Starsnatcher make after Xiao confronts him?",
+        "zh": "魈当面质问后，星天演作出了什么承诺？"
+      },
+      "expectedAnswer": {
+        "en": "He vows to abandon evil, live honestly, and stop disgracing the adepti.",
+        "zh": "他发誓弃恶从善、诚实生活，不再败坏仙人的名声。"
+      },
+      "evidenceDialogIds": [
+        "1110309-111030925",
+        "1110309-111030926"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Pervases disappear after the Traveler takes the censer and lamps?",
+        "zh": "旅行者拿走香炉和灯后，为什么 Pervases 消失了？"
+      },
+      "expectedAnswer": {
+        "en": "His visible body is an illusion sustained by the Mortal Lingering ritual, and the censer and lamps taken by the Traveler were the ritual objects that enabled it.",
+        "zh": "他的可见身形是由“尘世留形”仪式维持的幻象，而旅行者拿走的香炉和灯正是支撑仪式的法器。"
+      },
+      "evidenceDialogIds": [
+        "1110303-111030301",
+        "1110303-111030303",
+        "1110303-111030304",
+        "1110301-111030107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Xiao’s food order and verse reveal his feelings about Pervases?",
+        "zh": "魈点的菜和背诵的诗句，如何体现他对 Pervases 的感情？"
+      },
+      "expectedAnswer": {
+        "en": "Xiao orders Pervases’s favorite grilled fish to remember him and recites Pervases’s old verse, but his habit of eating alone shows that he keeps his grief private.",
+        "zh": "魈点了 Pervases 最喜欢的烤鱼来纪念他，也背诵了他的旧诗；但魈习惯独自吃饭，说明他把悲伤藏在心里。"
+      },
+      "evidenceDialogIds": [
+        "1110311-111031105",
+        "1110311-111031108",
+        "1110311-111031111",
+        "1110311-111031113"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Starsnatcher begin his deception, and what suggests that he later regrets it?",
+        "zh": "星天演最初如何开始行骗，又有什么迹象表明他后来感到后悔？"
+      },
+      "expectedAnswer": {
+        "en": "He found a Sigil of Permission among his folklorist grandfather’s belongings and began imitating adepti for fun, then gradually strayed; afterward he swears to reform, leaves on a pilgrimage, and returns the Sigil with gifts.",
+        "zh": "他从祖父——一位民俗学者——的遗物中发现百无禁忌箓，起初只是模仿仙人取乐，后来逐渐走偏；之后他发誓改过，踏上朝圣之旅，并带着礼物归还信物。"
+      },
+      "evidenceDialogIds": [
+        "1110309-111030918",
+        "1110309-111030920",
+        "1110309-111030921",
+        "1110309-111030925",
+        "1110310-111031006",
+        "1110310-111031012",
+        "1110310-111031013"
+      ]
+    }
+  ]
+}

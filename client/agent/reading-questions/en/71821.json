@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 71821,
+  "title": "Where the Light Wanes",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 28,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which organization assigns someone to recover Xiao Lanterns after Lantern Rite?",
+        "zh": "海灯节后，哪个机构负责安排回收霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "The Ministry of Civil Affairs assigns the recovery work.",
+        "zh": "总务司负责安排回收工作。"
+      },
+      "evidenceDialogIds": [
+        "7182101-718210107",
+        "7182101-718210108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What can happen when a Xiao Lantern's lampshade is poorly made?",
+        "zh": "霄灯的灯罩做得不好时可能发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "It can break in midair and scatter a chunk of Plaustrite.",
+        "zh": "灯罩可能在空中破裂，导致霄灯矿碎片散落。"
+      },
+      "evidenceDialogIds": [
+        "7182101-718210105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Flash-Fist Ling's master refused to teach him the new kicking technique?",
+        "zh": "为什么快拳阿凌的师父拒绝教他新的踢腿招式？"
+      },
+      "expectedAnswer": {
+        "en": "His master thinks Ling is not earnest enough and still needs to work on the basics.",
+        "zh": "师父认为阿凌不够认真，基础还需要继续练习。"
+      },
+      "evidenceDialogIds": [
+        "7182102-718210203",
+        "7182102-718210204"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do broken and misplaced Xiao Lanterns create different problems for the city?",
+        "zh": "破损和被风吹走的霄灯分别给城市带来什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "Broken lanterns can scatter Plaustrite and create safety concerns, while windblown lanterns can get stuck in places and litter the city.",
+        "zh": "破损的霄灯会让霄灯矿散落，造成安全隐患；被风吹走的霄灯会卡在各处、污染城市环境。"
+      },
+      "evidenceDialogIds": [
+        "7182101-718210105",
+        "7182101-718210106",
+        "7182101-718210107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Ling try to retrieve Plaustrite from a stranded lantern?",
+        "zh": "阿凌为什么尝试从挂住的霄灯上取回霄灯矿？"
+      },
+      "expectedAnswer": {
+        "en": "He could not find Plaustrite for a lantern he planned to give his master in hopes of softening him and learning the new technique.",
+        "zh": "他找不到制作送给师父的霄灯矿，希望借礼物让师父态度软化、教他新招式。"
+      },
+      "evidenceDialogIds": [
+        "7182102-718210203",
+        "7182102-718210205",
+        "7182102-718210206"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ling realize about his martial arts after encountering the monsters?",
+        "zh": "遇到怪物后，阿凌对自己的武术有什么认识？"
+      },
+      "expectedAnswer": {
+        "en": "He realizes that his foundations are weak and that he still has a long way to go before mastering his teacher's lessons.",
+        "zh": "他意识到自己的基础薄弱，离真正掌握师父的教导还有很长的路。"
+      },
+      "evidenceDialogIds": [
+        "7182102-718210207",
+        "7182102-718210208",
+        "7182105-718210501"
+      ]
+    }
+  ]
+}

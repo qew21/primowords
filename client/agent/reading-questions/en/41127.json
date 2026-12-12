@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41127,
+  "title": "A Mysterious Loss",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 66,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Viktor lose his box outside Mondstadt?",
+        "zh": "维克多为什么把箱子丢在蒙德城外？"
+      },
+      "expectedAnswer": {
+        "en": "Meteorites forced him to flee back to the city, and Electro Slimes knocked the box from him as he ran before he lost it again.",
+        "zh": "陨石迫使他逃回城里，途中雷史莱姆把箱子撞掉；他边跑边慌乱，又把箱子弄丢了。"
+      },
+      "evidenceDialogIds": [
+        "4112701-411270104",
+        "4112701-411270105",
+        "4112705-411270503",
+        "4112705-411270504"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Viktor suggest the Traveler track down the missing box?",
+        "zh": "维克多建议旅行者怎样追踪丢失的箱子？"
+      },
+      "expectedAnswer": {
+        "en": "He says the Electro Slimes left elemental traces on the box, so the Traveler can follow the Electro trail.",
+        "zh": "他说雷史莱姆在箱子上留下了元素痕迹，旅行者可以沿着雷元素轨迹追踪。"
+      },
+      "evidenceDialogIds": [
+        "4112705-411270505",
+        "4112705-411270506"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Viktor remember losing the box?",
+        "zh": "维克多还记得自己在哪里丢了箱子？"
+      },
+      "expectedAnswer": {
+        "en": "He encountered Electro Slimes near the Thousand Winds Temple while returning to Mondstadt, where the box fell out.",
+        "zh": "他从千风神殿附近返回蒙德时遇到雷史莱姆，箱子在那里掉了出去。"
+      },
+      "evidenceDialogIds": [
+        "4112705-411270503",
+        "4112705-411270504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What sequence of events explains why Viktor cannot retrieve the box himself?",
+        "zh": "哪些事件解释了维克多为什么无法亲自取回箱子？"
+      },
+      "expectedAnswer": {
+        "en": "He left for a stroll, fled when the meteorites began falling, was hit by Electro Slimes near the temple, dropped and briefly recovered the box, then lost it again while rushing back into the city.",
+        "zh": "他出门散步，陨石开始坠落后逃跑；在神殿附近被雷史莱姆撞到，短暂捡回箱子，之后匆忙跑回城时又弄丢了。"
+      },
+      "evidenceDialogIds": [
+        "4112701-411270103",
+        "4112701-411270104",
+        "4112701-411270105",
+        "4112705-411270503",
+        "4112705-411270504"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does Viktor's Fatui affiliation prove that the missing box contains something suspicious?",
+        "zh": "维克多属于愚人众，能证明箱子里装着可疑东西吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; the Traveler is suspicious because he is Fatui, but Viktor only says the box holds a few odds and ends and the dialogue never confirms anything incriminating.",
+        "zh": "不能。旅行者因他是愚人众而起疑，但维克多只说箱子里有些零碎物品，对话没有证实任何不利内容。"
+      },
+      "evidenceDialogIds": [
+        "4112701-411270107",
+        "4112704-411270401",
+        "4112704-411270402",
+        "4112704-411270404",
+        "4112704-411270405"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How reliable is Viktor's warning about the meteorites?",
+        "zh": "维克多对陨石的警告有多可靠？"
+      },
+      "expectedAnswer": {
+        "en": "He admits he has no information because he is stuck in Mondstadt, so his prediction that the meteorites bode ill is only a gut feeling rather than confirmed knowledge.",
+        "zh": "他承认自己被困在蒙德、没有任何情报，因此认为陨石不祥只是直觉，不是已确认的知识。"
+      },
+      "evidenceDialogIds": [
+        "4112711-411271101",
+        "4112711-411271102",
+        "4112711-411271103",
+        "4112711-411271104",
+        "4112711-411271105"
+      ]
+    }
+  ]
+}

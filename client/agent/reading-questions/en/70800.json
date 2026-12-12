@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 70800,
+  "title": "Flavor of the Month",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 69,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of dish is Brook trying to create?",
+        "zh": "布洛克想制作什么样的菜肴？"
+      },
+      "expectedAnswer": {
+        "en": "She wants a Windblume-inspired dish that captures the “taste of the wind.”",
+        "zh": "她想制作一道受风花节启发、能呈现“风的味道”的菜。"
+      },
+      "evidenceDialogIds": [
+        "7080002-708000202",
+        "7080010-708001004"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Brook send Allan to hunt for fresh meat?",
+        "zh": "布洛克派艾伦去哪里猎取新鲜肉类？"
+      },
+      "expectedAnswer": {
+        "en": "She commissioned him to hunt in Brightcrown Canyon.",
+        "zh": "她委托他到明冠峡狩猎。"
+      },
+      "evidenceDialogIds": [
+        "7080002-708000203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two ingredients does Brook later request for her recipe?",
+        "zh": "布洛克后来为食谱要了哪两种材料？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for Slime Condensate and Dandelion Seeds.",
+        "zh": "她要了史莱姆凝液和蒲公英种子。"
+      },
+      "evidenceDialogIds": [
+        "7080015-708001510",
+        "7080015-708001511"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Brook's recipe develop as she searches for a distinctive Windblume flavor?",
+        "zh": "布洛克寻找特别的风花节风味时，食谱如何逐渐变化？"
+      },
+      "expectedAnswer": {
+        "en": "She starts with fresh meat and Dandelion Seeds, then adds Chilled Meat and Slime Condensate after deciding the first version needs a more decisive, unusual ingredient.",
+        "zh": "她先用新鲜肉和蒲公英种子，后来觉得初版缺少鲜明特别的材料，便加入冷鲜肉和史莱姆凝液。"
+      },
+      "evidenceDialogIds": [
+        "7080007-708000703",
+        "7080007-708000704",
+        "7080015-708001506",
+        "7080015-708001508",
+        "7080015-708001511",
+        "7080017-708001702"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler help Schuster complete Brook's commission safely?",
+        "zh": "旅行者如何帮助舒斯特安全完成布洛克的委托？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler lights a fire to warm him, then delivers his Chilled Meat because he is too weak to travel back himself.",
+        "zh": "旅行者点燃篝火替他取暖，再替他送回冷鲜肉，因为他虚弱得无法自己走回去。"
+      },
+      "evidenceDialogIds": [
+        "7080011-708001101",
+        "7080011-708001102",
+        "7080013-708001302",
+        "7080013-708001308",
+        "7080013-708001309",
+        "7080013-708001311"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Brook add Slime Condensate instead of relying only on Dandelion Seeds?",
+        "zh": "布洛克为什么加入史莱姆凝液，而不只用蒲公英种子？"
+      },
+      "expectedAnswer": {
+        "en": "She worries Dandelion Seeds alone will leave the dish like ordinary meat cuisine, so she seeks a distinctive condiment inspired by Xiangling's unusual Mushroom Slime Stew.",
+        "zh": "她担心只用蒲公英种子会让菜肴变成普通肉食，因此想加入特别调味料，灵感来自香菱的奇特蘑菇史莱姆汤。"
+      },
+      "evidenceDialogIds": [
+        "7080015-708001507",
+        "7080015-708001508",
+        "7080015-708001509",
+        "7080015-708001510",
+        "7080015-708001511"
+      ]
+    }
+  ]
+}

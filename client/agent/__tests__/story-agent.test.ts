@@ -1,7 +1,7 @@
 import { createFailedStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, normalizeStoryModelUsage, runStoryTurn as runTurn, storyTurnDiagnostics, type StoryAgentDependencies, type StorySearchOptions, type StorySearchPage, type StoryTurn } from '../story-agent';
 import type { QuestDetail } from '../../types/genshin';
 import { storyReplyLanguage } from '../story-language';
-import { explicitlyNamedQuest } from '../story-retrieval';
+import { explicitlyNamedQuest, storyCitationText } from '../story-retrieval';
 
 const dependencies = {
   requestModel: jest.fn<ReturnType<StoryAgentDependencies['requestModel']>, Parameters<StoryAgentDependencies['requestModel']>>(),
@@ -130,6 +130,65 @@ test('preserves the end of a bounded named quest when repeated branches inflate 
   expect(search).not.toHaveBeenCalled();
 });
 
+test('formats game tokens like the reader in new, recalled and previously saved sources', async () => {
+  const zh = '#这是你{MATEAVATAR#SEXPRO[INFO_MALE_PRONOUN_BROTHER|INFO_FEMALE_PRONOUN_SISTER]}的信。';
+  const en = '#A letter from your brother.';
+  const quest = detail(23, '7.1.0', '夜间会面', [[zh, en], ['再见。', 'Bye.']]);
+  readQuest.mockResolvedValue(quest);
+  request.mockResolvedValueOnce(plan(['会面'])).mockResolvedValueOnce(answer(['d2']));
+  const prior = await runTurn({ ...parameters(), question: '《夜间会面》讲了什么？' },
+    { ...dependencies, readQuestSummaries: async () => [quest] });
+  expect(prior.sources![0].zh).toContain('见证者：这是你哥哥的信。');
+  expect(prior.sources![0].en).toContain('Witness: A letter from your brother.');
+  expect(JSON.stringify(prior.requests)).not.toContain('SEXPRO');
+  expect(storyCitationText('见证者：' + zh + '\n见证者：再见。', 'zh')).toBe(prior.sources![0].zh);
+  expect(storyCitationText('Witness: ' + en + '\nWitness: Bye.', 'en')).toBe(prior.sources![0].en);
+  request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer(['d1'], 'A letter.'));
+  const followup = await runStoryTurn({ ...parameters(), question: 'Explain “letter” in that line.', previous: [prior] });
+  expect(search).not.toHaveBeenCalled();
+  expect(followup.sources![0].en).toContain('Witness: A letter from your brother.');
+  request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer(['d1'], 'A letter.'));
+  await runStoryTurn({ ...parameters(), question: 'Does the letter mention an “anomaly”?', previous: [prior] });
+  expect(search).toHaveBeenCalled();
+});
+
+test('follow-ups reread the whole cited exchange, and the context tool expands from both ends', async () => {
+  const quest = detail(23, '7.1.0', '夜间会面', Array.from({ length: 14 }, (_, i) => ['对白' + i, 'Line ' + i]));
+  quest.dialogue[13].talkId = 2;
+  readQuest.mockResolvedValue(quest);
+  request.mockResolvedValueOnce(plan(['会面'])).mockResolvedValueOnce(answer(['d2']));
+  const prior = await runTurn({ ...parameters(), question: '《夜间会面》讲了什么？' },
+    { ...dependencies, readQuestSummaries: async () => [quest] });
+  const source = prior.sources![0];
+  expect(source).toMatchObject({ itemId: '23-0', endItemId: '23-11' });
+  source.en = 'UNVERIFIED_HISTORY';
+  request.mockResolvedValueOnce(plan([], { usePrevious: true, research: true }))
+    .mockResolvedValueOnce(tool('read_dialogue_context', { sourceId: 'd1' }))
+    .mockResolvedValueOnce(answer(['d1'], 'The original line.'));
+  const result = await runStoryTurn({ ...parameters(), question: 'What was the exact line?', previous: [prior] });
+  const { priorPassages, researchResults } = JSON.parse(result.requests.at(-1)![1].content!);
+  expect(priorPassages[0].lines).toHaveLength(1);
+  expect(priorPassages[0].lines[0].en).toContain('Line 11');
+  expect(priorPassages[0].lines[0].en).not.toContain('Line 12');
+  expect(researchResults[0].result.lines).toEqual([priorPassages[0].lines[0], expect.objectContaining({ en: 'Line 12' })]);
+  expect(JSON.stringify(result.requests)).not.toMatch(/UNVERIFIED_HISTORY|Line 13/);
+  expect(result.sources![0].en).toContain('Line 11');
+  expect(result.sources![0].endItemId).toBe('23-11');
+});
+
+test.each(['missing', '23-9', '23-12'])('rejects stale, cross-talk, or unbounded excerpt ends (%s)', async endItemId => {
+  const quest = detail(23, '7.1.0', '夜间会面', Array.from({ length: 13 }, (_, i) => ['对白' + i, 'Line ' + i]));
+  quest.dialogue[9].talkId = 2;
+  readQuest.mockResolvedValue(quest);
+  request.mockResolvedValueOnce(plan(['会面'])).mockResolvedValueOnce(answer(['d2']));
+  const prior = await runTurn({ ...parameters(), question: '《夜间会面》讲了什么？' },
+    { ...dependencies, readQuestSummaries: async () => [quest] });
+  prior.sources![0].endItemId = endItemId;
+  request.mockResolvedValueOnce(plan([], { usePrevious: true }));
+  await expect(runStoryTurn({ ...parameters(), question: '原句是什么？', previous: [prior] })).rejects.toThrow('对白片段已更新');
+  expect(request).toHaveBeenCalledTimes(3);
+});
+
 test('an explicit standalone practice question is presented without searching the game', async () => {
   request.mockResolvedValueOnce(plan(['give me a hand'], { intent: 'language', practiceEnglish: true }))
     .mockResolvedValueOnce({ content: JSON.stringify({ status: 'answered', reply: 'Use it to ask for help.' }) })
@@ -139,6 +198,42 @@ test('an explicit standalone practice question is presented without searching th
   expect(search).not.toHaveBeenCalled();
   expect(result.reply).toContain('Quick practice\nAsk a friend to help you carry two boxes.');
   expect(request).toHaveBeenCalledTimes(3);
+});
+
+test.each([
+  '请解释 give it a try，不要给我练习题。',
+  '只解释词义，别给我出一道题。',
+  '讲讲 give it a try，这次不用布置跟练题。',
+  'Explain “give it a try”, no practice question please.',
+  'Explain it without a follow-up exercise.',
+  'Please don’t give me any practice questions.',
+])('an explicit opt-out suppresses both saved translation exercises and quick practice: %s', async question => {
+  request.mockResolvedValueOnce(plan([], { intent: 'language' }))
+    .mockResolvedValueOnce(answer([], 'It means to try something.'));
+  const result = await runStoryTurn({ ...parameters(), question, memory: { enabled: true,
+    entries: [{ id: 'english', kind: 'english', entityId: null, text: '每次给我一道英译中练习。' }] } });
+  const [system, user] = result.requests[1];
+  expect(system.content).toMatch(/不要出题|Do not add an exercise/u);
+  expect(JSON.parse(user.content!)).not.toHaveProperty('translationExercise');
+  expect(JSON.parse(user.content!)).not.toHaveProperty('quickPractice');
+  expect(result.reply).toBe('It means to try something.');
+  expect(request).toHaveBeenCalledTimes(2);
+});
+
+test.each([
+  '我不明白这个词，给我一道练习题。',
+  '不要告诉我答案，给我一道跟练题。',
+  '别忘了给我练习题。',
+  "I don't understand. Give me a practice question.",
+  'Explain “no practice questions” and give me one practice question.',
+])('other negations do not cancel an explicit exercise: %s', async question => {
+  request.mockResolvedValueOnce(plan([], { intent: 'language' })).mockResolvedValueOnce({
+    content: JSON.stringify({ status: 'answered', reply: 'It means to try something.',
+      exercise: { prompt: 'How would you use it with a friend?' } }),
+  });
+  const result = await runStoryTurn({ ...parameters(), question });
+  expect(JSON.parse(result.requests[1][1].content!).quickPractice).toBe(true);
+  expect(result.reply).toContain('How would you use it with a friend?');
 });
 
 test('normalizes DeepSeek input, output, and prompt-cache token usage', () => {
@@ -385,6 +480,10 @@ test('a history excerpt retains a person introduced later in the same scene', as
     });
   const turn = await runStoryTurn({ ...parameters(), question: '介绍旧蒙德的历史和反抗的起因' });
   expect(turn.sources?.[0].zh).toContain('借用一位朋友');
+  request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer(['d1']));
+  const followup = await runStoryTurn({ ...parameters(), question: '那段原话呢？', previous: [turn] });
+  expect(followup.sources?.[0].zh).toContain('借用一位朋友');
+  expect(followup.sources?.[0].zh).not.toContain('后来别处');
 });
 
 test('an explicitly named task reads scoped neighbors first and aligns rendered markers with the cited task', async () => {

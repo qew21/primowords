@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 41126,
+  "title": "Trouble With Letters",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How have the meteorites made travel outside Liyue's cities more dangerous?",
+        "zh": "陨石如何让璃月城外的旅行变得更危险？"
+      },
+      "expectedAnswer": {
+        "en": "They have blocked roads and made nearby monsters more aggressive, leading to attacks on passers-by and merchants.",
+        "zh": "陨石堵塞道路，并让附近魔物变得更凶，导致路人和商人遭到袭击。"
+      },
+      "evidenceDialogIds": [
+        "4112601-411260103",
+        "4112601-411260104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two favors does Jiayi ask the Traveler to do in Qingce Village?",
+        "zh": "嘉义请旅行者在轻策庄帮哪两件事？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to deliver a letter to his daughter Little Liu and check the village for monsters.",
+        "zh": "他请旅行者把一封信送给女儿小六，并检查村里有没有魔物。"
+      },
+      "evidenceDialogIds": [
+        "4112601-411260107",
+        "4112601-411260114",
+        "4112601-411260117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Little Liu climbed to a higher place?",
+        "zh": "小六为什么爬到高处？"
+      },
+      "expectedAnswer": {
+        "en": "She wants a better view of the meteorites falling from the sky.",
+        "zh": "她想看清从天而降的陨石。"
+      },
+      "evidenceDialogIds": [
+        "4112605-411260502",
+        "4112605-411260503",
+        "4112608-411260801"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the scale of the emergency keep Jiayi from joining his family in Qingce?",
+        "zh": "紧急情况规模太大，如何让嘉义无法去轻策庄陪家人？"
+      },
+      "expectedAnswer": {
+        "en": "Nearly all available Millelith are deployed, but Liyue is too large to protect beyond the main roads and key villages, so Jiayi is kept on standby even though he applied to serve in Qingce.",
+        "zh": "几乎所有千岩军都已出勤，但璃月太大，无法保护主要道路和重要村庄之外的地区；因此嘉义仍须待命，尽管他申请过调去轻策庄。"
+      },
+      "evidenceDialogIds": [
+        "4112601-411260105",
+        "4112601-411260106",
+        "4112601-411260108",
+        "4112601-411260115",
+        "4112601-411260118"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Jiayi's and Little Liu's letters show that they are concerned for each other?",
+        "zh": "嘉义和小六的信如何表明他们互相关心？"
+      },
+      "expectedAnswer": {
+        "en": "Jiayi sends a letter because he cannot visit, while Little Liu understands that he is busy with work, worries that he may be in danger, and sends a reply so he will not worry about her.",
+        "zh": "嘉义无法回去探望，于是寄信给女儿；小六理解父亲忙于工作，也担心他有危险，便回信让他安心。"
+      },
+      "evidenceDialogIds": [
+        "4112601-411260107",
+        "4112601-411260108",
+        "4112608-411260803",
+        "4112608-411260806",
+        "4112608-411260811"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Jiayi's response to Little Liu's reply reveal about his priorities?",
+        "zh": "嘉义收到小六回信后的回应，体现了他什么优先次序？"
+      },
+      "expectedAnswer": {
+        "en": "He keeps the letter to read later because his duty comes first during the emergency, but he plans to take a long break after it is over.",
+        "zh": "他因紧急职责而把信留待之后再读，但承诺事情结束后会休长假。"
+      },
+      "evidenceDialogIds": [
+        "4112609-411260901",
+        "4112609-411260903",
+        "4112610-411261001",
+        "4112610-411261003"
+      ]
+    }
+  ]
+}

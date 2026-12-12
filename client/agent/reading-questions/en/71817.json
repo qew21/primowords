@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 71817,
+  "title": "Yanxiao's Crazy Kitchen",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 99,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Wangshu Inn short-handed during Lantern Rite?",
+        "zh": "海灯节期间，望舒客栈为什么人手不足？"
+      },
+      "expectedAnswer": {
+        "en": "Many staff members have gone back to the city to spend the festival there.",
+        "zh": "许多员工回城里过节了。"
+      },
+      "evidenceDialogIds": [
+        "7181701-718170103",
+        "7181702-718170205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What side dish does Yanxiao recommend for the waiting customers?",
+        "zh": "言笑向等餐的客人推荐什么配菜？"
+      },
+      "expectedAnswer": {
+        "en": "He recommends two Delicious Chicken-Mushroom Skewers.",
+        "zh": "他推荐两串美味的鸡肉蘑菇串。"
+      },
+      "evidenceDialogIds": [
+        "7181703-718170302",
+        "7181703-718170303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many Xiao Lanterns does Yanxiao ask the Traveler to make?",
+        "zh": "言笑请旅行者制作几盏霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for two: one for himself and one to send to Jiangxue.",
+        "zh": "两盏：一盏给自己，另一盏送给江雪。"
+      },
+      "evidenceDialogIds": [
+        "7181732-718173204",
+        "7181732-718173205",
+        "7181732-718173206"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Holderlin's and Caspar's food preferences differ?",
+        "zh": "霍尔德林和卡斯帕的饮食偏好有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Holderlin is trying a vegetarian lifestyle but wants something that tastes like seafood, while Caspar prefers spicy food and asks for fowl instead of more seafood.",
+        "zh": "霍尔德林正在尝试素食，却想吃出海鲜味；卡斯帕喜欢辛辣食物，并想要禽肉而不是更多海鲜。"
+      },
+      "evidenceDialogIds": [
+        "7181706-718170603",
+        "7181706-718170604",
+        "7181706-718170605",
+        "7181706-718170606"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Yanxiao's request to send Jiangxue a lantern suggest about their relationship?",
+        "zh": "言笑请人送霄灯给江雪，透露两人关系如何？"
+      },
+      "expectedAnswer": {
+        "en": "Although Yanxiao jokes that Jiangxue is a freeloader, he still wants to include him in the festival, and Jiangxue recognizes that Yanxiao has become thoughtful.",
+        "zh": "虽然言笑开玩笑说江雪爱占便宜，他仍想让江雪参与节日；江雪也发现言笑变得体贴了。"
+      },
+      "evidenceDialogIds": [
+        "7181732-718173206",
+        "7181732-718173207",
+        "7181724-718172403"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jiangxue appreciate having the lantern even though he says he has no wish?",
+        "zh": "江雪说自己没有愿望，为什么仍珍惜收到的霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "He has not released one of his own in a long time, but he finds comfort in having a lantern beside him to look at.",
+        "zh": "他已经很久没亲自放霄灯了，但身边有一盏可以欣赏，让他感到安慰。"
+      },
+      "evidenceDialogIds": [
+        "7181724-718172407",
+        "7181724-718172408"
+      ]
+    }
+  ]
+}

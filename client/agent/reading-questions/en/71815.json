@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 71815,
+  "title": "Guests in Qingce",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 192,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Wang'ya ask the Traveler to go to Qingce Village before her?",
+        "zh": "望雅为什么请旅行者先于她前往轻策庄？"
+      },
+      "expectedAnswer": {
+        "en": "She needs to supervise the festival supply transfer at Wangshu Inn and make an inventory first.",
+        "zh": "她要在望舒客栈监督节日物资转运，还得先清点库存。"
+      },
+      "evidenceDialogIds": [
+        "7181501-718150109",
+        "7181501-718150110",
+        "7181501-718150112"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can someone win one of Qingzhou's lantern riddles?",
+        "zh": "怎样才能赢得清昼写在霄灯上的灯谜？"
+      },
+      "expectedAnswer": {
+        "en": "They must solve the riddle written on a Xiao Lantern to take that lantern.",
+        "zh": "解出霄灯上的谜语，就能把那盏霄灯带走。"
+      },
+      "evidenceDialogIds": [
+        "7181506-718150606",
+        "7181506-718150607"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Qingzhou struggling to find inspiration for?",
+        "zh": "清昼正在努力为创作什么寻找灵感？"
+      },
+      "expectedAnswer": {
+        "en": "He is trying to find inspiration for a poem depicting both Liyue Harbor and the Lantern Rite.",
+        "zh": "他想写一首同时描绘璃月港和海灯节的诗。"
+      },
+      "evidenceDialogIds": [
+        "7181506-718150612",
+        "7181506-718150613"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Qingzhou say the children's riddles are separate from his search for poetic inspiration?",
+        "zh": "清昼为什么说孩子们的灯谜与他寻找诗歌灵感是两回事？"
+      },
+      "expectedAnswer": {
+        "en": "He created the riddles because the children lacked company and festive activities, and he wanted them to participate in Lantern Rite despite his own writer's block.",
+        "zh": "他创作谜语是因为孩子们缺少玩伴和节日活动；即使自己遇到创作瓶颈，他仍想让孩子们参与海灯节。"
+      },
+      "evidenceDialogIds": [
+        "7181506-718150613",
+        "7181506-718150617",
+        "7181506-718150618",
+        "7181506-718150619",
+        "7181506-718150620"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Wang'ya think supplies alone cannot make Qingce Village feel festive?",
+        "zh": "望雅为什么认为单靠物资不能让轻策庄有节日气氛？"
+      },
+      "expectedAnswer": {
+        "en": "Most young residents have moved away, leaving older people and children, and Wang'ya believes they need family companionship beyond material support or organized entertainment.",
+        "zh": "大多数年轻村民已经搬走，只剩老人和孩子；她认为除了物资或安排活动，他们更需要家人陪伴。"
+      },
+      "evidenceDialogIds": [
+        "7181521-718152108",
+        "7181522-718152201",
+        "7181522-718152202",
+        "7181522-718152203",
+        "7181522-718152204",
+        "7181522-718152205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Wang'ya's Lantern Rite duty affect her own family life?",
+        "zh": "望雅的海灯节工作如何影响她自己的家庭生活？"
+      },
+      "expectedAnswer": {
+        "en": "Delivering supplies keeps her from going home during the festival, and she can spend time with family only if she gets a few days off near its end in a good year.",
+        "zh": "运送物资让她无法在节日期间回家；只有运气好、在节日末尾请到几天假，她才能陪家人。"
+      },
+      "evidenceDialogIds": [
+        "7181522-718152213",
+        "7181522-718152215",
+        "7181522-718152216",
+        "7181522-718152217",
+        "7181522-718152218",
+        "7181522-718152219"
+      ]
+    }
+  ]
+}

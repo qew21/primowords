@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 11043,
+  "title": "The Third Experiment: Life",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 40,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo ask the Traveler to do for the life experiment?",
+        "zh": "为了进行生命实验，阿贝多请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to reach the opposite shore of the lake while he records the time and top speed.",
+        "zh": "他请旅行者游到湖的对岸，由自己记录所用时间和最高速度。"
+      },
+      "evidenceDialogIds": [
+        "1104301-110430105",
+        "1104301-110430106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Traveler perform compared with Mondstadt’s average citizen?",
+        "zh": "阿贝多说旅行者的表现与蒙德普通居民相比如何？"
+      },
+      "expectedAnswer": {
+        "en": "Albedo says the Traveler easily outperforms the average citizen.",
+        "zh": "他说旅行者轻松胜过了普通居民的水平。"
+      },
+      "evidenceDialogIds": [
+        "1104303-110430301",
+        "1104303-110430302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What subject does Albedo say he will test next?",
+        "zh": "阿贝多说接下来要测试什么？"
+      },
+      "expectedAnswer": {
+        "en": "He plans to conduct an experiment on intelligence at nearby ruins.",
+        "zh": "他计划去附近遗迹做一次智力实验。"
+      },
+      "evidenceDialogIds": [
+        "1104303-110430320",
+        "1104303-110430321"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How could the Traveler’s response to Teyvat’s natural laws help Albedo study other worlds?",
+        "zh": "旅行者对提瓦特自然法则的反应，如何帮助阿贝多研究其他世界？"
+      },
+      "expectedAnswer": {
+        "en": "If the laws affect the Traveler, Albedo can infer how life evolves under them; if they do not, he can infer more about the Traveler’s otherworldly civilization.",
+        "zh": "如果这些法则会影响旅行者，他就能推断生命如何在其中演化；如果不影响，则能推断更多旅行者所属世界文明的情况。"
+      },
+      "evidenceDialogIds": [
+        "1104303-110430305",
+        "1104303-110430306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo say scientific discovery can make once-fascinating subjects seem ordinary?",
+        "zh": "为什么阿贝多说科学发现会让曾经令人着迷的对象变得普通？"
+      },
+      "expectedAnswer": {
+        "en": "As research turns the unknown into understood facts, the excitement of discovery fades and specimens become familiar things like ordinary flowers or fruit.",
+        "zh": "研究把未知转化为已知事实后，发现的兴奋感就会消退，研究对象也会变得熟悉，像普通花朵或水果一样。"
+      },
+      "evidenceDialogIds": [
+        "1104303-110430313",
+        "1104303-110430314",
+        "1104303-110430315"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Albedo distinguish his friendship with the Traveler from his interest in specimens?",
+        "zh": "阿贝多如何区分自己与旅行者的友谊和他对研究对象的兴趣？"
+      },
+      "expectedAnswer": {
+        "en": "Although research can make specimens lose their novelty, he says the Traveler has helped him greatly and that he will remember their friendship for a lifetime.",
+        "zh": "他承认研究会使对象失去新鲜感，但说旅行者帮了他很多，他会终生记得这段友谊。"
+      },
+      "evidenceDialogIds": [
+        "1104303-110430317",
+        "1104303-110430318",
+        "1104303-110430319"
+      ]
+    }
+  ]
+}

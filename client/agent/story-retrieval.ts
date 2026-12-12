@@ -1,3 +1,4 @@
+import { formatQuestDisplayText } from '../lib/quest-text-format';
 import type { QuestDetail } from '../types/genshin';
 import type { StorySearchPage } from './story-agent';
 import { findQuestSearchMatchIndex, matchesQuestSearchText } from '../lib/quest-search';
@@ -49,9 +50,22 @@ export function storyTaskFields(quest: QuestDetail): StoryTaskField[] {
   ];
 }
 
+// Older saved excerpts include the speaker prefix before the game's leading #.
+// Format them for display without rewriting the stored conversation.
+export function storyCitationText(text: string, language: 'en' | 'zh') {
+  if (!text.includes('#')) return text;
+  const separator = language === 'zh' ? '：' : ': ';
+  return text.split('\n').map(line => {
+    const speaker = line.indexOf(separator + '#');
+    const start = speaker < 0 ? 0 : speaker + separator.length;
+    return line.slice(0, start) + formatQuestDisplayText(line.slice(start), language);
+  }).join('\n');
+}
+
 /** Keep bounded windows around hits rather than dropping evidence after character 500. */
-export function storyEvidenceText(value: string | undefined, keywords: string[]) {
-  const text = (value ?? '').replace(/<[^>]*>/gu, '').trim();
+export function storyEvidenceText(value: string | undefined, keywords: string[], language: 'en' | 'zh' | 'ja') {
+  // Resolve player-dependent text before clipping so a window cannot split a token.
+  const text = formatQuestDisplayText((value ?? '').replace(/<[^>]*>/gu, '').trim(), language);
   if (text.length <= 500) return text;
   const windows = keywords.filter(term => matchesQuestSearchText(text, term)).map(term => {
     const index = findQuestSearchMatchIndex(text, term);

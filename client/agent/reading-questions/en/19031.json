@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 19031,
+  "title": "Sudden Discomfort",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 22,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Chongyun tell the Traveler to do carefully?",
+        "zh": "重云提醒旅行者采集食材时要怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "He warns the Traveler to be careful while collecting the ingredients.",
+        "zh": "他提醒旅行者采集时要小心。"
+      },
+      "evidenceDialogIds": [
+        "1903101-190310101",
+        "1903101-190310102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Fu San'er claim can happen to people walking through the eerie place?",
+        "zh": "福三儿说人在这处阴森地方可能遇到什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says they may encounter something frightening that could haunt them for the rest of their lives.",
+        "zh": "他说人可能碰上可怕的东西，甚至一辈子都被它纠缠。"
+      },
+      "evidenceDialogIds": [
+        "1903102-1903102106",
+        "1903102-1903102107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Fu San'er surprised by the Traveler's calm reaction?",
+        "zh": "旅行者冷静的反应为什么让福三儿惊讶？"
+      },
+      "expectedAnswer": {
+        "en": "Most people run away before he finishes his scary speech, but the Traveler does not believe his appearance suggests anything supernatural.",
+        "zh": "大多数人在他讲完吓人的故事前就会逃跑，但旅行者不相信他的外表代表超自然现象。"
+      },
+      "evidenceDialogIds": [
+        "1903102-1903102110",
+        "1903102-1903102111",
+        "1903102-1903102117"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Fu San'er try to create fear without relying on his appearance?",
+        "zh": "福三儿如何不靠外表制造恐惧？"
+      },
+      "expectedAnswer": {
+        "en": "He uses the eerie setting and a threatening story to make people imagine danger, arguing that psychological atmosphere can matter more than a ghost costume.",
+        "zh": "他利用阴森的环境和威胁性的故事让人想象危险，并强调心理氛围有时比鬼怪装扮更有效。"
+      },
+      "evidenceDialogIds": [
+        "1903102-1903102105",
+        "1903102-1903102106",
+        "1903102-1903102112",
+        "1903102-1903102115"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Fu San'er consider his psychological approach more useful than wearing his costume?",
+        "zh": "福三儿为什么觉得心理氛围比穿戏服更有用？"
+      },
+      "expectedAnswer": {
+        "en": "He says a creepy atmosphere can frighten people regardless of his appearance, while his costume is too hot to wear.",
+        "zh": "他说诡异氛围不论他穿什么都能吓到人，而戏服穿起来又热。"
+      },
+      "evidenceDialogIds": [
+        "1903102-1903102112",
+        "1903102-1903102115",
+        "1903102-1903102116"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What is ironic about Fu San'er's final reaction to the Traveler?",
+        "zh": "福三儿最后的反应有什么讽刺之处？"
+      },
+      "expectedAnswer": {
+        "en": "His attempt to scare the Traveler fails because they are not afraid, so he leaves to find more susceptible people and predicts that their partner may be frightened instead.",
+        "zh": "他没能吓到不害怕的旅行者，只好去找更容易受惊的人，还预测旅行者的同伴可能会害怕。"
+      },
+      "evidenceDialogIds": [
+        "1903102-1903102117",
+        "1903102-1903102119",
+        "1903102-1903102120"
+      ]
+    }
+  ]
+}

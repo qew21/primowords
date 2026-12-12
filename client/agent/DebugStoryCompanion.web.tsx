@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { storyCitationText } from './story-retrieval';
 import { randomUUID } from 'expo-crypto';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { retryReadingProgress } from '../lib/reading-progress';
-import { DeepSeekCredentialError, DeepSeekRequestError, MAX_DIALOGUE_AI_QUESTION, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
+import { DeepSeekCredentialError, DeepSeekRequestError, MAX_DIALOGUE_AI_QUESTION, dialogueAiProvider, readDialogueAiSettings } from './browser-debug-dialogue-ai.web';
 import { createFailedStoryTurn, createPendingStoryTurn, formatStoryTurnCacheStatus, formatStoryTurnUsage, isStoryTurnComplete, runStoryTurn, storyTurnDiagnostics, type StoryAccess, type StoryAnchor, type StoryScope, type StorySource, type StoryTurn } from './browser-debug-story-agent.web';
-import { appendStoryTurn, listStoryThreads, readStoryMemory, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
+import { LegacyDatabaseBusyError } from '../lib/web-sqlite';
+import { appendStoryTurn, assertStoryThreadCurrent, StoryHistoryConflictError, StoryPreferenceConflictError, listStoryThreads, readStoryMemory, readStoryPreference, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryPreference, saveStoryScopePreference, type StoryThread } from './browser-story-history.web';
 import { BrowserStoryMemoryPanel } from './BrowserStoryMemoryPanel.web';
+import { AnswerText } from './AnswerText.web';
+import { conversationParams, newThreadId, practiceLabel, practiceTarget, StoryLinkError, storyThreadTitle, threadForRoute } from './reading-conversations';
+import { readPracticeContext } from './reading-question-bank.web';
+import { readingTutorLanguage, type ReadingPracticeContext } from './reading-tutor';
 import { storyReplyLanguage } from './story-language';
 import { storyFailureMessage, type StoryFailureKind } from './story-failure';
 import { readStoryMemoryCommand, type StoryMemoryCommand } from './story-memory';
@@ -29,6 +35,7 @@ type Panel = 'history' | 'scope' | 'scope-update' | 'preference';
 type Recent = { anchor: StoryAnchor; title: string; version: string };
 type PendingSave = {
   thread: string;
+  expectedUpdatedAt: number | null;
   id: string;
   turn: StoryTurn;
   threadScope: StoryScope;
@@ -37,6 +44,8 @@ type PendingSave = {
 
 function reportStoryUiError(error: unknown, message: string) {
   console.warn('[story-companion]', error);
+  if (error instanceof StoryLinkError || error instanceof StoryHistoryConflictError || error instanceof StoryPreferenceConflictError) return error.message;
+  if (error instanceof LegacyDatabaseBusyError) return '旧版页面还在使用本机记录，请刷新或关闭其他预览页后重试。';
   return message;
 }
 
@@ -74,14 +83,14 @@ async function describeAnchor(anchor: StoryAnchor | null, versions: string[]): P
 
 const originLabel = { listen: '接着聊上次听的', read: '接着聊上次读的', dialogue: '当前对白' } as const;
 const toolNames: Record<string, string> = {
-  plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
+  reading_tutor: '英语表达辅导', plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
   validate_citations: '校验出处引用', compose: '整理本轮回答',
   model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
   saved_memory: '本轮使用的跨会话记忆', read_named_tasks: '读取点名任务和相邻剧情',
   research: '判断是否需要补查', request_model: '请求模型', turn_failure: '本轮异常',
 };
 const englishToolNames: Record<string, string> = {
-  plan_search: 'Plan local search', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
+  reading_tutor: 'Review English', plan_search: 'Plan local search', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
   validate_citations: 'Verify citations', compose: 'Prepare answer',
   model_format_retry: 'Retry response validation', model_cache: 'Reuse local response',
   saved_memory: 'Load saved preferences', read_named_tasks: 'Read named and neighboring quests',
@@ -156,14 +165,19 @@ function StorySignedOut({ message, onRetry }: { message?: string; onRetry?: () =
   const insets = useSafeAreaInsets();
   const back = useSafeBack(undefined, '/quests');
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
-    <View style={styles.header}><Pressable onPress={back} style={styles.control}><Text style={styles.link}>返回</Text></Pressable><Text style={styles.title}>剧情伴学</Text></View>
-    <Text style={styles.notice}>{message || '请登录后使用剧情伴学，会话保存在本机对应账号下。'}</Text>
+    <View style={styles.header}><Pressable onPress={back} style={styles.control}><Text style={styles.link}>返回</Text></Pressable><Text style={styles.title}>AI</Text></View>
+    <Text style={styles.notice}>{message || '请登录后使用 AI，会话保存在本机对应账号下。'}</Text>
     {onRetry ? <Pressable accessibilityRole="button" onPress={onRetry} style={styles.control}><Text style={styles.link}>重试</Text></Pressable> : null}
   </View>;
 }
 
 function StoryWorkspace({ account, reading }: { account: string; reading: ReturnType<typeof useReadingProgress> }) {
   const router = useRouter();
+  const route = useLocalSearchParams<{ practiceQuest?: string; practiceQuestion?: string; conversation?: string }>();
+  // The URL selects the initial thread. Updating the active screen's params must
+  // not restart loading and overwrite the learner's draft or an in-flight reply.
+  const [{ practiceQuest, practiceQuestion, conversation }] = useState(route);
+  const [practice, setPractice] = useState<ReadingPracticeContext>();
   const insets = useSafeAreaInsets();
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
@@ -180,6 +194,9 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const [threads, setThreads] = useState<StoryThread[]>([]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [thread, setThread] = useState(randomUUID);
+  // The displayed snapshot is independent of the latest history list in other tabs.
+  const [threadUpdatedAt, setThreadUpdatedAt] = useState<number | null>(null);
+  const [saveConflict, setSaveConflict] = useState(false);
   const [turns, setTurns] = useState<StoryTurn[]>([]);
   const [scope, setScope] = useState<StoryScope>(ATTACHED);
   const [scopePreference, setScopePreference] = useState<StoryScopePreference | null>(null);
@@ -202,6 +219,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const mounted = useRef(true);
   const list = useRef<FlatList<StoryTurn>>(null);
   const scrollToLatest = useRef(false);
+  const followReply = useRef(false);
   const back = useSafeBack(undefined, '/quests');
   const demoMode = Platform.OS === 'web' && publicClientConfig.localMode;
 
@@ -218,15 +236,27 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     setLoading(true);
     setError('');
     void (async () => {
-      const [localAccess, history, savedPreference, savedScopePreference] = await Promise.all([
-        readLocalAccess(account), listStoryThreads(account), readStoryPreference(account), readStoryScopePreference(account),
+      const [localAccess, history, savedScopePreference] = await Promise.all([
+        readLocalAccess(account), listStoryThreads(account), readStoryScopePreference(account),
       ]);
       const allowed = sortStoryVersionsNewestFirst((await readLocalQuestVersions(localAccess)).map(entry => entry.version));
       if (!allowed.length) throw new Error('没有可用的本地剧情版本，请检查内容索引与任务正文是否来自同一内容包。');
       if (demoMode && allowed.length !== 1) {
         throw new Error(`演示内容应当只有一个剧情范围，当前读取到 ${allowed.length} 个；请检查本地内容包。`);
       }
-      const existing = history[0] ? await readStoryThread(account, history[0].id) : null;
+      const target = practiceTarget(practiceQuest, practiceQuestion);
+      const existingId = threadForRoute(history, target, conversation);
+      const existing = existingId ? await readStoryThread(account, existingId) : null;
+      let exercise = existing?.turns[0]?.practice;
+      if (target) {
+        const quest = await readLocalQuestDetail(target.questId);
+        if (!quest || !allowed.includes(quest.version)) throw new Error('本地内容中没有这个任务。');
+        const current = await readPracticeContext(quest, target.questionId);
+        if (exercise && (exercise.question !== current.question || exercise.reference !== current.reference)) {
+          throw new Error('题目已更改，旧练习可通过历史查看。');
+        }
+        exercise = current;
+      }
       const selected = existing ? await describeAnchor(existing.anchor, allowed) : null;
       let selectedPreference = demoMode ? null : savedScopePreference;
       if (!demoMode && !selectedPreference && existing?.scope.kind === 'version' && allowed.includes(existing.scope.through)) {
@@ -235,16 +265,17 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       }
       const latest = latestStoryVersion(allowed);
       if (!active) return;
+      setThread(existingId ?? newThreadId(randomUUID(), exercise));
+      setPractice(exercise);
       setVersions(allowed);
       setAccess(localAccess);
       setThreads(history);
-      setPreference(savedPreference);
+      setThreadUpdatedAt(existing?.updatedAt ?? null);
       setScopePreference(selectedPreference);
       if (selectedPreference && !allowed.includes(selectedPreference.through)) {
         setError(`已记住的默认剧情范围 ${selectedPreference.through} 当前不可用，请手动选择一个可用版本。`);
       }
       if (existing) {
-        setThread(history[0].id);
         setTurns(existing.turns);
         setScope(demoMode && existing.scope.kind === 'attached' && !existing.anchor
           ? { kind: 'version', through: allowed[0] } : existing.scope);
@@ -269,15 +300,23 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         if (pendingStoryScopeUpdate(allowed, selectedPreference)) setPanel('scope-update');
       }
     })().catch(error => {
-      if (active) setError(reportStoryUiError(error, '读取剧情伴学失败。'));
+      if (active) setError(reportStoryUiError(error, practiceQuest || practiceQuestion
+        ? '暂时无法打开这道题，请重试或从任务页重新进入。' : '暂时无法读取 AI 对话，请重试。'));
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [account, demoMode, loadRevision]);
+  }, [account, demoMode, loadRevision, practiceQuest, practiceQuestion, conversation]);
+
+  useFocusEffect(useCallback(() => {
+    if (loading || !access) return;
+    const params = conversationParams(thread, threadUpdatedAt !== null, practice);
+    if (route.conversation !== params.conversation || route.practiceQuest !== params.practiceQuest
+      || route.practiceQuestion !== params.practiceQuestion) router.setParams(params);
+  }, [access, loading, practice, route.conversation, route.practiceQuest, route.practiceQuestion, router, thread, threadUpdatedAt]));
 
   useEffect(() => {
-    if (!versions.length) return;
+    if (!versions.length || practice) return;
     let active = true;
     setRecentError('');
     void (async () => {
@@ -307,13 +346,15 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       if (active) setRecent(choices.filter((entry): entry is Recent => entry !== null));
     })().catch(error => { if (active) setRecentError(reportStoryUiError(error, '读取最近听读记录失败。')); });
     return () => { active = false; };
-  }, [account, reading.records, versions]);
+  }, [account, reading.records, versions, practice]);
 
   const busy = loading || changing || !!pendingQuestion;
   const scopeLabel = scope.kind === 'version' ? `截至 ${scope.through}` : anchor ? '仅所选任务' : '尚未选择剧情范围';
 
-  function startNew() {
-    setThread(randomUUID());
+  function startNew(exercise?: ReadingPracticeContext) {
+    setThread(newThreadId(randomUUID(), exercise));
+    setThreadUpdatedAt(null);
+    setPractice(exercise);
     setTurns([]);
     setAnchor(null);
     let nextError = '';
@@ -333,6 +374,22 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     setError(nextError);
   }
 
+  async function openHistory() {
+    if (busy || !access) return;
+    setChanging(true);
+    try {
+      // A second tab may have saved or deleted a conversation since this page opened.
+      const current = await listStoryThreads(account);
+      if (!mounted.current) return;
+      setThreads(current);
+      showPanel('history');
+    } catch (error) {
+      if (mounted.current) setError(reportStoryUiError(error, '暂时无法读取对话列表，请重新打开历史。'));
+    } finally {
+      if (mounted.current) setChanging(false);
+    }
+  }
+
   async function openThread(id: string) {
     setChanging(true);
     setPanelError('');
@@ -341,11 +398,13 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       const selected = await describeAnchor(record.anchor, versions);
       const unavailableScope = record.scope.kind === 'version' && !versions.includes(record.scope.through);
       setThread(id);
+      setThreadUpdatedAt(record.updatedAt);
       setTurns(record.turns);
+      setPractice(record.turns[0]?.practice);
       setScope(demoMode && record.scope.kind === 'attached' && !record.anchor
         ? { kind: 'version', through: versions[0] } : record.scope);
       setAnchor(selected);
-      setQuestion('');
+      if (id !== thread) setQuestion('');
       setPanel(unavailableScope ? 'scope' : null);
       setError(unavailableScope
         ? `当前对话使用的剧情范围 ${record.scope.kind === 'version' ? record.scope.through : ''} 已不可用，请重新选择版本范围。`
@@ -356,12 +415,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     } finally { setChanging(false); }
   }
 
-  async function deleteThread(id: string) {
+  async function deleteThread({ id, updatedAt }: StoryThread) {
     if (changing || confirmDeleteId !== id) return;
     setChanging(true);
     setPanelError('');
     try {
-      await removeStoryThread(account, id);
+      await removeStoryThread(account, id, updatedAt);
       setThreads(current => current.filter(item => item.id !== id));
       setConfirmDeleteId(null);
       if (id === thread) startNew();
@@ -373,20 +432,38 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   }
 
   async function saveTurn(draft: PendingSave) {
-    await appendStoryTurn(account, draft.thread, draft.id, draft.threadScope, draft.threadAnchor, draft.turn);
+    const updatedAt = await appendStoryTurn(account, draft.thread, draft.id, draft.threadScope, draft.threadAnchor,
+      draft.turn, draft.expectedUpdatedAt);
     if (!mounted.current) return;
-    scrollToLatest.current = true;
-    setTurns(current => replaceTurn(current, draft.turn));
+    setThreadUpdatedAt(updatedAt);
+    setSaveConflict(false);
     setThreads(current => [
-      { id: draft.thread, title: current.find(item => item.id === draft.thread)?.title ?? draft.turn.question.slice(0, 60), updatedAt: Date.now() },
+      { id: draft.thread, title: current.find(item => item.id === draft.thread)?.title ?? storyThreadTitle(draft.turn), updatedAt },
       ...current.filter(item => item.id !== draft.thread),
     ]);
     setUnsaved(null);
   }
 
+  async function showAndSaveTurn(draft: PendingSave) {
+    if (mounted.current) {
+      scrollToLatest.current = followReply.current;
+      setTurns(current => replaceTurn(current, draft.turn));
+    }
+    try {
+      await saveTurn(draft);
+    } catch (error) {
+      if (!mounted.current) return;
+      setSaveConflict(error instanceof StoryHistoryConflictError);
+      setUnsaved(draft);
+      setError(reportStoryUiError(error, draft.turn.status === 'failed'
+        ? '这轮对话未能保存，请重试保存。' : '回答已生成，但未能保存。请重试保存。'));
+    }
+  }
+
   async function performTurn(draft: PendingSave, settings: NonNullable<Awaited<ReturnType<typeof readDialogueAiSettings>>>, previous: StoryTurn[], controller: AbortController) {
     const questionText = draft.turn.question;
-    const language = storyReplyLanguage(questionText);
+    const exercise = draft.turn.practice;
+    const language = exercise ? readingTutorLanguage(questionText) : storyReplyLanguage(questionText);
     const english = language === 'en';
     const turnScope = draft.turn.scope ?? draft.threadScope;
     const turnAnchor = draft.turn.anchor ?? null;
@@ -395,15 +472,19 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 90_000);
     setError('');
     setPendingQuestion(questionText);
-    setStep(english ? 'Planning the search…' : '正在分析问题…');
-    const pending: StoryTurn = { ...draft.turn, language, status: 'pending', error: undefined, updatedAt: Date.now() };
+    setStep(exercise ? (english ? 'Reviewing your answer…' : '正在阅读你的回答…')
+      : (english ? 'Planning the search…' : '正在分析问题…'));
+    const pending: StoryTurn = { ...draft.turn, language, provider: dialogueAiProvider(settings), status: 'pending', error: undefined, updatedAt: Date.now() };
+    // A retry updates the original bubble. Stay there if newer turns follow it.
+    followReply.current = !turns.some(turn => turn.id === draft.id) || turns.at(-1)?.id === draft.id;
+    scrollToLatest.current = followReply.current;
     setTurns(current => replaceTurn(current, pending));
-    scrollToLatest.current = true;
     try {
       const memory = await readStoryMemory(account);
+      const currentPreference = memory.enabled && !exercise ? await readStoryPreference(account) : undefined;
       const turn = await runStoryTurn({
         access: access!, settings, question: questionText, scope: turnScope, anchor: turnAnchor, previous, memory,
-        preference: memory.enabled ? preference : undefined,
+        practice: exercise, preference: currentPreference,
         signal: controller.signal, turnId: draft.id, createdAt,
         onStep: name => {
           if (mounted.current && request.current === controller && !controller.signal.aborted) setStep(storyToolName(name, english) + '…');
@@ -415,15 +496,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         },
       });
       if (controller.signal.aborted) throw new Error('本轮已停止或请求中断，可重试。');
-      const completedDraft = { ...draft, turn };
-      setStep(english ? 'Saving this turn…' : '正在保存本轮对话…');
-      try { await saveTurn(completedDraft); } catch (error) {
-        if (mounted.current) {
-          setUnsaved(completedDraft);
-          setTurns(current => replaceTurn(current, turn));
-          setError(reportStoryUiError(error, '回答已生成，但未能保存。请重试保存。'));
-        }
-      }
+      await showAndSaveTurn({ ...draft, turn });
     } catch (error) {
       const failureKind: StoryFailureKind = timedOut ? 'timeout' : controller.signal.aborted ? 'stopped'
         : error instanceof DeepSeekCredentialError ? 'credential'
@@ -432,21 +505,13 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       const diagnostics = storyTurnDiagnostics(error);
       const failedTurn = { ...createFailedStoryTurn({
         id: draft.id, question: questionText, scope: turnScope, anchor: turnAnchor, error: detail,
-        model: settings.model, createdAt, diagnostics: {
-          ...diagnostics,
+        model: settings.model, createdAt, practice: exercise, diagnostics: {
+          provider: dialogueAiProvider(settings), ...diagnostics,
           tools: diagnostics?.tools?.some(tool => tool.status === 'error') ? diagnostics.tools
             : [...(diagnostics?.tools ?? []), { name: 'turn_failure', status: 'error', input: '{}', output: JSON.stringify({ error: detail }) }],
         },
       }), language, failureKind };
-      const failedDraft = { ...draft, turn: failedTurn };
-      if (mounted.current) setTurns(current => replaceTurn(current, failedTurn));
-      try { await saveTurn(failedDraft); } catch (saveError) {
-        if (mounted.current) {
-          setUnsaved(failedDraft);
-          setTurns(current => replaceTurn(current, failedTurn));
-          setError(reportStoryUiError(saveError, '这轮对话未能保存，请重试保存。'));
-        }
-      }
+      await showAndSaveTurn({ ...draft, turn: failedTurn });
     } finally {
       clearTimeout(timeout);
       if (mounted.current) setPendingQuestion('');
@@ -456,7 +521,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   async function send() {
     const prompt = question.trim();
     if (busy || request.current || !prompt || !access || unsaved) return;
-    const command = readStoryMemoryCommand(prompt);
+    const command = practice ? null : readStoryMemoryCommand(prompt);
     if (command) {
       openPreferences(command);
       setQuestion('');
@@ -489,12 +554,14 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         setPanel('scope');
         return;
       }
+      await assertStoryThreadCurrent(account, thread, threadUpdatedAt);
+      if (controller.signal.aborted) return;
       setChanging(false);
       setQuestion('');
       const id = randomUUID();
       const createdAt = Date.now();
-      const turn = createPendingStoryTurn({ id, question: prompt, scope: turnScope, anchor: anchor?.anchor ?? null, model: settings.model, createdAt });
-      await performTurn({ thread, id, turn, threadScope: turnScope, threadAnchor: anchor?.anchor ?? null },
+      const turn = createPendingStoryTurn({ id, question: prompt, scope: turnScope, anchor: anchor?.anchor ?? null, model: settings.model, createdAt, practice });
+      await performTurn({ thread, expectedUpdatedAt: threadUpdatedAt, id, turn, threadScope: turnScope, threadAnchor: anchor?.anchor ?? null },
         settings, turns.filter(isStoryTurnComplete), controller);
     } catch (error) {
       if (error instanceof DeepSeekCredentialError) router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } });
@@ -531,11 +598,13 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       if (!settings) { router.push({ pathname: '/ai-settings', params: { section: 'dialogue' } }); return; }
       const index = turns.findIndex(item => item.id === turn.id);
       if (index < 0) { setError('找不到要重试的消息，请重新打开这条对话。'); return; }
+      await assertStoryThreadCurrent(account, thread, threadUpdatedAt);
+      if (controller.signal.aborted) return;
       const id = turn.id || randomUUID();
       const createdAt = turn.createdAt ?? Date.now();
-      const pending = createPendingStoryTurn({ id, question: turn.question, scope: turnScope, anchor: turnAnchor, model: settings.model, createdAt });
+      const pending = createPendingStoryTurn({ id, question: turn.question, scope: turnScope, anchor: turnAnchor, model: settings.model, createdAt, practice: turn.practice });
       setChanging(false);
-      await performTurn({ thread, id, turn: pending, threadScope: scope, threadAnchor: anchor?.anchor ?? null }, settings,
+      await performTurn({ thread, expectedUpdatedAt: threadUpdatedAt, id, turn: pending, threadScope: scope, threadAnchor: anchor?.anchor ?? null }, settings,
         turns.slice(0, index).filter(isStoryTurnComplete), controller);
     } catch (error) {
       if (!controller.signal.aborted) setError(reportStoryUiError(error, '重试失败，请稍后再试。'));
@@ -566,10 +635,25 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const showPanel = (next: Panel) => { setPanelError(''); setConfirmDeleteId(null); setPanel(next); };
   function openPreferences(command: StoryMemoryCommand | null = null) {
     setMemoryCommand(command);
-    setPreferenceDraft(preference);
+    setPreferenceDraft('');
     setEditingPreference(false);
     showPanel('preference');
   }
+  async function editPreference() {
+    setChanging(true);
+    setPanelError('');
+    try {
+      const value = await readStoryPreference(account);
+      setPreference(value);
+      setPreferenceDraft(value);
+      setEditingPreference(true);
+    } catch (error) {
+      setPanelError(reportStoryUiError(error, '读取通用对话偏好失败，请重试。'));
+    } finally {
+      setChanging(false);
+    }
+  }
+
   async function acknowledgeScopeUpdate(updateToLatest: boolean) {
     const update = pendingStoryScopeUpdate(versions, scopePreference);
     if (!update || demoMode || !scopePreference) return;
@@ -620,24 +704,41 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     <View style={styles.header}>
       <View style={styles.headerContent}>
         {action('返回', back)}
-        <Text accessibilityRole="header" style={styles.title}>剧情伴学</Text>
-        {action('历史', () => showPanel('history'), false, busy || !!unsaved)}
-        {action('＋新对话', startNew, false, busy || !!unsaved)}
+        <Text accessibilityRole="header" style={styles.title}>AI</Text>
+        {action('历史', () => void openHistory(), false, busy || !access || !!unsaved)}
+        {action('＋新对话', () => startNew(), false, busy || !access || !!unsaved)}
       </View>
     </View>
     <View style={styles.toolbar}>
       <View style={styles.toolbarContent}>
+        {practice ? <Pressable accessibilityRole="button" accessibilityLabel={'回看题目 · ' + practiceLabel(practice)}
+          style={[styles.flex, styles.promptLink]} onPress={() => {
+            followReply.current = false;
+            scrollToLatest.current = false;
+            list.current?.scrollToOffset({ offset: 0, animated: true });
+          }}>
+          <Text numberOfLines={1} style={[styles.link, { flexShrink: 1 }]}>{practiceLabel(practice)}</Text>
+          <Ionicons name="arrow-up" size={14} color={colors.primaryDark} />
+        </Pressable> : null}
+        {practice && turns.length ? action('再练一次', () => startNew(practice), false, busy || !!unsaved) : null}
         {!demoMode ? action(`剧情范围 · ${scopeLabel}`, () => showPanel('scope'), false, busy || !access || !!unsaved) : null}
         {action('偏好', () => openPreferences(), false, busy || !access)}
       </View>
     </View>
     {loading ? <ActivityIndicator color={colors.primary} style={styles.loader} accessibilityLabel="正在读取对话" /> : <FlatList
       ref={list} data={turns} keyExtractor={(_turn, i) => String(i)} style={styles.list} contentContainerStyle={styles.timeline}
-      keyboardShouldPersistTaps="handled" ListEmptyComponent={pendingQuestion ? null : empty}
-      onContentSizeChange={() => {
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={practice ? <PracticePrompt key={thread} item={practice} answered={turns.some(isStoryTurnComplete)} /> : null}
+      ListEmptyComponent={pendingQuestion || practice || !access ? null : empty}
+      onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+        if (pendingQuestion) followReply.current = contentSize.height - layoutMeasurement.height - contentOffset.y <= 2;
+      }}
+      onContentSizeChange={(_width, height) => {
         if (!scrollToLatest.current) return;
         scrollToLatest.current = false;
-        list.current?.scrollToEnd({ animated: true });
+        // scrollToEnd estimates the final cell from its previous (pending) size.
+        // Use the measured content, including padding. Web clamps to the actual end.
+        list.current?.scrollToOffset({ offset: height, animated: false });
       }}
       renderItem={({ item }) => {
         const language = item.language ?? storyReplyLanguage(item.question);
@@ -656,7 +757,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           <View style={styles.assistantMeta}>
             <Ionicons aria-hidden name={item.status === 'failed' && failureKind !== 'stopped' ? 'alert-circle' : 'sparkles-outline'} size={17}
               color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
-            <Text style={styles.assistantLabel}>剧情伴学</Text>
+            <Text style={styles.assistantLabel}>AI</Text>
             <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
           </View>
           <View style={styles.row}>
@@ -683,33 +784,37 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           {failed ? <>
             <Text accessibilityLiveRegion="polite" style={styles.answer}>{storyFailureMessage(failureKind, language)}</Text>
             <View style={styles.row}>
-              {failureKind === 'credential'
-                ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push({ pathname: '/ai-settings', params: { section: 'dialogue', edit: '1' } }), true) :
-                  action(english ? 'Retry' : '重试', () => void retryTurn(item), true, busy || !!unsaved)}
+              {failureKind === 'credential' || failureKind === 'configuration' || failureKind === 'radeon-preview' || failureKind === 'radeon-model'
+                ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push('/ai-settings')) : null}
+              {action(english ? 'Retry' : '重试', () => void retryTurn(item), true, busy || !!unsaved)}
             </View>
-          </> : pending ? null : <Text selectable style={styles.answer}>
-            {allSources.length ? item.reply.split(/(\[[1-9]\d*\])/u).map((part, index) => {
-              const sourceIndex = index % 2 === 1 ? Number(part.slice(1, -1)) - 1 : -1;
-              const source = allSources[sourceIndex];
-              return source ? <button key={index} type="button"
-                aria-label={english ? 'Source ' + (sourceIndex + 1) + ', ' + source.title : '出处 ' + (sourceIndex + 1) + '，' + source.title}
-                style={{ color: colors.primaryDark, fontFamily: 'inherit', fontSize: 13, fontWeight: 600,
-                  textDecoration: 'underline', background: 'transparent', border: 0, padding: 0, cursor: 'pointer' }}
-                onClick={() => setTrace({ turn: item, kind: 'sources', sourceIndex })}>
-                {part}
-              </button> : part;
-            }) : item.reply}
-          </Text>}
+          </> : pending ? null : <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
+            onSource={sourceIndex => setTrace({ turn: item, kind: 'sources', sourceIndex })} />}
         </View>
       </View>;
       }}
     />}
     {error ? <View style={styles.errorBar}><View style={styles.contentWidth}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
-      {!access && !loading ? action('重新读取', () => setLoadRevision(value => value + 1)) : null}
-      {unsaved ? action('重试保存', () => {
+      {!access && !loading ? <View style={styles.row}>
+        {action('重新读取', () => setLoadRevision(value => value + 1))}
+        {conversation || practiceQuest || practiceQuestion
+          ? action('回到 AI', () => router.replace('/story-companion')) : null}
+      </View> : null}
+      {unsaved && saveConflict ? <>
+        <Text style={styles.hint}>本轮仅在此页显示。返回历史将放弃本轮未保存的内容。</Text>
+        {action('放弃本轮并返回历史', () => {
+          setUnsaved(null);
+          setSaveConflict(false);
+          startNew();
+          void openHistory();
+        }, false, busy)}
+      </> : unsaved ? action('重试保存', () => {
         setChanging(true);
-        void saveTurn(unsaved).then(() => setError('')).catch(error => setError(reportStoryUiError(error, '保存失败，仍可重试。'))).finally(() => setChanging(false));
+        void saveTurn(unsaved).then(() => setError('')).catch(error => {
+          setSaveConflict(error instanceof StoryHistoryConflictError);
+          setError(reportStoryUiError(error, '保存失败，仍可重试。'));
+        }).finally(() => setChanging(false));
       }, false, busy) : null}
     </View></View> : null}
     {anchor ? <View style={styles.anchor}><View style={[styles.contentWidth, styles.anchorContent]}>
@@ -720,7 +825,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       }, false, busy || !!unsaved)}
     </View></View> : null}
     <View style={styles.composer}><View style={styles.composerContent}>
-      <TextInput accessibilityLabel="剧情问题" multiline value={question} onChangeText={setQuestion} maxLength={MAX_DIALOGUE_AI_QUESTION}
+      <TextInput accessibilityLabel={practice ? '练习回答或追问' : '剧情问题'} multiline value={question} onChangeText={setQuestion} maxLength={MAX_DIALOGUE_AI_QUESTION}
         onKeyPress={event => {
           const key = event.nativeEvent as typeof event.nativeEvent & KeyboardEvent;
           if (key.key !== 'Enter' || key.shiftKey || key.altKey || key.metaKey || key.ctrlKey
@@ -728,7 +833,8 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           event.preventDefault();
           if (!key.repeat) void send();
         }}
-        style={[styles.input, styles.flex]} placeholderTextColor={colors.mutedForeground} placeholder="想聊哪段剧情？" editable={!busy && !unsaved} />
+        style={[styles.input, styles.flex]} placeholderTextColor={colors.mutedForeground} placeholder={practice ? (turns.length ? '试着改写，或继续提问…' : '输入你的回答，可以中英混用…') : '想聊哪段剧情？'}
+        editable={!busy && !!access && !unsaved} />
       {pendingQuestion
         ? action('停止', () => request.current?.abort())
         : action('发送', () => void send(), true, busy || !question.trim() || !access || !!unsaved)}
@@ -754,8 +860,9 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
               (trace.sourceIndex === undefined || trace.sourceIndex === index) ? <View key={index} style={styles.sourceEntry}>
                 <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
                 {source.speaker ? <Text style={styles.hint}>{source.speaker}</Text> : null}
-                <Text selectable style={styles.body}>{traceEnglish ? source.en || source.zh : source.zh || source.en}</Text>
-                {!traceEnglish && source.en && source.zh ? <Text selectable style={styles.hint}>{source.en}</Text> : null}
+                <Text selectable style={styles.body}>{source.en && (traceEnglish || !source.zh)
+                  ? storyCitationText(source.en, 'en') : storyCitationText(source.zh, 'zh')}</Text>
+                {!traceEnglish && source.en && source.zh ? <Text selectable style={styles.hint}>{storyCitationText(source.en, 'en')}</Text> : null}
                 {traceEnglish && !source.en ? <Text style={styles.hint}>English text unavailable</Text> : null}
                 <View style={styles.row}>{action(traceEnglish ? 'Open source' : '查看原文', () => {
                   setTrace(null);
@@ -795,10 +902,12 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
                 <Text accessibilityLiveRegion="polite" style={styles.error}>删除「{entry.title}」及该对话的工具记录？</Text>
                 <View style={styles.row}>
                   {action('取消', () => { setConfirmDeleteId(null); setPanelError(''); }, false, changing)}
-                  {action('确认删除', () => void deleteThread(entry.id), false, changing)}
+                  {action('确认删除', () => void deleteThread(entry), false, changing)}
                 </View>
               </> : <View style={styles.row}>
-                {action(entry.id === thread ? '当前对话' : '继续对话', () => void openThread(entry.id), false, changing || entry.id === thread)}
+                {entry.id === thread && entry.updatedAt === threadUpdatedAt
+                  ? <Text style={styles.hint}>当前对话</Text>
+                  : action(entry.id === thread ? '重新打开' : '继续对话', () => void openThread(entry.id), false, changing)}
                 {action('删除', () => { setConfirmDeleteId(entry.id); setPanelError(''); }, false, changing)}
               </View>}
             </View>) : <Text style={styles.hint}>发送第一条消息后，对话就会出现在这里。</Text> : null}
@@ -839,10 +948,10 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
                   setChanging(true);
                   setPanelError('');
                   const next = preferenceDraft.trim();
-                  void saveStoryPreference(account, next).then(() => { setPreference(next); setEditingPreference(false); })
+                  void saveStoryPreference(account, next, preference).then(() => { setPreference(next); setEditingPreference(false); })
                     .catch(error => setPanelError(reportStoryUiError(error, '保存偏好失败。'))).finally(() => setChanging(false));
                 }, true, changing)}
-              </> : action('编辑通用对话偏好', () => setEditingPreference(true), false, changing)}
+              </> : action('编辑通用对话偏好', () => void editPreference(), false, changing)}
             </> : null}
             {panelError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{panelError}</Text> : null}
           </ScrollView>
@@ -850,6 +959,34 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       </View>
     </Modal>
   </KeyboardAvoidingView>;
+}
+
+function PracticePrompt({ item, answered }: { item: ReadingPracticeContext; answered: boolean }) {
+  const styles = useThemeStyles(createStyles);
+  const [translation, setTranslation] = useState(false);
+  const [reference, setReference] = useState(false);
+  return <View style={styles.prompt}>
+    <Text style={styles.hint}>读后练习 · 英语表达</Text>
+    <Text selectable style={styles.promptTitle}>{item.question}</Text>
+    {translation ? <Text selectable style={styles.body}>{item.translation}</Text> : null}
+    <View style={styles.row}>
+      {item.translation ? <Pressable accessibilityRole="button" style={styles.detailButton}
+        accessibilityState={{ expanded: translation }} onPress={() => setTranslation(current => !current)}>
+        <Text style={styles.link}>{translation ? '隐藏中文' : '显示中文'}</Text>
+      </Pressable> : null}
+      {answered ? <Pressable accessibilityRole="button" style={styles.detailButton}
+        accessibilityState={{ expanded: reference }} onPress={() => setReference(current => !current)}>
+        <Text style={styles.link}>{reference ? '收起参考答案' : '查看参考答案'}</Text>
+      </Pressable> : null}
+    </View>
+    {reference ? <View style={styles.card}>
+      <Text style={styles.label}>参考答案</Text>
+      <Text selectable style={styles.answer}>{item.reference}</Text>
+      <Text style={styles.hint}>原文依据</Text>
+      {item.evidence.map((line, index) => <Text selectable key={index} style={styles.body}>{line}</Text>)}
+    </View> : null}
+    {!answered ? <Text style={styles.hint}>试着用英语回答。想不到的词可以先用中文写，AI 会帮你把整句话说得更自然。</Text> : null}
+  </View>;
 }
 
 function StoryToolCard({ tool, english }: { tool: StoryTurn['tools'][number]; english: boolean }) {
@@ -889,6 +1026,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   loader: { padding: spacing.xl },
   list: { flex: 1 },
   timeline: { width: '100%', maxWidth: 960, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
+  promptLink: { minHeight: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', paddingLeft: spacing.sm },
+  prompt: { paddingTop: spacing.md, gap: spacing.sm, paddingBottom: spacing.md },
+  promptTitle: { fontSize: 20, lineHeight: 30, fontWeight: '600', color: colors.foreground },
   welcome: { width: '100%', paddingTop: spacing.xl, gap: spacing.md },
   turn: { paddingVertical: spacing.xs, gap: spacing.sm },
   questionMeta: { alignSelf: 'flex-end', width: '100%', flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, paddingHorizontal: spacing.xs },

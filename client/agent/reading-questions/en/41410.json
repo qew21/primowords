@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41410,
+  "title": "Ode to Flower and Cloud",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 332,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Windblume Festival celebrate?",
+        "zh": "风花节庆祝什么？"
+      },
+      "expectedAnswer": {
+        "en": "It celebrates love and freedom, honors Barbatos, and includes giving flowers to loved ones.",
+        "zh": "它庆祝爱情与自由、纪念巴巴托斯，也包括把鲜花送给所爱之人。"
+      },
+      "evidenceDialogIds": [
+        "4141007-414100706",
+        "4141007-414100707"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which three flowers do the townspeople suggest as possible Windblumes?",
+        "zh": "镇民建议哪三种花可以作为风花？"
+      },
+      "expectedAnswer": {
+        "en": "They mention dandelions, Windwheel Asters, and Cecilias.",
+        "zh": "他们提到蒲公英、风车菊和塞西莉亚花。"
+      },
+      "evidenceDialogIds": [
+        "4141007-414100714",
+        "4141007-414100720",
+        "4141007-414100730"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are there fewer commissions available during the Windblume Festival?",
+        "zh": "风花节期间为什么可接的委托变少了？"
+      },
+      "expectedAnswer": {
+        "en": "People use the festival period to pursue love or resolve other matters of the heart themselves.",
+        "zh": "人们利用节日亲自追求爱情，或处理其他心事。"
+      },
+      "evidenceDialogIds": [
+        "4141010-414101018",
+        "4141010-414101019"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti ask the Traveler and Paimon to advise people about their romantic concerns?",
+        "zh": "温迪为什么请旅行者和派蒙为人们的感情烦恼出主意？"
+      },
+      "expectedAnswer": {
+        "en": "He believes their travels give them useful experience to share, and he also wants to free up time and Mora for festival-exclusive wine.",
+        "zh": "他认为两人的旅行经历能提供有用见解，也想腾出时间和摩拉买节日限定的酒。"
+      },
+      "evidenceDialogIds": [
+        "4141010-414101024",
+        "4141010-414101026",
+        "4141010-414101027",
+        "4141010-414101028",
+        "4141010-414101029"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What dilemma does Marvin want advice about regarding Marla and his father?",
+        "zh": "马文在玛拉和父亲之间面临什么难题？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to tell his strict father, who objects because their families differ, that he loves Marla and hopes to gain his approval.",
+        "zh": "他想告诉严厉的父亲自己爱玛拉，并争取父亲认同；但父亲反对两家背景不同。"
+      },
+      "evidenceDialogIds": [
+        "4141011-414101108",
+        "4141011-414101109",
+        "4141011-414101112",
+        "4141011-414101114",
+        "4141011-414101116"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What competing concerns make Ellin unsure whether to sign her flowers for Jean?",
+        "zh": "哪些相互冲突的顾虑让艾琳犹豫是否在送给琴的花上署名？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to avoid creating extra work for Jean, but an unsigned gift could seem suspicious, and she must decide whether recognition or simply making Jean feel loved matters more.",
+        "zh": "她不想给琴增加工作，但无署名的礼物又可能显得可疑；她还得决定自己更看重被认出，还是让琴感受到爱意。"
+      },
+      "evidenceDialogIds": [
+        "4141012-414101208",
+        "4141012-414101211",
+        "4141012-414101212",
+        "4141012-414101213",
+        "4141012-414101220",
+        "4141012-414101221"
+      ]
+    }
+  ]
+}

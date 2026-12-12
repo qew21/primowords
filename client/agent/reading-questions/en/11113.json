@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 11113,
+  "title": "Perfect Send-Off",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 144,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Little Wu, Mumu, and Congzi each wish to do as children?",
+        "zh": "小时候，小吴、木木和从子各自想做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Little Wu wanted a huge restaurant with endless food, Mumu wanted to become rich and buy everyone toy boxes, and Congzi wanted to become a skilled lantern maker.",
+        "zh": "小吴想开一家食物吃不完的大餐馆，木木想变得有钱并给大家买玩具箱，从子想成为技艺精湛的灯笼匠。"
+      },
+      "evidenceDialogIds": [
+        "1111304-111130406",
+        "1111304-111130409",
+        "1111304-111130411",
+        "1111304-111130414"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Meng believe his childhood wish has not come true?",
+        "zh": "孟先生为什么觉得自己的童年愿望没有实现？"
+      },
+      "expectedAnswer": {
+        "en": "He wished that all five friends' families would celebrate Lantern Rite together after they had careers and families, but Big G's death made that reunion impossible as he imagined it.",
+        "zh": "他希望五个朋友长大、有工作和家庭后能一起过海灯节；但大G去世，使他想象中的团聚无法实现。"
+      },
+      "evidenceDialogIds": [
+        "1111307-111130718",
+        "1111307-111130719"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hu Tao say is Wangsheng Funeral Parlor's most important responsibility?",
+        "zh": "胡桃说往生堂最重要的职责是什么？"
+      },
+      "expectedAnswer": {
+        "en": "It must guard the border between life and death and help preserve the balance between them.",
+        "zh": "守护生与死的边界，并帮助维持两者之间的平衡。"
+      },
+      "evidenceDialogIds": [
+        "1111301-111130109",
+        "1111305-111130512",
+        "1111305-111130520"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does the ending support Meng's belief that his wish must remain only a dream?",
+        "zh": "结局是否证明孟先生的愿望只能是梦？"
+      },
+      "expectedAnswer": {
+        "en": "Not entirely: Big G cannot join the living, so the original reunion cannot happen as Meng imagined, but Mumu is soon to become a father and Big G suggests adding friends' future family members to the lantern, leaving room for the tradition to continue.",
+        "zh": "并非完全如此：大G无法加入活人的聚会，因此原本想象的团圆无法实现；但木木即将成为父亲，大G也建议把朋友们未来的家人写进灯笼，传统仍有延续的空间。"
+      },
+      "evidenceDialogIds": [
+        "1111307-111130718",
+        "1111307-111130719",
+        "1111308-111130802",
+        "1111308-111130803",
+        "1111308-111130804"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Hu Tao let Meng cross the border to say goodbye despite her strict rules?",
+        "zh": "胡桃为什么允许孟先生越过边界向大G告别，尽管她平时规矩严格？"
+      },
+      "expectedAnswer": {
+        "en": "The farewell gives Meng a chance to see Big G and thank him, helping Big G leave peacefully; Hu Tao treats the exact procedure as secondary to achieving that outcome while still guarding the boundary.",
+        "zh": "告别让孟先生有机会见到并感谢大G，也帮助大G平静离开；胡桃把实现这一结果看得比严格遵守具体流程更重要，同时仍守护生死边界。"
+      },
+      "evidenceDialogIds": [
+        "1111305-111130501",
+        "1111305-111130503",
+        "1111305-111130505",
+        "1111307-111130703",
+        "1111307-111130705",
+        "1111307-111130713"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Hu Tao infer from never seeing a former Wangsheng director among the lingering spirits?",
+        "zh": "胡桃从未见过徘徊的前任往生堂堂主，由此推断出什么？"
+      },
+      "expectedAnswer": {
+        "en": "She takes it to mean that the former directors made the right choice by serving at Wangsheng and died without regrets, which reinforces her belief in the value of the funeral parlor's work.",
+        "zh": "她认为前任堂主在往生堂尽职、没有遗憾地离世，因此做出了正确选择；这也坚定了她对往生堂工作的信念。"
+      },
+      "evidenceDialogIds": [
+        "1111307-111130741",
+        "1111307-111130742",
+        "1111307-111130743"
+      ]
+    }
+  ]
+}

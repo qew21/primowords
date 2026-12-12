@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 390,
+  "title": "Light Guiding Ceremony",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many light actuators remain to be activated around the tower?",
+        "zh": "塔周围还有几个导光机关需要启动？"
+      },
+      "expectedAnswer": {
+        "en": "Three more light actuators remain.",
+        "zh": "还需要启动三个导光机关。"
+      },
+      "evidenceDialogIds": [
+        "39004-3900401",
+        "39004-3900402",
+        "39004-3900403"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Venti say Dvalin is not bothered by the puzzles and seals?",
+        "zh": "温迪为什么说谜题和封印不会妨碍特瓦林？"
+      },
+      "expectedAnswer": {
+        "en": "Dvalin flies into the lair rather than walking through its puzzles and seals.",
+        "zh": "特瓦林会飞进废墟，而不是步行通过其中的谜题与封印。"
+      },
+      "evidenceDialogIds": [
+        "39004-3900406",
+        "39004-3900407"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Jean expect the remaining actuators to be?",
+        "zh": "琴认为剩下的机关会在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She expects them to be scattered in the surrounding ruins.",
+        "zh": "她认为它们散落在周围的遗迹里。"
+      },
+      "evidenceDialogIds": [
+        "39004-3900404",
+        "39004-3900405"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Dvalin's ability to fly explain why the sealed route may not inconvenience him?",
+        "zh": "特瓦林会飞这一点，如何解释封闭的路线可能并不会妨碍它？"
+      },
+      "expectedAnswer": {
+        "en": "The seals obstruct travelers on the ground, but Venti points out that Dvalin can fly into the lair instead of walking through the puzzles.",
+        "zh": "封印会阻挡地面上的旅行者，但温迪指出特瓦林可以直接飞进废墟，不必步行穿过谜题。"
+      },
+      "evidenceDialogIds": [
+        "39004-3900406",
+        "39004-3900407"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the group decide to unlock the connected actuators one at a time?",
+        "zh": "为什么一行人决定逐个解开相连的机关？"
+      },
+      "expectedAnswer": {
+        "en": "The actuators are linked and can only be unlocked individually, so the group has to deal with them in sequence despite the urgency.",
+        "zh": "这些机关彼此相连，只能一个接一个地解锁，所以即使时间紧迫，他们也必须按顺序处理。"
+      },
+      "evidenceDialogIds": [
+        "39023-3902301",
+        "39024-3902401",
+        "39025-3902501",
+        "39026-3902601"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Venti's encouragement to try suggest about his approach to the challenge?",
+        "zh": "温迪鼓励大家尝试，体现了他应对挑战的什么方式？"
+      },
+      "expectedAnswer": {
+        "en": "He favors experimenting and moving forward rather than waiting for certainty, even when the mechanism is unfamiliar.",
+        "zh": "即使不熟悉机关，他也倾向于先尝试、继续推进，而不是等待完全确定后才行动。"
+      },
+      "evidenceDialogIds": [
+        "39022-3902201",
+        "39022-3902202",
+        "39025-3902501",
+        "39025-3902502"
+      ]
+    }
+  ]
+}

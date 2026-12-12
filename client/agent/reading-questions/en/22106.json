@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 22106,
+  "title": "One Ship, Two Ships, Three Ships...",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 191,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What numbers does the scholar need to work out about the previous day?",
+        "zh": "学者需要算出前一天船只的哪些数量？"
+      },
+      "expectedAnswer": {
+        "en": "He needs the number of boats that entered the docks and the number that left.",
+        "zh": "他要统计进入码头和离开码头的船只数量。"
+      },
+      "evidenceDialogIds": [
+        "2210601-221060104",
+        "2210601-221060108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the scholar propose checking whether the children's accounts agree?",
+        "zh": "学者打算如何核对孩子们的说法是否一致？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to question all three children and compare their accounts.",
+        "zh": "他请旅行者询问三个孩子，再比较他们的说法。"
+      },
+      "evidenceDialogIds": [
+        "2210601-221060115",
+        "2210601-221060117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the scholar forget to count the boats himself?",
+        "zh": "学者为什么忘了亲自统计船只？"
+      },
+      "expectedAnswer": {
+        "en": "He was busy writing poetry and completely forgot the counting task until the last minute.",
+        "zh": "他忙着写诗，完全忘了统计工作，直到最后一刻才匆忙补做。"
+      },
+      "evidenceDialogIds": [
+        "2210601-221060105",
+        "2210601-221060107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why are the children's written notes useful when their memories differ or fade?",
+        "zh": "孩子们的记忆各不相同或逐渐模糊时，书面记录有什么用？"
+      },
+      "expectedAnswer": {
+        "en": "Each child records a limited personal recollection, and the notes preserve those accounts so the Traveler can compare them again instead of relying on memory alone.",
+        "zh": "每个孩子只记录自己有限的所见；书面记录保存了这些说法，方便旅行者重新比对，而不用只靠记忆。"
+      },
+      "evidenceDialogIds": [
+        "2210602-221060207",
+        "2210603-221060306",
+        "2210604-221060407",
+        "2210608-221060806",
+        "2210634-221063405",
+        "2210634-221063406"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes the children's observations incomplete or uncertain?",
+        "zh": "孩子们的观察为什么不完整或不确定？"
+      },
+      "expectedAnswer": {
+        "en": "They remember different moments and details: some were distracted by games or errands, one admits not paying attention, and several warn that their memories are poor.",
+        "zh": "他们记得的时段和细节不同：有人忙着玩耍或跑腿，有人承认没留意，还有几人提醒自己的记忆不可靠。"
+      },
+      "evidenceDialogIds": [
+        "2210605-221060504",
+        "2210605-221060506",
+        "2210606-221060604",
+        "2210606-221060606",
+        "2210609-221060905",
+        "2210609-221060906",
+        "2210609-221060909"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the scholar's acceptance of some close estimates suggest about his priorities?",
+        "zh": "学者接受部分接近的估算，说明他最优先考虑什么？"
+      },
+      "expectedAnswer": {
+        "en": "He values getting a usable answer and returning to his poetry more than perfect precision, since he sometimes accepts a close estimate and pays the Traveler anyway.",
+        "zh": "他更在意得到可用的数字并回去写诗，而非追求绝对精确；有时即使数字只是接近，他仍会接受并付给旅行者报酬。"
+      },
+      "evidenceDialogIds": [
+        "2210612-221061202",
+        "2210612-221061203",
+        "2210613-221062402",
+        "2210613-221062403",
+        "2210613-221062404"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 22100,
+  "title": "Business in a Marsh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the innkeeper say monsters appear in Dihua Marsh?",
+        "zh": "老板说为什么怪物会出现在荻花洲？"
+      },
+      "expectedAnswer": {
+        "en": "The marsh has lots of Silvergrass, and monsters are drawn to places where treasure lies.",
+        "zh": "荻花洲长着许多银莲，而有宝藏的地方会吸引怪物。"
+      },
+      "evidenceDialogIds": [
+        "2210001-221000104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What task does the innkeeper ask the Traveler to do?",
+        "zh": "老板请旅行者完成什么任务？"
+      },
+      "expectedAnswer": {
+        "en": "Clear the nearby monsters from the area around the inn.",
+        "zh": "清理客栈附近的怪物。"
+      },
+      "evidenceDialogIds": [
+        "2210001-221000107",
+        "2210001-221000108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does the innkeeper say can explain the identity of the young gentleman?",
+        "zh": "老板说谁能解释那位年轻先生的身份？"
+      },
+      "expectedAnswer": {
+        "en": "He says that is a question for the boss.",
+        "zh": "他说这个问题要问老板。"
+      },
+      "evidenceDialogIds": [
+        "2210003-221000305",
+        "2210003-221000306"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How could a monster that stays away from the inn still threaten the business?",
+        "zh": "即使怪物平时远离客栈，它们仍可能如何威胁生意？"
+      },
+      "expectedAnswer": {
+        "en": "A blind monster could lose its way and disturb the young gentleman's peace, triggering a panic across Dihua Marsh that could keep customers away until things quiet down.",
+        "zh": "一只失明的怪物可能迷路并打扰那位年轻先生，引发荻花洲的恐慌，让客人直到风波平息前都不敢上门。"
+      },
+      "evidenceDialogIds": [
+        "2210002-221000203",
+        "2210002-221000204",
+        "2210002-221000205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper weigh the monsters' immediate nuisance against the risk to his customers?",
+        "zh": "老板如何权衡怪物眼下的烦扰和对客人的潜在影响？"
+      },
+      "expectedAnswer": {
+        "en": "He says they are unlikely to approach the inn and are mainly an eyesore, yet worries that a disturbance involving the young gentleman could disrupt the whole marsh and stop the inn's business.",
+        "zh": "他说怪物不太可能靠近客栈，主要只是碍眼；但他担心一旦惊扰那位年轻先生，整片荻花洲都会乱起来，客栈也会失去生意。"
+      },
+      "evidenceDialogIds": [
+        "2210001-221000107",
+        "2210001-221000112",
+        "2210001-221000113",
+        "2210002-221000205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the innkeeper ask for help even though the Millelith previously cleared the area?",
+        "zh": "千岩军之前清理过这里，老板为什么仍要旅行者帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "The monsters have recently returned, and the innkeeper wants to remove them before they inconvenience guests or provoke a wider disruption.",
+        "zh": "怪物最近又出现了，老板想在它们影响客人或引发更大混乱前将其清除。"
+      },
+      "evidenceDialogIds": [
+        "2210001-221000105",
+        "2210001-221000106",
+        "2210001-221000107"
+      ]
+    }
+  ]
+}

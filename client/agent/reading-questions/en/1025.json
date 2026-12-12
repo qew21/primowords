@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 1025,
+  "title": "The Fond Farewell",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 373,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What agreement does Zhongli fulfill with Signora?",
+        "zh": "钟离履行了与女士之间的什么约定？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Gnosis to the Fatui under his contract with the Tsaritsa.",
+        "zh": "根据与冰之女皇的契约，他把神之心交给了愚人众。"
+      },
+      "evidenceDialogIds": [
+        "102502-10250222",
+        "102502-10250227",
+        "102502-10250228",
+        "102502-10250233"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Zhongli pretend to die?",
+        "zh": "钟离为什么假装自己死了？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted to test whether Liyue was ready to enter a new age without relying on its divine ruler.",
+        "zh": "他想测试没有神明统治的璃月是否已经准备好迈入新时代。"
+      },
+      "evidenceDialogIds": [
+        "102502-10250246",
+        "102502-10250247",
+        "102502-10250248"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why must the Golden House stop minting Mora for a time?",
+        "zh": "黄金屋为什么暂时必须停止铸造摩拉？"
+      },
+      "expectedAnswer": {
+        "en": "Creating Mora requires the Geo Archon's power, which Zhongli will no longer use in his retired mortal life.",
+        "zh": "制造摩拉需要岩神的力量，而退休成为凡人的钟离以后不会再动用这种力量。"
+      },
+      "evidenceDialogIds": [
+        "102510-10251012",
+        "102510-10251013",
+        "102510-10252023"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What surprised Zhongli about the Qixing's response to his test?",
+        "zh": "七星对钟离这场考验的回应，哪一点让他感到意外？"
+      },
+      "expectedAnswer": {
+        "en": "He expected them only to defend Liyue, but they used the crisis to take over its governance; he welcomed this as evidence that the city was ready to move on.",
+        "zh": "他原以为七星只会保护璃月，没想到他们趁危机接管了治理；他欢迎这一变化，认为这证明城市已经准备好继续前进。"
+      },
+      "evidenceDialogIds": [
+        "102502-10250260",
+        "102502-10250261",
+        "102502-10250262",
+        "102502-10250263",
+        "102502-10250264"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the crisis change the relationship between Liyue's people and the adepti?",
+        "zh": "这场危机如何改变璃月民众与仙人之间的关系？"
+      },
+      "expectedAnswer": {
+        "en": "The adepti listen to ordinary citizens and recognize that modern Liyue can govern daily life itself, shifting the old divine contract toward one between the city and its people.",
+        "zh": "仙人开始倾听普通市民，也承认如今的璃月能够自行管理日常事务；旧有的神明契约因此转向城市与人民之间的新关系。"
+      },
+      "evidenceDialogIds": [
+        "102516-10250158",
+        "102516-10250159",
+        "102516-10250160",
+        "102516-10250161",
+        "102516-10250164",
+        "102516-10250165",
+        "102516-10250170",
+        "102516-10250174",
+        "102516-10250177"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Zhongli's private message shape the Qixing's public account of his death?",
+        "zh": "钟离私下传来的消息如何影响七星公开说明他的死讯？"
+      },
+      "expectedAnswer": {
+        "en": "After learning secretly that he was alive, the Qixing stopped pursuing the culprit and told the public he had passed a divine trial, urging people to ignore rumors.",
+        "zh": "七星私下得知钟离仍活着后，停止追查凶手，并对公众称他已完成神明的试炼，劝大家不要听信传闻。"
+      },
+      "evidenceDialogIds": [
+        "102505-10250504",
+        "102505-10250505",
+        "102505-10250506",
+        "102510-10252004",
+        "102510-10252005"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 22002,
+  "title": "Pirate Invasion, in Liyue Harbor!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 45,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which roles are the children already playing before the Traveler joins?",
+        "zh": "旅行者加入前，孩子们已经分别扮演什么角色？"
+      },
+      "expectedAnswer": {
+        "en": "Meng is the captain, Fei is the first mate, and Lulu is a rich merchant.",
+        "zh": "孟扮演船长，阿飞扮演大副，露露扮演富商。"
+      },
+      "evidenceDialogIds": [
+        "2200201-220020106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What item do the children choose as the pirate's target?",
+        "zh": "孩子们选了什么东西作为海盗要抢的目标？"
+      },
+      "expectedAnswer": {
+        "en": "They choose Lotus Heads.",
+        "zh": "他们选了莲蓬。"
+      },
+      "evidenceDialogIds": [
+        "2200202-220020216",
+        "2200202-220020217"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Lulu say they need to be careful while acting out the robbery?",
+        "zh": "露露为什么说扮演抢劫时要小心？"
+      },
+      "expectedAnswer": {
+        "en": "The Millelith are watching them in broad daylight, even though the robbery is only pretend.",
+        "zh": "虽然只是演戏，但他们在光天化日之下活动，千岩军正在旁边看着。"
+      },
+      "evidenceDialogIds": [
+        "2200202-220020205",
+        "2200202-220020210",
+        "2200202-220020211"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the children settle on Lotus Heads as the valuable goods for the game?",
+        "zh": "孩子们为什么选莲蓬作为游戏里有价值的货物？"
+      },
+      "expectedAnswer": {
+        "en": "They have little Mora, but think a merchant's goods are valuable, and Lotus Heads are a favorite food shared by all three children, making them a tempting pretend target.",
+        "zh": "他们手头摩拉不多，但认为商人的货物很值钱；莲蓬又是三人都喜欢的食物，因此成了诱人的假想目标。"
+      },
+      "evidenceDialogIds": [
+        "2200202-220020212",
+        "2200202-220020213",
+        "2200202-220020216",
+        "2200202-220020217"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes the ending feel ironic to Paimon?",
+        "zh": "结尾的什么情节让派蒙觉得有些讽刺？"
+      },
+      "expectedAnswer": {
+        "en": "The children first hand over Mora and goods, then praise the Traveler for stealing from a little kid, so Paimon suspects the child is teasing them.",
+        "zh": "孩子们先主动交出摩拉和东西，随后又夸旅行者会从小孩手里抢东西，因此派蒙觉得那孩子是在暗中调侃他们。"
+      },
+      "evidenceDialogIds": [
+        "2200203-220020306",
+        "2200203-220020307",
+        "2200203-220020308"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the children separate the pretend pirate role from the Traveler's real character?",
+        "zh": "孩子们如何区分旅行者扮演的海盗角色与旅行者本人？"
+      },
+      "expectedAnswer": {
+        "en": "Lulu says the robbery is only a game and reassures the Traveler that they know the Traveler is a good person in real life, even while assigning a naughty pirate role.",
+        "zh": "露露说抢劫只是游戏，并安慰旅行者说他们知道旅行者现实中是好人，即使游戏里安排了调皮海盗的角色。"
+      },
+      "evidenceDialogIds": [
+        "2200201-220020111",
+        "2200201-220020112",
+        "2200202-220020210"
+      ]
+    }
+  ]
+}

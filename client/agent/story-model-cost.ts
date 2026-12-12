@@ -1,3 +1,4 @@
+import { DEEPSEEK_BASE_URL, DEEPSEEK_MODEL, RADEON_ENDPOINT, RADEON_MODEL } from './model-services';
 import type { StoryModelUsage } from './story-agent';
 
 export type StoryModelCost = { unit: 'CNY' | 'pts'; minimum: number; maximum: number };
@@ -7,13 +8,13 @@ export function estimateStoryModelCost(endpoint: string, model: string, usage: S
   const uncached = usage.inputTokens - cached;
   const output = usage.outputTokens;
   // https://amd-aim.github.io/radeon-cloud-docs/zh-cn/models/overview/#用量单价
-  if (endpoint === 'https://developer.amd.com.cn/radeon/api/v1/chat/completions' && model === 'DeepSeek-V4.1-Flash') {
+  if (endpoint === RADEON_ENDPOINT && model === RADEON_MODEL) {
     const points = (uncached * 0.28 + cached * 0.0056 + output * 0.56) / 1_000_000;
     return { unit: 'pts', minimum: points, maximum: points };
   }
   // https://api-docs.deepseek.com/zh-cn/quick_start/pricing/
   // The range accounts for the posted off-peak and peak rates.
-  if (endpoint === 'https://api.deepseek.com/v1/chat/completions' && model === 'deepseek-flash') {
+  if (endpoint === DEEPSEEK_BASE_URL + '/chat/completions' && model === DEEPSEEK_MODEL) {
     const offPeak = (uncached + cached * 0.02 + output * 4) / 1_000_000;
     return { unit: 'CNY', minimum: offPeak, maximum: offPeak * 2 };
   }

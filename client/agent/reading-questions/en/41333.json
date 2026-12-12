@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 41333,
+  "title": "Iron Ingot Meets Ziwei",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 66,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Iron Ingot hope to do with Ziwei during Lantern Rite?",
+        "zh": "海灯节期间，铁块希望和笑薇一起做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to bring her to a quiet scenic spot, release a Xiao Lantern together, share food, and show her a poem he wrote.",
+        "zh": "他想带她去安静的风景点，一起放霄灯、分享食物，并展示自己写的诗。"
+      },
+      "evidenceDialogIds": [
+        "4133301-413330110",
+        "4133301-413330114",
+        "4133301-413330118"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Iron Ingot choose to bring Ziwei?",
+        "zh": "铁块挑了什么食物带给笑薇？"
+      },
+      "expectedAnswer": {
+        "en": "He chooses Almond Tofu because he thinks Grilled Tiger Fish would be too oily and Almond Tofu more refined.",
+        "zh": "他选了杏仁豆腐，因为觉得烤虎鱼太油腻，而杏仁豆腐更雅致。"
+      },
+      "evidenceDialogIds": [
+        "4133302-413330209",
+        "4133302-413330210",
+        "4133302-413330211",
+        "4133302-413330212"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ziwei decline Iron Ingot's invitation to release a Xiao Lantern?",
+        "zh": "笑薇为什么拒绝和铁块一起放霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "The lanterns obstruct her view of the stars, so she wants to stay away from the festival lights.",
+        "zh": "霄灯会挡住她观星，所以她想远离节日灯火。"
+      },
+      "evidenceDialogIds": [
+        "4133307-413330713",
+        "4133307-413330714",
+        "4133307-413330715",
+        "4133307-413330716"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Iron Ingot's festival plans conflict with Ziwei's interest in astronomy?",
+        "zh": "铁块的节日安排如何与笑薇的天文兴趣冲突？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes to share the bright lantern festival at a scenic spot, but Ziwei prefers darkness so she can see the stars clearly and plans to avoid the lanterns.",
+        "zh": "他想在风景点共享明亮的节日氛围；笑薇则偏爱黑暗以便看清星星，并打算避开霄灯。"
+      },
+      "evidenceDialogIds": [
+        "4133301-413330110",
+        "4133301-413330114",
+        "4133307-413330705",
+        "4133307-413330714",
+        "4133307-413330715"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ziwei find Iron Ingot's poem interesting without understanding his wish?",
+        "zh": "笑薇为什么觉得铁块的诗有趣，却不明白他的愿望？"
+      },
+      "expectedAnswer": {
+        "en": "She reads the line about sparks, a shovel, and a meteorite as an interesting poem but says she does not know what he wishes for, because he has not stated his intention clearly.",
+        "zh": "她觉得诗里关于火花、铁锹和陨石的句子很有趣，却说不懂他的愿望，因为他没有清楚表达自己的心意。"
+      },
+      "evidenceDialogIds": [
+        "4133307-413330706",
+        "4133307-413330707",
+        "4133307-413330708",
+        "4133307-413330710"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Iron Ingot's explanation after Ziwei leaves reveal about his reading of the situation?",
+        "zh": "笑薇离开后铁块的解释反映了他如何理解当时的情况？"
+      },
+      "expectedAnswer": {
+        "en": "He blames the rejection on his poem being too abstract and hopes she will understand someday, even though Ziwei clearly says she wants to avoid the lanterns and focus on the stars.",
+        "zh": "他把被拒绝归因于诗太抽象，并希望她有一天能明白；但笑薇已经明确表示她想避开霄灯、专心观星。"
+      },
+      "evidenceDialogIds": [
+        "4133307-413330714",
+        "4133307-413330715",
+        "4133307-413330716",
+        "4133307-413330720",
+        "4133307-413330721"
+      ]
+    }
+  ]
+}

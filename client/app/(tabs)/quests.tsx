@@ -96,7 +96,9 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestR
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
-import { isDialogueAiDebug } from '../../agent/story-agent-host';
+import { agentScreens, isDialogueAiDebug } from '../../agent/story-agent-host';
+import { QuestStep } from '../../components/QuestStep';
+import { useAiStatus } from '../../agent/useAiStatus';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
@@ -476,8 +478,9 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
     </Pressable>;
   }
   const itemId = String(item.id);
-  return <View
-    style={[styles.stepRow, selectedItemId === itemId && styles.stepHighlighted]}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{index + 1}</Text></View><View style={styles.stepBody}><LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('steps', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} /></View></View>;
+  return <QuestStep index={index} highlighted={selectedItemId === itemId}>
+    <LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('steps', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} />
+  </QuestStep>;
 
 });
 
@@ -507,7 +510,8 @@ function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef,
 }
 
 function QuestsContent() {
-  const storyAiDebug = isDialogueAiDebug();
+  const aiEnabled = useAiStatus(isDialogueAiDebug()) === 'enabled';
+  const Practice = agentScreens?.practice;
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const desktop = useDesktopWeb();
@@ -3240,8 +3244,8 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
-      {storyAiDebug ? <TouchableOpacity accessibilityRole="button"
-        accessibilityLabel="剧情伴学" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
+      {aiEnabled ? <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel="AI" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
         <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
         <Text style={styles.storyAgentLinkText}>AI</Text>
       </TouchableOpacity> : null}
@@ -3393,8 +3397,8 @@ function QuestsContent() {
         updateCellsBatchingPeriod={40}
         windowSize={11}
         removeClippedSubviews={false}
-        ListFooterComponent={Platform.OS === 'web' && taskLanguage !== 'none' && detail.steps.length > 0 ? <View>
-          <Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '任务步骤' : 'Quest steps'}</Text>
+        ListFooterComponent={Platform.OS === 'web' && taskLanguage !== 'none' ? <View>
+          {detail.steps.length > 0 ? <Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '任务步骤' : 'Quest steps'}</Text> : null}
           {detail.steps.map((step, index) => <View key={step.id} style={styles.webReaderStep}>
             <QuestReaderRow
               item={step} index={index} language={taskLanguage} voiceLanguage={voiceLanguage}
@@ -3406,6 +3410,7 @@ function QuestsContent() {
               onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
             />
           </View>)}
+          {Practice && publicClientConfig.localMode ? <Practice.Entry /> : null}
         </View> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>没有符合筛选条件的台词</Text>}
       />}
@@ -3565,6 +3570,11 @@ function QuestsContent() {
       /> : null}
       </View>
     </View>;
+    if (Practice && publicClientConfig.localMode) {
+      readerView = <Practice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
+        account={progressAccount} language={taskLanguage} fontSize={readerFontSize} aiEnabled={aiEnabled} onStart={stopQuestAudio}
+        heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>{readerView}</Practice.Session>;
+    }
   }
 
   const settingsView = <GameSettingsPanel
@@ -4029,11 +4039,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   selectableWord: { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.primary },
   selectedSelectableWord: { backgroundColor: colors.primarySoft, color: colors.primaryDark, fontWeight: typography.weights.bold },
   webReaderStep: { marginTop: spacing.sm },
-  stepRow: { flexDirection: 'row', gap: layoutSpacing.card, padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  stepHighlighted: { backgroundColor: colors.warningLight, borderColor: colors.warning },
-  stepNumber: { width: 32, height: 32, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  stepNumberText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
-  stepBody: { flex: 1, paddingTop: spacing.xs },
   readerDock: { minHeight: 58, flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   readerFollowBar: { alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   readerLanguage: { flexDirection: 'row', padding: 3, borderRadius: borderRadius.lg, backgroundColor: colors.muted },

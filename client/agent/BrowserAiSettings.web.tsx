@@ -1,97 +1,114 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { borderRadius, spacing, surfaceRadius, typography, type ThemePalette } from '../theme';
-import { clearDeepSeekApiKey, readDeepSeekApiKeyPreview, saveDeepSeekApiKey } from './browser-ai-credential.web';
+import {
+  BrowserAiConfigError, clearBrowserAiConfig, DEFAULT_AI_BASE_URL, DEFAULT_AI_MODEL,
+  readBrowserAiPreview, saveBrowserAiConfig, type BrowserAiPreview,
+} from './browser-ai-credential.web';
+import { RADEON_BASE_URL, RADEON_MODEL } from './model-services';
+import { draftBaseUrl, isLocalRadeonPreview, suggestedModel } from './radeon-preview.web';
 import { clearStoryModelResponseCache } from './browser-story-model-cache.web';
-
-const errorText = (error: unknown) => error instanceof Error ? error.message : '无法读取或保存本机配置，请重试。';
 
 export default function BrowserAiSettings() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useAppTheme();
   const styles = useThemeStyles(createStyles);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [saved, setSaved] = useState<BrowserAiPreview | null>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [baseUrl, setBaseUrl] = useState(DEFAULT_AI_BASE_URL);
+  const [model, setModel] = useState(DEFAULT_AI_MODEL);
   const [key, setKey] = useState('');
-  const [editing, setEditing] = useState(false);
-  const [confirmRemoval, setConfirmRemoval] = useState(false);
-  const [confirmCacheClear, setConfirmCacheClear] = useState(false);
+  const [confirm, setConfirm] = useState<'remove' | 'cache' | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
+  function applyConfig(value: BrowserAiPreview | null) {
+    setSaved(value);
+    setEnabled(value?.enabled ?? false);
+    setBaseUrl(value?.baseUrl ?? DEFAULT_AI_BASE_URL);
+    setModel(value?.model ?? DEFAULT_AI_MODEL);
+    setKey('');
+    setLoadFailed(false);
+  }
+
   useEffect(() => {
     let active = true;
-    void readDeepSeekApiKeyPreview().then(value => {
-      if (!active) return;
-      setPreview(value);
-      setEditing(!value);
+    void readBrowserAiPreview().then(value => {
+      if (active) applyConfig(value);
     }).catch(caught => {
       if (active) {
-        setError(errorText(caught));
-        setEditing(true);
+        setError(caught instanceof BrowserAiConfigError ? caught.message : '无法读取本机配置，请检查浏览器的站点存储权限。');
+        setLoadFailed(true);
       }
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
-  async function save() {
-    if (saving) return;
-    setSaving(true);
+  // Refresh a clean form after another tab changes the configuration. A
+  // draft stays intact and the write checks its original revision.
+  useEffect(() => {
+    if (loading || saving || confirm || key || enabled !== (saved?.enabled ?? false)
+      || baseUrl !== (saved?.baseUrl ?? DEFAULT_AI_BASE_URL) || model !== (saved?.model ?? DEFAULT_AI_MODEL)) return;
+    function refresh() {
+      setLoading(true);
+      setError('');
+      setMessage('');
+      setAttempt(value => value + 1);
+    }
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [loading, saving, confirm, key, enabled, saved, baseUrl, model]);
+
+  function dismissFeedback() {
     setError('');
     setMessage('');
+    setConfirm(null);
+  }
+
+  async function update(operation: 'save' | 'enable' | 'disable' | 'remove' | 'cache') {
+    if (saving) return;
+    setSaving(true);
+    dismissFeedback();
     try {
-      setPreview(await saveDeepSeekApiKey(key));
-      setKey('');
-      setEditing(false);
-      setConfirmRemoval(false);
-      setMessage('已加密保存到当前浏览器。');
+      if (operation === 'remove') {
+        await clearBrowserAiConfig(saved?.revision);
+        applyConfig(null);
+        setMessage('已关闭 AI 并清除本机配置。');
+      } else if (operation === 'cache') {
+        await clearStoryModelResponseCache();
+        setMessage('已清除模型回复缓存。下次提问将重新请求模型。');
+      } else {
+        const draft = operation === 'save'
+          ? { baseUrl, model, key, enabled: true }
+          : { baseUrl: saved!.baseUrl, model: saved!.model, key: '', enabled: operation === 'enable' };
+        applyConfig(await saveBrowserAiConfig(draft, saved?.revision));
+        setMessage(draft.enabled ? 'AI 已开启，配置已加密保存在本机。' : 'AI 已关闭，配置保留在本机。');
+      }
     } catch (caught) {
-      setError(errorText(caught));
+      setError(caught instanceof BrowserAiConfigError ? caught.message : '操作失败，请检查浏览器存储权限后重试。');
     } finally {
       setSaving(false);
     }
   }
 
-  async function remove() {
-    if (saving) return;
-    setSaving(true);
-    setError('');
-    setMessage('');
-    try {
-      await clearDeepSeekApiKey();
-      setPreview(null);
-      setKey('');
-      setEditing(true);
-      setConfirmRemoval(false);
-      setMessage('已清除本机配置。');
-    } catch (caught) {
-      setError(errorText(caught));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function clearCache() {
-    if (saving) return;
-    setSaving(true);
-    setError('');
-    setMessage('');
-    try {
-      await clearStoryModelResponseCache();
-      setConfirmCacheClear(false);
-      setMessage('已清除本机模型回复缓存；下次相同问题会重新请求模型。');
-    } catch (caught) {
-      setError(errorText(caught));
-    } finally {
-      setSaving(false);
+  function toggle(next: boolean) {
+    dismissFeedback();
+    if (saved) {
+      void update(next ? 'enable' : 'disable');
+    } else {
+      setEnabled(next);
+      if (!next) setKey('');
     }
   }
 
@@ -100,91 +117,132 @@ export default function BrowserAiSettings() {
     else router.replace('/settings');
   }
 
+  const address = draftBaseUrl(baseUrl);
+  const sameService = saved && address === saved.baseUrl;
+  const radeon = address === RADEON_BASE_URL;
+  const localPreview = isLocalRadeonPreview();
+  const wrongModel = radeon && model.trim() === DEFAULT_AI_MODEL;
+  const canSave = Boolean(baseUrl.trim() && model.trim() && (key.trim() || sameService))
+    && !wrongModel && (!radeon || localPreview);
+  const hasChanges = !saved || baseUrl !== saved.baseUrl || model !== saved.model || Boolean(key);
+  const primaryDisabled = saving || !canSave || !hasChanges;
+
+  function changeService(value: string, nextModel: string) {
+    dismissFeedback();
+    if (!address || address !== draftBaseUrl(value)) setKey('');
+    setBaseUrl(value);
+    setModel(nextModel);
+  }
+
+  function preset(label: string, url: string, name: string) {
+    const selected = address === url && model === name;
+    return <Pressable accessibilityRole="button" accessibilityState={{ selected }} disabled={saving || selected}
+      style={[styles.preset, selected && styles.selectedPreset]} onPress={() => changeService(url, name)}>
+      {selected ? <Ionicons name="checkmark" size={16} color={colors.primaryDark} /> : null}
+      <Text style={styles.link}>{label}</Text>
+    </Pressable>;
+  }
+
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <View style={styles.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="返回" onPress={back} style={styles.backButton}>
         <Ionicons name="arrow-back" size={20} color={colors.primaryDark} />
       </Pressable>
-      <Text accessibilityRole="header" style={styles.headerTitle}>AI 服务</Text>
+      <Text accessibilityRole="header" style={styles.headerTitle}>AI</Text>
     </View>
-    <ScrollView contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
-      <View style={styles.intro}>
-        <View style={styles.icon}><Ionicons name="sparkles-outline" size={22} color={colors.primaryDark} /></View>
-        <View style={styles.introCopy}>
-          <Text style={styles.title}>DeepSeek 对话</Text>
-          <Text style={styles.subtitle}>剧情伴学使用 DeepSeek 模型</Text>
-        </View>
-      </View>
-      {loading ? <ActivityIndicator accessibilityLabel="正在读取本机配置" color={colors.primary} style={styles.loader} /> : <View style={styles.card}>
-        <Text style={styles.cardTitle}>DeepSeek API Key</Text>
-        <Text style={styles.hint}>Key 加密保存在当前浏览器的 IndexedDB。模型请求由浏览器直接发送给 DeepSeek，不经过本项目服务器。相同模型、提示词和上下文会复用本机最近 500 条回复缓存；缓存不保存 Key 原文或完整提示词。</Text>
-        {preview && !editing ? <>
-          <View style={styles.savedBox}>
-            <Text style={styles.label}>当前配置</Text>
-            <Text selectable style={styles.maskedKey}>{preview}</Text>
-            <Text style={styles.model}>deepseek-flash</Text>
+    <ScrollView keyboardShouldPersistTaps="handled"
+      contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
+      {loading ? <ActivityIndicator accessibilityLabel="正在读取本机配置" color={colors.primary} style={styles.loader} /> : <>
+        <View style={styles.card}>
+          <View style={styles.row}>
+            <View style={styles.icon}><Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} /></View>
+            <View style={styles.copy}>
+              <Text style={styles.title}>启用 AI</Text>
+              <Text style={styles.hint}>{loadFailed ? '本机配置暂不可用' : enabled && !saved
+                ? '填写并保存服务配置后生效' : '在任务中提问，练习英语'}</Text>
+            </View>
+            <Switch accessibilityLabel="启用 AI" value={enabled} onValueChange={toggle} disabled={saving || loadFailed}
+              trackColor={{ false: colors.border, true: colors.primary }} />
           </View>
-          {!confirmRemoval ? <View style={styles.actions}>
-            <Pressable accessibilityRole="button" disabled={saving} onPress={() => { setKey(''); setEditing(true); setConfirmRemoval(false); setMessage(''); setError(''); }} style={styles.primaryButton}>
-              <Text style={styles.primaryText}>更换 Key</Text>
+          {enabled ? <>
+            <View style={styles.field}>
+              <Text style={styles.label}>服务预设</Text>
+              <View style={styles.presets}>
+                {preset('DeepSeek', DEFAULT_AI_BASE_URL, DEFAULT_AI_MODEL)}
+                {preset('AMD Radeon', RADEON_BASE_URL, RADEON_MODEL)}
+              </View>
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.label}>服务地址（Base URL）</Text>
+              <TextInput accessibilityLabel="服务地址" autoCapitalize="none" autoCorrect={false} keyboardType="url"
+                editable={!saving} value={baseUrl} onChangeText={value => changeService(value, suggestedModel(value, model))}
+                placeholder={DEFAULT_AI_BASE_URL} placeholderTextColor={colors.mutedForeground} style={styles.input} />
+              {radeon ? !localPreview && <Text accessibilityRole="alert" style={styles.error}>
+                Radeon 需要本机预览。请在运行预览的电脑上打开本机地址，或更换服务。
+              </Text> : <Text style={styles.hint}>支持可从浏览器直连的 OpenAI 兼容服务，自动补全 /chat/completions。剧情问答需要工具调用和 JSON 输出。</Text>}
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.label}>模型名称</Text>
+              <TextInput accessibilityLabel="模型名称" autoCapitalize="none" autoCorrect={false} editable={!saving}
+                value={model} onChangeText={value => { dismissFeedback(); setModel(value); }} placeholder={radeon ? RADEON_MODEL : DEFAULT_AI_MODEL}
+                placeholderTextColor={colors.mutedForeground} style={styles.input} />
+              {wrongModel ? <Text accessibilityRole="alert" style={styles.error}>
+                当前模型名属于 DeepSeek 直连服务。点上方「AMD Radeon」可改用 {RADEON_MODEL}。
+              </Text> : null}
+            </View>
+            <View style={styles.field}>
+              <Text style={styles.label}>API Key</Text>
+              <TextInput accessibilityLabel="API Key" autoCapitalize="none" autoCorrect={false} autoComplete="off"
+                secureTextEntry editable={!saving} value={key} onChangeText={value => { dismissFeedback(); setKey(value); }}
+                placeholder={saved && sameService ? saved.maskedKey : '粘贴服务商提供的 API Key'}
+                placeholderTextColor={colors.mutedForeground} style={styles.input} />
+              {saved ? <Text style={styles.hint}>{sameService
+                ? '留空沿用已保存的 Key。' : '更改服务地址后，请重新填写对应的 Key。'}</Text> : null}
+            </View>
+          </> : saved ? <Text style={styles.hint}>已保存 {saved.model} · {saved.maskedKey}</Text> : null}
+          <View style={styles.privacy}>
+            <Ionicons name="lock-closed-outline" size={16} color={colors.primaryDark} />
+            <Text style={[styles.hint, styles.grow]}>API Key 加密保存在当前浏览器，不上传至本应用的线上服务器。{radeon
+              ? '发送时，由这台电脑上的预览进程将 Key 和本次所需内容转发给 AMD。预览进程不保存密钥或对话。'
+              : '发送时，浏览器会将 Key 和本次所需内容直接发给你指定的服务商。'}</Text>
+          </View>
+          {enabled ? <View style={styles.actions}>
+            <Pressable accessibilityRole="button" disabled={primaryDisabled} onPress={() => void update('save')}
+              style={[styles.primaryButton, primaryDisabled && styles.disabled]}>
+              <Text style={styles.primaryText}>{saving ? '正在保存…' : saved ? '保存更改' : '保存并开启'}</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmRemoval(true)} style={styles.removeButton}>
+            {saved && hasChanges ? <Pressable accessibilityRole="button" disabled={saving} style={styles.textButton}
+              onPress={() => { dismissFeedback(); applyConfig(saved); }}><Text style={styles.link}>取消更改</Text></Pressable> : null}
+          </View> : null}
+          {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+          {loadFailed ? <Pressable accessibilityRole="button" disabled={saving} style={styles.textButton}
+            onPress={() => { dismissFeedback(); setLoading(true); setAttempt(value => value + 1); }}><Text style={styles.link}>重新读取</Text></Pressable> : null}
+          {message ? <Text accessibilityLiveRegion="polite" style={styles.success}>{message}</Text> : null}
+        </View>
+        {saved || loadFailed ? <View style={styles.card}>
+          <Text style={styles.title}>本机数据</Text>
+          <Text style={styles.hint}>浏览器最多缓存 500 条模型回复。清除站点数据会同时移除配置和对话记录。</Text>
+          {confirm ? <>
+            <Text style={styles.label}>{confirm === 'remove' ? '确定关闭 AI 并删除本机保存的服务地址、模型和 API Key？'
+              : '确定清除模型回复缓存？已保存的配置和对话记录会保留。'}</Text>
+            <View style={styles.actions}>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void update(confirm)} style={styles.removeButton}>
+                <Text style={styles.removeText}>确认清除</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirm(null)} style={styles.textButton}>
+                <Text style={styles.link}>取消</Text>
+              </Pressable>
+            </View>
+          </> : <View style={styles.actions}>
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirm('cache')} style={styles.textButton}>
+              <Text style={styles.link}>清除本机模型缓存</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirm('remove')} style={styles.textButton}>
               <Text style={styles.removeText}>清除配置</Text>
             </Pressable>
-          </View> : <View style={styles.confirmBox}>
-            <Text style={styles.error}>确定清除当前浏览器保存的 Key？此操作不会影响 DeepSeek 账户。</Text>
-            <View style={styles.actions}>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void remove()} style={styles.removeButton}>
-                <Text style={styles.removeText}>{saving ? '正在清除…' : '确认清除'}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmRemoval(false)} style={styles.secondaryButton}>
-                <Text style={styles.secondaryText}>取消</Text>
-              </Pressable>
-            </View>
           </View>}
-          {!confirmCacheClear ? <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmCacheClear(true)} style={styles.secondaryButton}>
-            <Text style={styles.secondaryText}>清除本机模型缓存</Text>
-          </Pressable> : <View style={styles.confirmBox}>
-            <Text style={styles.hint}>仅清除最近 500 条模型回复缓存，不会删除 API Key 或对话记录。</Text>
-            <View style={styles.actions}>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void clearCache()} style={styles.removeButton}>
-                <Text style={styles.removeText}>{saving ? '正在清除…' : '确认清除缓存'}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" disabled={saving} onPress={() => setConfirmCacheClear(false)} style={styles.secondaryButton}>
-                <Text style={styles.secondaryText}>取消</Text>
-              </Pressable>
-            </View>
-          </View>}
-        </> : <>
-          <View style={styles.field}>
-            <Text style={styles.label}>{preview ? '新的 API Key' : 'API Key'}</Text>
-            <TextInput
-              accessibilityLabel="DeepSeek API Key"
-              placeholder="粘贴 DeepSeek API Key"
-              placeholderTextColor={colors.mutedForeground}
-              value={key}
-              onChangeText={setKey}
-              autoCapitalize="none"
-              autoCorrect={false}
-              secureTextEntry
-              maxLength={256}
-              editable={!saving}
-              style={styles.input}
-            />
-          </View>
-          <View style={styles.actions}>
-            <Pressable accessibilityRole="button" disabled={saving || !key.trim()} onPress={() => void save()} style={[styles.primaryButton, (saving || !key.trim()) && styles.disabled]}>
-              <Text style={styles.primaryText}>{saving ? '正在加密保存…' : preview ? '保存新 Key' : '加密并保存'}</Text>
-            </Pressable>
-            {preview ? <Pressable accessibilityRole="button" disabled={saving} onPress={() => { setKey(''); setEditing(false); setError(''); setMessage(''); }} style={styles.secondaryButton}>
-              <Text style={styles.secondaryText}>取消</Text>
-            </Pressable> : null}
-          </View>
-        </>}
-        {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-        {message ? <Text accessibilityLiveRegion="polite" style={styles.success}>{message}</Text> : null}
-      </View>}
-      <Text style={styles.footnote}>清除浏览器站点数据也会移除此配置。请勿在不可信的浏览器环境保存 API Key。</Text>
+        </View> : null}
+      </>}
     </ScrollView>
   </View>;
 }
@@ -194,32 +252,30 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, gap: spacing.sm, backgroundColor: colors.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
   headerTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
-  content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: spacing.xl, gap: spacing.lg },
-  intro: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  icon: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft },
-  introCopy: { gap: 3 },
-  title: { color: colors.foreground, fontSize: typography.sizes['2xl'], fontWeight: typography.weights.bold },
-  subtitle: { color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft },
+  copy: { flex: 1, gap: 2 },
+  grow: { flex: 1 },
+  title: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
   loader: { marginTop: spacing['2xl'] },
-  card: { padding: spacing.xl, gap: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  cardTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  card: { padding: spacing.lg, gap: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   hint: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
-  savedBox: { padding: spacing.md, gap: spacing.xs, borderRadius: borderRadius.md, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border },
   label: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  maskedKey: { color: colors.foreground, fontSize: typography.sizes.base, letterSpacing: 0.5 },
-  model: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
   field: { gap: spacing.xs },
-  input: { minHeight: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, backgroundColor: colors.background, color: colors.foreground, fontSize: typography.sizes.base },
-  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
+  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  preset: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, minHeight: 38, borderRadius: borderRadius.full, borderWidth: 1, borderColor: colors.border },
+  selectedPreset: { backgroundColor: colors.primarySoft, borderColor: colors.primary },
+  privacy: { flexDirection: 'row', gap: spacing.xs, alignItems: 'flex-start' },
+  input: { minHeight: 44, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, backgroundColor: colors.background, color: colors.foreground, fontSize: typography.sizes.base },
+  actions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.md },
   primaryButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: borderRadius.md, backgroundColor: colors.primary },
   primaryText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  secondaryButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
-  secondaryText: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  textButton: { minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
   removeButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: borderRadius.md, backgroundColor: colors.errorLight },
   removeText: { color: colors.error, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  confirmBox: { gap: spacing.sm },
   error: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 20 },
   success: { color: colors.success, fontSize: typography.sizes.sm },
   disabled: { opacity: 0.5 },
-  footnote: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
 });

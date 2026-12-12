@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 20600,
+  "title": "Tales of Winter",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 85,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What organization does the Fatui agent invite the Traveler to join?",
+        "zh": "愚人众成员邀请旅行者加入哪个组织？"
+      },
+      "expectedAnswer": {
+        "en": "He invites the Traveler to join the Fatui.",
+        "zh": "他邀请旅行者加入愚人众。"
+      },
+      "evidenceDialogIds": [
+        "2060001-206000104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What trophy must the Traveler bring to hear the agent's first story?",
+        "zh": "旅行者要带回什么战利品，才能听到他的第一个故事？"
+      },
+      "expectedAnswer": {
+        "en": "A Mitachurl horn.",
+        "zh": "一根丘丘暴徒的角。"
+      },
+      "evidenceDialogIds": [
+        "2060002-206000205",
+        "2060005-206000502"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to the agent, what is the Tsaritsa's role among the Seven?",
+        "zh": "据这名成员所说，冰之女皇在七神中担任什么职位？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Cryo Archon, one of the Seven who rule the mortal realm.",
+        "zh": "她是冰之神，是统治尘世的七神之一。"
+      },
+      "evidenceDialogIds": [
+        "2060010-206001005",
+        "2060010-206001006"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the agent use errands to control what the Traveler learns about the Fatui?",
+        "zh": "这名成员如何利用跑腿任务来控制旅行者能了解到的愚人众信息？"
+      },
+      "expectedAnswer": {
+        "en": "He makes each explanation conditional on retrieving a requested item, so the Traveler must complete successive errands before hearing about the Fatui, Delusions, or the Tsaritsa.",
+        "zh": "他把每次讲解都设为取回指定物品后的回报，让旅行者必须接连完成差事，才能听到关于愚人众、邪眼或冰之女皇的内容。"
+      },
+      "evidenceDialogIds": [
+        "2060002-206000205",
+        "2060003-206000308",
+        "2060004-206000406",
+        "2060006-206000604",
+        "2060008-206000804",
+        "2060010-206001004"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the agent compare Delusions with Visions, and who can usually wield a Delusion?",
+        "zh": "这名成员如何比较邪眼与神之眼？通常哪些人能使用邪眼？"
+      },
+      "expectedAnswer": {
+        "en": "He describes Delusions as powerful gifts granted personally by the Tsaritsa and more practical for ordinary mortals than Visions, which come by the gods' grace; he says very few Fatui beyond the Eleven Harbingers possess one.",
+        "zh": "他称邪眼是冰之女皇亲自赐予的强大力量，对普通人而言比靠神明恩赐获得的神之眼更实用；他说除十一位执行官外，拥有邪眼的愚人众成员很少。"
+      },
+      "evidenceDialogIds": [
+        "2060008-206000805",
+        "2060008-206000806",
+        "2060008-206000807"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension appears between the agent's low rank, his current assignment, and his career ambitions?",
+        "zh": "这名成员的低阶身份、当前差事与职业抱负之间呈现出什么落差？"
+      },
+      "expectedAnswer": {
+        "en": "He calls himself a nameless grunt, says he is running an errand for Signora, yet hopes the Traveler might be chosen by a Harbinger and says he would prefer to work under Capitano.",
+        "zh": "他称自己只是无名小卒，正在替女士办事，却又希望旅行者能被执行官选中，并表示自己更想在队长手下做事。"
+      },
+      "evidenceDialogIds": [
+        "2060006-206000605",
+        "2060006-206000608",
+        "2060006-206000610",
+        "2060006-206000611"
+      ]
+    }
+  ]
+}

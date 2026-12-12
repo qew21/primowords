@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 41142,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Tingfang order from Chef Mao?",
+        "zh": "婷芳向卯师傅点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered a bowl of Jewelry Soup.",
+        "zh": "她点了一碗珍珠翡翠白玉汤。"
+      },
+      "evidenceDialogIds": [
+        "4114203-411420302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Tingfang want the soup delivered?",
+        "zh": "婷芳想把汤送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted it delivered to the Dunyu Ruins.",
+        "zh": "她想把汤送到遁玉陵。"
+      },
+      "evidenceDialogIds": [
+        "4114203-411420302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why could Chef Mao not deliver the order himself?",
+        "zh": "卯师傅为什么不能亲自送餐？"
+      },
+      "expectedAnswer": {
+        "en": "He needed to stay at the restaurant and man it.",
+        "zh": "他得留在餐馆看店。"
+      },
+      "evidenceDialogIds": [
+        "4114203-411420303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two competing concerns must the Traveler balance during delivery?",
+        "zh": "送餐时，旅行者需要兼顾哪两方面？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler must handle the soup carefully so it does not spill, while delivering it quickly enough that it does not get cold.",
+        "zh": "旅行者要小心拿稳汤，避免洒出来，也要尽快送达，免得汤变凉。"
+      },
+      "evidenceDialogIds": [
+        "4114201-411420103",
+        "4114201-411420105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Mao's warnings distinguish physical damage from changes to the flavor of the soup?",
+        "zh": "卯师傅的两条提醒如何区分物理损坏和风味变化？"
+      },
+      "expectedAnswer": {
+        "en": "Knocking the bowl over or gliding could spill the soup, while touching something strange could mix up its flavors.",
+        "zh": "撞翻碗或滑翔会让汤洒出来；碰到奇怪的东西则可能改变汤的味道。"
+      },
+      "evidenceDialogIds": [
+        "4114201-411420103",
+        "4114201-411420104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does her brief response after delivery suggest about her manner?",
+        "zh": "送餐后她简短的回应体现了什么性格？"
+      },
+      "expectedAnswer": {
+        "en": "She seems reserved or terse: she thanks the Traveler, pauses, and then gives a short compliment about Chef Mao.",
+        "zh": "她显得内敛或话少：先道谢，停顿片刻后简短称赞了卯师傅。"
+      },
+      "evidenceDialogIds": [
+        "4114206-411420602",
+        "4114206-411420603",
+        "4114206-411420604"
+      ]
+    }
+  ]
+}

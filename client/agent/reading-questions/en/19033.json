@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 19033,
+  "title": "Ever Deeper",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Zhouliang's role at the Test of Courage?",
+        "zh": "周良在勇气试炼里扮演什么角色？"
+      },
+      "expectedAnswer": {
+        "en": "He works there pretending to be a ghost to frighten participants.",
+        "zh": "他假扮鬼魂吓唬参加者。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Zhouliang taken off his ghost costume?",
+        "zh": "周良为什么脱掉鬼魂戏服？"
+      },
+      "expectedAnswer": {
+        "en": "It is his break, and the costume makes him hot and uncomfortable.",
+        "zh": "他正在休息，而且戏服穿起来又热又不舒服。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201201",
+        "1903301-1903201206"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of experience do the Test of Courage participants seek?",
+        "zh": "参加勇气试炼的人想体验什么？"
+      },
+      "expectedAnswer": {
+        "en": "They want the thrill and excitement of being in a scary atmosphere, not an encounter with a real ghost.",
+        "zh": "他们想在吓人的气氛中感到刺激和兴奋，而不是真的遇到鬼。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201210",
+        "1903301-1903201211"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhouliang distinguish staged fear from meeting a real ghost?",
+        "zh": "周良为什么区分人为营造的恐惧和遇到真鬼？"
+      },
+      "expectedAnswer": {
+        "en": "The attraction gives participants a controlled chance to feel excited, while neither the workers nor the participants want the danger or terror of encountering an actual ghost.",
+        "zh": "游乐项目给人受控的刺激体验，而工作人员和参加者都不希望遭遇真实鬼魂带来的危险与恐怖。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201209",
+        "1903301-1903201210",
+        "1903301-1903201211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Test of Courage use fear to change what people are willing to say?",
+        "zh": "勇气试炼如何利用恐惧改变人们愿意说的话？"
+      },
+      "expectedAnswer": {
+        "en": "Zhouliang says that when people are frightened, they may say things they would not dare to say otherwise, making the scary setting a catalyst for disclosure.",
+        "zh": "周良说，人受惊时可能会说出平时不敢说的话，因此恐怖环境能促使人坦白。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201211",
+        "1903301-1903201212"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What concern suggests Zhouliang may have frightened some participants too much?",
+        "zh": "什么迹象让周良担心自己可能把一些参加者吓得太过头？"
+      },
+      "expectedAnswer": {
+        "en": "He wonders whether he went too far because several people seemed terrified, even though creating a frightening atmosphere is part of his job.",
+        "zh": "有几个人看起来非常害怕，让他怀疑自己是不是做得过火，尽管制造恐怖气氛本来就是他的工作。"
+      },
+      "evidenceDialogIds": [
+        "1903301-1903201202",
+        "1903301-1903201206",
+        "1903301-1903201211"
+      ]
+    }
+  ]
+}

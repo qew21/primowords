@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22109,
+  "title": "Where Is the Unseen Razor?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What threat are the hilichurl shooters posing to people in Guili Plains?",
+        "zh": "归离原的丘丘弓箭手给人们带来了什么威胁？"
+      },
+      "expectedAnswer": {
+        "en": "A large group has taken the high ground and is threatening passers-by.",
+        "zh": "一大群弓箭手占据高处，正在威胁路人。"
+      },
+      "evidenceDialogIds": [
+        "2210901-221090105",
+        "2210901-221090106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Branch Master say about the connection between the hilichurls and the sword?",
+        "zh": "分会长认为丘丘人与那把剑有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "She says the two are unrelated; the Traveler should defeat the hilichurls and only bring back a sword-related find if one appears.",
+        "zh": "她说两者无关；旅行者应先击败丘丘人，若途中发现剑的线索再带回来。"
+      },
+      "evidenceDialogIds": [
+        "2210901-221090110",
+        "2210901-221090113",
+        "2210901-221090114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who owned the Unseen Razor, and what happened to it?",
+        "zh": "无锋剑原本属于谁？后来发生了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Branch Master's older brother owned it, but it was missing from his person when he died.",
+        "zh": "分会长的哥哥曾拥有它，但哥哥去世时剑却不在身边。"
+      },
+      "evidenceDialogIds": [
+        "2210903-221090307",
+        "2210903-221090308"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the missing sword continue to trouble the Branch Master?",
+        "zh": "那把失踪的剑为什么一直让分会长无法释怀？"
+      },
+      "expectedAnswer": {
+        "en": "Her brother always carried it, so its absence at his death suggests an unexplained event separated them, yet she has found no solid clue about where the sword went or what he encountered.",
+        "zh": "哥哥一直随身带着它，因此他去世时剑却不在身边，意味着发生了某件未知的事；但她始终找不到剑的下落或哥哥遇到什么的确切线索。"
+      },
+      "evidenceDialogIds": [
+        "2210903-221090307",
+        "2210903-221090308",
+        "2210903-221090309",
+        "2210903-221090310"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Branch Master separate her sword search from the immediate commission?",
+        "zh": "分会长如何把寻剑和眼前的委托区分开来？"
+      },
+      "expectedAnswer": {
+        "en": "She explicitly says the hilichurl attack is unrelated to the sword, makes defeating the shooters the commission's objective, and treats any sword clue as an optional extra.",
+        "zh": "她明确说丘丘人和剑无关，把击败弓箭手定为委托目标，并将剑的线索作为可选的额外发现。"
+      },
+      "evidenceDialogIds": [
+        "2210901-221090110",
+        "2210901-221090113",
+        "2210901-221090114"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Branch Master trust the Traveler with a dangerous task?",
+        "zh": "分会长为什么信任旅行者并托付危险任务？"
+      },
+      "expectedAnswer": {
+        "en": "She recognizes the Traveler's adventurer spirit and trusts them to handle a group whose numbers and high ground would overwhelm an average adventurer.",
+        "zh": "她认可旅行者的冒险家精神，也相信旅行者能应付人数众多、占据高处、足以压制普通冒险家的敌人。"
+      },
+      "evidenceDialogIds": [
+        "2210901-221090106",
+        "2210901-221090111",
+        "2210901-221090112"
+      ]
+    }
+  ]
+}

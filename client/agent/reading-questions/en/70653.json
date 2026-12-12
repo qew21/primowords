@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70653,
+  "title": "Vishaps and Where to Find Them",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are Geovishaps especially dangerous during Lantern Rite?",
+        "zh": "海灯节期间，岩龙蜥为什么格外危险？"
+      },
+      "expectedAnswer": {
+        "en": "They are highly aggressive and destructive, while many people are traveling to remote places to sight-see and release lanterns.",
+        "zh": "它们极具攻击性和破坏性，而许多人正前往偏远地区观光、放灯。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530108",
+        "7065301-706530109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Katheryne first ask the Traveler to do?",
+        "zh": "凯瑟琳最初请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Follow the Geovishaps' trail and determine where they are located.",
+        "zh": "沿着岩龙蜥留下的踪迹调查，确定它们的位置。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530117",
+        "7065301-706530118"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Guild rank the investigation expeditions?",
+        "zh": "冒险家协会如何给调查行动分级？"
+      },
+      "expectedAnswer": {
+        "en": "It ranks them by time required and risk, with higher-level expeditions offering greater rewards.",
+        "zh": "协会按所需时间和风险分级，难度越高的行动报酬越丰厚。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530122"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Guild gather existing leads before confronting the Geovishaps?",
+        "zh": "在正面交战前，冒险家协会为什么要先收集已有线索？"
+      },
+      "expectedAnswer": {
+        "en": "Preliminary information can make the search more efficient and help pinpoint the creatures' whereabouts before combat begins.",
+        "zh": "初步情报能提高搜寻效率，帮助在交战前锁定岩龙蜥的位置。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530119",
+        "7065301-706530121",
+        "7065301-706530123",
+        "7065301-706530124"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Katheryne rely on the Traveler instead of other local forces?",
+        "zh": "凯瑟琳为什么依赖旅行者，而不依靠其他当地力量？"
+      },
+      "expectedAnswer": {
+        "en": "Many adventurers are away visiting family, the Millelith are busy keeping the peace, and outside branches can provide only limited backup.",
+        "zh": "许多冒险家外出探亲，千岩军忙着维持治安，其他分会也只能提供有限支援。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530110",
+        "7065301-706530112",
+        "7065301-706530114",
+        "7065301-706530115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Guild's investigation plan balance urgency with careful search?",
+        "zh": "协会的调查计划如何兼顾紧迫性和仔细搜寻？"
+      },
+      "expectedAnswer": {
+        "en": "It organizes preliminary leads into ranked expeditions, combines the resulting intelligence to locate the Geovishaps, and updates available information daily.",
+        "zh": "协会把初步线索整理成分级调查行动，再综合情报定位岩龙蜥，并每日更新可用信息。"
+      },
+      "evidenceDialogIds": [
+        "7065301-706530118",
+        "7065301-706530119",
+        "7065301-706530121",
+        "7065301-706530122",
+        "7065301-706530123",
+        "7065301-706530126"
+      ]
+    }
+  ]
+}

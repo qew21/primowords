@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 10201,
+  "title": "The Mystery of the Girl in Red's Treasure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 56,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who stole Klee’s treasure?",
+        "zh": "谁偷走了可莉的宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "An Abyss Mage stole it from the place where Klee had buried it.",
+        "zh": "一名深渊法师从可莉埋藏宝藏的地方把它偷走了。"
+      },
+      "evidenceDialogIds": [
+        "1020101-102010105",
+        "1020101-102010107",
+        "1020101-102010109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Klee insist on entering the domain with the Traveler?",
+        "zh": "可莉为什么坚持和旅行者一起进入秘境？"
+      },
+      "expectedAnswer": {
+        "en": "She said the treasure was hers and that she should be the one to get it back.",
+        "zh": "她说宝藏是自己的，应该由她亲自取回来。"
+      },
+      "evidenceDialogIds": [
+        "1020103-102010307",
+        "1020103-102010308"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was Klee’s buried treasure?",
+        "zh": "可莉埋下的宝藏究竟是什么？"
+      },
+      "expectedAnswer": {
+        "en": "It was a bomb powerful enough to defeat the Abyss Mage.",
+        "zh": "那是一颗威力强大、足以击败深渊法师的炸弹。"
+      },
+      "evidenceDialogIds": [
+        "1020104-102010411",
+        "1020104-102010412",
+        "1020104-102010505",
+        "1020104-102010507"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did gossip help the Abyss Mage find and misuse Klee’s treasure?",
+        "zh": "流言如何帮助深渊法师找到并误用可莉的宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "People spread the claim that Klee had Mondstadt’s most powerful treasure, which reached the Abyss Order; the mage stole it and activated its explosive mechanism without understanding the danger.",
+        "zh": "人们传言可莉拥有蒙德最强的宝物，消息传到了深渊教团；深渊法师偷走后，不了解危险就启动了炸弹。"
+      },
+      "evidenceDialogIds": [
+        "1020104-102010405",
+        "1020104-102010407",
+        "1020104-102010409",
+        "1020104-102010411"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Klee flee after the bomb defeats the Abyss Mage?",
+        "zh": "炸弹击败深渊法师后，可莉为什么逃跑？"
+      },
+      "expectedAnswer": {
+        "en": "She believes she has broken Kaeya’s survival rules about explosions and fears Jean’s punishment, so she runs off before reporting back.",
+        "zh": "她认为自己违反了凯亚关于爆炸物的生存守则，害怕琴的惩罚，于是还没汇报就先溜走了。"
+      },
+      "evidenceDialogIds": [
+        "1020104-102010502",
+        "1020104-102010503",
+        "1020104-102010510",
+        "1020104-102010512"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the recovery of the treasure explain Klee’s reputation as a fighter?",
+        "zh": "找回宝藏如何解释可莉作为战士的名声？"
+      },
+      "expectedAnswer": {
+        "en": "The treasure rumor was misleading because the power came from Klee’s bomb, not an unknown artifact, yet the bomb’s overwhelming force explains why witnesses named her as Mondstadt’s strongest.",
+        "zh": "关于宝藏的传言具有误导性，因为力量来自可莉的炸弹而非神秘遗物；但炸弹强大的威力足以解释目击者为何称她为蒙德最强战士。"
+      },
+      "evidenceDialogIds": [
+        "1020104-102010406",
+        "1020104-102010505",
+        "1020104-102010507",
+        "1020104-102010508"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 70000,
+  "title": "Windblume Research Report",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 31,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Sayid researching about the Windblume Festival?",
+        "zh": "赛义德正在研究风花节的什么内容？"
+      },
+      "expectedAnswer": {
+        "en": "He is studying the festival's special rituals and the history behind them.",
+        "zh": "他在研究节日的特殊仪式及其历史。"
+      },
+      "evidenceDialogIds": [
+        "7000001-700000105",
+        "7000001-700000106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which three festival sights does Sayid ask the Traveler to photograph?",
+        "zh": "赛义德请旅行者拍摄节日中的哪三处景象？"
+      },
+      "expectedAnswer": {
+        "en": "The fountain plaza's floral decorations, the flower-adorned Anemo Archon statue, and Flora working at her flower shop.",
+        "zh": "喷泉广场的花饰、装点着鲜花的风神像，以及在花店工作的芙萝拉。"
+      },
+      "evidenceDialogIds": [
+        "7000001-700000113"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't Sayid leave the library to take the pictures himself?",
+        "zh": "赛义德为什么不能离开图书馆亲自拍照？"
+      },
+      "expectedAnswer": {
+        "en": "He has just drafted his report outline and fears leaving will interrupt his train of thought.",
+        "zh": "他刚写好报告提纲，担心离开会打断思路。"
+      },
+      "evidenceDialogIds": [
+        "7000001-700000110",
+        "7000001-700000111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sayid want photographs in addition to written descriptions?",
+        "zh": "赛义德为什么除了文字描述还需要照片？"
+      },
+      "expectedAnswer": {
+        "en": "He believes descriptions alone cannot capture fleeting festival history, so photographs can document the sights as they appear.",
+        "zh": "他认为单靠描述无法留住稍纵即逝的节日景象，照片能记录当时的风貌。"
+      },
+      "evidenceDialogIds": [
+        "7000001-700000104",
+        "7000001-700000106",
+        "7000001-700000107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the photographs connect Sayid's research to his personal memories?",
+        "zh": "照片如何把赛义德的研究和他的个人回忆联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "The Windblume scenes remind him of festivals in Sumeru, which he has missed and wonders about from afar.",
+        "zh": "风花节景象让他想起须弥的节日；他一直怀念那些节庆，也只能远远地想象。"
+      },
+      "evidenceDialogIds": [
+        "7000006-700000603",
+        "7000006-700000604",
+        "7000006-700000608"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Sayid contrast Windblume with Sumeru's Sabzeruz Festival?",
+        "zh": "赛义德如何对比风花节和须弥的花神诞祭？"
+      },
+      "expectedAnswer": {
+        "en": "Windblume is described through Mondstadt's local rituals and romantic atmosphere, while Sabzeruz commemorates Lesser Lord Kusanali's birth and has a different atmosphere.",
+        "zh": "风花节体现蒙德当地仪式和浪漫氛围；花神诞祭则纪念小吉祥草王诞生，气氛有所不同。"
+      },
+      "evidenceDialogIds": [
+        "7000001-700000105",
+        "7000006-700000606",
+        "7000006-700000607"
+      ]
+    }
+  ]
+}

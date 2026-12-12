@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71819,
+  "title": "City of Chores",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 87,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which three Millelith are still due to receive Lantern Rite gifts?",
+        "zh": "还有哪三位千岩军士兵没有收到海灯节礼物？"
+      },
+      "expectedAnswer": {
+        "en": "The remaining recipients are Xiangming, Hongyi, and Cai Le.",
+        "zh": "剩下的收礼人是香铭、弘毅和彩乐。"
+      },
+      "evidenceDialogIds": [
+        "7181901-718190119",
+        "7181901-718190120"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What gift does the Ministry of Civil Affairs send to the soldiers?",
+        "zh": "总务司送给士兵什么礼物？"
+      },
+      "expectedAnswer": {
+        "en": "It sends them Xiao Lanterns as thanks for their work during Lantern Rite.",
+        "zh": "总务司送上霄灯，感谢他们在海灯节期间的工作。"
+      },
+      "evidenceDialogIds": [
+        "7181901-718190111",
+        "7181901-718190113"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Cai Le struggle to climb the tree for the lost lantern?",
+        "zh": "彩乐为什么难以爬树取回丢失的霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "He says it is difficult to fight gravity while wearing full armor.",
+        "zh": "他说穿着全套盔甲时，很难克服重力往上爬。"
+      },
+      "evidenceDialogIds": [
+        "7181905-718190503",
+        "7181905-718190504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Yi Xian upset about losing this particular Xiao Lantern?",
+        "zh": "逸轩为什么特别不愿丢掉这盏霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "She has not finished writing her wish, and her brother worked hard to make that lantern, so she does not want to replace it.",
+        "zh": "她还没写完愿望，而且哥哥费了很多心思制作这盏灯，因此不想换一盏新的。"
+      },
+      "evidenceDialogIds": [
+        "7181904-718190401",
+        "7181904-718190405",
+        "7181904-718190409",
+        "7181904-718190410"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Cai Le explain that retrieving the lantern is part of his duty as a Millelith?",
+        "zh": "彩乐如何说明找回霄灯也是千岩军的职责？"
+      },
+      "expectedAnswer": {
+        "en": "He says the Millelith help people in need, whether by finding lost lanterns, chasing evildoers, or defeating monsters.",
+        "zh": "他说千岩军会帮助有需要的人，无论是寻找丢失的霄灯、追捕坏人还是击败怪物。"
+      },
+      "evidenceDialogIds": [
+        "7181906-718190607",
+        "7181906-718190608",
+        "7181906-718190609",
+        "7181906-718190610"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must some Millelith remain on duty during Lantern Rite despite rotating shifts?",
+        "zh": "即使轮班值守，为什么仍有一些千岩军必须在海灯节当班？"
+      },
+      "expectedAnswer": {
+        "en": "Liyue has many stations to patrol and too few recruits, while the large festival requires extra staff, so not everyone can take the holiday off.",
+        "zh": "璃月有许多哨点要巡逻，新兵又不足；大型节日还需要额外人手，所以不可能人人放假。"
+      },
+      "evidenceDialogIds": [
+        "7181907-718190705",
+        "7181907-718190706",
+        "7181907-718190707",
+        "7181907-718190708"
+      ]
+    }
+  ]
+}

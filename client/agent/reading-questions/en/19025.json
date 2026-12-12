@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 19025,
+  "title": "For A Child's Smile",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 28,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Chongyun choose the dusty, gloomy hiding place?",
+        "zh": "重云为什么选择阴暗、满是灰尘的地方躲藏？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks evil spirits prefer unsettling places like that, based on his experience tracking them as an exorcist.",
+        "zh": "作为驱邪方士，他根据追踪邪灵的经验，认为它们喜欢令人不安的地方。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250504",
+        "1902505-190250506"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What mistake keeps Chongyun from hiding successfully?",
+        "zh": "重云躲藏失败的原因是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is so nervous that he overlooks the main requirement of hide-and-seek: choosing a place where he cannot be easily seen.",
+        "zh": "他太紧张，忽略了捉迷藏最重要的要求：选一个别人不容易看见自己的地方。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250509",
+        "1902505-190250510"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Chongyun react after the Traveler finds him?",
+        "zh": "旅行者找到重云后，他有什么反应？"
+      },
+      "expectedAnswer": {
+        "en": "He admits defeat, says the simple game became intriguing once he started playing, and agrees to play again.",
+        "zh": "他承认自己输了，说这个简单游戏玩起来后变得很有趣，并答应再玩一次。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250511",
+        "1902505-190250512",
+        "1902505-190250514"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Chongyun's exorcist experience help him choose a hiding place but hurt his strategy?",
+        "zh": "重云的驱邪经验如何帮他选藏身处，却也破坏了他的策略？"
+      },
+      "expectedAnswer": {
+        "en": "It leads him to look for a gloomy place that seems attractive to spirits, but he applies the wrong criterion for hide-and-seek and ignores whether he can actually remain unseen.",
+        "zh": "经验让他去找一个邪灵可能喜欢的阴暗地点，但他把驱邪标准用错在捉迷藏上，没有考虑自己是否真的不容易被看见。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250505",
+        "1902505-190250506",
+        "1902505-190250509",
+        "1902505-190250510"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does losing make the game a failure for Chongyun?",
+        "zh": "输掉游戏对重云来说意味着失败吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; although he admits defeat, he says the game became intriguing after he began playing, showing that the experience mattered more to him than winning.",
+        "zh": "不意味着。虽然他承认输了，但说开始玩之后觉得游戏很有趣，说明体验比获胜更重要。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250511",
+        "1902505-190250512"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the exchange about playing again suggest about the group's experience?",
+        "zh": "两人提议再玩一次，暗示他们对这次游戏有什么感受？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler offers to play again and Chongyun suggests inviting more friends, showing that the search turns into a shared activity they want to continue.",
+        "zh": "旅行者主动提出再玩，重云也建议多叫些朋友，说明寻找重云变成了他们还想继续的共同活动。"
+      },
+      "evidenceDialogIds": [
+        "1902505-190250512",
+        "1902505-190250513",
+        "1902505-190250514"
+      ]
+    }
+  ]
+}

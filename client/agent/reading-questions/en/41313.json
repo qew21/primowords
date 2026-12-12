@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41313,
+  "title": "Light Upon the Sea",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 96,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Xiao refuse to attend the Lantern Rite in the city?",
+        "zh": "魈为什么拒绝进城参加海灯节？"
+      },
+      "expectedAnswer": {
+        "en": "He dislikes crowded places, especially during this time of year.",
+        "zh": "他不喜欢拥挤的地方，尤其是这个时节。"
+      },
+      "evidenceDialogIds": [
+        "4131302-413130204",
+        "4131302-413130205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two dishes does Huai'an arrange for the meal below the inn?",
+        "zh": "淮安为客栈下方的聚餐安排了哪两道菜？"
+      },
+      "expectedAnswer": {
+        "en": "He arranges Almond Tofu and Grilled Tiger Fish.",
+        "zh": "他安排了杏仁豆腐和烤虎鱼。"
+      },
+      "evidenceDialogIds": [
+        "4131307-413130711",
+        "4131307-413130712",
+        "4131307-413130713"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How far does Xiao agree to escort the Traveler and Paimon?",
+        "zh": "魈同意护送旅行者和派蒙到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He agrees to accompany them to the city outskirts without entering the crowded city.",
+        "zh": "他同意陪他们到城郊，但不进入拥挤的城中。"
+      },
+      "evidenceDialogIds": [
+        "4131309-413130915",
+        "4131309-413130916",
+        "4131309-413130919",
+        "4131311-413131101"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the miniature celebration address Xiao's reluctance to join the public festival?",
+        "zh": "小型庆祝活动如何照顾魈不愿参加公众庆典的想法？"
+      },
+      "expectedAnswer": {
+        "en": "It brings food and Xiao Lanterns to a quiet space below the inn, letting him take part without entering the crowded city.",
+        "zh": "大家把食物和霄灯带到客栈下方安静的地方，让他不必进城也能参与。"
+      },
+      "evidenceDialogIds": [
+        "4131303-413130308",
+        "4131303-413130313",
+        "4131303-413130314",
+        "4131308-413130804",
+        "4131308-413130808",
+        "4131309-413130901"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiao feel separate from the joyful festivalgoers?",
+        "zh": "魈为什么觉得自己与欢乐的节日人群格格不入？"
+      },
+      "expectedAnswer": {
+        "en": "His long history of slaughter and the suffering that follows make him feel unlike people who can celebrate peacefully.",
+        "zh": "他漫长的杀伐经历及其带来的苦难，让他觉得自己不像那些能平静庆祝的人。"
+      },
+      "evidenceDialogIds": [
+        "4131311-413131105",
+        "4131311-413131106",
+        "4131311-413131107",
+        "4131311-413131108"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiao's final promise complicate his refusal to join the celebration?",
+        "zh": "魈最后的承诺如何让他拒绝参加庆典这件事有了另一层含义？"
+      },
+      "expectedAnswer": {
+        "en": "Although he avoids the festival crowd, he says he hears every cry for help, prayer for peace, and wish carried by the lanterns, showing that he remains a vigilant protector.",
+        "zh": "虽然他避开人群，却说自己听见每声求救、每个祈求和平的心愿和霄灯承载的愿望，表明他仍在警醒地守护众人。"
+      },
+      "evidenceDialogIds": [
+        "4131311-413131116",
+        "4131311-413131117",
+        "4131311-413131119",
+        "4131311-413131120"
+      ]
+    }
+  ]
+}

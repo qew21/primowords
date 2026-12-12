@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 22102,
+  "title": "Business in a Marsh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper ask the Traveler to do on the road?",
+        "zh": "老板请旅行者去路上做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Get rid of the monsters that could disrupt the food delivery from the city.",
+        "zh": "清除可能妨碍城里送货的怪物。"
+      },
+      "evidenceDialogIds": [
+        "2210201-221020105",
+        "2210201-221020106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What signs show that the innkeeper is exhausted?",
+        "zh": "哪些迹象表明老板已经疲惫不堪？"
+      },
+      "expectedAnswer": {
+        "en": "He has not slept properly in days and points out the dark circles under his eyes.",
+        "zh": "他好几天没睡好，还指出自己眼下有黑眼圈。"
+      },
+      "evidenceDialogIds": [
+        "2210201-221020103"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the innkeeper ask the Traveler to hurry?",
+        "zh": "老板为什么请旅行者尽快行动？"
+      },
+      "expectedAnswer": {
+        "en": "The chef has run out of supplies while the delivery is delayed by monsters on the road.",
+        "zh": "道路上的怪物耽误了送货，厨师已经用完食材。"
+      },
+      "evidenceDialogIds": [
+        "2210201-221020105",
+        "2210201-221020106",
+        "2210202-221020203"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper explain the strain of serving travelers from many places?",
+        "zh": "老板如何解释接待各地旅客带来的压力？"
+      },
+      "expectedAnswer": {
+        "en": "He jokes that opening the inn to travelers from all over the world means dealing with a world's worth of baggage, but says they can manage despite the extra work.",
+        "zh": "他打趣说接待各地旅客就意味着要处理各式各样的麻烦，但也表示即使更忙他们仍能应付。"
+      },
+      "evidenceDialogIds": [
+        "2210201-221020110",
+        "2210201-221020111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes the food delivery urgent even though the innkeeper can fight monsters himself?",
+        "zh": "既然老板自己也能对付怪物，为什么送货仍然很紧急？"
+      },
+      "expectedAnswer": {
+        "en": "He treats handling the monsters himself as a last resort, while the chef has already run out of supplies and the delivery needs to get through quickly.",
+        "zh": "他把亲自处理怪物当作最后手段，但厨师已经用完食材，因此送货必须尽快通过。"
+      },
+      "evidenceDialogIds": [
+        "2210202-221020203",
+        "2210202-221020204"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do guest problems, the road threat, and the kitchen shortage compound the innkeeper's workload?",
+        "zh": "客人带来的麻烦、道路威胁和厨房缺料如何叠加老板的工作负担？"
+      },
+      "expectedAnswer": {
+        "en": "He is already handling demanding guests and a busy inn, while monsters threaten the delivery and the chef has run out of supplies, forcing him to coordinate several problems at once.",
+        "zh": "他本已要应付难缠的客人和繁忙的客栈，怪物又威胁送货、厨师也缺少食材，导致他必须同时协调多项问题。"
+      },
+      "evidenceDialogIds": [
+        "2210201-221020103",
+        "2210201-221020104",
+        "2210201-221020105",
+        "2210201-221020106",
+        "2210202-221020203"
+      ]
+    }
+  ]
+}

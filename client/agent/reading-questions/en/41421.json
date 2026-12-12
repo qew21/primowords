@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 41421,
+  "title": "Life Flows On (I)",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 83,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What danger do the bitter waters pose to Mondstadt?",
+        "zh": "苦涩的泉水对蒙德有什么威胁？"
+      },
+      "expectedAnswer": {
+        "en": "If the bitterness continues, it could destroy Mondstadt's wine industry within a few years.",
+        "zh": "如果苦味持续下去，几年内就可能摧毁蒙德的酿酒业。"
+      },
+      "evidenceDialogIds": [
+        "4142101-414210103",
+        "4142101-414210106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't ordinary purification remove the water's bitterness?",
+        "zh": "普通净化为什么无法消除水的苦味？"
+      },
+      "expectedAnswer": {
+        "en": "Connor says the cause is not the water's composition and suspects a mysterious elemental phenomenon.",
+        "zh": "康纳说原因不在水的成分，并怀疑这是神秘的元素现象。"
+      },
+      "evidenceDialogIds": [
+        "4142102-414210208"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What message does Endora understand after meeting the water creatures?",
+        "zh": "遇见水中生物后，嫣朵拉听懂了什么话？"
+      },
+      "expectedAnswer": {
+        "en": "She understands the words, “The stream of life flows on.”",
+        "zh": "她听懂了“生命的溪流仍在流淌”。"
+      },
+      "evidenceDialogIds": [
+        "4142110-414211001",
+        "4142110-414211003",
+        "4142110-414211004"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Endora help the Traveler connect Rhodeia to the bitter water?",
+        "zh": "嫣朵拉如何帮助旅行者把洛蒂娅与苦涩的水联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "After learning from Oceanid creatures, Endora can communicate more clearly and says Rhodeia is making the water bitter, so she offers to explain the problem to her.",
+        "zh": "从纯水精灵那里学会后，嫣朵拉能更清楚地交流，并指出是洛蒂娅让水变苦，还提出替旅行者向她解释问题。"
+      },
+      "evidenceDialogIds": [
+        "4142108-414210814",
+        "4142108-414210818",
+        "4142108-414210819",
+        "4142110-414211003",
+        "4142110-414211007"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Endora find the spring fairy difficult to understand?",
+        "zh": "嫣朵拉为什么觉得泉水精灵难以理解？"
+      },
+      "expectedAnswer": {
+        "en": "Endora says Lochfolk like to join together, while the spring fairy is a solitary mind who lives alone and does not answer her directly.",
+        "zh": "她说纯水精灵喜欢聚在一起，而泉水精灵独自生活、心智孤单，也没有直接回应她。"
+      },
+      "evidenceDialogIds": [
+        "4142107-414210709",
+        "4142108-414210803",
+        "4142108-414210806",
+        "4142108-414210807"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler get Endora safely to a spring despite the bitter water?",
+        "zh": "尽管水已变苦，旅行者如何把嫣朵拉安全地带到泉水边？"
+      },
+      "expectedAnswer": {
+        "en": "Endora can endure the bitter water briefly, so the Traveler uses a bottle to carry her to a spring where she can refill with sweet water.",
+        "zh": "嫣朵拉能短暂忍受苦水，因此旅行者用瓶子把她带到泉水边，让她补充甘甜的水。"
+      },
+      "evidenceDialogIds": [
+        "4142105-414210506",
+        "4142105-414210507",
+        "4142105-414210509",
+        "4142105-414210511",
+        "4142106-414210604"
+      ]
+    }
+  ]
+}

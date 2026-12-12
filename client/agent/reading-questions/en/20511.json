@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20511,
+  "title": "Miracle Medicine",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 33,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Anthony trying to help with the prescription?",
+        "zh": "安东尼想用这份处方帮助谁？"
+      },
+      "expectedAnswer": {
+        "en": "His younger sister, Anna, who has been sickly and has not been cured.",
+        "zh": "他的妹妹安娜；她一直体弱多病，始终没有治愈。"
+      },
+      "evidenceDialogIds": [
+        "2051101-205110104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where is the doctor who wrote the unusual prescription?",
+        "zh": "开出这份奇特处方的医生在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "The doctor is in Liyue Harbor.",
+        "zh": "医生在璃月港。"
+      },
+      "evidenceDialogIds": [
+        "2051101-205110105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What unusual ingredient does Anthony ask the Traveler to find?",
+        "zh": "安东尼请旅行者寻找什么奇特材料？"
+      },
+      "expectedAnswer": {
+        "en": "A Dendro-Processed Berry.",
+        "zh": "一颗经过草元素加工的莓果。"
+      },
+      "evidenceDialogIds": [
+        "2051101-205110106",
+        "2051101-205110107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Anthony follow the prescription even though he doubts the doctor?",
+        "zh": "安东尼虽然怀疑医生，为什么仍决定照处方做？"
+      },
+      "expectedAnswer": {
+        "en": "Anna has not been cured by anything else, he has few options, and he cannot risk letting her condition worsen.",
+        "zh": "其他方法都没能治好安娜，他几乎没有别的选择，也不能冒险让她病情恶化。"
+      },
+      "evidenceDialogIds": [
+        "2051101-205110104",
+        "2051101-205110105",
+        "2051101-205110113",
+        "2051101-205110115"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Anthony ask the Traveler to find the ingredient instead of gathering it himself?",
+        "zh": "安东尼为什么请旅行者寻找材料，而不是自己去采？"
+      },
+      "expectedAnswer": {
+        "en": "Dendro Slimes chased him when he gathered herbs before, so he is afraid to face them again and relies on the Traveler.",
+        "zh": "他以前采药时曾被草史莱姆一路追赶，因此害怕再次面对它们，只好依靠旅行者。"
+      },
+      "evidenceDialogIds": [
+        "2051101-205110110",
+        "2051101-205110114",
+        "2051101-205110118",
+        "2051101-205110119"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Anthony's reaction to the ordinary-looking berry reveal about his priorities?",
+        "zh": "安东尼看到外表普通的莓果后有何反应？这透露了他的优先考虑是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He doubts that the berry is special but follows the doctor's instructions because helping Anna matters more than resolving that doubt.",
+        "zh": "他怀疑莓果并无特别之处，但仍按医生指示行事，因为帮助安娜比消除疑虑更重要。"
+      },
+      "evidenceDialogIds": [
+        "2051104-205110403",
+        "2051104-205110404",
+        "2051104-205110405"
+      ]
+    }
+  ]
+}

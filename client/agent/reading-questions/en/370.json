@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 370,
+  "title": "Shadow Over Mondstadt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 61,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Anastasia offer if the Knights cannot deal with Stormterror promptly?",
+        "zh": "如果骑士团无法及时处理风魔龙，安娜斯塔西娅提出了什么方案？"
+      },
+      "expectedAnswer": {
+        "en": "She offers to let the Fatui take over Mondstadt's defense and deal with the dragon.",
+        "zh": "她提议让愚人众接手蒙德的防务并处理巨龙。"
+      },
+      "evidenceDialogIds": [
+        "37002-3700205",
+        "37002-3700206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jean object when Anastasia calls Dvalin a monster?",
+        "zh": "安娜斯塔西娅称特瓦林为怪物时，琴为什么反对？"
+      },
+      "expectedAnswer": {
+        "en": "Jean sees Dvalin as one of Mondstadt's Four Winds and rejects treating it as a mere monster to be eliminated.",
+        "zh": "琴认为特瓦林曾是蒙德的四风守护之一，不赞成把它只当成应该消灭的怪物。"
+      },
+      "evidenceDialogIds": [
+        "37002-3700207",
+        "37002-3700210",
+        "37002-3700211"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do the crystal's impurities affect Lisa?",
+        "zh": "结晶中的杂质会怎样影响丽莎？"
+      },
+      "expectedAnswer": {
+        "en": "They hurt her when she approaches, and she finds that they repel the elemental energy she embodies.",
+        "zh": "她一靠近就会感到疼痛，并发现杂质会排斥她所承载的元素能量。"
+      },
+      "evidenceDialogIds": [
+        "37005-3700408",
+        "37005-3700409",
+        "37005-3700410",
+        "37005-3700411"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jean distrust the Fatui's offer to solve Mondstadt's dragon crisis?",
+        "zh": "琴为什么不信任愚人众解决蒙德巨龙危机的提议？"
+      },
+      "expectedAnswer": {
+        "en": "She believes the Cryo God's Fatui covet the Anemo God's power and do not have Mondstadt's interests at heart.",
+        "zh": "她认为冰之神麾下的愚人众觊觎风神的力量，并非真心为蒙德着想。"
+      },
+      "evidenceDialogIds": [
+        "37002-3700227",
+        "37002-3700228",
+        "37002-3700229"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Lisa's comparison between herself and the Traveler suggest about the Traveler?",
+        "zh": "丽莎将自己与旅行者作比较，暗示旅行者有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Although both have elemental abilities, the crystal's impurities affect Lisa but not the Traveler, suggesting the Traveler interacts with elemental power differently from Vision holders.",
+        "zh": "两人都有元素能力，但结晶中的杂质会影响丽莎，却不会影响旅行者；这说明旅行者与元素力量的互动方式不同于神之眼持有者。"
+      },
+      "evidenceDialogIds": [
+        "37005-3700410",
+        "37005-3700411",
+        "37005-3700412"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jean grant the Traveler honorary status and ask for continued help?",
+        "zh": "琴为什么授予旅行者荣誉称号，并请求其继续帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler helped stabilize the elemental flow and seems unusually connected to the crystal, while Mondstadt's peace and the search for answers remain unresolved.",
+        "zh": "旅行者帮助稳定了元素流动，也似乎与结晶有特殊联系；同时蒙德的和平与寻找答案的工作都还没有完成。"
+      },
+      "evidenceDialogIds": [
+        "37002-3700218",
+        "37005-3700412",
+        "37005-3700421",
+        "37005-3700422",
+        "37005-3700426",
+        "37005-3700427"
+      ]
+    }
+  ]
+}

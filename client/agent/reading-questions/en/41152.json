@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "questId": 41152,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Silio order from Sara?",
+        "zh": "西里奥向莎拉点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered a serving of Mondstadt Hash Brown.",
+        "zh": "他点了一份蒙德土豆饼。"
+      },
+      "evidenceDialogIds": [
+        "4115203-411520302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When did Silio want the order delivered?",
+        "zh": "西里奥希望什么时候收到订单？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for delivery around that time.",
+        "zh": "他请莎拉差不多现在送到。"
+      },
+      "evidenceDialogIds": [
+        "4115203-411520302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What texture was Sara trying to preserve in the hash brown?",
+        "zh": "莎拉想让土豆饼保留什么口感？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted it to keep its crumbly mouthfeel.",
+        "zh": "她想保留松散酥脆的口感。"
+      },
+      "evidenceDialogIds": [
+        "4115203-411520303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara stress both careful handling and timely delivery?",
+        "zh": "为什么莎拉既强调小心拿稳，也要求及时送达？"
+      },
+      "expectedAnswer": {
+        "en": "The hash brown is fragile and may fall apart if shaken, while timely delivery helps preserve its crumbly texture.",
+        "zh": "土豆饼很脆弱，颠簸可能让它散开；及时送达也能保留松软酥脆的口感。"
+      },
+      "evidenceDialogIds": [
+        "4115203-411520303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What should the Traveler do if trouble prevents a safe delivery?",
+        "zh": "如果遇到麻烦、不能安全送达，旅行者应该怎么办？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should bring the serving back so Sara can prepare a fresh one.",
+        "zh": "旅行者应把餐点带回来，让莎拉重新做一份。"
+      },
+      "evidenceDialogIds": [
+        "4115203-411520304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Silio say about his meal that shows how important this delivery was?",
+        "zh": "西里奥的话如何说明这顿饭对他很重要？"
+      },
+      "expectedAnswer": {
+        "en": "He says this was the only meal he was having that day, so receiving it mattered especially because he was very hungry.",
+        "zh": "他说这是自己当天唯一的一餐，而且饿得厉害，所以能收到饭尤其重要。"
+      },
+      "evidenceDialogIds": [
+        "4115202-411520201",
+        "4115205-411520501"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 70003,
+  "title": "Those Hard-to-Reach Places",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Aramis need help cleaning the city after Windblume?",
+        "zh": "风花节后，阿拉米斯为什么需要人帮忙清理城市？"
+      },
+      "expectedAnswer": {
+        "en": "Wind blows withered offerings onto rooftops and city walls, which he cannot reach easily with his aching knees.",
+        "zh": "风把枯萎的花吹到屋顶和城墙上；他膝盖疼，不容易爬上去清理。"
+      },
+      "evidenceDialogIds": [
+        "7000301-700030103",
+        "7000301-700030104",
+        "7000301-700030105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler find Margaret's missing cat?",
+        "zh": "旅行者在哪里找到玛格丽特走失的猫？"
+      },
+      "expectedAnswer": {
+        "en": "The cat, Butterfly, is found on the city walls.",
+        "zh": "她的猫蝴蝶在城墙上。"
+      },
+      "evidenceDialogIds": [
+        "7000306-700030605",
+        "7000306-700030606"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Margaret offer the Traveler as thanks?",
+        "zh": "玛格丽特为感谢旅行者提出什么回报？"
+      },
+      "expectedAnswer": {
+        "en": "She offers to pay for the Traveler's next non-alcoholic drink at The Cat's Tail.",
+        "zh": "她愿意替旅行者支付下一杯在猫尾酒馆点的无酒精饮料。"
+      },
+      "evidenceDialogIds": [
+        "7000306-700030607",
+        "7000306-700030608"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Windblume flowers create problems for both Aramis and Margaret?",
+        "zh": "风花节的花如何同时给阿拉米斯和玛格丽特带来麻烦？"
+      },
+      "expectedAnswer": {
+        "en": "The wind scatters flowers onto roofs and walls that Aramis must clear, while Margaret's flower-loving cat chases them and gets lost on the walls.",
+        "zh": "风把花吹到阿拉米斯要清理的屋顶和城墙上；玛格丽特那只爱花的猫追着花跑，迷失在城墙上。"
+      },
+      "evidenceDialogIds": [
+        "7000301-700030103",
+        "7000301-700030104",
+        "7000305-700030501",
+        "7000306-700030602",
+        "7000306-700030607"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler's help especially valuable to Aramis?",
+        "zh": "旅行者的帮助为什么对阿拉米斯尤其重要？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can reach the rooftops and walls to deal with the flowers and rescue the cat, while Aramis's knees make climbing difficult.",
+        "zh": "旅行者能爬上屋顶和城墙处理花朵、救回猫，而阿拉米斯膝盖不适，爬高很困难。"
+      },
+      "evidenceDialogIds": [
+        "7000301-700030104",
+        "7000301-700030105",
+        "7000301-700030106",
+        "7000305-700030507",
+        "7000306-700030613"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the cat's disappearance reveal about the festival's effects beyond its celebrations?",
+        "zh": "猫走失这件事说明节日庆祝之外还产生了什么影响？"
+      },
+      "expectedAnswer": {
+        "en": "The abundance of flowers delights festivalgoers but also creates extra cleanup and distracts Butterfly, adding work for both Aramis and Margaret.",
+        "zh": "满城鲜花让游客开心，却也增加了清理工作，还分散了蝴蝶的注意力，让阿拉米斯和玛格丽特都多了麻烦。"
+      },
+      "evidenceDialogIds": [
+        "7000301-700030103",
+        "7000301-700030104",
+        "7000306-700030607",
+        "7000306-700030612"
+      ]
+    }
+  ]
+}

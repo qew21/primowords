@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20059,
+  "title": "The More Treasures the Merrier",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 48,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of shop does Marjorie run?",
+        "zh": "玛乔丽经营什么类型的商店？"
+      },
+      "expectedAnswer": {
+        "en": "She runs a souvenir shop.",
+        "zh": "她经营一家纪念品商店。"
+      },
+      "evidenceDialogIds": [
+        "2005901-200590103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did her father buy from returning adventurers?",
+        "zh": "她父亲过去会向归来的冒险家买什么？"
+      },
+      "expectedAnswer": {
+        "en": "He bought their spoils of war to sell in the shop.",
+        "zh": "他会收购冒险家带回的战利品，再放进商店出售。"
+      },
+      "evidenceDialogIds": [
+        "2005901-200590104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of loot did Marjorie ask the Traveler to find?",
+        "zh": "玛乔丽请旅行者去找什么战利品？"
+      },
+      "expectedAnswer": {
+        "en": "She asked for loot from the hilichurls.",
+        "zh": "她请旅行者找丘丘人掉落的战利品。"
+      },
+      "evidenceDialogIds": [
+        "20059020-2005902002"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has Marjorie had trouble keeping valuable stock in the shop?",
+        "zh": "玛乔丽为什么难以让商店持续有值钱的货物？"
+      },
+      "expectedAnswer": {
+        "en": "Fewer adventurers have been active, so she gets fewer items, and the recent goods are low-value and hard to sell.",
+        "zh": "活跃的冒险家变少了，带回来的物品也少；最近的货品价值低、不容易卖出去。"
+      },
+      "evidenceDialogIds": [
+        "2005901-200590104",
+        "2005901-200590105",
+        "2005901-200590106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Marjorie make ordinary hilichurl loot sound valuable to Jack?",
+        "zh": "玛乔丽如何把普通丘丘人战利品说得很珍贵，好卖给杰克？"
+      },
+      "expectedAnswer": {
+        "en": "She presented it as a rare battle trophy from a dangerous hilichurl chief, claimed the fight was fierce, and suggested Jack could impress Cyrus or Stanley with it.",
+        "zh": "她把它说成危险丘丘人首领留下的稀有战利品，描述了一场激烈战斗，还说杰克可以拿它去打动赛鲁斯或斯坦利。"
+      },
+      "evidenceDialogIds": [
+        "20059100-2005910003",
+        "20059100-2005910004",
+        "20059100-2005910005",
+        "20059100-2005910007",
+        "20059100-2005910008"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the response from the Traveler affect the sale?",
+        "zh": "旅行者的回应如何影响了这笔交易？"
+      },
+      "expectedAnswer": {
+        "en": "Confirming the sales pitch led Jack to buy the trophy, while revealing it was ordinary garbage made him refuse it and leave.",
+        "zh": "旅行者肯定玛乔丽的说法时，杰克便买下了战利品；得知那只是普通垃圾后，他拒绝购买并离开。"
+      },
+      "evidenceDialogIds": [
+        "20059101-2005910101",
+        "20059101-2005910102",
+        "20059102-2005910201",
+        "20059102-2005910202",
+        "20059102-2005910204"
+      ]
+    }
+  ]
+}

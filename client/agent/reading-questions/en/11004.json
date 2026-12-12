@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 11004,
+  "title": "Present From the Past",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book helps Xiangling identify the unusual boar?",
+        "zh": "哪本书帮助香菱辨认出那头特别的野猪？"
+      },
+      "expectedAnswer": {
+        "en": "She recognizes its pattern from the Historia Naturalis Liyue.",
+        "zh": "她根据《璃月自然志》认出了它的花纹。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040309",
+        "1100403-110040310"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long ago did this breed of boar go extinct?",
+        "zh": "这个品种的野猪灭绝多久了？"
+      },
+      "expectedAnswer": {
+        "en": "Xiangling says the breed disappeared about 300 years ago.",
+        "zh": "香菱说这种野猪大约在三百年前就消失了。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040310",
+        "1100403-110040311"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two rare ingredients does Xiangling find?",
+        "zh": "香菱发现了哪两种稀有食材？"
+      },
+      "expectedAnswer": {
+        "en": "She finds a Cryo Regisvine and a boar from an extinct breed.",
+        "zh": "她发现了一株急冻树和一头已灭绝品种的野猪。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040307",
+        "1100403-110040311",
+        "1100403-110040318"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the boar's extinction reveal about the value of its meat?",
+        "zh": "野猪灭绝这件事说明它的肉有什么价值？"
+      },
+      "expectedAnswer": {
+        "en": "Its meat was so highly prized that people hunted the breed to extinction.",
+        "zh": "它的肉曾珍贵到人们把这个品种猎至灭绝。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040311",
+        "1100403-110040317"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the two discoveries affect Xiangling's cook-off strategy?",
+        "zh": "这两项发现如何影响香菱的厨艺比试策略？"
+      },
+      "expectedAnswer": {
+        "en": "She sees the rare plant and extinct boar as priceless ingredients that could make a winning dish, so she heads back to Springvale to use them.",
+        "zh": "她把稀有植物和灭绝野猪看作无价食材，认为它们能做出获胜的菜，于是带着它们返回清泉镇。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040318",
+        "1100403-110040319",
+        "1100403-110040320"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension does the boar's extinction history add to Xiangling's excitement?",
+        "zh": "野猪灭绝的历史给香菱的兴奋增添了什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "The animal's meat was once so desirable that it caused the breed's disappearance, yet Xiangling now treats the surviving boar as a prized cooking opportunity.",
+        "zh": "这种动物曾因肉质太受追捧而灭绝，但香菱如今仍把幸存的野猪当成难得的烹饪机会。"
+      },
+      "evidenceDialogIds": [
+        "1100403-110040311",
+        "1100403-110040317",
+        "1100403-110040318"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 20103,
+  "title": "Poetry Exchange",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 69,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Ella Musk compose after studying written Hilichurlian?",
+        "zh": "研究书面丘丘语后，艾拉·马斯克创作了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She composed a series of original Hilichurlian poems.",
+        "zh": "她创作了一组原创丘丘语诗歌。"
+      },
+      "evidenceDialogIds": [
+        "2010301-201030103",
+        "2010301-201030104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ella ask the Traveler to read her poems to hilichurls?",
+        "zh": "艾拉为什么请旅行者把她的诗读给丘丘人听？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to check the meaning of lines she is unsure about by observing how hilichurls react.",
+        "zh": "她想通过观察丘丘人的反应，确认自己不确定的诗句含义。"
+      },
+      "evidenceDialogIds": [
+        "2010301-201030105",
+        "2010301-201030107",
+        "2010301-201030108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Ella try to make the poetry test less risky?",
+        "zh": "艾拉如何设法降低这次诗歌测试的风险？"
+      },
+      "expectedAnswer": {
+        "en": "She chooses a place with hilichurls she considers friendlier and marks the lines the Traveler should read.",
+        "zh": "她选了丘丘人看起来较友善的地点，并标出了旅行者需要朗读的诗句。"
+      },
+      "evidenceDialogIds": [
+        "2010301-201030109",
+        "2010301-201030113",
+        "2010301-201030115"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ella believe that reading and studying texts alone cannot ensure natural Hilichurlian?",
+        "zh": "艾拉为什么认为只阅读和研究文本无法保证丘丘语表达自然？"
+      },
+      "expectedAnswer": {
+        "en": "A word's meaning and connotation can change with context, so she needs reactions from actual hilichurl speakers to learn those nuances.",
+        "zh": "词语的含义和联想会随语境变化，因此她需要观察真正的丘丘语使用者，才能掌握细微差别。"
+      },
+      "evidenceDialogIds": [
+        "2010315-201031503",
+        "2010315-201031504",
+        "2010315-201031505",
+        "2010315-201031510",
+        "2010315-201031511",
+        "2010315-201031512"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ella rely on the Traveler to test the poems instead of approaching the hilichurls herself?",
+        "zh": "艾拉为什么依靠旅行者测试诗歌，而不亲自接近丘丘人？"
+      },
+      "expectedAnswer": {
+        "en": "She expects a misunderstanding could anger the hilichurls, and she believes the Traveler can handle the danger more safely.",
+        "zh": "她担心误解会激怒丘丘人，也相信旅行者更能安全应对危险。"
+      },
+      "evidenceDialogIds": [
+        "2010315-201031506",
+        "2010315-201031516",
+        "2010315-201031517",
+        "2010315-201031518"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ella regard as a successful result, and what larger goal does she still hope to reach?",
+        "zh": "艾拉认为什么结果算是成功？她还希望达成什么更长远的目标？"
+      },
+      "expectedAnswer": {
+        "en": "A friendly reaction would support her understanding of the vocabulary, but she still hopes to converse freely with hilichurls and learn their secrets.",
+        "zh": "友善的反应能印证她对词汇的理解，但她仍希望将来能与丘丘人自由交谈并了解他们的秘密。"
+      },
+      "evidenceDialogIds": [
+        "2010311-201031105",
+        "2010311-201031106",
+        "2010311-201031107",
+        "2010311-201031108"
+      ]
+    }
+  ]
+}

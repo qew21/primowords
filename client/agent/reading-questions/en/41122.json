@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "questId": 41122,
+  "title": "To Each Their Duty",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 114,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Huffman want the Knights who are outside Mondstadt to return?",
+        "zh": "霍夫曼为什么要召回在蒙德城外的骑士？"
+      },
+      "expectedAnswer": {
+        "en": "Meteorites have caused chaos outside the city, while people are arriving for shelter and some have fallen unconscious, leaving the Knights busy with urgent problems inside.",
+        "zh": "陨石让城外陷入混乱，许多人进城避难，有些还昏倒了；骑士们在城内已经忙于紧急事务。"
+      },
+      "evidenceDialogIds": [
+        "4112201-411220103",
+        "4112201-411220104",
+        "4112201-411220105",
+        "4112201-411220106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mack hesitate to obey the order to return to Mondstadt?",
+        "zh": "麦克为什么犹豫是否服从返回蒙德的命令？"
+      },
+      "expectedAnswer": {
+        "en": "He is guarding two children whose parents are missing, and he worries that something may happen to them if he leaves.",
+        "zh": "他正在保护两名父母失踪的孩子，担心自己离开后他们出事。"
+      },
+      "evidenceDialogIds": [
+        "4112202-411220203",
+        "4112202-411220204",
+        "4112202-411220205",
+        "4112202-411220206"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Harry decide to stay in the Stormbearer area?",
+        "zh": "哈里为什么决定留在望风山地一带？"
+      },
+      "expectedAnswer": {
+        "en": "The meteorites have made nearby monsters more violent, so he wants to clear them, gather intelligence, and remain available to rescue anyone in danger.",
+        "zh": "陨石让附近魔物变得更凶，他想清理魔物、收集情报，并随时救助遇险的人。"
+      },
+      "evidenceDialogIds": [
+        "4112206-411220603",
+        "4112206-411220605",
+        "4112206-411220606",
+        "4112208-411220805",
+        "4112208-411220806"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Mack's and Harry's reasons for staying outside reflect different safety duties?",
+        "zh": "麦克和哈里留在城外的理由，如何体现不同的安全职责？"
+      },
+      "expectedAnswer": {
+        "en": "Mack stays to protect two unattended children, while Harry remains to control newly aggressive monsters and help anyone still unaware of the shelter order; both prioritize people at immediate risk over returning at once.",
+        "zh": "麦克留下保护无人照看的孩子；哈里留下控制新近变凶的魔物，并帮助还不知道避难命令的人。两人都优先保护眼前有危险的人，而不是马上返回。"
+      },
+      "evidenceDialogIds": [
+        "4112202-411220205",
+        "4112202-411220206",
+        "4112206-411220605",
+        "4112206-411220606",
+        "4112208-411220806",
+        "4112208-411220807"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler help Mack find a compromise with Jill and Will?",
+        "zh": "旅行者如何帮助麦克找到与吉尔、威尔一起回城的办法？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler learns that the children would return if they could watch the meteorites from a high point in the city, then uses Mack's official Orders to persuade him to take responsibility for bringing them back safely.",
+        "zh": "旅行者得知孩子们若能从城中高处看陨石，就愿意回来；随后用麦克的正式命令说服他负责安全带他们回城。"
+      },
+      "evidenceDialogIds": [
+        "4112203-411220311",
+        "4112204-411220408",
+        "4112204-411220411",
+        "4112205-411220506",
+        "4112205-411220512",
+        "4112205-411220514"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Huffman adapt the recall order after hearing the Knights' reasons for staying?",
+        "zh": "听完骑士们留下的理由后，霍夫曼如何调整召回命令？"
+      },
+      "expectedAnswer": {
+        "en": "He allows Mack to return the children safely and report what happened, and lets Harry keep watch if he can report new trouble quickly, while cautioning him to avoid acting impulsively.",
+        "zh": "他允许麦克先安全地带孩子回城并报告经过；哈里则可以继续监视，但必须迅速上报新情况，也不得冲动行事。"
+      },
+      "evidenceDialogIds": [
+        "4112259-411225902",
+        "4112259-411225903",
+        "4112259-411225906",
+        "4112259-411225907",
+        "4112259-411225908"
+      ]
+    }
+  ]
+}

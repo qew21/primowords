@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70008,
+  "title": "Windbrew",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 124,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Margaret want to create a non-alcoholic Windblume drink?",
+        "zh": "玛格丽特为什么想制作无酒精的风花节饮料？"
+      },
+      "expectedAnswer": {
+        "en": "She wants festivalgoers to enjoy a refreshing drink without getting drunk or filling the festival with the smell of alcohol.",
+        "zh": "她想让参加节日的人喝到清爽饮品，又不会喝醉或让节日充满酒味。"
+      },
+      "evidenceDialogIds": [
+        "7000801-700080105",
+        "7000801-700080106",
+        "7000801-700080108",
+        "7000801-700080109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Margaret ask the Traveler to gather Dandelions and Windwheel Asters?",
+        "zh": "玛格丽特请旅行者去哪里采集蒲公英和风车菊？"
+      },
+      "expectedAnswer": {
+        "en": "She recommends Starsnatch Cliff for Dandelions and Windrise for Windwheel Asters.",
+        "zh": "她建议去摘星崖采蒲公英、去风起地采风车菊。"
+      },
+      "evidenceDialogIds": [
+        "7000801-700080113",
+        "7000801-700080117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two testers enjoy Margaret's non-alcoholic drink?",
+        "zh": "哪两位试饮者喜欢玛格丽特的无酒精饮料？"
+      },
+      "expectedAnswer": {
+        "en": "Aramis finds it refreshing, and Nora likes that it is sweet and cool.",
+        "zh": "阿拉米斯觉得它清爽，诺拉喜欢它甘甜又冰凉。"
+      },
+      "evidenceDialogIds": [
+        "7000812-700081206",
+        "7000813-700081306"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Margaret make the new drink suitable for people with different festival needs?",
+        "zh": "玛格丽特如何让新饮料适合不同节日需求的人？"
+      },
+      "expectedAnswer": {
+        "en": "Her non-alcoholic blend gives children and on-duty guards a festive option, even though some visitors prefer alcoholic drinks.",
+        "zh": "无酒精配方让孩子和当值的守卫也能享用节日饮料，尽管有些访客更喜欢含酒精的饮品。"
+      },
+      "evidenceDialogIds": [
+        "7000801-700080109",
+        "7000811-700081105",
+        "7000814-700081403",
+        "7000814-700081404"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Nimrod's and Aramis's reactions reflect their different situations?",
+        "zh": "尼姆罗德和阿拉米斯的反应如何体现他们处境不同？"
+      },
+      "expectedAnswer": {
+        "en": "Nimrod expects an alcoholic festival drink and is unconvinced, while the on-duty Aramis welcomes a refreshing non-alcoholic option.",
+        "zh": "尼姆罗德期待喝到含酒精的节日饮料，因此不太满意；值勤中的阿拉米斯则欢迎清爽的无酒精饮品。"
+      },
+      "evidenceDialogIds": [
+        "7000811-700081103",
+        "7000811-700081106",
+        "7000812-700081203",
+        "7000812-700081206"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the recipe steps create the drink's floral aroma and starry appearance?",
+        "zh": "制作步骤如何赋予饮料花香和星点般的外观？"
+      },
+      "expectedAnswer": {
+        "en": "Margaret adds the Windwheel Aster for flavor, lets the mixture rest so its floral fragrance emerges, then scatters Dandelion Seeds to make it look starry before adding ice.",
+        "zh": "玛格丽特加入风车菊调味，静置让花香散出，再撒上蒲公英种子营造星点效果，最后加入冰块。"
+      },
+      "evidenceDialogIds": [
+        "7000838-700083809",
+        "7000838-700083810",
+        "7000838-700083811"
+      ]
+    }
+  ]
+}

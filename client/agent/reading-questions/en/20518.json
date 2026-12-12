@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 20518,
+  "title": "A Commission From \"That Guy\"",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 59,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vile say Jilliana's cover was blown during the previous incident?",
+        "zh": "薇尔为什么说吉莉安娜在上次事件中暴露了身份？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler defeated the Treasure Hoarders, revealing Jilliana's past connection to them.",
+        "zh": "旅行者击败了盗宝团，使吉莉安娜与他们过去的关联暴露出来。"
+      },
+      "evidenceDialogIds": [
+        "2051801-205180107",
+        "2051801-205180108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vile discourage bringing the Knights into the operation?",
+        "zh": "薇尔为什么不建议骑士团介入这次行动？"
+      },
+      "expectedAnswer": {
+        "en": "A public Knight response could expose Jilliana's situation and alert the Treasure Hoarders, allowing them to escape.",
+        "zh": "骑士团公开行动可能暴露吉莉安娜的处境、惊动盗宝团，让他们逃走。"
+      },
+      "evidenceDialogIds": [
+        "2051801-205180116",
+        "2051801-205180117",
+        "2051801-205180118",
+        "2051801-205180119"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Vile mark on the Traveler's map?",
+        "zh": "薇尔在旅行者的地图上标记了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She marks the location of the Treasure Hoarders.",
+        "zh": "她标出了盗宝团所在的位置。"
+      },
+      "evidenceDialogIds": [
+        "2051801-205180120",
+        "2051801-205180122"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Vile expect the Treasure Hoarders to retaliate against Jilliana?",
+        "zh": "薇尔为什么认为盗宝团会报复吉莉安娜？"
+      },
+      "expectedAnswer": {
+        "en": "They consider her a traitor after her identity was exposed, and they also want revenge for the losses from the previous fight.",
+        "zh": "她的身份暴露后，盗宝团把她视为叛徒；他们也想为上次交战中的损失报仇。"
+      },
+      "evidenceDialogIds": [
+        "2051801-205180108",
+        "2051801-205180109",
+        "2051801-205180110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does keeping the operation small improve the chance of removing the Treasure Hoarders?",
+        "zh": "缩小行动规模如何提高清除盗宝团的机会？"
+      },
+      "expectedAnswer": {
+        "en": "A lone, discreet attack can avoid alarming them, while a full Knight deployment would make them flee before they could be eliminated.",
+        "zh": "单人隐蔽行动可以避免惊动他们；骑士团大规模出动则会让他们提前逃跑，无法彻底清除。"
+      },
+      "evidenceDialogIds": [
+        "2051801-205180116",
+        "2051801-205180117",
+        "2051801-205180119",
+        "2051801-205180120"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Vile admit she cannot know about the gentleman, and what does she believe about him?",
+        "zh": "薇尔承认自己无法确定那位先生的什么事？她又相信他什么？"
+      },
+      "expectedAnswer": {
+        "en": "She cannot guess his full goals, but believes he also intends to protect Mondstadt and is not acting just for amusement.",
+        "zh": "她无法猜出他的全部目标，但相信他也想保护蒙德，并非只是为了取乐而行动。"
+      },
+      "evidenceDialogIds": [
+        "2051805-205180506",
+        "2051805-205180507",
+        "2051805-205180508",
+        "2051805-205180509"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20054,
+  "title": "Guy in the Background",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 180,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Guy assigned to guard?",
+        "zh": "盖伊被安排守卫什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "He guards a side gate.",
+        "zh": "他负责守卫一处侧门。"
+      },
+      "evidenceDialogIds": [
+        "20054011-2005401105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Tunner work?",
+        "zh": "图纳在哪里工作？"
+      },
+      "expectedAnswer": {
+        "en": "He works at the Dawn Winery.",
+        "zh": "他在晨曦酒庄工作。"
+      },
+      "evidenceDialogIds": [
+        "20054011-2005401104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What trophy does Guy ask for first?",
+        "zh": "盖伊最先请旅行者带回什么战利品？"
+      },
+      "expectedAnswer": {
+        "en": "He first asks for a Firm Arrowhead.",
+        "zh": "他先请旅行者带回一枚牢固的箭簇。"
+      },
+      "evidenceDialogIds": [
+        "20054021-2005402101"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Guy ask the Traveler to bring a trophy with his letter?",
+        "zh": "盖伊为什么请旅行者把战利品和信一起带给父亲？"
+      },
+      "expectedAnswer": {
+        "en": "He has little chance to fight while guarding the gate, so a trophy would make his stories of heroic battles more believable to his father.",
+        "zh": "他守门时几乎没有机会战斗；战利品能让父亲更相信他讲的英勇战斗故事。"
+      },
+      "evidenceDialogIds": [
+        "20054011-2005401105",
+        "20054011-2005401107",
+        "20054011-2005401108",
+        "20054011-2005401109",
+        "20054021-2005402105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Guy insist that the Traveler leave the letter unopened?",
+        "zh": "盖伊为什么坚持让旅行者不要拆开信？"
+      },
+      "expectedAnswer": {
+        "en": "He fears his father will notice if the letter seems tampered with, which could expose the deception.",
+        "zh": "他怕父亲发现信被动过手脚，从而识破他的谎言。"
+      },
+      "evidenceDialogIds": [
+        "20054021-2005402105",
+        "20054021-2005402106"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Guy compare his quiet gate duty with the heroic news his father expects?",
+        "zh": "盖伊如何把平淡的守门职责与父亲期待的英雄事迹对比？"
+      },
+      "expectedAnswer": {
+        "en": "He feels stuck doing uneventful guard work while his father expects heroic exploits, so he writes exaggerated stories to avoid worrying him.",
+        "zh": "他觉得自己困在枯燥的守卫工作里，而父亲期待听到英雄事迹；因此他编造夸大的故事，不让父亲担心。"
+      },
+      "evidenceDialogIds": [
+        "20054011-2005401104",
+        "20054011-2005401105",
+        "20054011-2005401106",
+        "20054011-2005401107",
+        "20054011-2005401108"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 22302,
+  "title": "This Novel Is Amazing!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 38,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which publisher is hosting the writing competition Chang wants to enter?",
+        "zh": "第九代想参加的写作比赛由哪家出版社主办？"
+      },
+      "expectedAnswer": {
+        "en": "Yae Publishing House is hosting it.",
+        "zh": "由八重堂主办。"
+      },
+      "evidenceDialogIds": [
+        "2230201-223020104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Chang describe the cultural approach of his novel?",
+        "zh": "第九代如何描述自己小说的文化取向？"
+      },
+      "expectedAnswer": {
+        "en": "He says it combines the best of Liyue and Inazuma culture.",
+        "zh": "他说小说融合了璃月和稻妻文化的精华。"
+      },
+      "evidenceDialogIds": [
+        "2230201-223020105",
+        "2230201-223020106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Chang ask the Traveler to deliver his manuscript?",
+        "zh": "第九代为什么请旅行者帮忙递交手稿？"
+      },
+      "expectedAnswer": {
+        "en": "The person the Feiyun Commerce Guild was supposed to send has not shown up.",
+        "zh": "飞云商会原本要派来取稿的人一直没有出现。"
+      },
+      "evidenceDialogIds": [
+        "2230201-223020107",
+        "2230201-223020108"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Chang refuse to tell the Traveler what his competition entry is about?",
+        "zh": "第九代为什么不肯告诉旅行者参赛作品写了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He treats the entry as a competition secret and does not want to reveal its details before submitting it.",
+        "zh": "他把参赛作品视为比赛机密，不愿在投稿前透露内容。"
+      },
+      "evidenceDialogIds": [
+        "2230201-223020111",
+        "2230201-223020112"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Guild member's reaction suggest about Chang's confidence in winning?",
+        "zh": "商会成员的反应如何说明第九代对获胜的信心？"
+      },
+      "expectedAnswer": {
+        "en": "Chang is certain his novel will win, but the Guild member doubts his chances because a different novel, A Legend of Sword, is currently popular in Inazuma.",
+        "zh": "第九代确信自己会获胜，但商会成员认为他胜算不高，因为《剑的传说》正风靡稻妻。"
+      },
+      "evidenceDialogIds": [
+        "2230201-223020106",
+        "2230201-223020110",
+        "2230203-223020309"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Paimon hesitate before peeking at Chang's manuscript?",
+        "zh": "派蒙为什么在偷看第九代的手稿前犹豫？"
+      },
+      "expectedAnswer": {
+        "en": "The manuscript belongs to Chang and he has not given permission to read it, even though Paimon is curious about it.",
+        "zh": "手稿属于第九代，而他并未允许他们阅读，尽管派蒙很好奇。"
+      },
+      "evidenceDialogIds": [
+        "2230202-223020203",
+        "2230202-223020204",
+        "2230206-223020601",
+        "2230206-223020602"
+      ]
+    }
+  ]
+}

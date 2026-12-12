@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 11020,
+  "title": "Shadow of Yore",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 94,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Yixuan believe the world’s first Mora coin was?",
+        "zh": "逸轩认为世界上第一枚摩拉是什么？"
+      },
+      "expectedAnswer": {
+        "en": "She believes it was a coin cast by Rex Lapis thousands of years ago.",
+        "zh": "她认为那是岩王帝君在数千年前铸造的一枚钱币。"
+      },
+      "evidenceDialogIds": [
+        "1102002-110200210",
+        "1102002-110200211"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Wanyan hypothesize happened to the first Mora coin?",
+        "zh": "婉言猜测第一枚摩拉后来经历了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks it may have been secretly passed down as a token, perhaps for a ceremony held by the Qixing.",
+        "zh": "她猜它可能被秘密传承，作为七星某场仪式的信物。"
+      },
+      "evidenceDialogIds": [
+        "1102002-110200212",
+        "1102002-110200213"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hanxue claim the first Mora was used to enhance?",
+        "zh": "寒雪声称第一枚摩拉曾用来强化什么？"
+      },
+      "expectedAnswer": {
+        "en": "He claims Rex Lapis used it as a catalyst to enhance a dagger and a sword.",
+        "zh": "他声称岩王帝君曾用它作媒介，强化一把匕首和一把长剑。"
+      },
+      "evidenceDialogIds": [
+        "1102002-110200215",
+        "1102002-110200217"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhongli challenge the idea that the first Mora had mystical power?",
+        "zh": "钟离如何质疑第一枚摩拉具有神秘力量的说法？"
+      },
+      "expectedAnswer": {
+        "en": "He says Mora was created as a convenient measure of a contract’s value and means of exchange, so the first coin was probably ordinary and was eventually spent like any other.",
+        "zh": "他说摩拉只是为了衡量契约价值并作为交换媒介而创造，因此第一枚钱币很可能很普通，最后也像其他钱币一样被花掉。"
+      },
+      "evidenceDialogIds": [
+        "1102002-110200222",
+        "1102002-110200223",
+        "1102002-110200224"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Wanyan’s interpretation of Havria differ from Zhongli’s account of the gods Morax killed?",
+        "zh": "婉言对盐之魔神的看法与钟离对摩拉克斯所杀诸神的叙述有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Wanyan sees Havria as a kind god assassinated unfairly, while Zhongli refuses to frame the history simply as good versus evil and says Morax’s opponents had broken contracts.",
+        "zh": "婉言认为赫乌莉亚是被不公正暗杀的善良之神；钟离则拒绝把历史简单归结为善恶对立，并表示摩拉克斯的对手曾违背契约。"
+      },
+      "evidenceDialogIds": [
+        "1102003-110200303",
+        "1102003-110200304",
+        "1102003-110200307",
+        "1102003-110200308"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Kliment’s research goals differ from Zhongli’s reason for inviting the Traveler?",
+        "zh": "克列门特的研究目标与钟离邀请旅行者的理由有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Kliment is eager to recover artifacts, traces of ancient activity, or even a god’s remains, while Zhongli presents the expedition as a meaningful way to experience history and learn from it.",
+        "zh": "克列门特急于找回遗物、古代活动痕迹，甚至神明遗骸；钟离则把这次探险说成体验历史、从中学习的有意义旅程。"
+      },
+      "evidenceDialogIds": [
+        "1102003-110200335",
+        "1102003-110200336",
+        "1102003-110200343",
+        "1102003-110200344"
+      ]
+    }
+  ]
+}

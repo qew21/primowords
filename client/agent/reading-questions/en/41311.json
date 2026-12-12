@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 41311,
+  "title": "The Origin of the Lanterns",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 156,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When does Liyue celebrate the Lantern Rite?",
+        "zh": "璃月每年什么时候庆祝海灯节？"
+      },
+      "expectedAnswer": {
+        "en": "It is held on the first full moon of the first month each year.",
+        "zh": "每年正月的第一个满月之日。"
+      },
+      "evidenceDialogIds": [
+        "4131101-413110103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Xiao Market raise funds and materials to build?",
+        "zh": "霄市为建造什么筹集资金和材料？"
+      },
+      "expectedAnswer": {
+        "en": "It supports construction of the large Mingxiao Lantern.",
+        "zh": "它为建造大型明霄灯筹集资金和材料。"
+      },
+      "evidenceDialogIds": [
+        "4131106-413110610",
+        "4131106-413110611"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which adeptus is this year's Mingxiao Lantern modeled after?",
+        "zh": "今年的明霄灯以哪位仙人为原型？"
+      },
+      "expectedAnswer": {
+        "en": "It is modeled after the adeptus Skybracer.",
+        "zh": "它以移霄导天真君为原型。"
+      },
+      "evidenceDialogIds": [
+        "4131105-400010601",
+        "4131105-400010603"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Xiao Lanterns symbolize, and what role are they believed to serve?",
+        "zh": "霄灯象征什么？人们相信它还有什么作用？"
+      },
+      "expectedAnswer": {
+        "en": "They symbolize the spread of wisdom and are believed to guide heroes of the past back to their homeland.",
+        "zh": "霄灯象征智慧的传扬；人们相信它能引领往昔的英雄回到故乡。"
+      },
+      "evidenceDialogIds": [
+        "4131101-413110104",
+        "4131101-413110105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Mingxiao Lantern project welcome even a child's rag-doll donation?",
+        "zh": "为什么明霄灯项目也欢迎孩子捐赠布娃娃？"
+      },
+      "expectedAnswer": {
+        "en": "The doll is a symbolic, well-meaning contribution, and people believe that joining the effort may bring good luck and help make a wish come true.",
+        "zh": "布娃娃是寓意良好、饱含心意的捐赠；人们相信参与其中能带来好运、帮助愿望实现。"
+      },
+      "evidenceDialogIds": [
+        "4131104-400010901",
+        "4131104-400010902",
+        "4131104-400010903",
+        "4131112-413111413",
+        "4131112-413111414",
+        "4131112-413111415"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can businesses benefit from the Xiao Market even when it is not organized for profit?",
+        "zh": "即使霄市并非以盈利为目的，商家仍能从中得到什么？"
+      },
+      "expectedAnswer": {
+        "en": "The market raises materials and funds for the lantern, while vendors can showcase their craft and produce to build a reputation.",
+        "zh": "霄市为明霄灯筹集材料和资金，商家也能展示手艺与商品、建立声誉。"
+      },
+      "evidenceDialogIds": [
+        "4131106-413110611",
+        "4131106-413110614",
+        "4131106-413110615"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 20049,
+  "title": "A Little Booze Doesn't Hurt...",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Nimrod want to do while Eury was shopping?",
+        "zh": "尤莉购物时，尼姆罗德想做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted to slip out for a drink.",
+        "zh": "他想溜出去喝一杯。"
+      },
+      "evidenceDialogIds": [
+        "2004901-200490105",
+        "2004901-200490106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Nimrod avoid drinking at home?",
+        "zh": "尼姆罗德为什么不在家里喝酒？"
+      },
+      "expectedAnswer": {
+        "en": "His wife Eury could not stand it when he drank.",
+        "zh": "他的妻子尤莉受不了他喝酒。"
+      },
+      "evidenceDialogIds": [
+        "2004901-200490105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Nimrod ask the Traveler to do so he could drink?",
+        "zh": "尼姆罗德请旅行者做什么，好让自己去喝酒？"
+      },
+      "expectedAnswer": {
+        "en": "He asked the Traveler to distract Eury while she was shopping.",
+        "zh": "他请旅行者在尤莉购物时帮忙分散她的注意力。"
+      },
+      "evidenceDialogIds": [
+        "2004901-200490109",
+        "2004901-200490110",
+        "2004901-200490111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did shopping indecision give Nimrod more time?",
+        "zh": "购物时犹豫不决如何给尼姆罗德争取了更多时间？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler and Paimon kept adding shopping choices, and Eury compared sunsettias with apples while Nimrod stayed at the tavern.",
+        "zh": "旅行者和派蒙不断增加要买的东西，尤莉又在日落果和苹果之间比较，尼姆罗德便能继续待在酒馆。"
+      },
+      "evidenceDialogIds": [
+        "2004901-200490110",
+        "2004901-200490111",
+        "2004902-200490201",
+        "2004902-200490204",
+        "2004905-200490502",
+        "2004906-200490605"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What irony appears when Eury says Nimrod quit drinking while he is at the tavern?",
+        "zh": "尤莉说尼姆罗德已经戒酒时，他却在酒馆里，这有什么讽刺？"
+      },
+      "expectedAnswer": {
+        "en": "Eury believes he stopped drinking for her, but Nimrod is secretly drinking and even asks for another.",
+        "zh": "尤莉相信他为了自己戒了酒，但尼姆罗德其实偷偷在喝，还开口又要一杯。"
+      },
+      "evidenceDialogIds": [
+        "2004904-200490401",
+        "2004904-200490402",
+        "2004908-200490802",
+        "2004908-200490804"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Nimrod change his promise about drinking as the delay continues?",
+        "zh": "拖延期间，尼姆罗德怎样改变了自己关于喝酒的承诺？"
+      },
+      "expectedAnswer": {
+        "en": "He first promises to have just one drink, then asks for another and insists the next one will still be his only one.",
+        "zh": "他先保证只喝一杯，随后又要第二杯，并坚持说下一杯仍会是唯一的一杯。"
+      },
+      "evidenceDialogIds": [
+        "2004901-200490116",
+        "2004901-200490117",
+        "2004908-200490803",
+        "2004908-200490804",
+        "2004908-200490805",
+        "2004908-200490806"
+      ]
+    }
+  ]
+}

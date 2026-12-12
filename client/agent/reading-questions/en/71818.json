@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71818,
+  "title": "The Gift of a Lantern",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 67,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Jiangcheng initially mistake the Traveler for?",
+        "zh": "江城最初把旅行者误认成了谁？"
+      },
+      "expectedAnswer": {
+        "en": "He mistakes the Traveler for his wife.",
+        "zh": "他把旅行者误认成自己的妻子。"
+      },
+      "evidenceDialogIds": [
+        "7181802-718180201",
+        "7181802-718180203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jiangcheng remember making for his neighbors in the past?",
+        "zh": "江城记得自己过去为邻居做过什么？"
+      },
+      "expectedAnswer": {
+        "en": "He remembers making Xiao Lanterns that his neighbors liked.",
+        "zh": "他记得自己做过邻居们喜欢的霄灯。"
+      },
+      "evidenceDialogIds": [
+        "7181803-718180305",
+        "7181803-718180306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ms. Bai ask the Traveler to gather lantern materials for her?",
+        "zh": "白女士为什么请旅行者替她收集霄灯材料？"
+      },
+      "expectedAnswer": {
+        "en": "She used up her spare materials and fears she will not finish in time if she has to search for more herself.",
+        "zh": "她用完了备用材料，担心若要自己再去寻找就赶不及完成。"
+      },
+      "evidenceDialogIds": [
+        "7181805-718180508",
+        "7181805-718180509",
+        "7181805-718180510"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Which actions show Jiangcheng's memory is failing?",
+        "zh": "哪些行为显示江城的记忆出了问题？"
+      },
+      "expectedAnswer": {
+        "en": "He mistakes the Traveler for his wife and forgets what brought Ms. Bai, yet claims that nothing is wrong with his memory.",
+        "zh": "他把旅行者误认成妻子，也忘了白女士来找他的原因，却坚持自己的记忆没问题。"
+      },
+      "evidenceDialogIds": [
+        "7181802-718180201",
+        "7181802-718180203",
+        "7181802-718180205",
+        "7181802-718180206",
+        "7181802-718180211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ms. Bai connect her work at the mill to her father?",
+        "zh": "白女士如何把自己在磨坊的工作与父亲联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "She inherited the mill after his death and left her city job to continue the family tradition, finding the familiar work and setting nostalgic.",
+        "zh": "父亲去世后她继承磨坊并辞去城里的工作，继续家族传统；熟悉的工作和环境让她怀念父亲。"
+      },
+      "evidenceDialogIds": [
+        "7181805-718180505",
+        "7181805-718180506",
+        "7181805-718180507"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ms. Bai's Xiao Lantern connect the Lantern Rite with her father?",
+        "zh": "白女士的霄灯如何把海灯节和父亲联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "She used to release lanterns with her father, and now hopes he will be able to see the lantern she makes on her own.",
+        "zh": "她过去常与父亲一起放灯，如今希望父亲也能看见她独自制作的霄灯。"
+      },
+      "evidenceDialogIds": [
+        "7181807-718180701",
+        "7181807-718180702",
+        "7181807-718180703"
+      ]
+    }
+  ]
+}

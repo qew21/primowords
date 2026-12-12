@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41135,
+  "title": "Thoughts Carried On the Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 57,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Godwin stay outside Mondstadt during the meteorite crisis?",
+        "zh": "陨石危机期间，戈德温为什么待在蒙德城外？"
+      },
+      "expectedAnswer": {
+        "en": "He believes a Knight cannot abandon his post, and he wants to clear monsters made aggressive by the meteorites.",
+        "zh": "他认为骑士不能擅离岗位，也想清理被陨石激怒的魔物。"
+      },
+      "evidenceDialogIds": [
+        "4113501-411350106",
+        "4113501-411350108",
+        "4113501-411350109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Godwin ask the Traveler to tell Glory?",
+        "zh": "戈德温请旅行者转告格洛瑞娅什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to say that he is still on a mission in a faraway land and not to reveal that he is nearby.",
+        "zh": "他请旅行者说自己仍在遥远的地方执行任务，不要透露他其实就在附近。"
+      },
+      "evidenceDialogIds": [
+        "4113503-411350308",
+        "4113503-411350309",
+        "4113503-411350312",
+        "4113503-411350313"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Glory send to Godwin with the Traveler?",
+        "zh": "格洛瑞娅托旅行者带给戈德温什么？"
+      },
+      "expectedAnswer": {
+        "en": "She sends Dandelion Seeds and asks the Traveler to tell Godwin that she is well and to take care of himself.",
+        "zh": "她托人带去蒲公英籽，并请旅行者告诉戈德温自己很好，也让他照顾好自己。"
+      },
+      "evidenceDialogIds": [
+        "4113504-411350411",
+        "4113504-411350413",
+        "4113504-411350416"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Godwin's and Glory's messages show their concern for each other?",
+        "zh": "戈德温和格洛瑞娅传递的信息如何体现他们彼此关心？"
+      },
+      "expectedAnswer": {
+        "en": "Godwin asks the Traveler to check on Glory and reassure her, while Glory sends seeds back and asks the Traveler to tell him she is safe and to take care of himself.",
+        "zh": "戈德温请旅行者探望格洛瑞娅、安慰她；格洛瑞娅则托人带回种子，请旅行者告诉他自己平安并提醒他照顾好自己。"
+      },
+      "evidenceDialogIds": [
+        "4113503-411350308",
+        "4113503-411350310",
+        "4113504-411350403",
+        "4113504-411350416"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Godwin hide his actual location while still asking the Traveler to comfort Glory?",
+        "zh": "戈德温为什么隐瞒实际位置，却仍请旅行者安慰格洛瑞娅？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot return because of private troubles he will not explain, but still wants Glory to believe he is carrying out a distant mission rather than worry about his true whereabouts.",
+        "zh": "他因不愿说明的私事而不能回去，但仍希望格洛瑞娅以为他在远方执行任务，不必担心他的真实去向。"
+      },
+      "evidenceDialogIds": [
+        "4113501-411350106",
+        "4113501-411350107",
+        "4113503-411350312",
+        "4113503-411350313"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the Dandelion Seeds connect Glory to Godwin despite their separation?",
+        "zh": "蒲公英籽如何让分隔两地的格洛瑞娅和戈德温保持联系？"
+      },
+      "expectedAnswer": {
+        "en": "Glory originally wanted the wind to carry the seeds to Godwin, then sends them through the Traveler along with her message, turning them into a personal link between the distant pair.",
+        "zh": "格洛瑞娅最初希望风把种子送到戈德温那里，后来又托旅行者连同自己的话一起带去，使种子成为两人之间的私人纽带。"
+      },
+      "evidenceDialogIds": [
+        "4113504-411350411",
+        "4113504-411350413",
+        "4113504-411350416",
+        "4113505-411350503",
+        "4113505-411350504"
+      ]
+    }
+  ]
+}

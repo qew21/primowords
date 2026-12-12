@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 20048,
+  "title": "Pigeon, Duck, and Child",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 32,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which birds did Timmie say were his friends?",
+        "zh": "提米说哪些鸟是他的朋友？"
+      },
+      "expectedAnswer": {
+        "en": "He said the bridge pigeons were his friends.",
+        "zh": "他说桥上的鸽子是他的朋友。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What were the ducks doing that left the pigeons short of food?",
+        "zh": "鸭子做了什么，导致鸽子缺少食物？"
+      },
+      "expectedAnswer": {
+        "en": "The ducks were taking food meant for the pigeons.",
+        "zh": "鸭子把原本给鸽子的食物抢走了。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many pieces of wheat did Timmie ask the Traveler to find?",
+        "zh": "提米请旅行者找几份小麦？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for three pieces of wheat.",
+        "zh": "他请旅行者找三份小麦。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Timmie divide the feeding task between himself and the Traveler?",
+        "zh": "提米如何把喂鸟的工作分给自己和旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler would feed wheat to the ducks while Timmie made sure the pigeons had enough food.",
+        "zh": "旅行者负责给鸭子喂小麦，提米则确保鸽子有足够的食物。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480107",
+        "2004801-200480108"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Timmie say the Traveler needed to show an apology through actions?",
+        "zh": "提米为什么说旅行者要用行动道歉？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler had scared the pigeons more than once, so Timmie asked for a helpful action: feeding the ducks while he fed the pigeons.",
+        "zh": "旅行者不止一次吓到鸽子，所以提米要求旅行者帮忙：给鸭子喂食，而他自己照顾鸽子。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480101",
+        "2004801-200480104",
+        "2004801-200480107"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Timmie think feeding both groups could help them become friends?",
+        "zh": "提米为什么认为给两群鸟喂食能让它们成为朋友？"
+      },
+      "expectedAnswer": {
+        "en": "Once the ducks and pigeons both had enough to eat, there would be less competition over food and a chance for them to get along.",
+        "zh": "鸭子和鸽子都吃饱后，对食物的竞争会减少，它们就有机会好好相处。"
+      },
+      "evidenceDialogIds": [
+        "2004801-200480106",
+        "2004801-200480107",
+        "2004801-200480108"
+      ]
+    }
+  ]
+}

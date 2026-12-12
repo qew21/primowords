@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 20030,
+  "title": "Welcome to the Adventurers' Guild",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 34,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Katheryne say adventurers need beyond potential?",
+        "zh": "凯瑟琳说冒险家除了潜力还需要什么？"
+      },
+      "expectedAnswer": {
+        "en": "They need experience, earned by accumulating Adventure EXP to increase their Adventure Rank.",
+        "zh": "他们还需要经验，通过累积冒险阅历来提升冒险等阶。"
+      },
+      "evidenceDialogIds": [
+        "2003001-200300104",
+        "2003001-200300107",
+        "2003001-200300108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What membership costs or duties does the Guild impose?",
+        "zh": "冒险家协会对会员收取费用或安排职责吗？"
+      },
+      "expectedAnswer": {
+        "en": "It charges no membership fee and imposes no duties on its members.",
+        "zh": "协会不收会员费，也不要求会员履行特定职责。"
+      },
+      "evidenceDialogIds": [
+        "2003001-200300110",
+        "2003001-200300111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What information and proof does the Adventurer Handbook provide?",
+        "zh": "冒险之证会提供什么信息和证明？"
+      },
+      "expectedAnswer": {
+        "en": "It records available commissions and rewards and serves as proof of Guild membership.",
+        "zh": "它会记录可接取的委托与奖励，也能证明持有人是冒险家协会的会员。"
+      },
+      "evidenceDialogIds": [
+        "2003002-200300206",
+        "2003002-200300207",
+        "2003002-200300208"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Katheryne distinguish an adventurer's potential from experience?",
+        "zh": "凯瑟琳为什么区分冒险家的潜力与经验？"
+      },
+      "expectedAnswer": {
+        "en": "Potential suggests what the Traveler may become, but the Guild advances their rank through earned Adventure EXP, so progress depends on demonstrated experience.",
+        "zh": "潜力说明旅行者未来可能达到什么水平；协会则根据获得的冒险阅历提升等阶，所以晋升要靠实际积累的经验。"
+      },
+      "evidenceDialogIds": [
+        "2003001-200300104",
+        "2003001-200300107",
+        "2003001-200300108"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the handbook function as both a welcome gift and a practical Guild tool?",
+        "zh": "冒险之证如何既是欢迎礼物又是实用工具？"
+      },
+      "expectedAnswer": {
+        "en": "It marks the new membership with a formal gift, while also listing commissions and rewards and proving the adventurer belongs to the Guild.",
+        "zh": "它作为正式礼物标志着新会员加入，同时列出委托和奖励，并证明持有人属于协会。"
+      },
+      "evidenceDialogIds": [
+        "2003001-200300117",
+        "2003002-200300201",
+        "2003002-200300204",
+        "2003002-200300207",
+        "2003002-200300208"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can an adventurer advance after reaching a rank that blocks further progress?",
+        "zh": "冒险家达到某个等阶、无法继续晋升后，需要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They must complete an Ascension Adventure, a specific challenge that earns recognition and allows them to advance to the next Adventure Rank.",
+        "zh": "他们必须完成特定挑战“突破冒险”，以证明实力并晋升到下一个冒险等阶。"
+      },
+      "evidenceDialogIds": [
+        "2003002-200300210",
+        "2003002-200300211",
+        "2003002-200300213"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20039,
+  "title": "Timaeus' Alchemy Tutorial",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 68,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two materials are needed to make Shocking Essential Oil?",
+        "zh": "制作惊雷精油需要哪两种材料？"
+      },
+      "expectedAnswer": {
+        "en": "It requires electro crystal and a frog.",
+        "zh": "需要电气水晶和青蛙。"
+      },
+      "evidenceDialogIds": [
+        "2003904-200390403"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two ingredients are used for Flaming Essential Oil?",
+        "zh": "烈火精油使用哪两种材料？"
+      },
+      "expectedAnswer": {
+        "en": "It uses a frog and a flaming flower stamen.",
+        "zh": "它使用青蛙和烈焰花花蕊。"
+      },
+      "evidenceDialogIds": [
+        "2003906-200390603"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does an Insulation Potion protect the user against?",
+        "zh": "绝缘药剂能保护使用者免受什么伤害？"
+      },
+      "expectedAnswer": {
+        "en": "It protects the user against electroshocking.",
+        "zh": "它能防止使用者触电。"
+      },
+      "evidenceDialogIds": [
+        "2003910-200391004"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can electro crystal be used in products with opposite effects?",
+        "zh": "为什么电气水晶既能用于产生相反效果的产品？"
+      },
+      "expectedAnswer": {
+        "en": "Keeping the electro crystal but replacing the frog with butterfly wings changes the recipe from an oil that helps channel Electro energy to a potion that protects against electroshocking.",
+        "zh": "保留电气水晶、把青蛙换成蝴蝶翅膀，就能把帮助引导雷元素的精油改成防止触电的药剂。"
+      },
+      "evidenceDialogIds": [
+        "2003910-200391002",
+        "2003910-200391003",
+        "2003910-200391004",
+        "2003910-200391005"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does replacing the lizard tail change the Frosting Essential Oil recipe?",
+        "zh": "替换蜥蜴尾巴后，霜冻精油的配方发生什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Using crystal core instead of lizard tail while keeping mist flower corolla produces a Frostshield Potion that protects against harmful cold.",
+        "zh": "保留冰雾花花蕊、改用晶核后，配方会变成能防御严寒的耐寒药剂。"
+      },
+      "evidenceDialogIds": [
+        "2003911-200391103",
+        "2003911-200391104",
+        "2003911-200391105"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the teaching approach suggest about how learners should study alchemy?",
+        "zh": "蒂玛乌斯的教学方式暗示学习炼金术应采用什么方法？"
+      },
+      "expectedAnswer": {
+        "en": "Learners should master basic recipes and gather ingredients first, then experiment with ingredient substitutions to discover different effects.",
+        "zh": "学习者应先掌握基础配方并收集材料，再尝试替换不同材料，探索不同效果。"
+      },
+      "evidenceDialogIds": [
+        "2003901-200390106",
+        "2003902-200390202",
+        "2003904-200390406",
+        "2003910-200391005",
+        "2003911-200391105",
+        "2003912-200391205"
+      ]
+    }
+  ]
+}

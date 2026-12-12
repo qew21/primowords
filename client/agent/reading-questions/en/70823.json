@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 70823,
+  "title": "Blackcliff Woes",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 11,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't Manager Kuan reopen the work site?",
+        "zh": "矿场主管关为什么无法重开工地？"
+      },
+      "expectedAnswer": {
+        "en": "The site is occupied by monsters and Treasure Hoarders, making it unsafe to resume work.",
+        "zh": "怪物和盗宝团占据了工地，重新开工并不安全。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230502",
+        "7082305-708230504",
+        "7082305-708230505",
+        "7082305-708230507"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Kuan's immediate concern about the work quotas?",
+        "zh": "关目前最担心工作定额会遇到什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "The team will need extensions to meet its quotas.",
+        "zh": "工人需要延长期限才能完成定额。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230508",
+        "7082305-708230509"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Kuan need to find so work can continue?",
+        "zh": "要让工作继续进行，关需要找到什么？"
+      },
+      "expectedAnswer": {
+        "en": "He needs to find another place where the workers can begin their work.",
+        "zh": "他需要另找一处工人可以开始作业的地点。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230510"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the monsters and Treasure Hoarders affect Kuan's operation?",
+        "zh": "怪物和盗宝团如何影响关负责的生产？"
+      },
+      "expectedAnswer": {
+        "en": "Their presence keeps the site closed, delays production, and forces Kuan to seek a new work location.",
+        "zh": "它们使工地无法开放、拖延生产，也迫使关寻找新的工作地点。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230503",
+        "7082305-708230505",
+        "7082305-708230509",
+        "7082305-708230510"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Kuan need to consider safety as well as meeting quotas?",
+        "zh": "为什么关既要考虑安全，也必须顾及生产定额？"
+      },
+      "expectedAnswer": {
+        "en": "Opening a site overrun by monsters and Treasure Hoarders would be unsafe, but leaving it closed threatens the workers' ability to meet their quotas.",
+        "zh": "在被怪物和盗宝团占据的工地开工并不安全，但继续停工又会让工人无法完成定额。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230502",
+        "7082305-708230504",
+        "7082305-708230507",
+        "7082305-708230509"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two practical problems must Kuan solve after the site is lost?",
+        "zh": "失去工地后，关必须解决哪两个实际问题？"
+      },
+      "expectedAnswer": {
+        "en": "He must negotiate more time for the quotas and find another location where the workers can safely resume production.",
+        "zh": "他必须争取延长定额期限，并找到工人能安全恢复生产的新地点。"
+      },
+      "evidenceDialogIds": [
+        "7082305-708230507",
+        "7082305-708230509",
+        "7082305-708230510"
+      ]
+    }
+  ]
+}

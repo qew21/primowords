@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20066,
+  "title": "Ellin, the Wannabe Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Ellin focusing on technique instead of power?",
+        "zh": "艾琳为什么把重点放在技巧上，而不是力量上？"
+      },
+      "expectedAnswer": {
+        "en": "She feels she is nowhere near as powerful as Jean.",
+        "zh": "她觉得自己的力量远不如琴。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660104",
+        "2006601-200660105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ellin feel she should not complain about the wooden dummies?",
+        "zh": "艾琳为什么觉得自己不该抱怨这些木桩？"
+      },
+      "expectedAnswer": {
+        "en": "Her father went to a lot of trouble to get them for her.",
+        "zh": "她父亲费了不少心思才替她弄到这些木桩。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What tactic does Ellin jokingly propose for breaking dummies on both sides?",
+        "zh": "艾琳开玩笑提出用什么办法同时对付两边的木桩？"
+      },
+      "expectedAnswer": {
+        "en": "She would handle one side herself and drop a bomb on the other.",
+        "zh": "她打算自己处理一边，再用炸弹对付另一边。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660114",
+        "2006601-200660115"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ellin think teamwork may not fit her usual fighting style?",
+        "zh": "艾琳为什么觉得团队作战可能不符合她平常的战斗方式？"
+      },
+      "expectedAnswer": {
+        "en": "She sees team combat as having someone to help, while she thinks her best option is to hold her own as a lone fighter.",
+        "zh": "她觉得团队作战意味着有人帮忙，而她认为自己最好还是作为独行者独自应战。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660109",
+        "2006601-200660112",
+        "2006601-200660113"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ellin's bomb idea divide the task, and what makes it impractical?",
+        "zh": "艾琳的炸弹点子如何分配任务？它又为什么不现实？"
+      },
+      "expectedAnswer": {
+        "en": "She would break one side herself and use a bomb on the other, but she admits she has no idea where to get a bomb.",
+        "zh": "她想亲自打碎一边、用炸弹处理另一边，但她承认自己根本不知道去哪儿找炸弹。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660114",
+        "2006601-200660115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ellin's willingness to test an idea reveal about her?",
+        "zh": "艾琳愿意尝试一个主意，这体现了她怎样的特点？"
+      },
+      "expectedAnswer": {
+        "en": "Although she sees herself as a lone fighter, she is willing to consider outside ideas and test a solution herself.",
+        "zh": "虽然她把自己看作独行者，但仍愿意考虑别人的想法，并亲自尝试解决办法。"
+      },
+      "evidenceDialogIds": [
+        "2006601-200660107",
+        "2006601-200660113",
+        "2006603-200660301",
+        "2006603-200660302",
+        "2006603-200660303"
+      ]
+    }
+  ]
+}

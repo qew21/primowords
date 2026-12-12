@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 41331,
+  "title": "Qingce's Lanterns",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 92,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Granny Ruoxin worry that Lantern Rite will not feel festive in Qingce Village?",
+        "zh": "若心奶奶为什么担心清策村的海灯节不够热闹？"
+      },
+      "expectedAnswer": {
+        "en": "The elderly are too old and the children too young to organize much, while many working-age villagers are too busy or too far away to return from the city.",
+        "zh": "老人年纪太大、孩子又太小，难以组织活动；许多壮年村民不是太忙，就是远在城里而无法回来。"
+      },
+      "evidenceDialogIds": [
+        "4133102-413310203",
+        "4133102-413310204",
+        "4133102-413310205",
+        "4133102-413310206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredients does Ms. Bai ask the Traveler to collect?",
+        "zh": "小白请旅行者收集哪些食材？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for three chunks of Raw Meat and three pieces of Fowl for the festival meal.",
+        "zh": "她请旅行者为节日聚餐收集三份生肉和三份禽肉。"
+      },
+      "evidenceDialogIds": [
+        "4133103-413310303",
+        "4133103-413310304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Granny ask the Traveler to find the children and other villagers?",
+        "zh": "若心奶奶为什么请旅行者去找孩子和其他村民？"
+      },
+      "expectedAnswer": {
+        "en": "She wants everyone to gather for the Xiao Lantern release so the festival feels lively and welcoming.",
+        "zh": "她想让大家聚在一起放霄灯，让节日气氛更热闹、温馨。"
+      },
+      "evidenceDialogIds": [
+        "4133110-413311004",
+        "4133110-413311005",
+        "4133110-413311006",
+        "4133110-413311007"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the food preparations and lantern gathering address the village's lack of festival spirit?",
+        "zh": "准备食物和召集村民如何弥补村里节日气氛不足的问题？"
+      },
+      "expectedAnswer": {
+        "en": "Ms. Bai prepares a shared meal while Granny asks the Traveler to bring children and other residents together, turning separate preparations into a communal celebration despite many workers being away.",
+        "zh": "小白准备大家共享的饭菜，若心奶奶请旅行者召集孩子和村民；即使许多务工者不在，也能把分散的准备变成共同庆典。"
+      },
+      "evidenceDialogIds": [
+        "4133102-413310205",
+        "4133102-413310207",
+        "4133102-413310211",
+        "4133105-413310501",
+        "4133110-413311006",
+        "4133110-413311007",
+        "4133137-413313701"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Xiao Lantern ritual connect private wishes with the village's shared hopes?",
+        "zh": "放霄灯的仪式如何把个人愿望和村庄共同期盼联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Little You says children write a wish on a lantern, while Granny's public wish asks for everyone's health, good fortune, and the young people's dreams to come true.",
+        "zh": "小尤说孩子会把愿望写在霄灯上；若心奶奶则为众人健康、好运和年轻人的梦想成真许下共同心愿。"
+      },
+      "evidenceDialogIds": [
+        "4133120-413312005",
+        "4133120-413312007",
+        "4133120-413312009",
+        "4133137-413313703",
+        "4133137-413313704"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Granny invite the Traveler to stay and rest after the celebration?",
+        "zh": "庆祝结束后，若心奶奶为什么邀请旅行者留下休息？"
+      },
+      "expectedAnswer": {
+        "en": "She recognizes that the Traveler has been rushing around and sees the festival as a chance for them to rest and be included in the village gathering.",
+        "zh": "她看出旅行者一直忙着奔波，便把节日视作让旅行者休息并融入村民聚会的机会。"
+      },
+      "evidenceDialogIds": [
+        "4133137-413313711",
+        "4133137-413313713",
+        "4133137-413313714",
+        "4133137-413313715"
+      ]
+    }
+  ]
+}

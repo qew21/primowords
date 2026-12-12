@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 22501,
+  "title": "The Essence of Poetry",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 87,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Qingzhou hoping to gain by observing a meteorite?",
+        "zh": "清昼希望通过观察陨石获得什么？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes the rare sight will inspire the next line of his poem.",
+        "zh": "他希望这罕见景象能为自己的诗补上下一句。"
+      },
+      "evidenceDialogIds": [
+        "2250101-225010104",
+        "2250101-225010106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What danger does Qingzhou understand could come from touching a meteorite?",
+        "zh": "清昼知道触碰陨石可能有什么危险？"
+      },
+      "expectedAnswer": {
+        "en": "Touching one could knock a person unconscious or leave them in a deep slumber.",
+        "zh": "触碰陨石可能会让人昏迷或陷入沉睡。"
+      },
+      "evidenceDialogIds": [
+        "2250102-225010202",
+        "2250108-225010802"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What natural objects does Qingzhou ask the Traveler to gather as poetic references?",
+        "zh": "清昼请旅行者收集什么自然物作为作诗参考？"
+      },
+      "expectedAnswer": {
+        "en": "Three Silk Flowers or three Mist Flowers, depending on the chosen reference.",
+        "zh": "三朵霓裳花或三朵冰雾花，取决于选定的参考对象。"
+      },
+      "evidenceDialogIds": [
+        "2250114-225011404",
+        "2250115-225011503"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does comparing flowers with meteorites let Qingzhou pursue inspiration more safely?",
+        "zh": "将花朵与陨石对照，如何让清昼更安全地寻找灵感？"
+      },
+      "expectedAnswer": {
+        "en": "He can study familiar flowers and contrast them with the rare meteorites without needing to touch the dangerous stones, using the ordinary objects to broaden his poem's imagery.",
+        "zh": "他可以观察熟悉的花朵并将其与罕见陨石对照，不必触碰危险的石头，也能借日常事物拓展诗歌意象。"
+      },
+      "evidenceDialogIds": [
+        "2250112-225011203",
+        "2250112-225011204",
+        "2250114-225011402",
+        "2250114-225011403",
+        "2250115-225011502"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Qingzhou decide to observe the meteorites from afar before moving closer?",
+        "zh": "清昼为什么决定先远观陨石，再慢慢靠近？"
+      },
+      "expectedAnswer": {
+        "en": "He worries that focusing only on the meteorites will make him miss the surrounding world, so he plans to take in the wider scene before studying them more closely.",
+        "zh": "他担心只盯着陨石会忽略周围世界，因此打算先观察整体环境，再近距离研究陨石。"
+      },
+      "evidenceDialogIds": [
+        "2250103-225010301",
+        "2250103-225010302",
+        "2250113-225011303",
+        "2250113-225011304",
+        "2250113-225011305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Qingzhou's determination to find inspiration make him vulnerable to risk?",
+        "zh": "清昼寻找灵感的执着如何使他容易置身危险之中？"
+      },
+      "expectedAnswer": {
+        "en": "He is drawn to the rare meteorites despite their danger, imagines what touching them might reveal, and relies on a guard or the Traveler to reduce the risks while continuing his research.",
+        "zh": "尽管陨石危险，他仍被其罕见性吸引，还会想象触碰后能发现什么；他依靠护卫或旅行者降低风险，同时继续寻找灵感。"
+      },
+      "evidenceDialogIds": [
+        "2250101-225010105",
+        "2250102-225010203",
+        "2250105-225010502",
+        "2250108-225010802",
+        "2250113-225011307",
+        "2250113-225011311",
+        "2250113-225011312"
+      ]
+    }
+  ]
+}

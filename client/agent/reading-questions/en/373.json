@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 373,
+  "title": "Let the Wind Lead",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 40,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long has Barbatos been absent from Mondstadt?",
+        "zh": "温迪说巴巴托斯离开蒙德多久了？"
+      },
+      "expectedAnswer": {
+        "en": "Venti says Barbatos disappeared from Mondstadt a long time ago.",
+        "zh": "温迪说巴巴托斯已经离开蒙德很久了。"
+      },
+      "evidenceDialogIds": [
+        "37302-3730203",
+        "37302-3730204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti say has been torturing Dvalin?",
+        "zh": "温迪说什么一直在折磨特瓦林？"
+      },
+      "expectedAnswer": {
+        "en": "The black blood flowing through Dvalin's heart has tortured him for years.",
+        "zh": "流淌在特瓦林心中的黑色血液，多年来一直折磨着它。"
+      },
+      "evidenceDialogIds": [
+        "37304-3730409",
+        "37304-3730410"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Venti describe the Abyss Order?",
+        "zh": "温迪如何描述深渊教团？"
+      },
+      "expectedAnswer": {
+        "en": "He describes it as an organization of non-human beings that despises mankind and commands many hilichurls.",
+        "zh": "他将其描述为一个由非人类组成、憎恨人类并指挥许多丘丘人的组织。"
+      },
+      "evidenceDialogIds": [
+        "37304-3730412",
+        "37304-3730413",
+        "37304-3730415",
+        "37304-3730416",
+        "37304-3730417"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti revise the explanation that Dvalin's anger came from neglected offerings?",
+        "zh": "温迪如何修正“特瓦林因无人供奉而愤怒”这一解释？"
+      },
+      "expectedAnswer": {
+        "en": "He says the hatred did not come from the lack of tribute or Dvalin's nature; it arose from degradation, the black blood's torment, and the Abyss Mage's lies.",
+        "zh": "他表示仇恨并非来自缺少供奉或特瓦林的天性，而是源于侵蚀、黑血的折磨以及深渊法师的谎言。"
+      },
+      "evidenceDialogIds": [
+        "37304-3730406",
+        "37304-3730407",
+        "37304-3730408",
+        "37304-3730410",
+        "37304-3730411"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Symbol of Mondstadt's Hero help Venti feel restored?",
+        "zh": "为什么在蒙德英雄的象征之下，温迪觉得自己的状态有所恢复？"
+      },
+      "expectedAnswer": {
+        "en": "The great tree marks the place from which Mondstadt rose, and being beneath it feels to Venti like the poison is leaving his body, much as the tear's purification did.",
+        "zh": "那棵大树象征着蒙德的起源；在树下时，温迪感觉毒素正从体内离开，就像泪滴结晶被净化时一样。"
+      },
+      "evidenceDialogIds": [
+        "37304-3730418",
+        "37304-3730419",
+        "37304-3730420",
+        "37304-3730421",
+        "37304-3730423"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti explain his poisoning and the Traveler's role in it?",
+        "zh": "温迪如何解释自己中毒以及旅行者能提供的帮助？"
+      },
+      "expectedAnswer": {
+        "en": "Venti tried to communicate with Dvalin to break the curse, but the attempt was interrupted and Venti was infected too; he then asks the Traveler to help him reach the Cathedral.",
+        "zh": "温迪曾试图与特瓦林沟通以解除诅咒，但过程被打断，他自己也因此感染；随后他请旅行者帮忙带他去大教堂。"
+      },
+      "evidenceDialogIds": [
+        "37304-3730424",
+        "37304-3730425",
+        "37304-3730426",
+        "37304-3730428",
+        "37304-3730429",
+        "37304-3730431",
+        "37304-3730433"
+      ]
+    }
+  ]
+}

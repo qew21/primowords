@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 70654,
+  "title": "Floral Freefall",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What new Windblume event does Lizzie introduce?",
+        "zh": "莉兹介绍了什么新的风花节活动？"
+      },
+      "expectedAnswer": {
+        "en": "She introduces an event called “Floral Freefall.”",
+        "zh": "她介绍了一项名为“花朵自由落体”的活动。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does a participant do in Floral Freefall?",
+        "zh": "参加“花朵自由落体”活动时，玩家要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They jump from high above and glide through the air.",
+        "zh": "玩家要从高处跳下，在空中滑翔。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can the Traveler claim a reward from the event?",
+        "zh": "旅行者怎样才能领取活动奖励？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler must earn a high enough score.",
+        "zh": "旅行者必须取得足够高的分数。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Lizzie think Floral Freefall will appeal to adventurers?",
+        "zh": "莉兹为什么认为“花朵自由落体”会吸引冒险家？"
+      },
+      "expectedAnswer": {
+        "en": "Its thrilling jump-and-glide challenge suits people who enjoy adventurous activities.",
+        "zh": "刺激的跳跃和滑翔挑战适合喜欢冒险活动的人。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540106",
+        "7065401-706540107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why doesn't Lizzie join the event herself?",
+        "zh": "莉兹为什么不亲自参加活动？"
+      },
+      "expectedAnswer": {
+        "en": "She would like to go, but her duties as a hostess keep her at work.",
+        "zh": "她也想参加，但接待员的职责让她必须留在工作岗位。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540109",
+        "7065401-706540110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lizzie support the Windblume events despite missing this one?",
+        "zh": "尽管没参加这次活动，莉兹如何支持风花节活动？"
+      },
+      "expectedAnswer": {
+        "en": "She promotes the event to visitors and promises to introduce the Traveler to future activities while she works as a hostess.",
+        "zh": "她向访客宣传活动，并承诺之后还会介绍其他项目，同时继续履行接待职责。"
+      },
+      "evidenceDialogIds": [
+        "7065401-706540105",
+        "7065401-706540110",
+        "7065401-706540114"
+      ]
+    }
+  ]
+}

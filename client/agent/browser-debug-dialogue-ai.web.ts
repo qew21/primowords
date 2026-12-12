@@ -1,5 +1,7 @@
-import { readDeepSeekApiKey } from './browser-ai-credential.web';
+import { readBrowserAiConfig } from './browser-ai-credential.web';
 import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelResponseCache } from './browser-story-model-cache.web';
+import { DEEPSEEK_MODEL, RADEON_ENDPOINT, RADEON_MODEL } from './model-services';
+import { isLocalRadeonPreview, RADEON_PREVIEW_PATH } from './radeon-preview.web';
 import { createStoryModelSingleFlight } from './model-response-cache';
 import { MAX_DIALOGUE_AI_QUESTION } from './story-agent';
 import { normalizeStoryModelUsage, type StoryModelResponse } from './story-agent';
@@ -7,28 +9,46 @@ import { estimateStoryModelCost } from './story-model-cost';
 
 export { MAX_DIALOGUE_AI_QUESTION };
 
-const DEEPSEEK_CHAT = { endpoint: 'https://api.deepseek.com/v1/chat/completions', model: 'deepseek-flash' };
 const runSingleFlight = createStoryModelSingleFlight<StoryModelResponse>();
 
 export type DialogueAiSettings = { endpoint: string; model: string; key: string };
 export class DeepSeekCredentialError extends Error {}
 export class DeepSeekRequestError extends Error {
-  constructor(readonly kind: 'network' | 'timeout' | 'rate-limit', message: string) { super(message); }
+  constructor(readonly kind: 'network' | 'timeout' | 'rate-limit' | 'configuration' | 'radeon-preview' | 'radeon-model', message: string) { super(message); }
 }
 
 export async function readDialogueAiSettings(): Promise<DialogueAiSettings | null> {
-  const key = await readDeepSeekApiKey();
-  return key ? { ...DEEPSEEK_CHAT, key } : null;
+  const config = await readBrowserAiConfig();
+  if (!config?.enabled) return null;
+  return { endpoint: config.baseUrl + '/chat/completions', model: config.model, key: config.key };
+}
+
+export function dialogueAiProvider(settings: DialogueAiSettings) {
+  if (settings.endpoint === RADEON_ENDPOINT) return 'AMD Radeon';
+  const host = new URL(settings.endpoint).host;
+  return host === 'api.deepseek.com' ? 'DeepSeek' : host;
 }
 
 export async function requestDialogueAi(settings: DialogueAiSettings, body: object, signal: AbortSignal) {
-  if (settings.endpoint !== DEEPSEEK_CHAT.endpoint || settings.model !== DEEPSEEK_CHAT.model || !settings.key) {
-    throw new Error('DeepSeek 配置无效，请到「我的 → 账户管理 → AI 服务」重新保存。');
+  // A turn can make several calls. Recheck after a switch, deletion or provider change in another tab.
+  const active = await readDialogueAiSettings();
+  if (!active || active.endpoint !== settings.endpoint || active.model !== settings.model || active.key !== settings.key) {
+    throw new DeepSeekCredentialError('AI 已关闭或配置已更改，请到「我的 → AI」检查后重试。');
   }
   const requestedMaxTokens = (body as { max_tokens?: unknown }).max_tokens;
   const maxTokens = typeof requestedMaxTokens === 'number' && Number.isSafeInteger(requestedMaxTokens)
     && requestedMaxTokens >= 1 && requestedMaxTokens <= 8192 ? requestedMaxTokens : 2048;
-  const requestBody = { ...body, model: settings.model, stream: false, max_tokens: maxTokens };
+  const radeon = settings.endpoint === RADEON_ENDPOINT;
+  if (radeon && settings.model === DEEPSEEK_MODEL) {
+    throw new DeepSeekRequestError('radeon-model', '请在 AI 设置中选择 AMD Radeon 对应的模型。');
+  }
+  const { thinking, ...common } = body as { thinking?: { type?: string } };
+  const requestBody = {
+    ...common, model: settings.model, stream: false, max_tokens: maxTokens,
+    ...(radeon && settings.model === RADEON_MODEL && thinking?.type === 'disabled'
+      ? { chat_template_kwargs: { thinking: false } } : {}),
+    ...(thinking && new URL(settings.endpoint).origin === 'https://api.deepseek.com' ? { thinking } : {}),
+  };
   const cacheKey = await createStoryModelCacheKey({
     endpoint: settings.endpoint, model: settings.model, apiKey: settings.key, body: requestBody,
   });
@@ -37,9 +57,14 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');
     if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey };
 
+    // Resolve transport only after a cache miss. Never retry a billed call via another route.
+    if (radeon && !isLocalRadeonPreview()) {
+      throw new DeepSeekRequestError('radeon-preview', '请用本机预览连接 AMD Radeon。');
+    }
     let response: Response;
     try {
-      response = await fetch(settings.endpoint, {
+      response = await fetch(radeon ? RADEON_PREVIEW_PATH : settings.endpoint, {
+        ...(radeon ? { mode: 'same-origin' as const, cache: 'no-store' as const } : {}),
         method: 'POST',
         credentials: 'omit',
         redirect: 'error',
@@ -49,19 +74,21 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       });
     } catch {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');
-      throw new DeepSeekRequestError('network', '无法连接 DeepSeek，请检查网络；若控制台提示 CORS，当前网页来源暂不受 DeepSeek 允许。');
+      throw new DeepSeekRequestError('network', '无法连接模型服务，请检查网络和服务地址，并确认服务商允许浏览器直连。');
     }
-    if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('DeepSeek 拒绝访问，请检查 API Key 和模型权限。');
+    if (radeon && response.status === 502) throw new DeepSeekRequestError('network', '本机预览暂时无法连接 Radeon。');
+    if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('模型服务拒绝访问，请检查 API Key 和模型权限。');
+    if (response.status === 404 || response.status === 405) throw new DeepSeekRequestError('configuration', '请检查模型服务地址和模型名称。');
     if (response.status === 429) throw new DeepSeekRequestError('rate-limit', '模型服务请求受限，请检查额度或稍后重试。');
     if (response.status === 408 || response.status === 504) throw new DeepSeekRequestError('timeout', '模型服务返回 HTTP ' + response.status);
-    if (!response.ok) throw new Error(`DeepSeek 返回 HTTP ${response.status}，请检查额度或服务状态。`);
+    if (!response.ok) throw new Error(`模型服务返回 HTTP ${response.status}，请检查额度或服务状态。`);
     const payload = await response.json().catch(() => {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');
-      throw new Error('DeepSeek 返回的内容不是有效 JSON。');
+      throw new Error('模型服务返回的内容不是有效 JSON。');
     });
     const choice = payload?.choices?.[0];
     const message = choice?.message;
-    if (!message || typeof message !== 'object') throw new Error('DeepSeek 没有返回有效的对话消息。');
+    if (!message || typeof message !== 'object') throw new Error('模型服务没有返回有效的对话消息。');
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');
     const pricedUsage = normalizeStoryModelUsage(payload?.usage, true);
     const result: StoryModelResponse = {

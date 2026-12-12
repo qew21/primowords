@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 71820,
+  "title": "Wangshu Once Again",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 75,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Verr Goldet ask the Traveler to help Yanxiao?",
+        "zh": "菲尔戈黛特为什么请旅行者帮助言笑？"
+      },
+      "expectedAnswer": {
+        "en": "Many staff members have gone home for Lantern Rite, leaving the inn short-handed with extra festival work.",
+        "zh": "许多员工回家过海灯节，客栈人手不足，节日期间的工作又增加了。"
+      },
+      "evidenceDialogIds": [
+        "7182002-718200203",
+        "7182002-718200204",
+        "7182002-718200205",
+        "7182002-718200206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What activities does Wang'ya arrange for Qingce Village's children and elderly residents?",
+        "zh": "望雅为轻策庄的孩子和老人安排了什么活动？"
+      },
+      "expectedAnswer": {
+        "en": "She asks Qingzhou to prepare lantern riddles for the children and hopes Mr. Bohuan will write wishes on lanterns for the elderly.",
+        "zh": "她请清昼为孩子准备灯谜，也希望博涵先生替老人们写下霄灯愿望。"
+      },
+      "evidenceDialogIds": [
+        "7182016-718201610",
+        "7182016-718201611",
+        "7182016-718201614"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two materials does Mr. Bohuan need to make his ink?",
+        "zh": "博涵先生制作墨水需要哪两种材料？"
+      },
+      "expectedAnswer": {
+        "en": "He needs Cor Lapis and Qingxin.",
+        "zh": "他需要石珀和清心。"
+      },
+      "evidenceDialogIds": [
+        "7182019-718201909"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Cor Lapis and Qingxin contribute differently to Bohuan's ink?",
+        "zh": "石珀和清心分别为博涵的墨水带来什么效果？"
+      },
+      "expectedAnswer": {
+        "en": "Powdered Cor Lapis gives the writing a radiant golden color, while Qingxin juice adds a delicate floral fragrance.",
+        "zh": "石珀粉末让字迹呈现耀眼的金色；清心汁液则带来淡雅花香。"
+      },
+      "evidenceDialogIds": [
+        "7182019-718201911",
+        "7182019-718201912"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Bohuan need help with materials after agreeing to join Wang'ya's plan?",
+        "zh": "博涵答应参与望雅的计划后，为什么还需要材料方面的帮助？"
+      },
+      "expectedAnswer": {
+        "en": "He wants special ingredients for decorative calligraphy gifts and for the ink he will use, but monsters interrupted his search and he needs Cor Lapis and Qingxin.",
+        "zh": "他想用特别材料制作装饰书法礼物和墨水，但怪物打断了他的寻找；他需要石珀和清心。"
+      },
+      "evidenceDialogIds": [
+        "7182019-718201903",
+        "7182019-718201904",
+        "7182019-718201905",
+        "7182019-718201907",
+        "7182019-718201909"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Wang'ya's Qingce plan go beyond delivering essential supplies?",
+        "zh": "望雅为轻策庄安排的海灯节计划如何超出单纯运送必需品？"
+      },
+      "expectedAnswer": {
+        "en": "She also wants to bring a festive atmosphere by arranging riddles for children and calligraphy for elderly villagers to write their wishes.",
+        "zh": "她还想营造节日气氛：为孩子安排灯谜，并让老人们通过书法写下愿望。"
+      },
+      "evidenceDialogIds": [
+        "7182016-718201609",
+        "7182016-718201610",
+        "7182016-718201611",
+        "7182016-718201614"
+      ]
+    }
+  ]
+}

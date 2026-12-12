@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20031,
+  "title": "Every Day a New Adventure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 71,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What range of work can Adventurers' Guild commissions include?",
+        "zh": "冒险家协会委托涵盖哪些类型的工作？"
+      },
+      "expectedAnswer": {
+        "en": "They can range from errands for citizens to dangerous jobs involving monsters.",
+        "zh": "从市民的跑腿差事，到涉及魔物的危险任务都有。"
+      },
+      "evidenceDialogIds": [
+        "2003101-200310108",
+        "2003101-200310111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Guild ask the Traveler to do after completing a commission?",
+        "zh": "完成委托后，协会请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They should report back to Katheryne to receive their reward.",
+        "zh": "旅行者应回去找凯瑟琳领取报酬。"
+      },
+      "evidenceDialogIds": [
+        "2003101-200310113",
+        "2003101-200310114",
+        "2003102-200310203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Adventurer Handbook help track daily rewards?",
+        "zh": "冒险之证如何帮助记录每日奖励进度？"
+      },
+      "expectedAnswer": {
+        "en": "It records how many adventures the member completes each day, helping determine whether they qualify for a special reward.",
+        "zh": "它会记录会员每天完成了多少冒险，帮助判断是否符合特别奖励的资格。"
+      },
+      "evidenceDialogIds": [
+        "2003103-200310304",
+        "2003103-200310305"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must members claim a daily reward soon after qualifying for it?",
+        "zh": "会员符合领取每日奖励的条件后，为什么要当天尽快领取？"
+      },
+      "expectedAnswer": {
+        "en": "The Guild has a limited quantity of rewards, and an eligible reward is forfeited if it is not claimed on the day the member qualifies.",
+        "zh": "协会的奖励数量有限；符合条件后如果当天没有领取，奖励就会失效。"
+      },
+      "evidenceDialogIds": [
+        "2003103-200310304",
+        "2003103-200310306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Guild connect its daily reward system to teamwork?",
+        "zh": "协会如何把每日奖励制度与团队合作联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Helping a fellow adventurer complete a commission also counts toward daily reward eligibility, and Katheryne encourages members to work together because the Guild could not handle all requests without adventurers' efforts.",
+        "zh": "帮助另一位冒险家完成委托也算作每日奖励的资格；凯瑟琳鼓励会员合作，因为没有冒险家的努力，协会无法完成所有请求。"
+      },
+      "evidenceDialogIds": [
+        "2003103-200310303",
+        "2003103-200310312",
+        "2003103-200310313"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension does Katheryne acknowledge between one reward per day and fair compensation?",
+        "zh": "凯瑟琳承认每日仅有一份奖励，与公平报酬之间存在什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "She confirms there is currently only one reward per day, but says Headquarters is being urged to provide fair and adequate compensation for all adventurers.",
+        "zh": "她确认目前每天只有一份奖励，但说总部正在被敦促为所有冒险家提供公平、充足的报酬。"
+      },
+      "evidenceDialogIds": [
+        "2003103-200310309",
+        "2003103-200310310",
+        "2003103-200310311"
+      ]
+    }
+  ]
+}

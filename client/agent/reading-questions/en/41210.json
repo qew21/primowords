@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41210,
+  "title": "Festering Desire",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 118,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Sucrose suspect Albedo is hiding from his research partners?",
+        "zh": "砂糖怀疑阿贝多向研究伙伴隐瞒了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She suspects he is concealing a great secret of alchemy.",
+        "zh": "她怀疑阿贝多隐瞒了一个炼金术的重大秘密。"
+      },
+      "evidenceDialogIds": [
+        "4121002-412100222",
+        "4121002-412100224",
+        "4121002-412100226"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the sword end up in the Knights' storehouse?",
+        "zh": "这把剑是如何进入骑士团仓库的？"
+      },
+      "expectedAnswer": {
+        "en": "It was confiscated with goods smuggled by Treasure Hoarders, and nobody came to claim it.",
+        "zh": "它是随盗宝团走私的货物一起被没收的，之后一直无人认领。"
+      },
+      "evidenceDialogIds": [
+        "4121005-412100508",
+        "4121005-412100509"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo ask the Traveler to do with the sword?",
+        "zh": "阿贝多请旅行者用这把剑做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to use it in battle so he can gather data about its properties.",
+        "zh": "他请旅行者用它战斗，以便收集有关剑身特性的资料。"
+      },
+      "evidenceDialogIds": [
+        "4121003-412100322",
+        "4121003-412100323",
+        "4121003-412100330"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can the Traveler wield the sword when ordinary people cannot?",
+        "zh": "为什么旅行者能使用这把剑，而普通人不能？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is immune to its curse and corruption, an ability Albedo links to the Traveler's earlier purification of Dvalin's Tears.",
+        "zh": "旅行者不受它的诅咒和腐化影响；阿贝多认为这与旅行者曾净化特瓦林的泪水有关。"
+      },
+      "evidenceDialogIds": [
+        "4121003-412100326",
+        "4121003-412100329",
+        "4121005-412100540",
+        "4121005-412100541",
+        "4121005-412100542"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "According to Albedo's theory, how did using the sword lead to the original smith's death?",
+        "zh": "按照阿贝多的理论，使用这把剑如何导致原铁匠死亡？"
+      },
+      "expectedAnswer": {
+        "en": "The blade carried Durin's corruption, which could seep through the handle into the smith's body, overwhelm an ordinary mortal, and drive the smith mad.",
+        "zh": "剑刃带有杜林的腐化之力，可能沿着剑柄侵入铁匠体内，压垮普通人并使其发狂。"
+      },
+      "evidenceDialogIds": [
+        "4121005-412100531",
+        "4121005-412100534",
+        "4121005-412100535",
+        "4121005-412100536",
+        "4121005-412100537"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the sword's ability to absorb energy shape Albedo's experiment?",
+        "zh": "这把剑吸收能量的能力如何影响阿贝多的实验安排？"
+      },
+      "expectedAnswer": {
+        "en": "Because the sword can grow stronger by absorbing energy, Albedo asks the Traveler to adventure with it and help it develop so he can gather proof about its behavior.",
+        "zh": "由于这把剑能吸收能量并变强，阿贝多请旅行者带着它冒险、帮助它成长，以收集有关其行为的证据。"
+      },
+      "evidenceDialogIds": [
+        "4121005-412100545",
+        "4121005-412100546",
+        "4121005-412100547",
+        "4121005-412100548",
+        "4121005-412100549"
+      ]
+    }
+  ]
+}

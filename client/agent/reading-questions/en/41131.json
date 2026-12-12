@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 41131,
+  "title": "Unlimited Opportunity",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 88,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What business does Ivanovich propose around the fallen meteorites?",
+        "zh": "伊凡诺维奇打算围绕坠落的陨石做什么生意？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to cut pieces from a meteorite, have a craftsman turn them into jewelry, and sell the ornaments to wealthy customers.",
+        "zh": "他想从陨石上切下碎片，让工匠制成首饰，再卖给有钱的顾客。"
+      },
+      "evidenceDialogIds": [
+        "4113101-411310113",
+        "4113101-411310114",
+        "4113101-411310115",
+        "4113101-411310116"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why could meteorite jewelry harm Ivanovich's business even if he can handle the stone safely?",
+        "zh": "即使伊凡诺维奇能安全处理石头，陨石首饰为什么仍可能损害他的生意？"
+      },
+      "expectedAnswer": {
+        "en": "Customers would need to wear the jewelry, and if it made them faint, they could blame him; turning it into a distant display would reduce its value.",
+        "zh": "顾客要佩戴首饰；如果佩戴后昏倒，他们可能怪罪他。若改做远距离观赏品，价值又会降低。"
+      },
+      "evidenceDialogIds": [
+        "4113110-411311001",
+        "4113110-411311002",
+        "4113110-411311003",
+        "4113110-411311004"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ivanovich ask the Traveler to collect after dropping the plan to touch a meteorite?",
+        "zh": "放弃触碰陨石的计划后，伊凡诺维奇请旅行者收集什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to bring back a plant, flower, or other item from the area around a fallen meteorite.",
+        "zh": "他请旅行者带回陨石周围的一株植物、花朵或其他物品。"
+      },
+      "evidenceDialogIds": [
+        "4113111-411311101",
+        "4113111-411311104",
+        "4113111-411311106",
+        "4113111-411311108"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler use customer safety to challenge Ivanovich's profit plan?",
+        "zh": "旅行者如何用顾客安全问题质疑伊凡诺维奇的盈利计划？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler points out that jewelry must be worn, so if it makes customers faint it could damage Ivanovich's reputation; making a remote display would lower the price and weaken the business case.",
+        "zh": "旅行者指出首饰必须佩戴；若让顾客昏倒就会损害他的名声。改成远距离展示又会降低价格、削弱生意价值。"
+      },
+      "evidenceDialogIds": [
+        "4113110-411311001",
+        "4113110-411311002",
+        "4113110-411311003",
+        "4113110-411311004",
+        "4113110-411311005"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does Ivanovich abandon his search for profit after agreeing not to touch the meteorite?",
+        "zh": "同意不碰陨石后，伊凡诺维奇是否放弃了寻找利润？"
+      },
+      "expectedAnswer": {
+        "en": "No; he gives up approaching the meteorite directly but asks the Traveler to collect nearby plants because he still hopes to find something commercially valuable.",
+        "zh": "没有。他不再直接靠近陨石，却请旅行者收集周边植物，仍希望找到有商业价值的东西。"
+      },
+      "evidenceDialogIds": [
+        "4113111-411311101",
+        "4113111-411311104",
+        "4113111-411311107",
+        "4113111-411311108",
+        "4113111-411311110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does the Sweet Flower provide evidence that meteorites changed nearby plants?",
+        "zh": "甜甜花能证明陨石改变了附近的植物吗？"
+      },
+      "expectedAnswer": {
+        "en": "No clear evidence is provided: Ivanovich calls it abnormal because it was found near a meteorite, but the Traveler and Paimon say it looks and smells like an ordinary Sweet Flower and question the connection.",
+        "zh": "没有确凿证据。伊凡诺维奇因为花是在陨石附近发现的，就称它异常；但旅行者和派蒙说它看起来闻起来都很普通，并质疑两者有关联。"
+      },
+      "evidenceDialogIds": [
+        "4113113-411311304",
+        "4113113-411311308",
+        "4113113-411311309",
+        "4113113-411311310",
+        "4113113-411311314",
+        "4113113-411311315"
+      ]
+    }
+  ]
+}

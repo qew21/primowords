@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 70650,
+  "title": "Knight of the Realm",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of work does Hertha handle for the Knights?",
+        "zh": "赫塔为骑士团负责哪类工作？"
+      },
+      "expectedAnswer": {
+        "en": "She manages logistics, including baggage-train administration, resources, and records.",
+        "zh": "她管理后勤，包括行李车队、资源和记录。"
+      },
+      "evidenceDialogIds": [
+        "7065001-706500107",
+        "7065001-706500108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are the Knights of Favonius short-handed?",
+        "zh": "西风骑士团为什么人手不足？"
+      },
+      "expectedAnswer": {
+        "en": "The Grand Master took much of their manpower with him.",
+        "zh": "大团长带走了骑士团的大部分人手。"
+      },
+      "evidenceDialogIds": [
+        "7065001-706500109",
+        "7065001-706500110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do citizens gain when the Traveler completes tasks successfully?",
+        "zh": "旅行者顺利完成任务后，市民会如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "They grow to trust the Traveler, who can then take on more important work.",
+        "zh": "他们会逐渐信任旅行者，之后旅行者便能承担更重要的工作。"
+      },
+      "evidenceDialogIds": [
+        "7065002-706500201",
+        "7065002-706500202"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the task system link public trust to greater responsibility and pay?",
+        "zh": "任务制度如何把公众信任和更高责任、报酬联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Successful work earns citizens' trust, which unlocks more important tasks that pay more.",
+        "zh": "成功完成工作能赢得市民信任，进而获得更重要、报酬也更高的任务。"
+      },
+      "evidenceDialogIds": [
+        "7065002-706500202",
+        "7065002-706500203"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Hertha seek experienced helpers for the city tasks?",
+        "zh": "赫塔为什么想找有经验的人帮忙处理城市任务？"
+      },
+      "expectedAnswer": {
+        "en": "City work can be complicated, and experienced people are more likely to ensure the tasks are completed properly.",
+        "zh": "城市事务可能很复杂，有经验的人更可能把任务妥善完成。"
+      },
+      "evidenceDialogIds": [
+        "7065001-706500111",
+        "7065001-706500112"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hertha's offer address the Knights' current shortage?",
+        "zh": "赫塔提供的安排如何缓解骑士团目前的人手短缺？"
+      },
+      "expectedAnswer": {
+        "en": "She exchanges surplus inventory for outside help, easing the workload on the understaffed Knights and their Acting Grand Master.",
+        "zh": "她用多余物资换取外部协助，减轻人手不足的骑士团和代理团长的工作负担。"
+      },
+      "evidenceDialogIds": [
+        "7065001-706500110",
+        "7065001-706500111",
+        "7065001-706500114"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 41141,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Ling'guan order?",
+        "zh": "凌光点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She orders a serving of Almond Tofu.",
+        "zh": "她点了一份杏仁豆腐。"
+      },
+      "evidenceDialogIds": [
+        "4114103-411410302",
+        "4114106-411410602"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Ling'guan ask for the food to be delivered?",
+        "zh": "凌光请把食物送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for it to be delivered somewhere north of Dihua Marsh.",
+        "zh": "她请旅行者把食物送到荻花洲以北某处。"
+      },
+      "evidenceDialogIds": [
+        "4114103-411410302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where is Ling'guan staying when she places the order?",
+        "zh": "下单时，凌光住在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She is lodging at Wangshu Inn.",
+        "zh": "她住在望舒客栈。"
+      },
+      "evidenceDialogIds": [
+        "4114103-411410302"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Yanxiao ask the Traveler to deliver the meal instead of taking it himself?",
+        "zh": "望舒客栈很忙时，言笑为什么让旅行者送餐，而不自己去？"
+      },
+      "expectedAnswer": {
+        "en": "The inn is very busy, so he cannot leave to make the delivery and offers to pay the Traveler fairly.",
+        "zh": "客栈正忙，他无法离开，因此提出付给旅行者合理报酬。"
+      },
+      "evidenceDialogIds": [
+        "4114103-411410303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What risks could make Yanxiao's delivery unacceptable to the customer?",
+        "zh": "哪些风险可能让顾客拒收言笑送的菜？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters, strange elemental effects, or a hard impact could ruin the food, and the customer would refuse a spoiled meal.",
+        "zh": "魔物、奇怪的元素影响或猛烈撞击都可能毁掉食物；顾客不会接受洒掉或变质的菜。"
+      },
+      "evidenceDialogIds": [
+        "4114101-411410103",
+        "4114101-411410104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ling'guan react to the delay when the food finally arrives?",
+        "zh": "食物终于送到后，凌光如何回应迟到？"
+      },
+      "expectedAnswer": {
+        "en": "After waiting while strolling around, she says it is better late than never, enjoys the Almond Tofu, and thanks the Traveler.",
+        "zh": "她边散步边等了很久，但说迟到总比不到好；她吃了杏仁豆腐并向旅行者道谢。"
+      },
+      "evidenceDialogIds": [
+        "4114102-411410201",
+        "4114106-411410602",
+        "4114106-411410603"
+      ]
+    }
+  ]
+}

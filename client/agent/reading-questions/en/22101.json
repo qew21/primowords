@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 22101,
+  "title": "Business in a Marsh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are monsters near the inn a problem for travelers?",
+        "zh": "客栈附近的怪物为什么会给旅客带来麻烦？"
+      },
+      "expectedAnswer": {
+        "en": "They can make it difficult for guests to get to and from the inn, and the Millelith cannot always be there.",
+        "zh": "怪物会妨碍客人进出客栈，而千岩军不可能一直守在附近。"
+      },
+      "evidenceDialogIds": [
+        "2210101-221010105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper say he can do if monsters enter the inn?",
+        "zh": "老板说如果怪物闯进客栈，他能怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "He says he can persuade them to leave and that his guests would remain safe.",
+        "zh": "他说自己能劝它们离开，客人的安全不会受到威胁。"
+      },
+      "evidenceDialogIds": [
+        "2210102-221010204",
+        "2210102-221010205"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the innkeeper consider running the remote inn necessary?",
+        "zh": "老板为什么认为经营这家偏远客栈是必要的？"
+      },
+      "expectedAnswer": {
+        "en": "Passing travelers would have nowhere to stay if the inn were not there.",
+        "zh": "如果没有这家客栈，路过的旅人就没有地方落脚。"
+      },
+      "evidenceDialogIds": [
+        "2210101-221010110",
+        "2210101-221010111",
+        "2210101-221010112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper acknowledge the risks of the location while defending the inn's purpose?",
+        "zh": "老板如何一边承认选址带来的风险，一边说明客栈的意义？"
+      },
+      "expectedAnswer": {
+        "en": "He admits they knew the location would be difficult, but argues that the inn provides a necessary place for passing travelers to stay.",
+        "zh": "他承认当初选址时就知道这里不容易经营，但也认为客栈为路过的旅人提供了必要的住处。"
+      },
+      "evidenceDialogIds": [
+        "2210101-221010103",
+        "2210101-221010110",
+        "2210101-221010111",
+        "2210101-221010112"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the innkeeper's martial-arts background suggest about his ability to protect guests?",
+        "zh": "老板的习武经历说明他有能力如何保护客人？"
+      },
+      "expectedAnswer": {
+        "en": "He has practiced martial arts since childhood and believes he can handle any unusually bold monsters that enter, so he can protect guests himself if needed.",
+        "zh": "他从小习武，认为即使有胆大的怪物闯入也能应付，因此必要时可以亲自保护客人。"
+      },
+      "evidenceDialogIds": [
+        "2210102-221010204",
+        "2210102-221010205",
+        "2210103-221010305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the innkeeper ask the Traveler to clear the area?",
+        "zh": "客栈老板为什么请旅行者清理周边？"
+      },
+      "expectedAnswer": {
+        "en": "He admits the site was their choice and the work is tiring, but sees the inn as a necessary service and promises to compensate the Traveler for helping.",
+        "zh": "他承认选址是他们自己的决定，也说这份工作辛苦，但认为客栈服务不可或缺，并承诺支付报酬。"
+      },
+      "evidenceDialogIds": [
+        "2210101-221010103",
+        "2210101-221010110",
+        "2210101-221010112",
+        "2210101-221010113",
+        "2210101-221010114"
+      ]
+    }
+  ]
+}

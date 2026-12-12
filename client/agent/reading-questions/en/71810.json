@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 71810,
+  "title": "Endless Research",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 47,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Soraya advise Alrani to change the angle of her thesis?",
+        "zh": "索拉雅为什么建议阿兰调整论文选题角度？"
+      },
+      "expectedAnswer": {
+        "en": "Alrani's chosen topic had already been covered by many Akademiya theses.",
+        "zh": "阿兰选的题目已经被教令院许多论文研究过。"
+      },
+      "evidenceDialogIds": [
+        "7181001-718100108",
+        "7181001-718100109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Alrani think she cannot begin research on the elements herself?",
+        "zh": "阿兰为什么认为自己无法独立开始元素研究？"
+      },
+      "expectedAnswer": {
+        "en": "She has no Vision and cannot use the elements.",
+        "zh": "她没有神之眼，也不能使用元素力量。"
+      },
+      "evidenceDialogIds": [
+        "7181001-718100109",
+        "7181001-718100110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Alrani ask the Traveler to demonstrate against the hilichurls?",
+        "zh": "阿兰请旅行者向丘丘人展示什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks to see the Traveler's unique fighting style.",
+        "zh": "她想看看旅行者独特的战斗方式。"
+      },
+      "evidenceDialogIds": [
+        "7181001-718100116",
+        "7181001-718100117",
+        "7181001-718100121"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Traveler's example challenge Alrani's assumptions about elemental abilities?",
+        "zh": "旅行者的例子如何挑战阿兰对元素能力的假设？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can fight unusually and manipulate elemental energy without possessing a Vision, making them an unusual case for her research.",
+        "zh": "旅行者没有神之眼，却能以特别方式战斗并操控元素能量，因此是她研究中的特殊案例。"
+      },
+      "evidenceDialogIds": [
+        "7181001-718100112",
+        "7181001-718100114",
+        "7181001-718100115",
+        "7181002-718100202",
+        "7181002-718100203"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes Alrani hesitant to research the Vision Hunt Decree in Inazuma?",
+        "zh": "什么让阿兰不太敢去稻妻研究眼狩令？"
+      },
+      "expectedAnswer": {
+        "en": "She has heard that Visions are being confiscated and their holders punished, so she fears traveling there and worries that people without Visions may be even worse off.",
+        "zh": "她听说神之眼正被没收、持有者也会受罚，因此害怕前往，还担心没有神之眼的人处境更糟。"
+      },
+      "evidenceDialogIds": [
+        "7181003-718100308",
+        "7181003-718100310",
+        "7181003-718100311",
+        "7181003-718100312",
+        "7181003-718100314"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Alrani balance her research ambitions with the risks of traveling to Inazuma?",
+        "zh": "阿兰如何在研究抱负和前往稻妻的风险之间作出取舍？"
+      },
+      "expectedAnswer": {
+        "en": "She chooses to finish her thesis safely in Liyue and report back to the Akademiya soon instead of pursuing a potentially dangerous study in Inazuma.",
+        "zh": "她决定留在璃月安全地完成论文并尽快向教令院汇报，而不去追查可能危险的稻妻课题。"
+      },
+      "evidenceDialogIds": [
+        "7181003-718100312",
+        "7181003-718100315",
+        "7181003-718100317"
+      ]
+    }
+  ]
+}

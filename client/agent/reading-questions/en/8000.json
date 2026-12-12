@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 8000,
+  "title": "Involuntary Sacrifice",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 75,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who are Big Sis of the South and Raptor of the North?",
+        "zh": "南姐和北鸦分别是什么人？"
+      },
+      "expectedAnswer": {
+        "en": "They are the leaders of the Liyue and Mondstadt Treasure Hoarders, respectively.",
+        "zh": "他们分别是璃月和蒙德盗宝团的首领。"
+      },
+      "evidenceDialogIds": [
+        "800001-80000110",
+        "800001-80000115",
+        "800001-80000116"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do the Treasure Hoarders plan to enter the Abyss Order's ruins?",
+        "zh": "盗宝团打算如何进入深渊教团的遗迹？"
+      },
+      "expectedAnswer": {
+        "en": "They plan to use a decoy to draw away the Abyss forces and send a Grand Thief inside to steal the treasure.",
+        "zh": "他们计划用诱饵引开深渊教团的势力，再派一名大盗潜入偷取宝藏。"
+      },
+      "evidenceDialogIds": [
+        "800001-80000118",
+        "800001-80000119",
+        "800001-80000120",
+        "800001-80000121"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What disturbing scene do the Traveler and Paimon find in the ruins?",
+        "zh": "旅行者和派蒙在遗迹里发现了什么令人不安的景象？"
+      },
+      "expectedAnswer": {
+        "en": "They find the Grand Thief dead beneath an upside-down Statue of The Seven holding an unfamiliar object.",
+        "zh": "他们发现大盗死在一尊倒置的七天神像下，尸体手中还握着一件陌生物品。"
+      },
+      "evidenceDialogIds": [
+        "800002-80000208",
+        "800002-80000210",
+        "800002-80000215"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ganyu hire the Traveler instead of relying on Liyue's authorities?",
+        "zh": "甘雨为什么找旅行者帮忙，而不只依赖璃月官府？"
+      },
+      "expectedAnswer": {
+        "en": "The Ministry and Millelith are already overwhelmed by recent changes, but Ganyu fears the Treasure Hoarders' plan involves a deeper Abyss threat.",
+        "zh": "总务司和千岩军已被近期变故压得应接不暇，但甘雨担心盗宝团的计划背后牵涉更深的深渊威胁。"
+      },
+      "evidenceDialogIds": [
+        "800001-80000129",
+        "800001-80000130",
+        "800001-80000131",
+        "800001-80000132"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What suggests the Abyss Herald recognizes the Traveler from an earlier conflict?",
+        "zh": "什么迹象表明深渊使徒认出了旅行者曾与它交过手？"
+      },
+      "expectedAnswer": {
+        "en": "It says the Traveler's power feels familiar, identifies them as the one it recognizes, and connects them with Dainsleif, whom it calls a persistent opponent.",
+        "zh": "它说旅行者的力量让它感到熟悉，认出旅行者就是它提到的那个人，并把他们与自己口中的宿敌戴因斯雷布联系起来。"
+      },
+      "evidenceDialogIds": [
+        "800003-80000301",
+        "800003-80000303",
+        "800004-80000405",
+        "800004-80000407"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the mission change from a theft investigation into an Abyss confrontation?",
+        "zh": "任务如何从调查盗窃案转变为与深渊势力交锋？"
+      },
+      "expectedAnswer": {
+        "en": "The Grand Thief is found dead and the ruins reveal an unsettling Abyss secret, after which an Abyss Herald attacks the Traveler for witnessing it.",
+        "zh": "大盗被发现死亡，遗迹又揭示了令人不安的深渊秘密；目睹这一切后，旅行者遭到深渊使徒袭击。"
+      },
+      "evidenceDialogIds": [
+        "800002-80000208",
+        "800002-80000215",
+        "800004-80000401",
+        "800004-80000402",
+        "800004-80000403"
+      ]
+    }
+  ]
+}

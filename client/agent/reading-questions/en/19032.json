@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 19032,
+  "title": "Independent Actions",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Qianqian afraid of the blue-haired exorcist?",
+        "zh": "钱钱为什么害怕蓝发的方士？"
+      },
+      "expectedAnswer": {
+        "en": "She believes Chongyun's yang energy could make her disappear.",
+        "zh": "她相信重云身上的阳气可能让自己消失。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203105",
+        "1903201-1903203109",
+        "1903201-1903203110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qianqian ask the Traveler to do for her?",
+        "zh": "钱钱请旅行者替她做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to lead Chongyun away from her and speak to him about letting her go.",
+        "zh": "她请旅行者把重云引开，并告诉他放自己离开。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203106",
+        "1903201-1903203115",
+        "1903201-1903203121"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qianqian offer to do in exchange for the Traveler's help?",
+        "zh": "为了换取旅行者的帮助，钱钱提出做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She offers to scare away the troublemakers Chongyun was arguing with.",
+        "zh": "她愿意帮忙吓跑重云正在争执的那些捣乱者。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203114",
+        "1903201-1903203115"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What conditions does Qianqian place on helping Chongyun, and what do they reveal about her motive?",
+        "zh": "钱钱帮助重云提出了哪些条件，这揭示了她什么动机？"
+      },
+      "expectedAnswer": {
+        "en": "She will scare away the troublemakers only if the Traveler asks Chongyun to let her go, showing that her offer is also a strategy to escape the exorcist.",
+        "zh": "只有旅行者先请重云放她走，她才愿意吓跑捣乱者；这说明她的提议也是逃离方士的策略。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203115",
+        "1903201-1903203119",
+        "1903201-1903203124"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does Qianqian's claim that she never lies prove that her plan is trustworthy?",
+        "zh": "钱钱声称自己从不撒谎，足以证明她的计划可靠吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; it is only her assertion, and the Traveler still questions whether her story is true before agreeing to explain the situation to Chongyun.",
+        "zh": "不足以；那只是她自己的说法，旅行者在答应向重云解释前仍然怀疑故事是否属实。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203114",
+        "1903201-1903203116",
+        "1903201-1903203117",
+        "1903201-1903203121"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler balance helping Qianqian with respecting Chongyun's authority?",
+        "zh": "旅行者如何在帮助钱钱和尊重重云的权威之间取得平衡？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler agrees to explain Qianqian's situation as clearly as possible but leaves the decision about what to do with her to Chongyun.",
+        "zh": "旅行者答应尽量清楚地向重云说明钱钱的情况，但把如何处置她的决定留给重云。"
+      },
+      "evidenceDialogIds": [
+        "1903201-1903203111",
+        "1903201-1903203112",
+        "1903201-1903203121"
+      ]
+    }
+  ]
+}

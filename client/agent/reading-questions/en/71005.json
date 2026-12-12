@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 71005,
+  "title": "Nine Pillars of Peace",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 68,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What purpose did the nine pillars originally serve?",
+        "zh": "九根柱子最初有什么用途？"
+      },
+      "expectedAnswer": {
+        "en": "They were raised to suppress conflict and prevent people from waging war against one another.",
+        "zh": "它们被立起来镇压冲突，阻止人们彼此发动战争。"
+      },
+      "evidenceDialogIds": [
+        "7100501-710050102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How much does Linlang offer for the ring?",
+        "zh": "琳琅为戒指出价多少？"
+      },
+      "expectedAnswer": {
+        "en": "She offers 200,000 Mora.",
+        "zh": "她愿意出二十万摩拉。"
+      },
+      "evidenceDialogIds": [
+        "7100509-710050913",
+        "7100509-710050915"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the inscription warn will happen if someone breaks the pillars and enters?",
+        "zh": "碑文警告说，如果有人破坏柱子并进入遗迹会发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "It warns that war will once again consume the world.",
+        "zh": "碑文警告，战争将再次吞噬世界。"
+      },
+      "evidenceDialogIds": [
+        "7100512-710051203"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Linlang value the ring more highly than Bolai does?",
+        "zh": "琳琅为什么认为戒指比博来估价更高？"
+      },
+      "expectedAnswer": {
+        "en": "She connects it to the nine-pillar legend, giving it a known history and storied origin in addition to its fine materials.",
+        "zh": "她把戒指与九柱传说联系起来，因此除了材质精良，它还有已知的历史和传奇来历。"
+      },
+      "evidenceDialogIds": [
+        "7100503-710050307",
+        "7100503-710050308",
+        "7100509-710050908",
+        "7100509-710050912",
+        "7100509-710050913",
+        "7100509-710050915"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the tablet connect human desires to the pillars' purpose?",
+        "zh": "石碑如何把人的欲望与九根柱子的目的联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "It says nine desires can heal or harm the world, so the pillars were raised to end the conflicts those desires can create.",
+        "zh": "石碑说九种欲望能治愈或伤害世界，因此立起柱子是为了终结这些欲望引发的冲突。"
+      },
+      "evidenceDialogIds": [
+        "7100512-710051201",
+        "7100512-710051202"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the inscription complicate the decision to claim the ruins' treasure?",
+        "zh": "碑文如何让领取遗迹宝藏的决定变得更复杂？"
+      },
+      "expectedAnswer": {
+        "en": "It invites the finder to claim the treasure for Liyue's peace but warns that breaking the pillars to enter could bring war back, making the reward carry a serious consequence.",
+        "zh": "碑文邀请发现者为璃月和平领取宝藏，却警告破坏柱子进入可能让战争重临，使奖励伴随严重后果。"
+      },
+      "evidenceDialogIds": [
+        "7100512-710051202",
+        "7100512-710051203",
+        "7100512-710051204"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 70657,
+  "title": "Bullseye Balloons",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must players do in Bullseye Balloons?",
+        "zh": "“风中万花”玩法要求玩家做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They must shoot targets quickly and accurately to earn a high score.",
+        "zh": "玩家要快速且准确地射中目标，以取得高分。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Lizzie introduce the festival activities to visitors?",
+        "zh": "莉兹为什么向访客介绍节日活动？"
+      },
+      "expectedAnswer": {
+        "en": "Some events are outside the city walls, so she wants visitors to know about them and not miss the games.",
+        "zh": "有些活动在城墙之外举行，她想让访客知道它们的地点、别错过游戏。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570104",
+        "7065701-706570105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What determines the rewards players can win?",
+        "zh": "玩家赢得什么奖励由什么决定？"
+      },
+      "expectedAnswer": {
+        "en": "Their score determines the rewards.",
+        "zh": "奖励取决于玩家的分数。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Bullseye Balloons make the challenge engaging for different players?",
+        "zh": "“风中万花”如何让不同水平的玩家都觉得有趣？"
+      },
+      "expectedAnswer": {
+        "en": "Players can aim for speed and accuracy to improve their scores, while Lizzie says both casual players and perfectionists can enjoy it.",
+        "zh": "玩家可以通过追求速度和精准度提高分数；莉兹说休闲玩家和追求完美的人都能享受活动。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570107",
+        "7065701-706570111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why might visitors miss some Windblume games without Lizzie's guidance?",
+        "zh": "没有莉兹引导时，访客为什么可能错过一些风花节游戏？"
+      },
+      "expectedAnswer": {
+        "en": "Some activities take place beyond the city walls, so visitors may not encounter them unless someone points them out.",
+        "zh": "有些活动在城墙外举行，没人介绍的话，访客可能根本不会发现。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570104",
+        "7065701-706570105",
+        "7065701-706570110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the game connect performance to reward?",
+        "zh": "游戏表现如何与奖励挂钩？"
+      },
+      "expectedAnswer": {
+        "en": "Players try to hit targets quickly and accurately, and their resulting score determines the valuable rewards they can win.",
+        "zh": "玩家要又快又准地击中目标，最终得分决定能赢得什么有价值的奖励。"
+      },
+      "evidenceDialogIds": [
+        "7065701-706570107",
+        "7065701-706570111"
+      ]
+    }
+  ]
+}

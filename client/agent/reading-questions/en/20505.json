@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 20505,
+  "title": "Busy Adventurers' Guild",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 34,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Katheryne ask the Traveler's friends to help the Guild?",
+        "zh": "凯瑟琳为什么请旅行者的朋友帮冒险家协会？"
+      },
+      "expectedAnswer": {
+        "en": "The Guild's reputation and requests have grown, leaving its current staff unable to handle all the work and expeditions.",
+        "zh": "协会的名声和委托越来越多，现有人员已忙不过来，连远征也难以安排。"
+      },
+      "evidenceDialogIds": [
+        "2050501-205050106",
+        "2050501-205050107",
+        "2050501-205050117"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are Guild expeditions meant to monitor?",
+        "zh": "协会远征主要用来监测什么？"
+      },
+      "expectedAnswer": {
+        "en": "They explore nearby areas and the wilderness to identify emerging dangers and unusual activity in domains.",
+        "zh": "远征会探索附近区域和荒野，发现新出现的危险以及秘境中的异常活动。"
+      },
+      "evidenceDialogIds": [
+        "2050501-205050117",
+        "2050501-205050119"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happens to expedition spoils?",
+        "zh": "远征获得的战利品会如何分配？"
+      },
+      "expectedAnswer": {
+        "en": "The Guild takes no cut, so all expedition spoils go to the Traveler and their friends.",
+        "zh": "协会不抽成，所有战利品都归旅行者和朋友们。"
+      },
+      "evidenceDialogIds": [
+        "2050501-205050125",
+        "2050501-205050126"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must the Guild keep up expeditions even though they have no strict deadlines?",
+        "zh": "远征没有严格期限，为什么协会仍要持续安排？"
+      },
+      "expectedAnswer": {
+        "en": "They are not assigned by a third party, so there is no fixed deadline, but ignoring warning signs could let trouble grow into a major disaster.",
+        "zh": "这些远征并非第三方委托，因此没有固定截止日期；但若忽略警讯，小麻烦可能发展成重大灾难。"
+      },
+      "evidenceDialogIds": [
+        "2050501-205050119",
+        "2050501-205050120",
+        "2050501-205050121"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Guild's expedition system balance flexibility with safety?",
+        "zh": "协会的远征制度如何兼顾灵活性和安全？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can choose an expedition's duration and can still call a dispatched friend to join an adventure, while more dangerous expeditions unlock with higher Adventure Rank to match risk to experience.",
+        "zh": "旅行者可以选择远征时长，也能召回已出发的朋友加入冒险；更危险的远征则要等冒险等阶提高后解锁，让风险与经验相匹配。"
+      },
+      "evidenceDialogIds": [
+        "2050502-205050201",
+        "2050502-205050202",
+        "2050502-205050203",
+        "2050502-205050205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Katheryne ask for temporary expedition help instead of recruiting new members?",
+        "zh": "凯瑟琳为什么请朋友临时帮忙远征，而不是直接招募新成员？"
+      },
+      "expectedAnswer": {
+        "en": "Formal recruitment would not solve the immediate staffing problem, while friends can help with urgent expeditions without becoming official Guild members.",
+        "zh": "正式招募无法解决眼前的人手不足；朋友可以协助紧急远征，又不必立刻成为协会的正式会员。"
+      },
+      "evidenceDialogIds": [
+        "2050501-205050109",
+        "2050501-205050110",
+        "2050501-205050111",
+        "2050501-205050115",
+        "2050501-205050116"
+      ]
+    }
+  ]
+}

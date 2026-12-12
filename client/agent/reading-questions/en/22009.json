@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22009,
+  "title": "A Little Raid",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What has Soraya confirmed about Bao'er?",
+        "zh": "索拉雅已经确认宝儿是什么身份？"
+      },
+      "expectedAnswer": {
+        "en": "After investigating, Soraya has confirmed Bao'er is a Treasure Hoarder.",
+        "zh": "经过调查，索拉雅确认宝儿是盗宝团成员。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Soraya want the Traveler to intervene?",
+        "zh": "索拉雅为什么要旅行者出手干预？"
+      },
+      "expectedAnswer": {
+        "en": "The Treasure Hoarders threaten nearby cultural relics, so stopping them could help save the artifacts.",
+        "zh": "盗宝团威胁到附近的文物，阻止他们有助于保护遗物。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090106",
+        "2200901-220090107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Soraya expect to predict where the Treasure Hoarders will appear?",
+        "zh": "索拉雅预计如何判断盗宝团会出现在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She believes they are following her and digging at places where she has been studying.",
+        "zh": "她认为盗宝团一直跟着她，并在她调查过的地点挖掘。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090111",
+        "2200901-220090113"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya tell the Traveler not to confront Bao'er immediately?",
+        "zh": "索拉雅为什么让旅行者暂时不要直接找宝儿摊牌？"
+      },
+      "expectedAnswer": {
+        "en": "The Treasure Hoarders are loosely organized and difficult to track, so staying near Bao'er without exposing the Traveler may reveal their larger plan and allow a quick, well-chosen strike while recovering relics.",
+        "zh": "盗宝团组织松散、难以追踪，因此旅行者暂时不暴露身份、留在宝儿附近，或许能发现他们更大的计划，并伺机迅速出手、夺回文物。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090118",
+        "2200901-220090119",
+        "2200901-220090120",
+        "2200901-220090121",
+        "2200901-220090122"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Soraya divide the investigation between her own strengths and the Traveler's?",
+        "zh": "索拉雅如何按照自己和旅行者各自的长处分工？"
+      },
+      "expectedAnswer": {
+        "en": "She uses her reasoning to infer where the Treasure Hoarders will go, but leaves combat to experienced adventurers like the Traveler and asks them to retrieve the relics.",
+        "zh": "她运用推理判断盗宝团会去哪里，但把战斗交给旅行者这样的资深冒险家，并请对方取回文物。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090114",
+        "2200901-220090115",
+        "2200901-220090116"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do Soraya's studies keep leading the Treasure Hoarders to historical sites?",
+        "zh": "为什么索拉雅的研究会不断把盗宝团引到历史遗迹？"
+      },
+      "expectedAnswer": {
+        "en": "They follow her and dig wherever she has been, hoping to find treasure, so her research trail inadvertently exposes nearby relics to them.",
+        "zh": "他们跟踪索拉雅，并在她去过的地方挖掘寻宝，因此她的研究路线无意中让附近文物暴露在盗宝团面前。"
+      },
+      "evidenceDialogIds": [
+        "2200901-220090111",
+        "2200901-220090112",
+        "2200901-220090113",
+        "2200901-220090106"
+      ]
+    }
+  ]
+}

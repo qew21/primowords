@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 70655,
+  "title": "Mountainous Summons",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 43,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is disrupting Dr. Livingstone's research in Dadaupa Gorge?",
+        "zh": "什么事情打扰了利文斯通博士在达达乌帕谷的研究？"
+      },
+      "expectedAnswer": {
+        "en": "A no-holds-barred fighting tournament has brought crowds to the Meaty Tribe's Arena and disrupted his work.",
+        "zh": "一场不设限制的斗技大会吸引人群来到好肉族竞技场，扰乱了他的工作。"
+      },
+      "evidenceDialogIds": [
+        "7065501-706550107",
+        "7065501-706550108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must be done to break the three seal barriers?",
+        "zh": "要破除三道封印屏障，必须完成什么？"
+      },
+      "expectedAnswer": {
+        "en": "The three hilichurl camps must be cleared and their Elemental Monuments activated.",
+        "zh": "必须清理三个丘丘人营地，并激活其中的元素方碑。"
+      },
+      "evidenceDialogIds": [
+        "7065502-4180261",
+        "7065502-4180284"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where is the Sleepy Tribe's Elemental Monument?",
+        "zh": "睡觉族的元素方碑在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "It is in the pool inside their southern camp.",
+        "zh": "它位于南边营地里的水池中。"
+      },
+      "evidenceDialogIds": [
+        "7065502-4180270",
+        "7065502-4180271"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Dr. Livingstone want the Traveler to win the tournament?",
+        "zh": "利文斯通博士为什么希望旅行者赢下斗技大会？"
+      },
+      "expectedAnswer": {
+        "en": "The tournament is disrupting his research, so a quick victory would clear the way for him to return to work.",
+        "zh": "斗技大会影响他的研究，尽快获胜就能让他恢复工作。"
+      },
+      "evidenceDialogIds": [
+        "7065501-706550108",
+        "7065501-706550114",
+        "7065501-706550115"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Livingstone's knowledge help, and where does it fall short?",
+        "zh": "利文斯通的知识能提供什么帮助？又有哪些不足？"
+      },
+      "expectedAnswer": {
+        "en": "He identifies the three monuments and their locations, but admits he lacks the brute force to clear the guarded camps himself.",
+        "zh": "他能指出三个元素方碑及其位置，却承认自己没有实力清理守卫营地的敌人。"
+      },
+      "evidenceDialogIds": [
+        "7065502-4180261",
+        "7065502-4180263",
+        "7065502-4180271",
+        "7065502-4180273",
+        "7065502-4180274",
+        "7065502-4180284"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the three camps make the seal-breaking task different at each site?",
+        "zh": "三个营地的位置如何让每处破除封印的任务各不相同？"
+      },
+      "expectedAnswer": {
+        "en": "The monuments lie in distinct tribal camps: the Meaty Tribe's arena, the Sleepy Tribe's pool, and the Eclipse Tribe's center among samachurls and Abyss Mages.",
+        "zh": "方碑分别位于不同部族营地：好肉族的竞技场、睡觉族的水池，以及萨满丘丘人和深渊法师聚集的黑日族营地中央。"
+      },
+      "evidenceDialogIds": [
+        "7065502-4180262",
+        "7065502-4180263",
+        "7065502-4180270",
+        "7065502-4180271",
+        "7065502-4180272",
+        "7065502-4180273"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 20016,
+  "title": "Food Delivery",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 45,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Sara need the Traveler to deliver?",
+        "zh": "莎拉需要旅行者送出什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She needed the Traveler to deliver Calla Lily Seafood Soup.",
+        "zh": "她需要旅行者送一份嘟嘟莲海鲜羹。"
+      },
+      "evidenceDialogIds": [
+        "2001601-200160105",
+        "2001601-200160106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was the only location information Sara still had?",
+        "zh": "关于顾客的位置，莎拉还记得什么信息？"
+      },
+      "expectedAnswer": {
+        "en": "She only knew that the customer was in Springvale.",
+        "zh": "她只记得顾客在清泉镇。"
+      },
+      "evidenceDialogIds": [
+        "2001601-200160105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What information had Sara lost for this delivery?",
+        "zh": "莎拉弄丢了这次送餐的什么信息？"
+      },
+      "expectedAnswer": {
+        "en": "She had lost the label with the name of the person who ordered the soup.",
+        "zh": "她弄丢了写有点餐顾客姓名的标签。"
+      },
+      "evidenceDialogIds": [
+        "2001601-200160104",
+        "2001601-200160105"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Sara normally organize delivery orders, and why was the lost label a problem?",
+        "zh": "莎拉平时如何整理送餐订单，标签遗失为什么造成问题？"
+      },
+      "expectedAnswer": {
+        "en": "She grouped orders by region and labeled each dish with the customer name, so losing the label left her unable to identify the recipient.",
+        "zh": "她按地区分组，并在每道菜上贴顾客姓名；标签丢失后，她就无法确认收餐人是谁。"
+      },
+      "evidenceDialogIds": [
+        "2001601-200160104",
+        "2001601-200160105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why was Morrow worried that the soup might arrive too late?",
+        "zh": "莫罗为什么担心汤送得太迟？"
+      },
+      "expectedAnswer": {
+        "en": "She feared Draff would take her out hunting before she could eat, so she wanted to receive the soup and eat in peace.",
+        "zh": "他怕德拉夫会在自己吃饭前带他去打猎，所以想先收到汤，安心吃完。"
+      },
+      "evidenceDialogIds": [
+        "2001605-200160503",
+        "2001605-200160504",
+        "2001605-200160505"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Pallad change his plans after smelling the food?",
+        "zh": "帕拉德闻到饭菜香味后改变了什么计划？"
+      },
+      "expectedAnswer": {
+        "en": "Although he worried that no treasure would remain if he waited, the delicious smell convinced him that good food was worth waiting for and he had time to eat first.",
+        "zh": "他原本担心等下去会错过宝藏，但美味的香气让他觉得好饭值得等待，自己还有时间先吃一顿。"
+      },
+      "evidenceDialogIds": [
+        "2001607-200160702",
+        "2001607-200160703",
+        "2001607-200160704"
+      ]
+    }
+  ]
+}

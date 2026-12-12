@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 41148,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did the customer order from Chef Mao?",
+        "zh": "顾客向卯师傅点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered Mora Meat.",
+        "zh": "他点了一份摩拉肉。"
+      },
+      "evidenceDialogIds": [
+        "4114803-411480302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did the customer want the food delivered?",
+        "zh": "顾客想把食物送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted it delivered near Luhua Pool.",
+        "zh": "他想送到渌华池附近。"
+      },
+      "evidenceDialogIds": [
+        "4114803-411480303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Chef Mao ask the Traveler to make the delivery?",
+        "zh": "卯师傅为什么请旅行者代为送餐？"
+      },
+      "expectedAnswer": {
+        "en": "He was busy manning the restaurant.",
+        "zh": "他正忙着看店。"
+      },
+      "evidenceDialogIds": [
+        "4114803-411480304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the handling instructions connect to the joke about Mora Meat?",
+        "zh": "送餐注意事项如何与关于摩拉肉的玩笑联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Mao warns against strange things and using the glider, joking that otherwise the Mora Meat might lose all its meat.",
+        "zh": "卯师傅提醒旅行者避开奇怪的东西、不要滑翔，并开玩笑说不然摩拉肉可能会“失去肉”。"
+      },
+      "evidenceDialogIds": [
+        "4114801-411480103",
+        "4114801-411480104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the customer say that shows delivery was only one part of his day?",
+        "zh": "顾客的话如何表明送餐只是他一天行程的一部分？"
+      },
+      "expectedAnswer": {
+        "en": "He says he still has some distance to go and remarks that the area lacks interesting rocks.",
+        "zh": "他说自己还要走一段路，也提到附近没有有趣的石头。"
+      },
+      "evidenceDialogIds": [
+        "4114806-411480603",
+        "4114806-411480604"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the response after delivery contrast with the earlier complaint?",
+        "zh": "顾客送餐后的回应与先前的抱怨形成什么对比？"
+      },
+      "expectedAnswer": {
+        "en": "The customer had complained impatiently while waiting, but after receiving the food he thanks the Traveler and focuses on continuing his trip and finding interesting rocks.",
+        "zh": "他等待时不耐烦地抱怨；收到食物后则向旅行者道谢，转而继续赶路寻找有趣的石头。"
+      },
+      "evidenceDialogIds": [
+        "4114802-411480201",
+        "4114806-411480602",
+        "4114806-411480603",
+        "4114806-411480604"
+      ]
+    }
+  ]
+}

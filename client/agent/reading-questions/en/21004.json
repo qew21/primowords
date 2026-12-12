@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 21004,
+  "title": "Treasure Lost, Treasure Found",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 119,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are Guizhong's Four Commandments?",
+        "zh": "归终的“四诫”是什么？"
+      },
+      "expectedAnswer": {
+        "en": "They call people to teach with wisdom, be bound by virtue, fortify the bones, and unite in ambition.",
+        "zh": "它们教人以智慧启迪、以德行约束、强健筋骨，并以志向相聚。"
+      },
+      "evidenceDialogIds": [
+        "2100401-210040106",
+        "2100492-210049203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Soraya limit the search for the hidden treasure to Guili Plains?",
+        "zh": "索拉雅为什么把寻宝范围限制在归离原？"
+      },
+      "expectedAnswer": {
+        "en": "The riddle concerns the Guili Assembly, so Soraya thinks the nearby ruins of Guili Plains are the most relevant place to search.",
+        "zh": "谜语提到归离集，因此她认为附近的归离原遗迹最值得调查。"
+      },
+      "evidenceDialogIds": [
+        "2100401-210040110",
+        "2100401-210040113",
+        "2100401-210040118",
+        "2100401-210040119"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What relationship does Soraya find between the four clues and the treasure?",
+        "zh": "索拉雅发现四条线索与宝藏有何关系？"
+      },
+      "expectedAnswer": {
+        "en": "Each clue explains one of the Four Commandments, and the treasure lies where the four paths or clues converge.",
+        "zh": "每条线索解释一条“四诫”，宝藏则在四条道路或线索汇合之处。"
+      },
+      "evidenceDialogIds": [
+        "2100420-210042002",
+        "2100420-210042004",
+        "2100420-210042008",
+        "2100450-210045003",
+        "2100450-210045004"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya say the four clues are helpful but still secondary to the original commandments?",
+        "zh": "为什么索拉雅说四条线索有帮助，却不如原本的四诫重要？"
+      },
+      "expectedAnswer": {
+        "en": "The clues elaborate on each commandment, but the original text contains the key to their meaning; Soraya must connect the four ruins and passages rather than interpret each clue alone.",
+        "zh": "线索能补充解释每条戒训，但理解它们的关键仍在原文；索拉雅必须把四处遗迹和文字联系起来，不能只孤立解释每条线索。"
+      },
+      "evidenceDialogIds": [
+        "2100420-210042004",
+        "2100420-210042005",
+        "2100420-210042006",
+        "2100420-210042009",
+        "2100420-210042010"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the treasure riddle help preserve Guizhong's teachings after the Guili Assembly fell?",
+        "zh": "寻宝谜题如何帮助归离集覆灭后保留归终的教诲？"
+      },
+      "expectedAnswer": {
+        "en": "Someone used the promise of hidden treasure to motivate people to preserve and rediscover the commandments, allowing Guizhong's words to survive even after the assembly was destroyed.",
+        "zh": "有人用隐藏宝藏的承诺鼓励后人保存并重新发现四诫，使归终的话在归离集毁灭后仍流传下来。"
+      },
+      "evidenceDialogIds": [
+        "2100450-210045006",
+        "2100450-210045011",
+        "2100450-210045012",
+        "2100450-210045015"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya consider the commandments more valuable than the gold or gems in the treasure?",
+        "zh": "索拉雅为什么认为四诫比宝藏中的金银珠宝更有价值？"
+      },
+      "expectedAnswer": {
+        "en": "The material riches are temporary, while Guizhong's ideals of wisdom, virtue, strength, and unity endured and can still guide people after her death and the loss of their home.",
+        "zh": "物质财富终会消逝，而归终关于智慧、德行、力量与团结的理念一直留存；即使她离世、故乡失落，这些理念仍能引导人们。"
+      },
+      "evidenceDialogIds": [
+        "2100450-210045008",
+        "2100450-210045010",
+        "2100450-210045012",
+        "2100450-210045014",
+        "2100450-210045029"
+      ]
+    }
+  ]
+}

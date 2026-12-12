@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 71804,
+  "title": "Necessary Procedures",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 72,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler find the new business-permit procedures?",
+        "zh": "旅行者在哪里找到新的营业执照办理流程？"
+      },
+      "expectedAnswer": {
+        "en": "They are posted on the Feiyun Slope Bulletin Board.",
+        "zh": "流程张贴在绯云坡的告示板上。"
+      },
+      "evidenceDialogIds": [
+        "7180402-718040201",
+        "7180402-718040209"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which documents does Ivanovich need to submit?",
+        "zh": "伊凡诺维奇需要提交哪些文件？"
+      },
+      "expectedAnswer": {
+        "en": "He needs an exit permit, business premises and safety certificates, and his old business permit.",
+        "zh": "他需要出城许可、营业场所和安全证明，以及旧营业执照。"
+      },
+      "evidenceDialogIds": [
+        "7180403-718040304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who receives Ivanovich's three types of paperwork?",
+        "zh": "伊凡诺维奇的三类文件分别交给谁？"
+      },
+      "expectedAnswer": {
+        "en": "Nervous An receives the exit permit, Jiayi takes the premises and safety certificates, and Clerk Zhao receives the old business permit.",
+        "zh": "出城许可交给紧张的安，场所和安全证明交给嘉义，旧营业执照交给小昭。"
+      },
+      "evidenceDialogIds": [
+        "7180403-718040308",
+        "7180403-718040309"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can submitting a document to the wrong person delay Ivanovich's application?",
+        "zh": "把文件交错对象为什么会拖延伊凡诺维奇的申请？"
+      },
+      "expectedAnswer": {
+        "en": "Each clerk handles specific paperwork, so a document sent to someone outside their responsibility is rejected and must be delivered to the correct office.",
+        "zh": "每位办事员负责特定文件，交给职责范围外的人会被退回，必须再送到正确的部门。"
+      },
+      "evidenceDialogIds": [
+        "7180403-718040308",
+        "7180404-718040405",
+        "7180444-718044401",
+        "7180445-718044501"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ivanovich accept the paperwork's purpose while still wanting fewer steps?",
+        "zh": "伊凡诺维奇为什么认可文件的用途，却仍希望减少办理步骤？"
+      },
+      "expectedAnswer": {
+        "en": "He values written contracts for the security they provide, but finds the repeated procedures exhausting and hopes they can be simplified.",
+        "zh": "他重视书面合同带来的保障，但反复办理手续令人疲惫，因此希望流程可以简化。"
+      },
+      "evidenceDialogIds": [
+        "7180403-718040314",
+        "7180403-718040315",
+        "7180451-718045103",
+        "7180451-718045104",
+        "7180451-718045105"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the application process reveal about how Liyue manages business risk?",
+        "zh": "申请流程体现璃月如何管理商业风险？"
+      },
+      "expectedAnswer": {
+        "en": "It uses specialized officials and written records, including separate checks for exit permission, business premises, and safety, to make commercial activity more secure.",
+        "zh": "流程依靠分工明确的办事人员和书面记录，并分别审核出城许可、营业场所和安全情况，以保障商业活动。"
+      },
+      "evidenceDialogIds": [
+        "7180403-718040304",
+        "7180403-718040308",
+        "7180403-718040309",
+        "7180451-718045103",
+        "7180451-718045104"
+      ]
+    }
+  ]
+}

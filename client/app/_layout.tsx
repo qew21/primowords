@@ -53,7 +53,9 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const desktop = useDesktopWeb();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
-  const [webSessionReady, setWebSessionReady] = useState(!usesWebCookieSession);
+  // A stored token alone does not identify the owner of reading progress
+  // and AI conversations. Restore the local account before mounting a deep link.
+  const [webSessionReady, setWebSessionReady] = useState(Platform.OS !== 'web' || (!usesWebCookieSession && !webAuthenticated));
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
@@ -101,16 +103,11 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
         if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
       });
     };
-    if (usesWebCookieSession && !publicReadOnly) check();
+    if (!publicReadOnly && (usesWebCookieSession || hasStoredWebAuthToken())) check();
     const onStorage = (event: StorageEvent) => {
-      if (usesWebCookieSession) {
-        // Recreate the page and study stores when another tab changes the account.
-        if (event.key === WEB_AUTH_CHANGE_KEY || event.key === getWebAuthTokenStorageKey() || event.key === null) window.location.reload();
-        return;
-      }
-      if (event.key === getWebAuthTokenStorageKey() || event.key === null) {
-        setWebAuthenticated(Boolean(event.newValue));
-      }
+      // Recreate account-bound stores when another tab changes the account.
+      if ((usesWebCookieSession && event.key === WEB_AUTH_CHANGE_KEY)
+        || event.key === getWebAuthTokenStorageKey() || event.key === null) window.location.reload();
     };
     window.addEventListener('storage', onStorage);
     return () => {

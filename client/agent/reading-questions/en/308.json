@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 308,
+  "title": "Sparks Amongst the Pages",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 31,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Lisa say she is at the ruins with the Traveler?",
+        "zh": "丽莎为什么说自己会和旅行者一起出现在遗迹？"
+      },
+      "expectedAnswer": {
+        "en": "Jean trusts her, so Lisa says the Traveler should trust her too.",
+        "zh": "琴信任丽莎，所以丽莎认为旅行者也应该信任她。"
+      },
+      "evidenceDialogIds": [
+        "30811-3081108",
+        "30811-3081109",
+        "30811-3081110",
+        "30811-3081111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who are the Four Winds and whom do they serve?",
+        "zh": "四风守护分别是谁，他们侍奉谁？"
+      },
+      "expectedAnswer": {
+        "en": "They are the Dragon of the East, Lion of the South, Wolf of the North, and Falcon of the West, affiliated with Barbatos.",
+        "zh": "他们是东风之龙、南风之狮、北风之狼和西风之鹰，侍奉巴巴托斯。"
+      },
+      "evidenceDialogIds": [
+        "30814-3081401",
+        "30814-3081402"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Stormterror's real name?",
+        "zh": "风魔龙真正的名字是什么？"
+      },
+      "expectedAnswer": {
+        "en": "Its real name is Dvalin.",
+        "zh": "它真正的名字是特瓦林。"
+      },
+      "evidenceDialogIds": [
+        "30814-3081403",
+        "30814-3081404"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lisa explain Dvalin's ability to channel only three of the Four Winds' powers?",
+        "zh": "丽莎如何解释特瓦林为何只能借用四风力量中的三种？"
+      },
+      "expectedAnswer": {
+        "en": "Dvalin has been consuming itself from the beginning, and Lisa says hatred drove it to become more powerful than the wind itself.",
+        "zh": "特瓦林从一开始就在不断吞噬自身；丽莎认为仇恨驱使它变得比风本身更强大。"
+      },
+      "evidenceDialogIds": [
+        "30814-3081405",
+        "30814-3081406",
+        "30814-3081409",
+        "30814-3081411",
+        "30814-3081412"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Lisa reluctant to say aloud that Dvalin hates Mondstadt?",
+        "zh": "丽莎为什么不愿直接说出特瓦林憎恨蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "As a child of Mondstadt, she finds it painful to state that one of the city's former protectors hates it.",
+        "zh": "她是蒙德的一员，想到这座城市曾经的守护者之一竟然憎恨蒙德，让她感到难过。"
+      },
+      "evidenceDialogIds": [
+        "30814-3081411",
+        "30814-3081414",
+        "30814-3081415",
+        "30814-3081416"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does learning Dvalin's identity change the meaning of its attack on Mondstadt?",
+        "zh": "得知特瓦林的身份后，它对蒙德的袭击有了怎样的新含义？"
+      },
+      "expectedAnswer": {
+        "en": "The threat is also a betrayal of a former protector: Dvalin was one of the Four Winds, but hatred turned it into Stormterror.",
+        "zh": "这场威胁也成了对昔日守护者的背叛：特瓦林曾是四风守护之一，却因仇恨变成了风魔龙。"
+      },
+      "evidenceDialogIds": [
+        "30814-3081401",
+        "30814-3081402",
+        "30814-3081403",
+        "30814-3081411",
+        "30814-3081412",
+        "30814-3081414"
+      ]
+    }
+  ]
+}

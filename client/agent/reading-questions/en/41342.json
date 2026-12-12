@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41342,
+  "title": "Hammer and Wrench",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 82,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Siyu ask the Traveler to deliver the lantern to Wrench Wang?",
+        "zh": "思瑜为什么请旅行者把霄灯送给扳手王？"
+      },
+      "expectedAnswer": {
+        "en": "She has household chores to help with and needs to return home to her husband.",
+        "zh": "她要帮忙做家务，也得回家照顾丈夫。"
+      },
+      "evidenceDialogIds": [
+        "4134201-413420109",
+        "4134201-413420110",
+        "4134201-413420111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What childhood connection does Siyu mention with Wrench Wang?",
+        "zh": "思瑜提到她和扳手王小时候有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "They were childhood playmates, and Wrench loved watching Xiao Lanterns when he was young.",
+        "zh": "他们小时候是玩伴；扳手王小时候很喜欢看霄灯。"
+      },
+      "evidenceDialogIds": [
+        "4134201-413420103",
+        "4134201-413420105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What wish does Wrench Wang write, and how does Hammer Li react?",
+        "zh": "扳手王写下了什么愿望？锤子李如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "He wishes for “New year, new horizons,” and Hammer says he made the same wish last year.",
+        "zh": "他写下“新年新气象”，锤子李说他去年许的也是这个愿望。"
+      },
+      "evidenceDialogIds": [
+        "4134214-413421404",
+        "4134214-413421410"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hammer Li try to help Wrench enjoy the festival?",
+        "zh": "锤子李如何设法让扳手王享受节日？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to ease Wrench's workload, insists they release a lantern, and prepares food so they can celebrate together.",
+        "zh": "他请旅行者替扳手王分担工作，坚持一起放灯，还准备了食物让他们共度节日。"
+      },
+      "evidenceDialogIds": [
+        "4134206-413420608",
+        "4134206-413420612",
+        "4134209-413420909",
+        "4134213-413421305",
+        "4134213-413421307"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What suggests that Siyu's new life is painful for Wrench Wang?",
+        "zh": "什么迹象表明思瑜的新生活让扳手王感到难过？"
+      },
+      "expectedAnswer": {
+        "en": "He pauses sadly when told she has a good life with her husband, then returns to work, while Hammer recognizes that Wrench is tormenting himself.",
+        "zh": "听说她和丈夫过得很好时，他难过地停顿了一下，随后继续工作；锤子李也看出他在折磨自己。"
+      },
+      "evidenceDialogIds": [
+        "4134205-413420505",
+        "4134205-413420508",
+        "4134205-413420509",
+        "4134206-413420607",
+        "4134206-413420608"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's practical help turn this into a shared celebration?",
+        "zh": "旅行者的实际帮助如何让两人一起庆祝节日？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler helps finish Wrench's work and lantern preparations, making it possible for him and Hammer to stop working and share food and the festival together.",
+        "zh": "旅行者帮忙完成扳手王的工作和霄灯准备，使他和锤子李能停下工作，一起吃饭、过节。"
+      },
+      "evidenceDialogIds": [
+        "4134202-413421203",
+        "4134209-413420910",
+        "4134210-413421005",
+        "4134213-413421304",
+        "4134213-413421305",
+        "4134213-413421307"
+      ]
+    }
+  ]
+}

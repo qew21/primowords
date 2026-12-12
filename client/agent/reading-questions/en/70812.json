@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 70812,
+  "title": "Lingering Malady",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many posters and signboards does Aramis say are stuck around the city?",
+        "zh": "阿拉米斯说城里共有多少张海报和告示牌？"
+      },
+      "expectedAnswer": {
+        "en": "There are three posters and one signboard.",
+        "zh": "有三张海报和一块告示牌。"
+      },
+      "evidenceDialogIds": [
+        "7081204-708120401"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What should the Traveler do with the three posters?",
+        "zh": "旅行者应该如何处理这三张海报？"
+      },
+      "expectedAnswer": {
+        "en": "Bring them to Aramis so he can return them to their respective merchants.",
+        "zh": "把海报交给阿拉米斯，由他归还给各自的商家。"
+      },
+      "evidenceDialogIds": [
+        "7081204-708120402",
+        "7081205-708120503"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which business does the signboard belong to?",
+        "zh": "那块告示牌属于哪家店？"
+      },
+      "expectedAnswer": {
+        "en": "It belongs to the Angel's Share.",
+        "zh": "它属于天使的馈赠。"
+      },
+      "evidenceDialogIds": [
+        "7081205-708120504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How are the posters and signboard handled differently?",
+        "zh": "海报和告示牌分别应该怎样处理？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler brings the posters to Aramis for return, but leaves the signboard on the ground for the Knights to pass to its merchant.",
+        "zh": "旅行者把海报交给阿拉米斯归还；告示牌则留在地上，由骑士转交给所属商家。"
+      },
+      "evidenceDialogIds": [
+        "7081204-708120402",
+        "7081205-708120503",
+        "7081205-708120504"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Aramis call the storm's aftermath a lingering problem?",
+        "zh": "阿拉米斯为什么说风暴过后还留下了持续的问题？"
+      },
+      "expectedAnswer": {
+        "en": "Even though the storm has stopped, its effects remain, including posters and a signboard displaced onto roofs and city walls.",
+        "zh": "虽然风暴停了，影响仍然存在：海报和告示牌被吹到了屋顶和城墙上。"
+      },
+      "evidenceDialogIds": [
+        "7081204-708120401",
+        "7081205-708120506"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's cleanup help the city recover from the storm?",
+        "zh": "旅行者的清理工作如何帮助城市从风暴中恢复？"
+      },
+      "expectedAnswer": {
+        "en": "Recovering the posters and signboard lets the Knights return each item to the right business instead of leaving storm debris on the rooftops and walls.",
+        "zh": "找回海报和告示牌后，骑士就能把每件物品送还正确的商家，不必让风暴残留物留在屋顶和城墙上。"
+      },
+      "evidenceDialogIds": [
+        "7081204-708120401",
+        "7081204-708120402",
+        "7081205-708120503",
+        "7081205-708120504"
+      ]
+    }
+  ]
+}

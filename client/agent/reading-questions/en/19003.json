@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 19003,
+  "title": "The Church's Affairs",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler report finding Barbara?",
+        "zh": "旅行者说自己在哪里找到了芭芭拉？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler says Barbara is at Dawn Winery checking on Tunner, and Victoria is relieved that she is safe.",
+        "zh": "旅行者说芭芭拉在晨曦酒庄探望图纳；维多利亚听说她平安后松了口气。"
+      },
+      "evidenceDialogIds": [
+        "1900303-190030302",
+        "1900303-190030304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What Cathedral task does Victoria say Barbara usually handles alone?",
+        "zh": "维多利亚说芭芭拉通常独自负责大教堂的什么工作？"
+      },
+      "expectedAnswer": {
+        "en": "Barbara is responsible for cleaning the Cathedral, even though Victoria says she often looks exhausted afterward.",
+        "zh": "芭芭拉负责打扫大教堂，尽管维多利亚说她每次做完都显得很疲惫。"
+      },
+      "evidenceDialogIds": [
+        "1900303-190030308",
+        "1900303-190030310",
+        "1900303-190030312",
+        "1900303-190030313"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Victoria ask Barbara to report where she plans to go?",
+        "zh": "维多利亚为什么请芭芭拉说明自己打算去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "Barbara is popular and too kind to turn down citizens' requests, so Victoria wants to know where to find her if crowds overwhelm her during time off.",
+        "zh": "芭芭拉人气高、又太善良，不会拒绝市民的请求；维多利亚想知道她休息时去了哪里，以便人群把她围住时能找到她。"
+      },
+      "evidenceDialogIds": [
+        "1900306-190030612",
+        "1900306-190030615",
+        "1900306-190030616",
+        "1900306-190030617"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Barbara's popularity and kindness combine to make her time off difficult?",
+        "zh": "芭芭拉的人气和善良如何共同让她难以享受休息时间？"
+      },
+      "expectedAnswer": {
+        "en": "Many fans approach her, and because she tries to fulfill their requests instead of turning them away, she becomes more exhausted during her free time than during work; Victoria asks for her itinerary so the Church can intervene if needed.",
+        "zh": "许多粉丝会来找她，而她总尽量满足他们、不愿拒绝，所以休息时比工作时更疲惫；维多利亚要求她报告行程，以便教会在必要时介入。"
+      },
+      "evidenceDialogIds": [
+        "1900306-190030613",
+        "1900306-190030615",
+        "1900306-190030616",
+        "1900306-190030617"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Victoria's itinerary rule protect Barbara while limiting her privacy?",
+        "zh": "维多利亚的行程规定如何既保护芭芭拉，又限制她的隐私？"
+      },
+      "expectedAnswer": {
+        "en": "It gives the Church a chance to rescue Barbara from overwhelming crowds, but it also means she must report private plans; Victoria frames the rule as necessary because Barbara is too kind to protect her own time off.",
+        "zh": "这让教会能在拥挤的人群让芭芭拉难以招架时去帮她，但她也必须报告私人计划；维多利亚认为这有必要，因为芭芭拉太善良，不会保护自己的休息时间。"
+      },
+      "evidenceDialogIds": [
+        "1900306-190030603",
+        "1900306-190030611",
+        "1900306-190030615",
+        "1900306-190030617",
+        "1900306-190030618"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Victoria trust the Traveler to accompany Barbara when her plan changes to herb gathering?",
+        "zh": "芭芭拉改去采药后，维多利亚为什么信任旅行者陪她同行？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler confirms they will accompany Barbara, and Victoria trusts the Honorary Knight to keep her safe even though the new plan differs from the previously reported visit with a friend.",
+        "zh": "旅行者确认会陪芭芭拉，维多利亚相信荣誉骑士能保护她；尽管新计划与先前报告的探友安排不同。"
+      },
+      "evidenceDialogIds": [
+        "1900307-190030703",
+        "1900307-190030704",
+        "1900307-190030706",
+        "1900307-190030707"
+      ]
+    }
+  ]
+}

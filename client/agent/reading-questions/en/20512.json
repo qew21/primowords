@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 20512,
+  "title": "Miracle Medicine",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 34,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Anna say she feels after beginning the prescription?",
+        "zh": "开始服用处方药后，安娜说自己感觉如何？"
+      },
+      "expectedAnswer": {
+        "en": "She says she has been feeling much better.",
+        "zh": "她说自己感觉好多了。"
+      },
+      "evidenceDialogIds": [
+        "2051201-205120102",
+        "2051201-205120103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredient does the prescription ask the Traveler to find next?",
+        "zh": "处方接下来要求旅行者寻找什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "Thick Condensate of a Hydro Slime.",
+        "zh": "浓缩的水史莱姆凝液。"
+      },
+      "evidenceDialogIds": [
+        "2051201-205120105",
+        "2051201-205120106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to Jack, how can a Large Slime be lured out?",
+        "zh": "据杰克说，怎样才能引出大型史莱姆？"
+      },
+      "expectedAnswer": {
+        "en": "Keep defeating smaller slimes to lure a Large Slime out.",
+        "zh": "持续击败小型史莱姆，就能引出大型史莱姆。"
+      },
+      "evidenceDialogIds": [
+        "2051201-205120109",
+        "2051201-205120110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the caregiver continue the prescription despite doubting it?",
+        "zh": "照顾安娜的人虽然怀疑处方，为什么仍决定继续用药？"
+      },
+      "expectedAnswer": {
+        "en": "Anna feels better, which gives him reason to hope it is working, and he thinks continuing is best despite his doubts.",
+        "zh": "安娜感觉好转，让他相信药可能有效；尽管仍有怀疑，他认为继续治疗比较好。"
+      },
+      "evidenceDialogIds": [
+        "2051201-205120103",
+        "2051201-205120104",
+        "2051201-205120105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contingency does the caregiver ask the Traveler to follow if the medicine harms him?",
+        "zh": "如果药物伤害到照顾安娜的人，他请旅行者采取什么应急安排？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to place Anna in Sister Grace's care and tell her that he went to work abroad.",
+        "zh": "他请旅行者把安娜交给格蕾丝修女照顾，并告诉她自己去国外工作了。"
+      },
+      "evidenceDialogIds": [
+        "2051203-205120304",
+        "2051203-205120305",
+        "2051203-205120306",
+        "2051203-205120307"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the care arrangement and cover story reveal about the caregiver's fears?",
+        "zh": "照顾安排和隐瞒真相的说法透露了照顾者怎样的担忧？"
+      },
+      "expectedAnswer": {
+        "en": "He fears the treatment could seriously harm him, so he plans for Anna to remain cared for while sparing her the distressing truth.",
+        "zh": "他担心治疗可能严重伤害自己，因此先安排好安娜的照顾，也想避免她承受令人痛苦的真相。"
+      },
+      "evidenceDialogIds": [
+        "2051203-205120303",
+        "2051203-205120305",
+        "2051203-205120306",
+        "2051203-205120307",
+        "2051203-205120308"
+      ]
+    }
+  ]
+}

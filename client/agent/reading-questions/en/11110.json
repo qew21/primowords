@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 11110,
+  "title": "The Mysterious Wangsheng Parlor",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 231,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Hu Tao, and what does she manage?",
+        "zh": "胡桃是谁，她管理什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "She is the current director of the Wangsheng Funeral Parlor.",
+        "zh": "她是往生堂现任堂主。"
+      },
+      "evidenceDialogIds": [
+        "1111003-111100308",
+        "1111003-111100309"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Meng and the funeral parlor come to Wuwang Hill?",
+        "zh": "孟先生和往生堂为什么来到无妄坡？"
+      },
+      "expectedAnswer": {
+        "en": "They performed a funeral ceremony after reports of supernatural activity, hoping to restore calm to the area.",
+        "zh": "听说这里出现超自然现象后，他们来举行葬仪，希望让当地恢复平静。"
+      },
+      "evidenceDialogIds": [
+        "1111003-111100323",
+        "1111003-111100324",
+        "1111003-111100325"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hu Tao mean when she classifies the Traveler as a “wood” client?",
+        "zh": "胡桃把旅行者归为“木”级客户是什么意思？"
+      },
+      "expectedAnswer": {
+        "en": "It is her newly invented tier system for judging clients, with wicker, bamboo, wood, and marble as its four levels.",
+        "zh": "这是她新编的客户等级，依次分为草编、竹编、木制和玉石四级。"
+      },
+      "evidenceDialogIds": [
+        "1111003-111100330",
+        "1111003-111100331",
+        "1111003-111100333",
+        "1111003-111100335"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Lan reject Hu Tao’s offer to serve the Adventurers’ Guild?",
+        "zh": "岚为什么拒绝胡桃向冒险家协会提供服务的提议？"
+      },
+      "expectedAnswer": {
+        "en": "Hu Tao emphasizes coffins and body-recovery services for dangerous assignments, while Lan would rather prevent injuries and keep adventurers safe in the first place.",
+        "zh": "胡桃强调棺材和危险委托后的遗体搜寻服务；岚则希望先避免受伤、确保冒险家安全。"
+      },
+      "evidenceDialogIds": [
+        "1111004-111100405",
+        "1111004-111100406",
+        "1111004-111100407",
+        "1111004-111100410",
+        "1111004-111100412"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What was Hu Tao really looking for during the client visits?",
+        "zh": "胡桃拜访潜在客户时，实际上在寻找什么？"
+      },
+      "expectedAnswer": {
+        "en": "She was helping Meng locate Big G, a ghost in the mortal realm, and was checking people she suspected might be followed by it rather than merely trying to sell them funeral services.",
+        "zh": "她是在帮孟先生寻找滞留人世的鬼魂“大G”，并查看自己怀疑可能被它跟随的人，而不只是推销殡葬服务。"
+      },
+      "evidenceDialogIds": [
+        "1111010-111101017",
+        "1111010-111101018",
+        "1111010-111101021",
+        "1111010-111101022",
+        "1111010-111101023"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hu Tao reconcile her jokes about death with the funeral parlor’s serious role?",
+        "zh": "胡桃如何调和她对死亡的玩笑与往生堂严肃的职责？"
+      },
+      "expectedAnswer": {
+        "en": "She believes fear of death often grows from suffering and regret, while the parlor guards the boundary between life and death; she uses humor to make a taboo subject discussable but says ordinary people should generally stay away from spiritual matters.",
+        "zh": "她认为人们对死亡的恐惧常来自苦难和遗憾，往生堂则守护生死边界；她用玩笑让禁忌话题更容易谈起，同时认为普通人通常应远离灵异事务。"
+      },
+      "evidenceDialogIds": [
+        "1111007-111100715",
+        "1111007-111100716",
+        "1111007-111100717",
+        "1111007-111100721",
+        "1111007-111100722",
+        "1111007-111100723"
+      ]
+    }
+  ]
+}

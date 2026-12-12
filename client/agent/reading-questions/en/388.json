@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 388,
+  "title": "Hurdle",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 19,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What blocks the group's entrance to Stormterror's Lair?",
+        "zh": "什么东西挡住了一行人进入风龙废墟？"
+      },
+      "expectedAnswer": {
+        "en": "A storm barrier surrounds the entrance.",
+        "zh": "入口被一道风墙包围。"
+      },
+      "evidenceDialogIds": [
+        "38801-3880101",
+        "38801-3880102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are hilichurls usually reluctant to enter this area?",
+        "zh": "丘丘人通常为什么不愿进入这片区域？"
+      },
+      "expectedAnswer": {
+        "en": "The high elemental concentrations put a heavy burden on their bodies.",
+        "zh": "这里浓度过高的元素会给它们的身体造成沉重负担。"
+      },
+      "evidenceDialogIds": [
+        "38803-3880301",
+        "38803-3880302",
+        "38803-3880303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Diluc suspect is manipulating the hilichurls?",
+        "zh": "迪卢克怀疑是谁在操纵丘丘人？"
+      },
+      "expectedAnswer": {
+        "en": "He suspects the Abyss Order is manipulating them behind the scenes.",
+        "zh": "他怀疑深渊教团在幕后操纵它们。"
+      },
+      "evidenceDialogIds": [
+        "38803-3880304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the attack suggest about the Abyss Order's strategy?",
+        "zh": "这次袭击说明深渊教团采取了什么策略？"
+      },
+      "expectedAnswer": {
+        "en": "It is spreading forces to obstruct the group's plans, even though Diluc doubts it knew their exact arrival time.",
+        "zh": "它派出多股力量阻挠一行人的计划，尽管迪卢克怀疑它并不知道他们具体何时抵达。"
+      },
+      "evidenceDialogIds": [
+        "38803-3880304",
+        "38803-3880305"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Venti's decision to play for the wind reveal about his resolve?",
+        "zh": "温迪决定继续用音乐呼唤风，体现了他怎样的态度？"
+      },
+      "expectedAnswer": {
+        "en": "Even after the attack disrupts his first attempt, he adapts and keeps trying to open the barrier with the music he has.",
+        "zh": "即使袭击打断了第一次尝试，他仍随机应变，继续用现有的音乐尝试打开风墙。"
+      },
+      "evidenceDialogIds": [
+        "38801-3880103",
+        "38801-3880104",
+        "38801-3880105",
+        "38803-3880306",
+        "38803-3880307"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does opening the barrier change the group's immediate objective?",
+        "zh": "风墙打开后，一行人眼下的目标发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "They move from trying to break through the barrier to entering Stormterror's Lair and proceeding carefully.",
+        "zh": "他们从试图突破风墙转为进入风龙废墟，并谨慎地继续前进。"
+      },
+      "evidenceDialogIds": [
+        "38804-3880401",
+        "38804-3880402",
+        "38804-3880403"
+      ]
+    }
+  ]
+}

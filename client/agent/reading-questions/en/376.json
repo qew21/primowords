@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 376,
+  "title": "Wild Escape",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 71,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Venti ask to sit in the tavern?",
+        "zh": "温迪在酒馆里要求坐在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for the least conspicuous table, and Diluc directs them upstairs where there are fewer customers.",
+        "zh": "他要求坐在最不起眼的位置，迪卢克便让他们去顾客较少的楼上。"
+      },
+      "evidenceDialogIds": [
+        "37604-3760404",
+        "37604-3760405"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who owns the tavern where Venti and the Traveler meet Diluc?",
+        "zh": "温迪和旅行者见到迪卢克的那家酒馆是谁开的？"
+      },
+      "expectedAnswer": {
+        "en": "Diluc owns the tavern.",
+        "zh": "那家酒馆由迪卢克经营。"
+      },
+      "evidenceDialogIds": [
+        "37607-3760710",
+        "37607-3760711"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Diluc decide to do after hearing Venti's story?",
+        "zh": "听完温迪的故事后，迪卢克决定做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says he will organize his contacts and meet them again after the tavern closes.",
+        "zh": "他说会联络自己的人脉，并在酒馆打烊后再与他们会合。"
+      },
+      "evidenceDialogIds": [
+        "37607-3760740",
+        "37607-3760743",
+        "37607-3760744",
+        "37607-3760750"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Diluc help the fugitives while making his suspicion of Venti clear?",
+        "zh": "迪卢克如何在表明对温迪存疑的同时帮助逃亡者？"
+      },
+      "expectedAnswer": {
+        "en": "He sends guards in another direction and keeps them hidden, while telling Charles that the bard seems strange and that he will investigate.",
+        "zh": "他把守卫引到别处并将他们藏起来，同时告诉查尔斯吟游诗人很可疑，自己会继续调查。"
+      },
+      "evidenceDialogIds": [
+        "37604-3760408",
+        "37606-3760601",
+        "37606-3760608",
+        "37606-3760609"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Diluc's criticisms reveal about his relationship with the Knights of Favonius?",
+        "zh": "迪卢克的批评反映了他与西风骑士团怎样的关系？"
+      },
+      "expectedAnswer": {
+        "en": "He is disillusioned with their efficiency and cautious approach toward the Fatui, yet he still hopes to protect Mondstadt in his own way.",
+        "zh": "他对骑士团的办事效率以及对愚人众过于谨慎的态度感到失望，但仍希望用自己的方式保护蒙德。"
+      },
+      "evidenceDialogIds": [
+        "37607-3760723",
+        "37607-3760724",
+        "37607-3760725",
+        "37607-3760726",
+        "37607-3760729",
+        "37607-3760730"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti's performance change Diluc's willingness to help?",
+        "zh": "温迪的讲述如何改变了迪卢克提供帮助的意愿？"
+      },
+      "expectedAnswer": {
+        "en": "Diluc listens, judges the story for himself, calls it interesting, and then offers to organize contacts despite the risk of becoming involved.",
+        "zh": "迪卢克听完后自行判断，觉得故事有意思，随后愿意冒险联络人脉提供协助。"
+      },
+      "evidenceDialogIds": [
+        "37607-3760731",
+        "37607-3760734",
+        "37607-3760735",
+        "37607-3760738",
+        "37607-3760739",
+        "37607-3760740",
+        "37607-3760742",
+        "37607-3760744"
+      ]
+    }
+  ]
+}

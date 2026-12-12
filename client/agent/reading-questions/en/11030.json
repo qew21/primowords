@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 11030,
+  "title": "The Illuminated Beast of the Sea of Clouds",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 193,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the Qixing send Ganyu to Jueyun Karst?",
+        "zh": "七星为什么派甘雨前往绝云间？"
+      },
+      "expectedAnswer": {
+        "en": "They sent her as an envoy to deliver a letter to the adepti and update them about the recent crisis.",
+        "zh": "他们派她作为使者给仙人送信，并通报近期危机的情况。"
+      },
+      "evidenceDialogIds": [
+        "1103001-110300110",
+        "1103001-110300111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ganyu think the Qixing wanted her to leave?",
+        "zh": "甘雨为什么认为七星希望她离开？"
+      },
+      "expectedAnswer": {
+        "en": "She believes her adepti heritage makes her unwelcome in Liyue Harbor and interprets the secretaries taking over her work as a pretext to replace her.",
+        "zh": "她觉得自己有仙人血统，在璃月港不受欢迎；看到秘书们接手她的工作后，她以为那是要取代她的借口。"
+      },
+      "evidenceDialogIds": [
+        "1103002-110300210",
+        "1103002-110300211",
+        "1103002-110300212",
+        "1103002-110300213"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Cloud Retainer’s first trial intended to help Ganyu do?",
+        "zh": "留云借风真君的第一场试炼想帮助甘雨做什么？"
+      },
+      "expectedAnswer": {
+        "en": "It is meant to help her feel like an adeptus again as she tries to reconnect with that side of herself.",
+        "zh": "试炼想帮助甘雨重新找回仙人的感觉，让她重新接触自己的这一面。"
+      },
+      "evidenceDialogIds": [
+        "1103002-110300257",
+        "1103002-110300258",
+        "1103003-110300309"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence contradicts Ganyu’s fear that the Qixing used the mission to remove her?",
+        "zh": "什么证据反驳了甘雨担心七星借任务把她调走的猜测？"
+      },
+      "expectedAnswer": {
+        "en": "The secretaries say Ganyu’s workload is so large that three people struggle to cover it, and they describe the envoy assignment as a genuine act of respect toward the adepti.",
+        "zh": "秘书们说甘雨的工作量大到三个人都难以承担，还表示派她出使是真心尊重仙人的安排。"
+      },
+      "evidenceDialogIds": [
+        "1103001-110300110",
+        "1103001-110300111",
+        "1103001-110300118",
+        "1103001-110300120",
+        "1103001-110300127"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiao’s trial address Ganyu’s uncertainty about belonging to two worlds?",
+        "zh": "魈的试炼如何回应甘雨对自己属于两个世界的困惑？"
+      },
+      "expectedAnswer": {
+        "en": "He tells her to face her true self rather than explain herself to him, linking the mind and body and preparing a trial that tests her physical potential.",
+        "zh": "他让甘雨直面真实的自己，而不是向他解释；他还把身心联系起来，准备了一场考验她身体潜能的试炼。"
+      },
+      "evidenceDialogIds": [
+        "1103005-110300505",
+        "1103005-110300506",
+        "1103005-110300510",
+        "1103005-110300511"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ganyu agree to return to Liyue Harbor while keeping open the possibility of leaving again?",
+        "zh": "甘雨为什么同意返回璃月港，却仍保留再次离开的可能？"
+      },
+      "expectedAnswer": {
+        "en": "The encounter with Xin Cheng makes her question whether she truly fits among the adepti, but she still believes the Qixing may reject her, so she agrees to return only to test that belief and will leave again if it proves true.",
+        "zh": "与辛澄相遇后，她开始怀疑自己是否真的属于仙人；但她仍担心七星会排斥自己，因此愿意回去验证这个想法，如果属实就再离开。"
+      },
+      "evidenceDialogIds": [
+        "1103006-110300627",
+        "1103006-110300632",
+        "1103006-110300642",
+        "1103006-110300643",
+        "1103006-110300647",
+        "1103006-110300652",
+        "1103006-110300653"
+      ]
+    }
+  ]
+}

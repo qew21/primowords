@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 41359,
+  "title": "The Illumiscreen: III",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What image must the player form in the final Illumiscreen puzzle?",
+        "zh": "最后一道灯影谜题要求玩家拼出什么图案？"
+      },
+      "expectedAnswer": {
+        "en": "The player must form the image of a divine crane.",
+        "zh": "玩家需要拼出仙鹤的图案。"
+      },
+      "evidenceDialogIds": [
+        "4135901-413590105",
+        "4135906-413590601"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What makes the final lantern set the most difficult one?",
+        "zh": "最后一组灯为什么最难？"
+      },
+      "expectedAnswer": {
+        "en": "The three lanterns are linked together, making it harder to align their images.",
+        "zh": "三盏灯彼此联动，让图案更难对齐。"
+      },
+      "evidenceDialogIds": [
+        "4135901-413590103",
+        "4135901-413590104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What can the player do once the three images align?",
+        "zh": "三块影像对齐后，玩家可以做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They can use the completed image to find the treasure.",
+        "zh": "玩家可以根据完整图案寻找宝藏。"
+      },
+      "evidenceDialogIds": [
+        "4135901-413590106",
+        "4135903-413590303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the final Illumiscreen puzzle build on the earlier challenges?",
+        "zh": "最后一道灯影谜题如何在前两道挑战的基础上增加难度？"
+      },
+      "expectedAnswer": {
+        "en": "It keeps the same goal of combining three projected images into one, but uses the most difficult linked lanterns to make the rotations harder to control.",
+        "zh": "目标仍是把三块投影拼成一个图案，但这次灯具联动最复杂，更难控制旋转。"
+      },
+      "evidenceDialogIds": [
+        "4135901-413590103",
+        "4135901-413590104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Guild give the Traveler an extra-special gift?",
+        "zh": "冒险家协会为什么给旅行者一份格外特别的礼物？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler has deciphered all three images and found the treasure, so the Guild rewards them as an accomplished adventurer.",
+        "zh": "旅行者解开了全部三个图案并找到了宝藏，所以协会以出色冒险家的身份奖励他们。"
+      },
+      "evidenceDialogIds": [
+        "4135902-413590203",
+        "4135902-413590204",
+        "4135902-413590205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Qian answer the Traveler's concern about taking all the prizes?",
+        "zh": "钱大哥如何回应旅行者担心拿走全部奖品的顾虑？"
+      },
+      "expectedAnswer": {
+        "en": "He says that finding treasure means keeping it, even if no prize remains for anyone else, treating the hunt as a competition decided by who succeeds.",
+        "zh": "他说找到宝藏的人就可以拿走，即使别人一无所获也没关系；在他看来，寻宝就是由成功者胜出的竞赛。"
+      },
+      "evidenceDialogIds": [
+        "4135902-413590206",
+        "4135902-413590207"
+      ]
+    }
+  ]
+}

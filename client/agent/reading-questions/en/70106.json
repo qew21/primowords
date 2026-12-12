@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70106,
+  "title": "Ah, Fresh Meat!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 63,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Harris's ancient recipe come from?",
+        "zh": "哈里斯的古代食谱是从哪里找到的？"
+      },
+      "expectedAnswer": {
+        "en": "An explorer found it among books and records in an ancient ruin while the team sheltered from a storm.",
+        "zh": "一名探险者在队伍躲避暴风雪时，从古代遗迹中的书籍和记录里发现了它。"
+      },
+      "evidenceDialogIds": [
+        "7010601-701060105",
+        "7010601-701060106",
+        "7010601-701060107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What meat does Harris first ask the Traveler to collect?",
+        "zh": "哈里斯最初请旅行者收集什么肉？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for ten portions of Chilled Meat from boars trapped in ice.",
+        "zh": "他请旅行者从冻在冰里的野猪身上收集十份冷鲜肉。"
+      },
+      "evidenceDialogIds": [
+        "7010601-701060113",
+        "7010601-701060114",
+        "7010601-701060116"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Harris name his adapted dish?",
+        "zh": "哈里斯给改良后的菜肴取了什么名字？"
+      },
+      "expectedAnswer": {
+        "en": "He names it Goulash.",
+        "zh": "他把它命名为古拉什。"
+      },
+      "evidenceDialogIds": [
+        "7010603-701060308",
+        "7010603-701060309"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Harris adapt rather than reproduce the ancient recipe exactly?",
+        "zh": "哈里斯为什么改编古代食谱，而不完全照原样复刻？"
+      },
+      "expectedAnswer": {
+        "en": "He has never heard of some ingredients or cooking techniques, so he uses the essential ingredients and prioritizes a tasty result over exact fidelity.",
+        "zh": "他没听说过部分食材和烹饪方法，因此只保留核心材料，并优先做出美味的成品。"
+      },
+      "evidenceDialogIds": [
+        "7010601-701060108",
+        "7010601-701060109",
+        "7010603-701060308",
+        "7010603-701060309"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How is Goulash designed for people adventuring in Dragonspine?",
+        "zh": "古拉什如何满足在龙脊雪山冒险者的需求？"
+      },
+      "expectedAnswer": {
+        "en": "Harris keeps the preparation quick and the method simple for the harsh environment, then encourages adventurers to eat it hot as fuel.",
+        "zh": "哈里斯让做法快速简单，以适应严酷环境，并建议冒险者趁热吃来补充能量。"
+      },
+      "evidenceDialogIds": [
+        "7010603-701060310",
+        "7010605-701060503",
+        "7010605-701060504",
+        "7010610-701061003"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Harris's reaction reveal about his priorities as a cook?",
+        "zh": "哈里斯的反应体现了他作为厨师最重视什么？"
+      },
+      "expectedAnswer": {
+        "en": "Although he admits Goulash differs greatly from the ancient recipe, he values making a good-tasting, practical dish more than preserving the original exactly.",
+        "zh": "尽管他承认古拉什和古代食谱差异很大，他更重视做出美味实用的菜，而非完全保留原版。"
+      },
+      "evidenceDialogIds": [
+        "7010603-701060308",
+        "7010603-701060309",
+        "7010603-701060310"
+      ]
+    }
+  ]
+}

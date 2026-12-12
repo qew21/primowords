@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 41170,
+  "title": "Fly High",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What has Hughes spent more time researching than attending Guild activities?",
+        "zh": "休斯花在研究什么上的时间，比参加冒险家协会活动还多？"
+      },
+      "expectedAnswer": {
+        "en": "He has spent more time researching different ways to use his wind glider.",
+        "zh": "他花了更多时间研究风之翼的各种使用方法。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700103",
+        "4117001-411700104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hughes say explains why some gliders soar farther than others?",
+        "zh": "休斯认为，为什么有些滑翔者飞得比其他人更远？"
+      },
+      "expectedAnswer": {
+        "en": "People differ in how well they understand and use gliding techniques.",
+        "zh": "人们掌握和运用滑翔技巧的能力各不相同。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700107",
+        "4117001-411700108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hughes consider the best way to improve gliding technique?",
+        "zh": "休斯认为改进滑翔技巧的最佳方式是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says practical drills are the best way to refine the technique.",
+        "zh": "他说，实地练习是磨炼技巧的最佳方式。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700108",
+        "4117001-411700109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hughes connect individual ability with the need for practice?",
+        "zh": "休斯如何把个人能力差异与练习的必要性联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Because people have different levels of gliding skill, Hughes believes practical drills help each person refine their own technique and fly farther.",
+        "zh": "由于每个人的滑翔水平不同，休斯认为实地练习能帮助各自磨炼技巧、飞得更远。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700107",
+        "4117001-411700108",
+        "4117001-411700109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Hughes invite the Traveler to try his chosen takeoff spot?",
+        "zh": "休斯为什么邀请旅行者试试他选定的起飞地点？"
+      },
+      "expectedAnswer": {
+        "en": "He has found a suitable launch location and wants someone who owns a wind glider to test the experience by practicing there.",
+        "zh": "他找到了合适的起飞地点，想让拥有风之翼的人来体验并练习。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700101",
+        "4117001-411700110",
+        "4117001-411700111"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Hughes's research habit suggest about his priorities as an adventurer?",
+        "zh": "休斯的研究习惯体现了他作为冒险家的哪些重心？"
+      },
+      "expectedAnswer": {
+        "en": "He is especially passionate about gliding, treating it as a subject worth studying deeply and sharing through practical experience with another adventurer.",
+        "zh": "他特别热衷于滑翔，愿意深入研究并通过实践与另一位冒险家分享。"
+      },
+      "evidenceDialogIds": [
+        "4117001-411700103",
+        "4117001-411700104",
+        "4117001-411700106",
+        "4117001-411700111"
+      ]
+    }
+  ]
+}

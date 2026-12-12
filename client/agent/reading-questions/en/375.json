@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "questId": 375,
+  "title": "Venti's New Plan",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti decide after borrowing the lyre proves impossible?",
+        "zh": "借琴无望后，温迪决定怎么办？"
+      },
+      "expectedAnswer": {
+        "en": "He says they will have to steal the lyre instead.",
+        "zh": "他说他们只能改为把天空之琴偷出来。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750107",
+        "37501-3750108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the Traveler initially refuse Venti's proposal?",
+        "zh": "旅行者一开始为什么拒绝温迪的提议？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler does not want to steal anything.",
+        "zh": "旅行者不想偷东西。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750108",
+        "37501-3750110",
+        "37501-3750112"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the Traveler agree to help even if Venti is not a god?",
+        "zh": "即使温迪不是神，旅行者为什么还是同意帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler wants to help Dvalin and does not want to see another separation.",
+        "zh": "旅行者想帮助特瓦林，也不想再经历一次离别。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750125",
+        "37501-3750126",
+        "37501-3750128",
+        "37501-3750130",
+        "37501-3750131"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti use the idea of free will to persuade the Traveler to steal the lyre?",
+        "zh": "温迪如何利用“自由意志”的理念说服旅行者去偷琴？"
+      },
+      "expectedAnswer": {
+        "en": "He frames the theft as standing for free will and argues that the Traveler's status as a celebrated Knight makes them better suited to the risky job.",
+        "zh": "他把偷琴说成维护自由意志的行动，并指出旅行者作为备受赞誉的骑士，更适合承担这项冒险任务。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750107",
+        "37501-3750108",
+        "37501-3750109",
+        "37501-3750111",
+        "37501-3750114",
+        "37501-3750118",
+        "37501-3750119"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Traveler's answer reveal about their reason for helping?",
+        "zh": "旅行者的回答揭示了他们为何愿意帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "Their choice is grounded in compassion for Dvalin and a wish to prevent another separation, not only in whether Venti is divine.",
+        "zh": "他们是出于对特瓦林的同情、以及不愿再次与重要之人分离的心愿，而不只是因为温迪是不是神。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750122",
+        "37501-3750125",
+        "37501-3750128",
+        "37501-3750130",
+        "37501-3750131"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti consider the Traveler a safer choice for the theft than himself?",
+        "zh": "温迪为什么认为旅行者比自己更适合去偷琴？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is a respected Knight with contributions to Mondstadt and may talk their way out if caught, while Venti says he has no talents beyond singing and no one to defend him.",
+        "zh": "旅行者是受人尊敬的骑士，为蒙德作出过贡献，被抓时或许还能说服别人放行；温迪则说自己除了唱歌别无所长，也没人能替他辩护。"
+      },
+      "evidenceDialogIds": [
+        "37501-3750114",
+        "37501-3750115",
+        "37501-3750116",
+        "37501-3750118",
+        "37501-3750119"
+      ]
+    }
+  ]
+}

@@ -30,13 +30,15 @@ npm run export
 npm run preview
 ```
 
-Open <http://127.0.0.1:4173> in your browser. The export prepares local content from `data/local-content-1.4.0.zip` and creates a default `web/.env.local`; no API key is required for the core preview. To use the optional story companion, open **My → Account management → AI services** and enter your own DeepSeek key.
+Open <http://127.0.0.1:4173> in your browser. The export prepares local content from `data/local-content-1.4.0.zip` and creates a default `web/.env.local`; no API key is required for the core preview. To enable optional AI feedback and story chat, open **My → AI**, choose a preset or a browser-compatible OpenAI service, and enter your own API key. Your encrypted configuration and AI history stay in this browser across restarts.
+
+The **AMD Radeon** preset uses `DeepSeek-V4.1-Flash`. Because Radeon rejects browser preflight requests, the loopback-only local preview forwards the current request and key to the fixed AMD endpoint without storing them. Other providers receive requests directly from the browser.
 
 ## What is included
 
 The demo includes all 446 quests from version 1.4.0 or earlier, nine study phrases with linked quest dialogue, searchable game settings and character dialogue, and an [ECDICT](https://github.com/skywind3000/ECDICT) dictionary subset. The three word cards (abandon, ability, and abstract) each include a word recording, ECDICT frequency ranks, and an example linked to its original quest dialogue. Quest dialogue uses browser speech synthesis by default. An optional `EXPO_PUBLIC_GAME_VOICE_API_URL` provides original English, Japanese, Chinese, and Korean recordings from a compatible media service.
 
-The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Favorites, study records, and settings are kept in the preview process's memory and reset when the preview server restarts.
+The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Demo favorites, study records, and study preferences are kept in the preview process's memory and reset when the preview server restarts.
 
 The local preview does not implement registration, password management, notifications, feedback, or release updates. Unsupported local API routes return `501 Not Implemented` instead of reporting false success.
 

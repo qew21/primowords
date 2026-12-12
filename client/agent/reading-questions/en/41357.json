@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 41357,
+  "title": "The Illumiscreen: I",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 31,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do the three lanterns create a complete Illumiscreen image?",
+        "zh": "三盏灯如何组成完整的灯影画面？"
+      },
+      "expectedAnswer": {
+        "en": "Each lantern casts an image, and rotating all three into the right alignment combines them into one full picture.",
+        "zh": "每盏灯投射一部分影像，把三盏灯转到正确位置后，就能拼成完整图案。"
+      },
+      "evidenceDialogIds": [
+        "4135701-413570104",
+        "4135701-413570106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do players find after aligning the projected images on the screen?",
+        "zh": "把投影对准屏幕后，玩家会发现什么？"
+      },
+      "expectedAnswer": {
+        "en": "The images align over a map of Liyue and reveal clues to treasure prepared by the Adventurers' Guild.",
+        "zh": "投影会与璃月地图重合，显出冒险家协会准备的藏宝线索。"
+      },
+      "evidenceDialogIds": [
+        "4135702-413570206",
+        "4135702-413570207"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What image is used for the first Illumiscreen puzzle, and when is it clearest?",
+        "zh": "第一道灯影谜题使用了什么图案？什么时候看得最清楚？"
+      },
+      "expectedAnswer": {
+        "en": "The image is a Glaze Lily, and it shows clearly at night.",
+        "zh": "图案是一朵琉璃百合，夜晚看得最清楚。"
+      },
+      "evidenceDialogIds": [
+        "4135702-413570209",
+        "4135702-413570210"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Illumiscreen turn a lantern puzzle into a treasure hunt?",
+        "zh": "灯影谜题如何把转灯玩法变成寻宝活动？"
+      },
+      "expectedAnswer": {
+        "en": "Players align the three projected images into a complete picture on the Liyue map, then use the resulting clue to locate Guild-prepared treasure chests.",
+        "zh": "玩家先把三块投影拼成璃月地图上的完整图案，再根据线索寻找冒险家协会准备的宝箱。"
+      },
+      "evidenceDialogIds": [
+        "4135702-413570204",
+        "4135702-413570206",
+        "4135702-413570207",
+        "4135702-413570213"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Brother Qian let players try rotating the lanterns before explaining the full game?",
+        "zh": "钱大哥为什么先让玩家试着转灯，再解释整个游戏？"
+      },
+      "expectedAnswer": {
+        "en": "A hands-on attempt helps players understand the basic controls first, so he can explain the full challenge after they are comfortable with the mechanism.",
+        "zh": "亲自尝试能让玩家先理解基本操作，熟悉机关后他再解释完整挑战。"
+      },
+      "evidenceDialogIds": [
+        "4135701-413570107",
+        "4135702-413570201",
+        "4135702-413570203"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Adventurers' Guild contribute to both the puzzle and its reward?",
+        "zh": "冒险家协会如何同时参与谜题设计和奖励准备？"
+      },
+      "expectedAnswer": {
+        "en": "The Guild commissions an expert to make the lanterns and organizes workers to prepare treasure sites, making the crafted display both the puzzle mechanism and the source of the hunt's reward.",
+        "zh": "协会委托专家制作灯具，并组织人员准备藏宝地点，使灯具既是谜题机关，也引出寻宝奖励。"
+      },
+      "evidenceDialogIds": [
+        "4135702-413570207",
+        "4135702-413570208",
+        "4135702-413570211"
+      ]
+    }
+  ]
+}

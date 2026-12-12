@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 41114,
+  "title": "Where Ancient Stars Align",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 140,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do Fischl and Oz leave the investigation to help the victims?",
+        "zh": "菲谢尔和奥兹为什么离开调查，转去帮助受害者？"
+      },
+      "expectedAnswer": {
+        "en": "A giant meteorite has caused more people to fall asleep, and the soldiers are struggling to cope with the number of victims.",
+        "zh": "一颗巨大的陨石导致更多人昏睡，士兵难以应付不断增加的受害者。"
+      },
+      "evidenceDialogIds": [
+        "4111401-411140106",
+        "4111401-411140107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What mountain did Leonard dream of reaching?",
+        "zh": "莱纳德梦见要登上哪座山？"
+      },
+      "expectedAnswer": {
+        "en": "He dreamed of reaching the summit of Pilos Peak.",
+        "zh": "他梦见自己登上皮洛斯峰的山顶。"
+      },
+      "evidenceDialogIds": [
+        "4111409-411140910",
+        "4111409-411140911"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the place once called Pilos Peak known as today?",
+        "zh": "曾经叫作皮洛斯峰的地方，如今叫什么？"
+      },
+      "expectedAnswer": {
+        "en": "It is now known as Musk Reef.",
+        "zh": "现在它叫马斯克礁。"
+      },
+      "evidenceDialogIds": [
+        "4111409-411140923",
+        "4111409-411140924",
+        "4111409-411140925"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Mona say the core meteorite must be destroyed to wake the victims?",
+        "zh": "莫娜为什么说必须摧毁核心陨石才能唤醒受害者？"
+      },
+      "expectedAnswer": {
+        "en": "She identifies it as the root cause, containing immense elemental energy and Leonard's human desire, so destroying it should end the force keeping victims asleep.",
+        "zh": "她认出核心陨石是根源，其中有大量元素能量和莱纳德的人类愿望；摧毁它应该能终止让受害者沉睡的力量。"
+      },
+      "evidenceDialogIds": [
+        "4111416-411141602",
+        "4111416-411141604",
+        "4111416-411141608",
+        "4111416-411141629"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mona use Leonard's book and Mondstadt's changed landscape to locate Pilos Peak?",
+        "zh": "莫娜如何结合莱纳德的书和蒙德地貌变化，找到皮洛斯峰？"
+      },
+      "expectedAnswer": {
+        "en": "She compares the book's old map with present-day topography, reasons that Barbatos's reshaping turned the ancient mountains into ocean, and identifies the surviving summit as Musk Reef.",
+        "zh": "她把书中的旧地图与如今的地形对照，推断巴巴托斯重塑地貌后古代山脉沉入海中，并认出留下的山顶就是马斯克礁。"
+      },
+      "evidenceDialogIds": [
+        "4111409-411140907",
+        "4111409-411140910",
+        "4111409-411140920",
+        "4111409-411140922",
+        "4111409-411140923",
+        "4111409-411140924",
+        "4111409-411140925"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Balladeer's claim that the sky is false unsettle Mona?",
+        "zh": "吟游诗人说天空是虚假的，为什么让莫娜感到不安？"
+      },
+      "expectedAnswer": {
+        "en": "He seems genuinely shaken, and Mona recalls that she was taught to refer to the false sky in astrological readings, making her question what she had believed.",
+        "zh": "对方看起来确实受到了震动；莫娜又想起占星术教学中曾提到虚假的天空，因此开始怀疑自己原本的认知。"
+      },
+      "evidenceDialogIds": [
+        "4111411-411141119",
+        "4111411-411141124",
+        "4111415-411141507"
+      ]
+    }
+  ]
+}

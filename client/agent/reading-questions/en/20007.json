@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 20007,
+  "title": "Urgent Repairs",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was Allan transporting in his cart?",
+        "zh": "艾伦的货车上装着什么？"
+      },
+      "expectedAnswer": {
+        "en": "The cart was loaded with everything the hunters had caught.",
+        "zh": "货车装满了猎人们捕获的猎物。"
+      },
+      "evidenceDialogIds": [
+        "2000701-200070102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Allan need to take the cart?",
+        "zh": "艾伦需要把货车送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He needed to take it to Mondstadt.",
+        "zh": "他需要把货车送到蒙德城。"
+      },
+      "evidenceDialogIds": [
+        "2000702-200070201",
+        "2000706-200070601"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What first repair material did Allan ask the Traveler to find?",
+        "zh": "艾伦先请旅行者寻找哪种修车材料？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for a Sturdy Plank.",
+        "zh": "他请旅行者找一块坚固木板。"
+      },
+      "evidenceDialogIds": [
+        "2000701-200070107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why could Allan not leave the cart to search for repair materials himself?",
+        "zh": "艾伦为什么不能把货车留在路边，自己去找修理材料？"
+      },
+      "expectedAnswer": {
+        "en": "He could not leave the goods unattended, and he feared the attackers might return.",
+        "zh": "他不能让货物无人看管，也担心袭击者会再回来。"
+      },
+      "evidenceDialogIds": [
+        "2000701-200070106",
+        "2000707-200070702"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the second attack change the repair plan?",
+        "zh": "第二次袭击如何改变了修理计划？"
+      },
+      "expectedAnswer": {
+        "en": "It damaged the cart further and the hilichurls took the rope, so Allan needed that additional material after finding a plank.",
+        "zh": "货车又被撞坏，丘丘人还拿走了绳子；所以找到木板后，艾伦还需要额外找绳子。"
+      },
+      "evidenceDialogIds": [
+        "2000704-200070404",
+        "2000704-200070405",
+        "2000704-200070406"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why was Allan aiming for only a temporary repair, and what made it urgent?",
+        "zh": "艾伦为什么只打算临时修好货车，事情又为何很紧急？"
+      },
+      "expectedAnswer": {
+        "en": "The cart was his only way out and only needed to reach Mondstadt, while repeated attacks made staying with the goods increasingly dangerous.",
+        "zh": "货车是他离开的唯一办法，只需能开到蒙德即可；但接连遭到袭击，使继续守着货物变得越来越危险。"
+      },
+      "evidenceDialogIds": [
+        "2000701-200070105",
+        "2000702-200070201",
+        "2000704-200070404",
+        "2000704-200070405"
+      ]
+    }
+  ]
+}

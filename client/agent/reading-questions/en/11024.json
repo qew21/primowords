@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 11024,
+  "title": "A Record of All Things",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 21,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who has handed Liyue’s governance over to mortals?",
+        "zh": "谁已把璃月的治理权交给凡人？"
+      },
+      "expectedAnswer": {
+        "en": "The adepti have handed Liyue over to mortals.",
+        "zh": "仙人已经把璃月交由凡人治理。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two relics does Zhongli say should not be returned to Liyue?",
+        "zh": "钟离说哪两件遗物不应该送回璃月？"
+      },
+      "expectedAnswer": {
+        "en": "The salt chalice and the salt ruler should remain outside the city.",
+        "zh": "盐杯和盐尺应该留在城外。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240102",
+        "1102401-110240118"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Zhongli plan to consign the salt relics?",
+        "zh": "钟离打算把盐之遗物安置在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He plans to consign them to the sea, where remnants of bygone gods are kept.",
+        "zh": "他计划把它们送入大海，那里保存着逝去神明的遗骸。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240118",
+        "1102401-110240120",
+        "1102401-110240121"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli describe leaving Havria’s relics at Guyun as a homecoming?",
+        "zh": "钟离为什么把将赫乌莉亚的遗物留在孤云阁称作回归故里？"
+      },
+      "expectedAnswer": {
+        "en": "The site is already a resting place for sealed gods and divine remnants, so leaving Havria’s relics there lets them rest with the other remains instead of bringing them back into modern Liyue.",
+        "zh": "那里本来就是封存神明和神力遗迹的安息之地；把遗物留在那里，能让它们与其他遗骸同眠，而不是带回现代璃月。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240101",
+        "1102401-110240102",
+        "1102401-110240103",
+        "1102401-110240120"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What limitation does Zhongli see in both written history and stone records?",
+        "zh": "钟离认为书面历史和石刻记录各有什么局限？"
+      },
+      "expectedAnswer": {
+        "en": "Written history can be altered over time, while even seemingly permanent stone and earth may eventually disappear, so neither form guarantees that the truth will last.",
+        "zh": "书面历史可能随时间被改写；看似长存的石头与土地最终也会消失，因此两种记录都无法保证真相永远留存。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240106",
+        "1102401-110240107",
+        "1102401-110240108"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli ask the Traveler to carry the story beyond Teyvat?",
+        "zh": "钟离为什么请旅行者把这段故事带到提瓦特之外？"
+      },
+      "expectedAnswer": {
+        "en": "Because the Traveler crosses many worlds, their memory can preserve what happened after leaving Teyvat and serve as a backup if local records and monuments are lost or changed.",
+        "zh": "旅行者会穿越许多世界，离开提瓦特后仍能用记忆保存此事；如果本地记录或纪念碑被毁或被改动，旅行者的记忆还可以作为补充。"
+      },
+      "evidenceDialogIds": [
+        "1102401-110240110",
+        "1102401-110240111",
+        "1102401-110240112"
+      ]
+    }
+  ]
+}

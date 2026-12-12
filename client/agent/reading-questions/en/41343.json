@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 41343,
+  "title": "Mondstadters in Liyue",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Geri want to release a Xiao Lantern before trying festival food?",
+        "zh": "杰里为什么想先放霄灯，再品尝节日美食？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks they should first immerse themselves in Lantern Rite's festive spirit and then enjoy its food.",
+        "zh": "他认为应该先融入海灯节的节日气氛，再享用美食。"
+      },
+      "evidenceDialogIds": [
+        "4134301-413430105",
+        "4134301-413430106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What Mondstadt custom does Freki recall for sharing wishes?",
+        "zh": "弗雷姬记得蒙德有什么寄托心愿的习俗？"
+      },
+      "expectedAnswer": {
+        "en": "They would tell dandelions what was on their minds and scatter the seeds to the wind.",
+        "zh": "他们会把心事告诉蒲公英，再让种子随风飘散。"
+      },
+      "evidenceDialogIds": [
+        "4134303-413430304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do Freki and Geri need a high place for the Dandelion Seeds?",
+        "zh": "弗雷姬和杰里为什么需要高处来撒蒲公英种子？"
+      },
+      "expectedAnswer": {
+        "en": "They believe scattering the seeds from high ground will let them fly farther.",
+        "zh": "他们相信从高处撒下种子，能让它们飞得更远。"
+      },
+      "evidenceDialogIds": [
+        "4134305-413430506"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Freki and Geri balance their Mondstadt customs with joining Liyue's festival?",
+        "zh": "弗雷姬和杰里如何兼顾蒙德习俗与参与璃月节庆？"
+      },
+      "expectedAnswer": {
+        "en": "They preserve their dandelion-wish custom while also releasing a Xiao Lantern and eagerly trying Liyue's festive snacks.",
+        "zh": "他们保留了对蒲公英许愿的习俗，同时也放霄灯、兴致勃勃地品尝璃月节日小吃。"
+      },
+      "evidenceDialogIds": [
+        "4134303-413430304",
+        "4134307-413430705",
+        "4134307-413430706",
+        "4134307-413430708"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Freki hope the scattered seeds will accomplish?",
+        "zh": "弗雷姬希望飘散的蒲公英种子做到什么？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes the wind will carry them all the way back to Mondstadt, turning their homesick ritual into a symbolic message home.",
+        "zh": "她希望风把种子一路带回蒙德，让思乡的仪式成为寄往家乡的象征讯息。"
+      },
+      "evidenceDialogIds": [
+        "4134305-413430501",
+        "4134305-413430502",
+        "4134307-413430703"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Geri and Freki differ in their feelings about staying in Liyue?",
+        "zh": "杰里和弗雷姬对继续留在璃月有什么不同想法？"
+      },
+      "expectedAnswer": {
+        "en": "Geri asks when they can return to Mondstadt, while Freki says they should stay longer and encourages them to enjoy Liyue's festival.",
+        "zh": "杰里询问何时能回蒙德；弗雷姬则说应该多留一阵，并鼓励大家享受璃月的节日。"
+      },
+      "evidenceDialogIds": [
+        "4134306-413430601",
+        "4134306-413430602",
+        "4134307-413430704",
+        "4134307-413430708"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 10113,
+  "title": "Should You Be Trapped in a Windless Land",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 107,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who was the real Stanley, and what happened to him in the Mare Jivari?",
+        "zh": "真正的斯坦利是谁，他在烬寂海遭遇了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He was the living Stanley’s adventuring partner, and he died saving the younger rookie during their expedition.",
+        "zh": "他是现在这位斯坦利的冒险伙伴，在一次探险中为救年轻的新手而牺牲。"
+      },
+      "evidenceDialogIds": [
+        "1011303-101130308",
+        "1011303-101130309",
+        "1011303-101130313",
+        "1011303-101130314"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the surviving adventurer keep telling stories under his friend’s name?",
+        "zh": "幸存的冒险家为什么一直用朋友的名字讲故事？"
+      },
+      "expectedAnswer": {
+        "en": "He feared Mondstadt would forget his friend, so he kept the friend’s name alive by retelling his adventures.",
+        "zh": "他害怕蒙德会忘记朋友，所以反复讲述朋友的冒险，让他的名字继续被人记住。"
+      },
+      "evidenceDialogIds": [
+        "1011303-101130317",
+        "1011303-101130318",
+        "1011303-101130319"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jack’s family decide after he returns with the weapons?",
+        "zh": "杰克带着武器回来后，他的家人作出什么决定？"
+      },
+      "expectedAnswer": {
+        "en": "They begin supporting his ambition and offer to pay to repair the weapons, though Jack is not ready to travel far yet.",
+        "zh": "他们开始支持他的理想，并愿意出钱修理武器；不过杰克暂时还没准备好远行。"
+      },
+      "evidenceDialogIds": [
+        "1011304-101130405",
+        "1011304-101130407",
+        "1011304-101130409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How has guilt changed the surviving Stanley’s identity and memories over time?",
+        "zh": "内疚如何逐渐改变了幸存斯坦利的身份与记忆？"
+      },
+      "expectedAnswer": {
+        "en": "He believes he should have died instead of his friend, adopts the friend’s name to keep his story alive, and eventually loses clear memories of both his own experiences and the friend’s personality.",
+        "zh": "他认为本该由自己代替朋友死去，于是借用朋友的名字来延续其故事；后来他逐渐记不清自己的经历，也记不清朋友原本的性格。"
+      },
+      "evidenceDialogIds": [
+        "1011303-101130308",
+        "1011303-101130309",
+        "1011303-101130317",
+        "1011304-101130422",
+        "1011304-101130424"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti say Stanley’s imagined companion has kept him captive?",
+        "zh": "温迪为什么说斯坦利想象中的伙伴一直困住了他？"
+      },
+      "expectedAnswer": {
+        "en": "The companion is not a clear memory of the living friend but a fixed image of a battle-scarred warrior, leaving Stanley trapped in an idealized past instead of moving forward.",
+        "zh": "那伙伴并非对真实朋友的清晰记忆，而是一个固定的、伤痕累累的战士形象，使斯坦利困在理想化的过去，无法向前。"
+      },
+      "evidenceDialogIds": [
+        "1011304-101130427",
+        "1011304-101130428",
+        "1011304-101130429"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti’s account of his former appearance echo Stanley’s adoption of his friend’s identity?",
+        "zh": "温迪讲述自己曾经的形态，如何呼应斯坦利借用朋友身份的经历？"
+      },
+      "expectedAnswer": {
+        "en": "Venti says he once lacked a human form and later took the form of a friend, echoing Stanley’s attachment to another person; however, Stanley also assumes his friend’s name and life story, a burden Venti does not describe for himself.",
+        "zh": "温迪说自己曾经没有人形，后来采用了一位朋友的形态，这呼应了斯坦利对他人的依恋；不过斯坦利还借用了朋友的名字和人生故事，而温迪没有说自己承担了这种负担。"
+      },
+      "evidenceDialogIds": [
+        "1011305-101130513",
+        "1011305-101130514",
+        "1011305-101130516",
+        "1011303-101130313",
+        "1011303-101130315"
+      ]
+    }
+  ]
+}

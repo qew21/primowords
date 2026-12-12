@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 393,
+  "title": "Calm Before the Storm",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 37,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Traveler describe their relationship with Venti after their recent adventures?",
+        "zh": "经历最近的冒险后，旅行者如何形容自己与温迪的关系？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler says they are practically old partners now.",
+        "zh": "旅行者说他们现在几乎算是老搭档了。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930101",
+        "39301-3930102",
+        "39301-3930103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What value does Venti say guides him?",
+        "zh": "温迪说什么理念指引着自己？"
+      },
+      "expectedAnswer": {
+        "en": "He says that freedom guides him.",
+        "zh": "他说自由指引着自己。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930120",
+        "39301-3930121",
+        "39301-3930122"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti hope Dvalin will soon regain?",
+        "zh": "温迪希望特瓦林很快能重新获得什么？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes Dvalin will be free to choose his own way of life.",
+        "zh": "他希望特瓦林能自由选择自己的生活方式。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930128",
+        "39301-3930129",
+        "39301-3930130",
+        "39301-3930131"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti connect Mondstadt's identity to his hope for Dvalin?",
+        "zh": "温迪如何把蒙德的身份与他对特瓦林的期望联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Because Mondstadt is a city without a king where citizens enjoy freedom, Venti believes Dvalin should also be free to choose his life.",
+        "zh": "蒙德是一座没有国王、让居民享有自由的城市；因此温迪认为特瓦林也应该自由选择自己的生活。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930123",
+        "39301-3930126",
+        "39301-3930127",
+        "39301-3930128",
+        "39301-3930131"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What different motives do Jean, Diluc, and Venti associate with their involvement?",
+        "zh": "琴、迪卢克和温迪各自将什么理念与自己的行动联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Jean is associated with responsibility, Diluc with trust, and Venti with freedom.",
+        "zh": "琴代表责任，迪卢克代表信任，温迪代表自由。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930113",
+        "39301-3930114",
+        "39301-3930115",
+        "39301-3930117",
+        "39301-3930118",
+        "39301-3930121"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Traveler realize when Venti says he will channel Anemo energy again?",
+        "zh": "温迪说要再次引导风元素时，旅行者意识到了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler recognizes Venti's voice as the one they had heard guiding them before.",
+        "zh": "旅行者认出温迪的声音就是此前曾引导过自己的那个声音。"
+      },
+      "evidenceDialogIds": [
+        "39301-3930133",
+        "39301-3930134",
+        "39301-3930135",
+        "39301-3930136",
+        "39301-3930137"
+      ]
+    }
+  ]
+}

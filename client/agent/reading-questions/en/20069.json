@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 20069,
+  "title": "Floral Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 64,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Flora want to preserve her trimmed flowers?",
+        "zh": "芙萝拉为什么想保存修剪下来的花？"
+      },
+      "expectedAnswer": {
+        "en": "Unsold flowers wilt by the end of the day, and she does not want to let them go to waste.",
+        "zh": "卖不出去的花到当天结束时就会枯萎，她不想白白浪费它们。"
+      },
+      "evidenceDialogIds": [
+        "2006901-200690103",
+        "2006901-200690104",
+        "2006901-200690112",
+        "2006901-200690113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What flower-storage method did Sayid describe to Flora?",
+        "zh": "赛义德向芙萝拉介绍了什么储花方法？"
+      },
+      "expectedAnswer": {
+        "en": "Place the flowers in a container, then put the container near blocks of ice.",
+        "zh": "先把花放进容器，再将容器放在冰块附近。"
+      },
+      "evidenceDialogIds": [
+        "2006901-200690115",
+        "2006901-200690116"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which three kinds of locations does Flora ask the Traveler to compare on Dragonspine?",
+        "zh": "芙萝拉请旅行者在龙脊雪山比较哪三类地点？"
+      },
+      "expectedAnswer": {
+        "en": "Beside a Statue of The Seven, beside water, and at a cavern entrance.",
+        "zh": "七天神像旁、水边，以及洞窟入口处。"
+      },
+      "evidenceDialogIds": [
+        "2006901-200690123",
+        "2006901-200690124",
+        "2006903-200690324",
+        "2006903-200690325"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Flora's earlier ice-storage attempts fail to keep the flowers presentable?",
+        "zh": "芙萝拉之前用冰保存花朵，为什么仍无法让它们保持美观？"
+      },
+      "expectedAnswer": {
+        "en": "The flowers did not wither, but they looked strange and no longer seemed fresh or suitable to display.",
+        "zh": "花虽然没有枯萎，却变得很奇怪，看起来不再新鲜，也不适合展示。"
+      },
+      "evidenceDialogIds": [
+        "2006901-200690108",
+        "2006901-200690109",
+        "2006901-200690110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Flora want to bury flower containers at different Dragonspine locations?",
+        "zh": "芙萝拉为什么要把装花的容器埋在龙脊雪山的不同地点？"
+      },
+      "expectedAnswer": {
+        "en": "The mountain has varied regions that may produce different results, so she wants to compare how the flowers fare in each place.",
+        "zh": "雪山各处环境不同，保存效果可能有差异，因此她想比较花在不同地点的状态。"
+      },
+      "evidenceDialogIds": [
+        "2006901-200690117",
+        "2006901-200690122",
+        "2006901-200690123",
+        "2006901-200690124"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the broken-container experiment change Flora's next step?",
+        "zh": "容器被打碎后，芙萝拉接下来打算怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "After mourning the damaged flowers and thanking the Traveler, she considers trying the method Sara suggested instead.",
+        "zh": "她惋惜花朵受损并感谢旅行者后，开始考虑改试莎拉建议的方法。"
+      },
+      "evidenceDialogIds": [
+        "2006904-200690404",
+        "2006904-200690406",
+        "2006904-200690408",
+        "2006904-200690409"
+      ]
+    }
+  ]
+}

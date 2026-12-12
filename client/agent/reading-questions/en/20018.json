@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20018,
+  "title": "Urgent Repairs",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was Magar transporting in his cart?",
+        "zh": "玛迦尔的货车里运着什么？"
+      },
+      "expectedAnswer": {
+        "en": "He was transporting wine.",
+        "zh": "他在运送葡萄酒。"
+      },
+      "evidenceDialogIds": [
+        "2001801-200180102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What first repair material did Magar ask the Traveler to find?",
+        "zh": "玛迦尔先请旅行者找哪种修理材料？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for one Sturdy Plank.",
+        "zh": "他请旅行者找一块坚固木板。"
+      },
+      "evidenceDialogIds": [
+        "2001801-200180106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Magar hope the temporary repair will take him?",
+        "zh": "玛迦尔希望临时修好的货车能带他去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes it will get him to Springvale.",
+        "zh": "他希望货车能撑到清泉镇。"
+      },
+      "evidenceDialogIds": [
+        "2001806-200180602"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the second attack change the repair plan?",
+        "zh": "第二次袭击如何改变了修理方案？"
+      },
+      "expectedAnswer": {
+        "en": "The attackers damaged the cart again and took the rope, so Magar abandoned a permanent repair and needed another rope.",
+        "zh": "袭击者再次弄坏货车并拿走绳子，所以玛迦尔放弃彻底修理，改为再找一根绳子。"
+      },
+      "evidenceDialogIds": [
+        "2001804-200180402",
+        "2001804-200180403",
+        "2001804-200180405",
+        "2001804-200180406"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why was Magar willing to make only a temporary repair?",
+        "zh": "玛迦尔为什么愿意只做临时修理？"
+      },
+      "expectedAnswer": {
+        "en": "He first needed the cart to hold together long enough to reach Springvale and deliver the goods, then he could decide what to do next.",
+        "zh": "他首先只需要货车能撑到清泉镇、把货送到；之后再决定下一步怎么办。"
+      },
+      "evidenceDialogIds": [
+        "2001804-200180403",
+        "2001804-200180404",
+        "2001806-200180602"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the comments from Magar reveal about his confidence and fear of losing his job?",
+        "zh": "玛迦尔的话体现了他对自己能力和丢工作的什么担忧？"
+      },
+      "expectedAnswer": {
+        "en": "He blames himself for the trouble, doubts his ability to fix things, and fears being fired by the winery.",
+        "zh": "他把麻烦归咎于自己，怀疑自己修不好，还担心酒庄会解雇他。"
+      },
+      "evidenceDialogIds": [
+        "2001801-200180101",
+        "2001801-200180102",
+        "2001801-200180103",
+        "2001808-200180802"
+      ]
+    }
+  ]
+}

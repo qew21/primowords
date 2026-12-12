@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41150,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 14,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did the customer order from Yanxiao?",
+        "zh": "顾客向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Come And Get It.",
+        "zh": "她点了一份来来菜。"
+      },
+      "evidenceDialogIds": [
+        "4115003-411500302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the customer plan to do with the dish later?",
+        "zh": "顾客打算之后怎么处理这道菜？"
+      },
+      "expectedAnswer": {
+        "en": "She planned to come back and eat it later.",
+        "zh": "她打算晚些时候回来吃。"
+      },
+      "evidenceDialogIds": [
+        "4115003-411500302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why could Yanxiao not make the delivery himself?",
+        "zh": "言笑为什么不能亲自送餐？"
+      },
+      "expectedAnswer": {
+        "en": "He said he could not spare the time.",
+        "zh": "他说自己抽不出时间。"
+      },
+      "evidenceDialogIds": [
+        "4115001-411500103"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the handling rules protect the food from two different problems?",
+        "zh": "送餐规则如何分别防止食物出现两种问题？"
+      },
+      "expectedAnswer": {
+        "en": "Avoiding careless running prevents spills, while avoiding elemental substances keeps the taste from becoming mixed up.",
+        "zh": "不粗心奔跑能避免汤洒出来；不接触元素物质则能避免味道混杂。"
+      },
+      "evidenceDialogIds": [
+        "4115003-411500303",
+        "4115003-411500304"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Yanxiao plan to respond if the dish is ruined?",
+        "zh": "如果菜被弄坏了，言笑打算怎么办？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to return so he can prepare another serving.",
+        "zh": "他请旅行者把餐点带回来，好重新做一份。"
+      },
+      "evidenceDialogIds": [
+        "4115003-411500305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the final remark from the customer support the earlier suspicion?",
+        "zh": "顾客最后的话如何支持言笑先前的猜测？"
+      },
+      "expectedAnswer": {
+        "en": "Yanxiao guessed she had wandered off and gotten lost, and she later says she has lost her way again, supporting his guess.",
+        "zh": "言笑猜她在外面闲逛时迷了路；她后来也说自己又迷路了，印证了他的猜测。"
+      },
+      "evidenceDialogIds": [
+        "4115003-411500302",
+        "4115005-411500501"
+      ]
+    }
+  ]
+}

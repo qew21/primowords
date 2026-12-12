@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 11100,
+  "title": "The Master of Stars' Deception",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 89,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What unusual signs do the hilichurls near Wangshu Inn display?",
+        "zh": "望舒客栈附近的丘丘人出现了什么异常迹象？"
+      },
+      "expectedAnswer": {
+        "en": "They seem unusually agitated and give off a sinister, dark energy.",
+        "zh": "它们显得异常焦躁，并散发出阴森的黑暗能量。"
+      },
+      "evidenceDialogIds": [
+        "1110001-111000101",
+        "1110001-111000104",
+        "1110001-111000105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the male believer give the Master of Stars in exchange for help with his father?",
+        "zh": "为了求药救父亲，男性信徒给了星天演什么？"
+      },
+      "expectedAnswer": {
+        "en": "He gave the Master of Stars a few antiques as offerings for medicine for his ailing father.",
+        "zh": "他献上几件古董，换取帮助生病父亲的药。"
+      },
+      "evidenceDialogIds": [
+        "1110004-111000405",
+        "1110004-111000408"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ritual did the female believer perform to bring back her fiancé?",
+        "zh": "女性信徒做了什么仪式，希望让未婚夫回来？"
+      },
+      "expectedAnswer": {
+        "en": "She burned paintings of her fiancé and cast the ashes into the ocean at sunrise.",
+        "zh": "她烧掉未婚夫的画像，并在日出时把灰烬撒入海中。"
+      },
+      "evidenceDialogIds": [
+        "1110005-111000504",
+        "1110005-111000506"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the believers’ stories provide weak proof that the Master of Stars has supernatural powers?",
+        "zh": "为什么信徒的故事不足以有力证明星天演拥有超自然力量？"
+      },
+      "expectedAnswer": {
+        "en": "Their claims rely on personal interpretations: the medicine’s mist may have come from Mist Flower, the woman only feels certain her fiancé will return, and the merchant reports an expensive escort without independent proof of magic.",
+        "zh": "他们的说法依赖个人解读：药上的雾可能来自冰雾花，女子只是坚信未婚夫会回来，而商人虽说有人昂贵护送，却没有独立证据证明那是魔法。"
+      },
+      "evidenceDialogIds": [
+        "1110004-111000405",
+        "1110004-111000406",
+        "1110005-111000506",
+        "1110006-111000603",
+        "1110006-111000605"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Master of Stars use Xue Wuliang’s saying to make believers’ wishes sound credible?",
+        "zh": "星天演如何利用薛无量的说法，让信徒的愿望听起来可信？"
+      },
+      "expectedAnswer": {
+        "en": "He presents imagination as a bridge between the spiritual and material worlds, suggesting that believers’ wishes are already moving toward reality.",
+        "zh": "他把想象描述成连接精神与现实世界的桥梁，暗示信徒的愿望已经在逐步实现。"
+      },
+      "evidenceDialogIds": [
+        "1110008-111000803",
+        "1110008-111000805",
+        "1110008-111000806"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Master of Stars profit from people seeking help?",
+        "zh": "星天演如何从求助者身上获利？"
+      },
+      "expectedAnswer": {
+        "en": "His followers surrender valuable goods or money, and he makes aid conditional on proof of faith, suggesting he uses spiritual claims to extract payment from people seeking help.",
+        "zh": "追随者交出贵重物品或钱财，而他又把帮助设为证明信念后的回报，显示他可能利用灵性说辞向求助者索取报酬。"
+      },
+      "evidenceDialogIds": [
+        "1110004-111000408",
+        "1110005-111000507",
+        "1110006-111000605",
+        "1110008-111000825",
+        "1110008-111000827"
+      ]
+    }
+  ]
+}

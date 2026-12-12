@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 11023,
+  "title": "Farewell, Sweet Salt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 143,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is unusual about the salt chalice found in the ruin?",
+        "zh": "遗迹里发现的盐杯有什么特别之处？"
+      },
+      "expectedAnswer": {
+        "en": "It remains half-full forever because it is bottomless and can produce endless salt.",
+        "zh": "它永远保持半满，因为杯子没有底，而且能不断生成盐。"
+      },
+      "evidenceDialogIds": [
+        "1102303-110230301",
+        "1102303-110230303",
+        "1102303-110230305"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What power does the salt ruler have?",
+        "zh": "盐尺拥有什么力量？"
+      },
+      "expectedAnswer": {
+        "en": "When pushed into the ground, it makes salt cover the surrounding area, with more salt appearing the deeper it is placed.",
+        "zh": "把它插进地里后，周围会被盐覆盖；插得越深，出现的盐就越多。"
+      },
+      "evidenceDialogIds": [
+        "1102305-110230502",
+        "1102305-110230504",
+        "1102305-110230505"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhongli do after Kliment breaks the treasure contract?",
+        "zh": "克列门特破坏宝物分配契约后，钟离做了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He confiscates Kliment’s treasure and expels him from the ruin.",
+        "zh": "钟离没收了克列门特的宝物，并把他赶出遗迹。"
+      },
+      "evidenceDialogIds": [
+        "1102305-110230513",
+        "1102305-110230516",
+        "1102307-110230701",
+        "1102307-110230702"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Wanyan risk breaking the contract to take both pieces of the sword?",
+        "zh": "婉言为什么冒着违约风险拿走断剑的两截？"
+      },
+      "expectedAnswer": {
+        "en": "She believes the broken sword proves Havria fought Morax and that restoring it could reveal the salt god’s power, so she values her faith above the contract’s one-object limit.",
+        "zh": "她认为断剑能证明赫乌莉亚曾与摩拉克斯交战，修复它或许能揭示盐之魔神的力量，所以她把信念看得比契约中只能取一件的限制更重要。"
+      },
+      "evidenceDialogIds": [
+        "1102309-110230902",
+        "1102309-110230904",
+        "1102309-110230908",
+        "1102309-110230912",
+        "1102309-110230914"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli make the truth about Havria the consequence of Wanyan’s broken contract?",
+        "zh": "钟离为什么让婉言违约后的后果变成听取赫乌莉亚真相？"
+      },
+      "expectedAnswer": {
+        "en": "He treats the contract as binding and forces Wanyan to confront the history she sought, even though he says he did not want to reveal such cruel facts to her.",
+        "zh": "他认为契约具有约束力，因此让婉言面对自己一直追寻的历史；尽管他说过不想把如此残酷的事实告诉她。"
+      },
+      "evidenceDialogIds": [
+        "1102309-110230915",
+        "1102309-110230922",
+        "1102309-110230925",
+        "1102309-110230944"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhongli’s account challenge the descendants’ belief that Havria cursed her people?",
+        "zh": "钟离的叙述如何挑战后人认为赫乌莉亚诅咒了族人的看法？"
+      },
+      "expectedAnswer": {
+        "en": "He says Havria was a weak, peaceful god who avoided war, and that her people killed her to spare her defeat; survivors fled and later descendants misread the salt traces as a curse, though Havria had never shown hatred toward them.",
+        "zh": "他称赫乌莉亚是软弱而爱好和平、避战的神；她的族人为了不让她战败而杀死了她，幸存者逃离后，后人误把盐的痕迹看成诅咒，但赫乌莉亚从未表现出对他们的恨意。"
+      },
+      "evidenceDialogIds": [
+        "1102311-110231103",
+        "1102311-110231104",
+        "1102311-110231107",
+        "1102311-110231108",
+        "1102311-110231109",
+        "1102311-110231110",
+        "1102311-110231111"
+      ]
+    }
+  ]
+}

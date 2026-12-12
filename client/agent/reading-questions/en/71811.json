@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 71811,
+  "title": "Snapshots",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xu give the Traveler as thanks for delivering the pictures?",
+        "zh": "阿旭因为旅行者送照片给了什么谢礼？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Traveler a Kamera.",
+        "zh": "他送给旅行者一台留影机。"
+      },
+      "evidenceDialogIds": [
+        "7181104-718110404",
+        "7181104-718110411"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which organization did Granny Shan ask to take her picture?",
+        "zh": "珊奶奶请哪个组织替她拍照？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Feiyun Commerce Guild.",
+        "zh": "她请飞云商会帮忙。"
+      },
+      "evidenceDialogIds": [
+        "7181105-718110503"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where are Xu's partners who supplied the Kamera sample from?",
+        "zh": "阿旭提供留影机样品的合作伙伴来自哪里？"
+      },
+      "expectedAnswer": {
+        "en": "His partners are from Fontaine.",
+        "zh": "他的合作伙伴来自枫丹。"
+      },
+      "evidenceDialogIds": [
+        "7181104-718110408"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xu address the Traveler's concerns about the Kamera's cost and quality?",
+        "zh": "阿旭如何回应旅行者对留影机价格和品质的顾虑？"
+      },
+      "expectedAnswer": {
+        "en": "He explains that it is a sample rather than the official model, is not exceedingly expensive, and still has the basic functions the Traveler needs.",
+        "zh": "他解释这只是样品而非正式型号，价格不算高，而且具备旅行者需要的基本功能。"
+      },
+      "evidenceDialogIds": [
+        "7181104-718110406",
+        "7181104-718110408",
+        "7181104-718110409"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What business opportunity does Xu suggest if the Traveler likes the Kamera?",
+        "zh": "如果旅行者喜欢这台留影机，阿旭提出了什么生意机会？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler could help advertise it from time to time.",
+        "zh": "旅行者可以偶尔帮忙宣传。"
+      },
+      "evidenceDialogIds": [
+        "7181104-718110409",
+        "7181104-718110410"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What suggests that delivering pictures also helps generate interest in the Kamera?",
+        "zh": "什么迹象表明送照片也让更多人对留影机产生兴趣？"
+      },
+      "expectedAnswer": {
+        "en": "After the picture deliveries, both Granny Shan and Tea Master Liu Su express interest in buying a Kamera.",
+        "zh": "送完照片后，珊奶奶和茶博士刘苏都表示想买一台留影机。"
+      },
+      "evidenceDialogIds": [
+        "7181105-718110504",
+        "7181107-718110701",
+        "7181106-718110605",
+        "7181108-718110801"
+      ]
+    }
+  ]
+}

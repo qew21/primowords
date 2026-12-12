@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 1018,
+  "title": "Dust to Dust",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 66,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What other title does Childe give Rex Lapis besides Geo Archon?",
+        "zh": "达达利亚除了称岩王帝君为岩神，还给了祂什么称号？"
+      },
+      "expectedAnswer": {
+        "en": "He calls Rex Lapis the Exuvia, Prime of the Adepti.",
+        "zh": "他还称岩王帝君为仙祖法蜕、众仙之首。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031813",
+        "100396-10031814"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are people not allowed to pay their respects to the Exuvia?",
+        "zh": "为什么人们不被允许向仙祖法蜕吊唁？"
+      },
+      "expectedAnswer": {
+        "en": "The Qixing says the true killer has not yet been found and has restricted access to the Exuvia.",
+        "zh": "七星称真正的凶手还没有找到，因此限制人们接近仙祖法蜕。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031809",
+        "100396-10031810"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the adepti contract to do for Liyue?",
+        "zh": "仙人曾立下什么契约来守护璃月？"
+      },
+      "expectedAnswer": {
+        "en": "They signed contracts to protect Liyue.",
+        "zh": "他们签订了保护璃月的契约。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031814",
+        "100396-10031815"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the adepti have grounds to take corrective action if the Qixing fails?",
+        "zh": "如果七星未能履行职责，仙人为什么有理由采取纠正行动？"
+      },
+      "expectedAnswer": {
+        "en": "They accepted a contract to protect Liyue and have both the responsibility and ability to intervene if the Qixing cannot perform its duty.",
+        "zh": "仙人曾立下保护璃月的契约；如果七星无法履行职责，他们既有责任也有能力介入。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031815",
+        "100396-10031816",
+        "100396-10031817",
+        "100396-10031818"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes Childe suspect the Qixing is concealing more than the assassin's identity?",
+        "zh": "什么情况让达达利亚怀疑七星隐瞒的事情不止凶手身份？"
+      },
+      "expectedAnswer": {
+        "en": "They restrict access to the Exuvia and try to control information even though the Rite makes secrecy difficult, while Rex Lapis's spirit has risen and his vessel remains hidden.",
+        "zh": "七星限制人们接近仙祖法蜕并试图控制消息，尽管送仙典仪让保密变得困难；岩王帝君的灵魂已经升起，祂的遗体却仍被藏着。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031809",
+        "100396-10031810",
+        "100396-10031811",
+        "100396-10031819",
+        "100396-10031835"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Qixing's restriction on the Exuvia threaten the Traveler's search for the Seven?",
+        "zh": "七星限制人们接近仙祖法蜕，如何阻碍旅行者寻找七神？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler needs to find the Geo Archon, but the Qixing has locked up the Exuvia and barred visitors, so the search appears stalled until Childe finds another way forward.",
+        "zh": "旅行者需要找到岩神，但七星封锁了仙祖法蜕并禁止访客前往，因此寻找似乎陷入停滞，直到达达利亚提出另一条路。"
+      },
+      "evidenceDialogIds": [
+        "100396-10031820",
+        "100396-10031822",
+        "100396-10031823",
+        "100396-10031824",
+        "100396-10031830",
+        "100396-10031832",
+        "100396-10031833",
+        "100396-10031834"
+      ]
+    }
+  ]
+}

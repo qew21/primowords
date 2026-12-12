@@ -4,7 +4,7 @@ import { randomUUID } from 'expo-crypto';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { lookupLocalGenshinTerm } from '../lib/quest-content-store.web';
 import { borderRadius, spacing, type ThemePalette } from '../theme';
-import { readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from './browser-story-history.web';
+import { memoryErrorMessage, readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from './browser-story-history.web';
 import { normalizeStoryMemoryText, STORY_MEMORY_TEXT_LIMIT, storyInterestTopic, storyMemoryTextKey, type StoryMemory, type StoryMemoryCommand, type StoryMemoryEntry, type StoryMemoryKind } from './story-memory';
 
 const labels = { interest: '剧情兴趣', english: '英语学习偏好' };
@@ -40,7 +40,7 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
         if (match) setDeleteId(match.id);
         else setNotice(`请在「${labels[command.kind]}」中选择要删除的条目。`);
       }
-    }).catch(caught => { if (active) setError(`读取跨会话记忆失败。${errorMessage(caught)}`); });
+    }).catch(caught => { if (active) setError(`读取跨会话记忆失败。${memoryErrorMessage(caught)}`); });
     return () => { active = false; };
   }, [account, attempt, command]);
 
@@ -55,10 +55,10 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
       try { setMemory(await readStoryMemory(account)); }
       catch (caught) {
         setMemory(null);
-        setError(`更改已保存，读取更新后的记忆失败。${errorMessage(caught)}`);
+        setError(`更改已保存，读取更新后的记忆失败。${memoryErrorMessage(caught)}`);
       }
     } catch (caught) {
-      setError(`无法更改跨会话记忆。${errorMessage(caught)}`);
+      setError(`无法更改跨会话记忆。${memoryErrorMessage(caught)}`);
     } finally { setChanging(false); }
   }
 
@@ -134,10 +134,6 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
         </View>)}
       </>}
   </View>;
-}
-
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : '请重试。';
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({

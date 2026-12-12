@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 10202,
+  "title": "A Very Volatile Treasure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 52,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Klee turn herself in to Jean?",
+        "zh": "可莉为什么向琴主动自首？"
+      },
+      "expectedAnswer": {
+        "en": "She believed her bomb had injured someone and that she had broken the survival rules.",
+        "zh": "她以为自己的炸弹伤到了人，也认为自己违反了生存守则。"
+      },
+      "evidenceDialogIds": [
+        "1020201-102020102",
+        "1020201-102020104",
+        "1020201-102020105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who had Klee’s bomb actually hit?",
+        "zh": "可莉的炸弹实际上炸中了谁？"
+      },
+      "expectedAnswer": {
+        "en": "It hit the Abyss Mage who had stolen her treasure.",
+        "zh": "它炸中了偷走宝藏的深渊法师。"
+      },
+      "evidenceDialogIds": [
+        "1020201-102020109",
+        "1020201-102020110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What reward does Jean give Klee for helping resolve the incident?",
+        "zh": "为感谢可莉帮助解决事件，琴给了她什么奖励？"
+      },
+      "expectedAnswer": {
+        "en": "Jean allows Klee to take part in the next Ludi Harpastum.",
+        "zh": "琴允许可莉参加下一届羽球节。"
+      },
+      "evidenceDialogIds": [
+        "1020201-102020123",
+        "1020201-102020124"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon connect the Abyss Order’s search for Klee to the rumors about her treasure?",
+        "zh": "派蒙如何把深渊教团寻找可莉的事与宝藏传闻联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon realizes the Order tracked Klee after hearing exaggerated claims about her treasure, much as Paimon herself initially focused on getting information about it.",
+        "zh": "派蒙意识到深渊教团是听信了夸大的宝藏传言才追踪可莉；她自己一开始也只顾着打听宝藏的消息。"
+      },
+      "evidenceDialogIds": [
+        "1020201-102020117",
+        "1020201-102020120",
+        "1020201-102020121"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the conversation remain uneasy after Klee receives permission to attend the festival?",
+        "zh": "可莉获准参加节日后，为什么对话仍透着不安？"
+      },
+      "expectedAnswer": {
+        "en": "Jean suspects Klee hid the bomb while trying to blow up fish again, and Klee’s evasive reaction suggests the underlying behavior that caused the danger has not been addressed.",
+        "zh": "琴怀疑可莉又把炸弹藏起来准备炸鱼；可莉闪烁其词，暗示导致危险的行为问题还没有解决。"
+      },
+      "evidenceDialogIds": [
+        "1020201-102020129",
+        "1020201-102020133",
+        "1020201-102020134",
+        "1020201-102020135",
+        "1020201-102020138"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why doesn't Klee's confinement prove the danger has passed?",
+        "zh": "为什么可莉被关禁闭并不能证明危险已经过去？"
+      },
+      "expectedAnswer": {
+        "en": "No; although she says she is trying to behave, she is making another bomb disguised as a harpastum and plans to reveal it at the festival.",
+        "zh": "没有。她说自己会乖一些，却正在制作伪装成羽球的炸弹，并打算在节日上展示。"
+      },
+      "evidenceDialogIds": [
+        "1020204-102020405",
+        "1020204-102020406",
+        "1020204-102020408",
+        "1020204-102020411"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 1013,
+  "title": "Downtown",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 151,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the seven kites represent in the Rite of Parting?",
+        "zh": "送仙典仪中的七只风筝分别象征什么？"
+      },
+      "expectedAnswer": {
+        "en": "Each kite represents one of The Seven.",
+        "zh": "每只风筝都象征七神中的一位。"
+      },
+      "evidenceDialogIds": [
+        "101301-10130112",
+        "101301-10130113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who gives the Traveler money to help pay for the preparations?",
+        "zh": "谁给旅行者一袋钱，帮助支付准备费用？"
+      },
+      "expectedAnswer": {
+        "en": "Childe gives the Traveler a bag of money.",
+        "zh": "达达利亚给了旅行者一袋钱。"
+      },
+      "evidenceDialogIds": [
+        "101301-10130127",
+        "101301-10130138",
+        "101301-10130139"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhongli say the Rite still needs besides materials?",
+        "zh": "除了材料，钟离说送仙典仪还需要什么？"
+      },
+      "expectedAnswer": {
+        "en": "It needs helping hands, which the group plans to hire near the harbor.",
+        "zh": "还需要人手，因此一行人打算在港口附近雇人帮忙。"
+      },
+      "evidenceDialogIds": [
+        "101301-10130137",
+        "101301-10130138"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the kite designs express the different Archons' identities?",
+        "zh": "风筝的图案如何体现不同神明的特征？"
+      },
+      "expectedAnswer": {
+        "en": "The designs include Anemo's creative variation, Geo's strict contract patterns, Electro's cyclicality, Dendro's wisdom and time, and symbols of justice, war, and Cryo tradition.",
+        "zh": "图案分别体现风元素的变化、岩元素严格的契约、雷元素的循环、草元素的智慧与时间，以及正义、战争和冰元素的传统。"
+      },
+      "evidenceDialogIds": [
+        "101301-10130113",
+        "101301-10130114",
+        "101301-10130115",
+        "101301-10130120",
+        "101301-10130121",
+        "101301-10130122"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Childe's comments reveal about Zhongli's relationship with money?",
+        "zh": "达达利亚的话揭示了钟离与金钱有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "Zhongli understands money and ordinary hardship in theory, but cannot imagine being without it and accepts prices without checking his wallet.",
+        "zh": "钟离理论上懂得金钱和普通人的难处，却无法想象身无分文的生活，买东西时也不看自己的钱包。"
+      },
+      "evidenceDialogIds": [
+        "101301-10130124",
+        "101301-10130125",
+        "101301-10130126",
+        "101301-10130133",
+        "101301-10130134",
+        "101301-10130135"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe's final offer make the Traveler and Paimon suspicious?",
+        "zh": "为什么达达利亚最后提出的条件让旅行者和派蒙起疑？"
+      },
+      "expectedAnswer": {
+        "en": "He offers money in exchange for information and hints at opening the bank vault, reminding them of the Fatui's interest in power and Signora's theft of Venti's Gnosis.",
+        "zh": "他提出用钱换情报，还暗示可以打开北国银行的金库，让人想起愚人众对力量的兴趣，以及“女士”曾夺走温迪的神之心。"
+      },
+      "evidenceDialogIds": [
+        "101317-10131701",
+        "101317-10131703",
+        "101317-10131704",
+        "101317-10131705",
+        "101317-10131706",
+        "101317-10131707",
+        "101317-10131708",
+        "101317-10131709",
+        "101317-10131710",
+        "101317-10131711"
+      ]
+    }
+  ]
+}

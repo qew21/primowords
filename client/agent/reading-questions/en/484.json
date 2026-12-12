@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 484,
+  "title": "They Call Him Raptor",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 49,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What clue does Amber find that may belong to Raptor?",
+        "zh": "安柏发现了什么可能属于怪鸟的线索？"
+      },
+      "expectedAnswer": {
+        "en": "A strip of cloth with Anemo markings that appears to have come from a wind glider.",
+        "zh": "她发现一条带有风元素标记的布料，看起来可能来自风之翼。"
+      },
+      "evidenceDialogIds": [
+        "48409-4840601",
+        "48409-4840602"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do the elemental markings eventually disappear?",
+        "zh": "布料上的元素标记为什么最终会消失？"
+      },
+      "expectedAnswer": {
+        "en": "The elemental power placed on the artifact wears off after a while.",
+        "zh": "留在物品上的元素力量过一段时间就会消散。"
+      },
+      "evidenceDialogIds": [
+        "48422-4842202",
+        "48422-4842203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happened to Farrah's delivery carts?",
+        "zh": "法拉的运货车出了什么事？"
+      },
+      "expectedAnswer": {
+        "en": "Hilichurls smashed them after a strange glider crashed into their camp and drew them out.",
+        "zh": "一副奇怪的风之翼坠入丘丘人营地，把丘丘人引了出来，它们随后砸毁了运货车。"
+      },
+      "evidenceDialogIds": [
+        "48435-4843103",
+        "48435-4843106",
+        "48435-4843108",
+        "48435-4843109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber distinguish Raptor's trail from marks left by an Anemo Slime?",
+        "zh": "安柏如何区分怪鸟留下的踪迹和风史莱姆留下的痕迹？"
+      },
+      "expectedAnswer": {
+        "en": "The marked cloth looks like glider fabric, and Amber explains that Anemo Slimes do not leave ground marks unless someone uses one to launch.",
+        "zh": "带标记的布料看起来像风之翼的材料；安柏还解释说，除非有人借助风史莱姆起飞，否则风史莱姆不会在地面留下痕迹。"
+      },
+      "evidenceDialogIds": [
+        "48409-4840601",
+        "48409-4840602",
+        "48410-4840401",
+        "48410-4840402",
+        "48410-4840403",
+        "48410-4840404"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Raptor try to make the Knights lose his trail?",
+        "zh": "怪鸟如何试图让骑士团追丢自己？"
+      },
+      "expectedAnswer": {
+        "en": "He sends minions to delay the pursuers until the artifact's elemental markings wear off, giving him time to escape.",
+        "zh": "他派手下拖住追兵，等物品上的元素标记消散，为自己争取逃跑时间。"
+      },
+      "evidenceDialogIds": [
+        "48422-4842203",
+        "48422-4842204",
+        "48422-4842205",
+        "48422-4842206"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the heavy artifact both reveal Raptor and worsen Farrah's situation?",
+        "zh": "沉重的物品如何既暴露怪鸟，也让法拉的处境更糟？"
+      },
+      "expectedAnswer": {
+        "en": "Its weight makes Raptor glide poorly and crash into a hilichurl camp, drawing the monsters into the open and leading to the destruction of Farrah's carts while leaving a trail toward him.",
+        "zh": "物品太重，导致怪鸟滑翔不稳并坠入丘丘人营地；丘丘人因此被引出，砸毁法拉的运货车，同时也留下了指向怪鸟的线索。"
+      },
+      "evidenceDialogIds": [
+        "48435-4843106",
+        "48435-4843108",
+        "48435-4843109",
+        "48435-4843111",
+        "48435-4843112",
+        "48435-4843113",
+        "48435-4843115"
+      ]
+    }
+  ]
+}

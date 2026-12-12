@@ -19,6 +19,7 @@ import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { isDialogueAiDebug } from '../../agent/story-agent-host';
+import { useAiStatus } from '../../agent/useAiStatus';
 import {
   signOutSession,
   changePassword,
@@ -112,6 +113,8 @@ function SettingsContent() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isLocalWebDemo = Platform.OS === 'web' && publicClientConfig.localMode;
+  const aiAvailable = isDialogueAiDebug();
+  const aiStatus = useAiStatus(aiAvailable);
   const studyPreferencesRef = useRef<StudyPreferences | null>(null);
   const { appearance, setAppearance } = useAppTheme();
   const {
@@ -706,6 +709,13 @@ function SettingsContent() {
           </View>
         </TouchableOpacity>
 
+        {aiAvailable ? <View style={styles.group}>
+          <SettingRow title="AI" last onPress={() => router.push('/ai-settings')}
+            detail={!isWebPlatform || aiStatus === 'loading' ? undefined
+              : aiStatus === 'error' ? (locale === 'zh' ? '检查设置' : 'Check settings')
+                : aiStatus === 'enabled' ? (locale === 'zh' ? '已开启' : 'On') : (locale === 'zh' ? '已关闭' : 'Off')} />
+        </View> : null}
+
         <View style={styles.section}>
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionTitle}>{locale === 'zh' ? '学习偏好' : 'Learning preferences'}</Text>
@@ -1198,10 +1208,6 @@ function SettingsContent() {
               <View style={styles.group}>
                 <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
                 {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '修改密码' : 'Change password'} onPress={beginPasswordChange} />}
-                {isDialogueAiDebug() ? <SettingRow title={locale === 'zh' ? 'AI 服务' : 'AI services'} detail={Platform.OS === 'web' ? 'DeepSeek' : undefined} onPress={() => {
-                  setAccountOpen(false);
-                  router.push('/ai-settings');
-                }} /> : null}
                 {!isLocalWebDemo && <SettingRow
                   title={locale === 'zh' ? '通知与公告' : 'Notifications'}
                   detail={announcementState.unreadCount > 0 ? String(announcementState.unreadCount) : undefined}

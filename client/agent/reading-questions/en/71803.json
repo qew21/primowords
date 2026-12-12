@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 71803,
+  "title": "The Adventurers' Guild's Affairs",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 42,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the missing gray cat's name?",
+        "zh": "走失的灰猫叫什么名字？"
+      },
+      "expectedAnswer": {
+        "en": "The cat is called Ash.",
+        "zh": "它叫阿灰。"
+      },
+      "evidenceDialogIds": [
+        "7180303-718030306"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Ash been hiding in the wild?",
+        "zh": "阿灰为什么一直躲在野外？"
+      },
+      "expectedAnswer": {
+        "en": "A Stonehide Lawachurl kept people from searching, and Ash was too frightened to leave its hiding place.",
+        "zh": "岩盔丘丘王阻止人们搜寻，而阿灰吓得不敢离开藏身处。"
+      },
+      "evidenceDialogIds": [
+        "7180303-718030311"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Lan verify that the gray cat is Ash?",
+        "zh": "岚如何确认这只灰猫就是阿灰？"
+      },
+      "expectedAnswer": {
+        "en": "She compares the cat's features with the description in the commission.",
+        "zh": "她把猫的特征与委托里的描述逐一比对。"
+      },
+      "evidenceDialogIds": [
+        "7180305-718030502",
+        "7180305-718030504",
+        "7180305-718030506"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did defeating the Lawachurl help make Ash's recovery possible?",
+        "zh": "击败丘丘王如何让找回阿灰成为可能？"
+      },
+      "expectedAnswer": {
+        "en": "The monster had prevented people from searching the area, so clearing it allowed the Traveler to find the frightened cat.",
+        "zh": "怪物一直阻止人们搜寻；清除它后，旅行者才能找到受惊的猫。"
+      },
+      "evidenceDialogIds": [
+        "7180303-718030311",
+        "7180304-718030401",
+        "7180304-718030402",
+        "7180303-718030312"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does completing the monster commission also resolve the missing-cat commission?",
+        "zh": "完成讨伐怪物的委托如何也解决了寻找猫的委托？"
+      },
+      "expectedAnswer": {
+        "en": "While carrying out the Guild's dangerous assignment, the Traveler reaches the area where Ash has been hiding and can bring the cat back too.",
+        "zh": "旅行者执行危险任务时到达阿灰藏身的地方，顺便也能把猫带回来。"
+      },
+      "evidenceDialogIds": [
+        "7180302-718030201",
+        "7180303-718030306",
+        "7180303-718030311",
+        "7180304-718030403",
+        "7180304-718030404"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Lan keep Ash while she locates the commissioner?",
+        "zh": "寻找委托人期间，岚为什么先照顾阿灰？"
+      },
+      "expectedAnswer": {
+        "en": "The commissioner has moved and cannot be contacted immediately, so Lan takes care of Ash in the meantime.",
+        "zh": "委托人已经搬走，暂时无法联系，所以岚先替她照顾阿灰。"
+      },
+      "evidenceDialogIds": [
+        "7180305-718030511",
+        "7180305-718030512",
+        "7180305-718030513"
+      ]
+    }
+  ]
+}

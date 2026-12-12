@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 20050,
+  "title": "Ellin, the Wannabe Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin practicing for?",
+        "zh": "艾琳正在为哪件事练习？"
+      },
+      "expectedAnswer": {
+        "en": "She is practicing for the Knights of Favonius tryouts.",
+        "zh": "她在为西风骑士团的选拔做准备。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Whose strength does Ellin say she cannot match?",
+        "zh": "艾琳说自己的力量比不上谁？"
+      },
+      "expectedAnswer": {
+        "en": "She says she is nowhere near as powerful as Jean.",
+        "zh": "她说自己远远不如琴强。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ellin want to break in one fell swoop?",
+        "zh": "艾琳想一口气打破什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to break all the wooden dummies at once.",
+        "zh": "她想一次打破所有木制假人。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500106"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ellin want to rely on technique rather than power?",
+        "zh": "艾琳为什么想依靠技巧，而不是力量？"
+      },
+      "expectedAnswer": {
+        "en": "She is less powerful than Jean and wants to find a more skillful way to break the dummies.",
+        "zh": "她觉得自己不如琴强，希望找到更巧妙的方法打破假人。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500104",
+        "2005001-200500105",
+        "2005001-200500106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ellin distinguish team combat from holding her own as a lone fighter?",
+        "zh": "艾琳为什么区分团队战斗与独自应对？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks teamwork gives some fighters help, while someone like her needs to learn to manage on her own.",
+        "zh": "她认为有些战士能靠队友支援，而像她这样的人必须学会独自应对。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500112",
+        "2005001-200500113"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Ellin hope to use the brazier to break the dummies, and what was missing?",
+        "zh": "艾琳打算如何用火盆打破假人，又缺少什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wondered whether elemental interactions could make the brazier fire cause an explosion, but there was no fire in it yet.",
+        "zh": "她想知道元素反应能否让火盆爆炸，但火盆里还没有火。"
+      },
+      "evidenceDialogIds": [
+        "2005001-200500114",
+        "2005001-200500115"
+      ]
+    }
+  ]
+}

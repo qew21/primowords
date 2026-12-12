@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 41111,
+  "title": "Unknown Star",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 135,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What emergency brings the Adventurers' Guild together?",
+        "zh": "什么紧急情况让冒险家协会的成员聚集起来？"
+      },
+      "expectedAnswer": {
+        "en": "A meteor shower has struck, and its cause and effects are still unknown.",
+        "zh": "一场流星雨袭击了这里，其原因和影响仍不清楚。"
+      },
+      "evidenceDialogIds": [
+        "4111101-411110103",
+        "4111101-411110106",
+        "4111101-411110126"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happened to the villager who touched a meteorite?",
+        "zh": "触碰陨石的村民发生了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He fainted shortly after touching it.",
+        "zh": "他刚碰到陨石不久就昏倒了。"
+      },
+      "evidenceDialogIds": [
+        "4111106-411110605"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What safety guidance does Katheryne give the investigators?",
+        "zh": "凯瑟琳给调查人员什么安全建议？"
+      },
+      "expectedAnswer": {
+        "en": "They should travel in pairs and avoid touching meteorites with bare hands.",
+        "zh": "他们应该两人一组行动，并避免徒手触碰陨石。"
+      },
+      "evidenceDialogIds": [
+        "4111101-411110126",
+        "4111106-411110606",
+        "4111106-411110610"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence links the meteorites to the victims' sleep, and what uncertainty remains?",
+        "zh": "什么证据把陨石与受害者的昏睡联系起来，还有什么不确定？"
+      },
+      "expectedAnswer": {
+        "en": "Some victims fainted or fell asleep after touching meteorites, and two awoke after a nearby meteorite was removed, but Oz still questions whether the shards are the true source of the calamity.",
+        "zh": "一些受害者碰过陨石后昏倒或睡着，其中两人所在附近的陨石被移走后醒来；但奥兹仍质疑碎片是否真是灾难的根源。"
+      },
+      "evidenceDialogIds": [
+        "4111106-411110605",
+        "4111114-411111402",
+        "4111114-411111405",
+        "4111118-411111802"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Fischl's Vision change the group's approach to locating the meteorite shards?",
+        "zh": "菲谢尔的神之眼如何改变小队寻找陨石碎片的方式？"
+      },
+      "expectedAnswer": {
+        "en": "Her Vision reacts to elemental energy, so the group uses it to find the shards and remove them to make the area safer.",
+        "zh": "她的神之眼会对元素能量作出反应，所以小队用它寻找碎片并将碎片移走，让当地更安全。"
+      },
+      "evidenceDialogIds": [
+        "4111117-411111707",
+        "4111117-411111714",
+        "4111117-411111716",
+        "4111117-411111719"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why should the group distinguish Fischl's curse theory from confirmed evidence?",
+        "zh": "为什么小队需要把菲谢尔的诅咒理论与已确认的证据区分开？"
+      },
+      "expectedAnswer": {
+        "en": "Fischl interprets the dreams as a curse, but the group has no proof for that explanation and still needs to determine whether the elemental shards caused the calamity.",
+        "zh": "菲谢尔把梦境解读为诅咒，但没有证据证明这一点；小队仍须查明元素碎片是否导致这场灾难。"
+      },
+      "evidenceDialogIds": [
+        "4111115-411111510",
+        "4111115-411111512",
+        "4111116-411111608",
+        "4111118-411111802",
+        "4111118-411111803"
+      ]
+    }
+  ]
+}

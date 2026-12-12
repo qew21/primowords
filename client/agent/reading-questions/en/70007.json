@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 70007,
+  "title": "\"Quiet, please, this is a library!\"",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 88,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Ella Musk upset with the library visitors?",
+        "zh": "艾拉·马斯克为什么对图书馆访客不满？"
+      },
+      "expectedAnswer": {
+        "en": "Their conversations and disruptive behavior keep her from studying Hilichurlian in peace.",
+        "zh": "访客交谈并扰乱秩序，让她无法安心研究丘丘语。"
+      },
+      "evidenceDialogIds": [
+        "7000701-700070104",
+        "7000701-700070105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are two library rules the visitors are breaking?",
+        "zh": "访客违反了哪两种图书馆规定？"
+      },
+      "expectedAnswer": {
+        "en": "They dog-ear pages, put objects between pages, leave books out, or return them incorrectly.",
+        "zh": "他们会折书页、把东西夹进书里、把书留在外面，或放错归还位置。"
+      },
+      "evidenceDialogIds": [
+        "7000701-700070107",
+        "7000702-700070208",
+        "7000704-700070411"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Wyratt ask the Traveler to tell the noisy visitors?",
+        "zh": "威拉特请旅行者转告吵闹的访客什么话？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to pass along Lisa's warning that breaking library rules will have consequences.",
+        "zh": "他请旅行者转达丽莎的警告：违反图书馆规定会有后果。"
+      },
+      "evidenceDialogIds": [
+        "7000708-700070802",
+        "7000708-700070803",
+        "7000708-700070804"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the Traveler's direct requests fail to quiet all three couples?",
+        "zh": "为什么旅行者直接劝说，仍无法让三对访客都安静下来？"
+      },
+      "expectedAnswer": {
+        "en": "One couple is absorbed in its romance, another treats a book as a magic prop, and the debating pair remains focused on its argument.",
+        "zh": "一对沉浸在恋爱中，另一对把书当作施法道具，还有一对忙于辩论。"
+      },
+      "evidenceDialogIds": [
+        "7000702-700070207",
+        "7000702-700070210",
+        "7000703-700070305",
+        "7000703-700070308",
+        "7000704-700070409",
+        "7000704-700070410"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Wyratt's approach succeed where polite reminders do not?",
+        "zh": "威拉特的方法为什么比礼貌提醒更有效？"
+      },
+      "expectedAnswer": {
+        "en": "He invokes Lisa's reputation and the consequences of breaking rules, prompting the visitors to clean before she returns.",
+        "zh": "他提到丽莎的威名和违反规定的后果，访客便在她回来前主动清理。"
+      },
+      "evidenceDialogIds": [
+        "7000708-700070802",
+        "7000708-700070803",
+        "7000710-700071001",
+        "7000710-700071002",
+        "7000710-700071004"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ella explain why library etiquette matters?",
+        "zh": "艾拉如何解释图书馆礼仪的重要性？"
+      },
+      "expectedAnswer": {
+        "en": "The library is a place of learning, so keeping it orderly and quiet lets scholars study without disruption.",
+        "zh": "图书馆是学习的地方，保持整洁和安静才能让学者不受打扰地读书。"
+      },
+      "evidenceDialogIds": [
+        "7000701-700070104",
+        "7000701-700070108",
+        "7000710-700071008",
+        "7000710-700071009"
+      ]
+    }
+  ]
+}

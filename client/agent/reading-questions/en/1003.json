@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "questId": 1003,
+  "title": "Wangshu",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 144,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Yanxiao unable to make Almond Tofu at first?",
+        "zh": "言笑起初为什么做不出杏仁豆腐？"
+      },
+      "expectedAnswer": {
+        "en": "He is frightened by rumors that the inn is haunted and says the sight of something in the kitchen has made his hands unsteady.",
+        "zh": "他被望舒客栈闹鬼的传闻吓到了，还说自己在厨房看见某种东西后手都不稳了。"
+      },
+      "evidenceDialogIds": [
+        "100306-10030608",
+        "100306-10030609",
+        "100306-10030610",
+        "100306-10030611",
+        "100306-10030612",
+        "100306-10030613",
+        "100306-10030615"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What promise does Dusky Ming make after the Traveler speaks with her?",
+        "zh": "旅行者和望雅交谈后，她答应了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She promises not to tease or haunt the travelers at the inn anymore.",
+        "zh": "她答应不再捉弄或骚扰客栈里的旅客。"
+      },
+      "evidenceDialogIds": [
+        "100315-10031504",
+        "100315-10031507",
+        "100315-10031508",
+        "100315-10031509"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which dish does Verr Goldet say Xiao likes?",
+        "zh": "菲尔戈黛特说魈喜欢哪道菜？"
+      },
+      "expectedAnswer": {
+        "en": "She says Almond Tofu is one of the few human foods Xiao likes.",
+        "zh": "她说杏仁豆腐是魈少数喜欢的人类食物之一。"
+      },
+      "evidenceDialogIds": [
+        "100304-10030416",
+        "100304-10030417"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does dealing with Dusky Ming change Yanxiao's ability to help?",
+        "zh": "解决望雅的事后，言笑帮助他人的能力有什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Once the ghost agrees to stop haunting the inn, Yanxiao's fear eases, his hands become steady again, and he can prepare the meal for Xiao.",
+        "zh": "鬼魂答应不再骚扰客栈后，言笑没那么害怕了，双手也恢复稳定，终于能为魈准备饭菜。"
+      },
+      "evidenceDialogIds": [
+        "100315-10031508",
+        "100315-10031509",
+        "100316-10031601",
+        "100316-10031602",
+        "100316-10031603",
+        "100316-10031604",
+        "100316-10031605"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiao decide to seek the other adepti after learning Rex Lapis has died?",
+        "zh": "得知岩王帝君去世后，魈为什么决定去找其他仙人？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot imagine Liyue without Rex Lapis and believes the adepti must make their decisions together, since they still have responsibilities to fulfill.",
+        "zh": "他无法想象没有岩王帝君的璃月，并认为仙人仍有责任在身，应当共同商议决定。"
+      },
+      "evidenceDialogIds": [
+        "100317-10031706",
+        "100317-10031707",
+        "100317-10031708",
+        "100317-10031709",
+        "100317-10031710",
+        "100317-10031713",
+        "100317-10031714",
+        "100317-10031715"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Goldet explain why humans, rather than adepti, have led Liyue for millennia?",
+        "zh": "菲尔戈黛特如何解释璃月为何数千年来由人类而非仙人领导？"
+      },
+      "expectedAnswer": {
+        "en": "The adepti helped build Liyue but mostly know how to protect it through fighting, so they withdrew to the outskirts while humans took the lead.",
+        "zh": "仙人帮助建立了璃月，但大多只擅长通过战斗守护它，因此退居郊外，由人类承担领导职责。"
+      },
+      "evidenceDialogIds": [
+        "100304-10030405",
+        "100304-10030406",
+        "100304-10030407",
+        "100304-10030408"
+      ]
+    }
+  ]
+}

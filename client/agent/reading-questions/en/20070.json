@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 20070,
+  "title": "Fresh Flora",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 34,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long after storing the flowers does Flora ask to see the results?",
+        "zh": "花朵存放多久后，芙萝拉请旅行者查看实验结果？"
+      },
+      "expectedAnswer": {
+        "en": "She asks to check them one day later.",
+        "zh": "她请旅行者在一天后查看。"
+      },
+      "evidenceDialogIds": [
+        "2007005-200700502",
+        "2007005-200700503"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which locations had the flower containers been placed around Dragonspine?",
+        "zh": "装花的容器此前被放在龙脊雪山的哪些地点？"
+      },
+      "expectedAnswer": {
+        "en": "Beside a Statue of The Seven, near mountain water, and by a cavern.",
+        "zh": "七天神像旁、山间水域附近，以及洞窟旁。"
+      },
+      "evidenceDialogIds": [
+        "2007005-200700508"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did a successful flower sample show about cold storage?",
+        "zh": "成功取回的花样本说明低温保存有什么效果？"
+      },
+      "expectedAnswer": {
+        "en": "Preservation at low temperatures can work.",
+        "zh": "低温保存可以有效保鲜。"
+      },
+      "evidenceDialogIds": [
+        "2007003-200700303",
+        "2007003-200700304",
+        "2007004-200700402",
+        "2007004-200700403"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does a successful cold-storage experiment still not solve Flora's ongoing preservation problem?",
+        "zh": "低温保存实验成功，为什么仍未解决芙萝拉长期保鲜花朵的问题？"
+      },
+      "expectedAnswer": {
+        "en": "Dragonspine is far from Mondstadt, and Flora cannot keep asking the Traveler to make the trip whenever she needs to store flowers.",
+        "zh": "龙脊雪山离蒙德很远，芙萝拉也不能每次保存花朵都请旅行者跑一趟。"
+      },
+      "evidenceDialogIds": [
+        "2007003-200700304",
+        "2007003-200700305",
+        "2007004-200700403",
+        "2007004-200700404"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why could Flora not compare storage conditions when only one container was recovered?",
+        "zh": "只取回一个容器时，芙萝拉为什么无法比较不同保存条件？"
+      },
+      "expectedAnswer": {
+        "en": "Without samples from multiple locations, she cannot compare how different mountain conditions affected the flowers.",
+        "zh": "没有多个地点的样本，她就无法比较雪山不同环境对花朵的影响。"
+      },
+      "evidenceDialogIds": [
+        "2007001-200700102",
+        "2007001-200700103",
+        "2007001-200700104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What alternative does Flora consider after the containers and flowers are accidentally broken?",
+        "zh": "容器和花朵意外破损后，芙萝拉考虑尝试什么替代方法？"
+      },
+      "expectedAnswer": {
+        "en": "She considers trying the method Sara suggested instead.",
+        "zh": "她考虑改试莎拉建议的方法。"
+      },
+      "evidenceDialogIds": [
+        "2007002-200700204",
+        "2007002-200700206",
+        "2007002-200700208",
+        "2007002-200700209"
+      ]
+    }
+  ]
+}

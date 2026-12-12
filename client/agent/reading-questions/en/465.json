@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 465,
+  "title": "Darknight Hero's Crisis",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 110,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Abyss Order's letter declare?",
+        "zh": "深渊教团的信件宣告了什么？"
+      },
+      "expectedAnswer": {
+        "en": "It declares war on the Darknight Hero and uses a cipher to carry additional information for Abyss members.",
+        "zh": "它向暗夜英雄宣战，并使用密码向深渊教团成员传递了额外信息。"
+      },
+      "evidenceDialogIds": [
+        "46501-4650110",
+        "46501-4650111",
+        "46501-4650119",
+        "46502-4650224"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When and where will the Abyss Order attack?",
+        "zh": "深渊教团计划何时、在哪里发动袭击？"
+      },
+      "expectedAnswer": {
+        "en": "They plan to march on Mondstadt's city gates at 10 PM the following night.",
+        "zh": "他们计划在第二天晚上十点向蒙德城门进军。"
+      },
+      "evidenceDialogIds": [
+        "46504-4650902",
+        "46504-4650903"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Diluc go to question an Abyss Order member?",
+        "zh": "迪卢克带旅行者去哪里审问深渊教团成员？"
+      },
+      "expectedAnswer": {
+        "en": "He takes the Traveler to an abandoned ruin where the Abyss Order has a stronghold.",
+        "zh": "他带旅行者前往一处被深渊教团用作据点的废弃遗迹。"
+      },
+      "evidenceDialogIds": [
+        "46502-4650231",
+        "46502-4650232",
+        "46503-4650301",
+        "46503-4650302"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Diluc refuse to join forces with the Knights?",
+        "zh": "迪卢克为什么拒绝与骑士团联手？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks that would play into the Abyss Order's plan to force him into the open, expose his identity, and let the Knights interfere with his future work.",
+        "zh": "他认为这正中深渊教团下怀：对方想逼他公开现身、暴露身份，并让骑士团干扰他之后的行动。"
+      },
+      "evidenceDialogIds": [
+        "46502-4650208",
+        "46502-4650209",
+        "46502-4650210",
+        "46502-4650211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Knights' offer of protection really mean?",
+        "zh": "骑士团提出保护暗夜英雄，背后真正意味着什么？"
+      },
+      "expectedAnswer": {
+        "en": "It is a pretext for the Knights to take exclusive control of the response, protect their authority, and prevent people from relying on the Darknight Hero.",
+        "zh": "这只是骑士团垄断应对行动、维护自身权威并阻止人们依赖暗夜英雄的借口。"
+      },
+      "evidenceDialogIds": [
+        "46505-4650509",
+        "46505-4650510",
+        "46505-4650512",
+        "46505-4650516",
+        "46505-4650518"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya direct Huffman's investigation toward Diluc?",
+        "zh": "凯亚如何把霍夫曼的调查引向迪卢克？"
+      },
+      "expectedAnswer": {
+        "en": "He tells Huffman to keep Diluc in sight while he works at Angel's Share, presenting the idea as a hunch rather than openly accusing him.",
+        "zh": "他让霍夫曼在迪卢克于天使的馈赠工作时盯着他，并把这说成一种直觉，而不是公开指控。"
+      },
+      "evidenceDialogIds": [
+        "46505-4650523",
+        "46505-4650525",
+        "46505-4650526",
+        "46505-4650528",
+        "46505-4650529"
+      ]
+    }
+  ]
+}

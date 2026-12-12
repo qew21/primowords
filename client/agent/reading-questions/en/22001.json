@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 22001,
+  "title": "Pirate Invasion, in Liyue Harbor!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 71,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What role does Fei want, and what role does he keep getting?",
+        "zh": "阿飞想扮演什么角色，却总是得到什么角色？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to be captain, but keeps ending up as the first mate.",
+        "zh": "他想当船长，却总是只能做大副。"
+      },
+      "evidenceDialogIds": [
+        "2200101-220010105",
+        "2200101-220010110",
+        "2200101-220010112"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Lulu suggest to calm the arguing children?",
+        "zh": "露露建议用什么食物让争吵的孩子们冷静下来？"
+      },
+      "expectedAnswer": {
+        "en": "Freshly picked Lotus Heads, their favorite treat.",
+        "zh": "刚摘的莲蓬，这是他们最喜欢的点心。"
+      },
+      "evidenceDialogIds": [
+        "2200103-220010311",
+        "2200104-220010407"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What plan do the children agree to make after eating?",
+        "zh": "孩子们同意吃完后怎么安排？"
+      },
+      "expectedAnswer": {
+        "en": "They will settle who gets to be captain and first mate, and in what order.",
+        "zh": "他们要商量谁当船长、谁当大副，以及轮换顺序。"
+      },
+      "evidenceDialogIds": [
+        "2200104-220010408",
+        "2200104-220010409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Fei's disappointment shape the way he responds to the pirate game?",
+        "zh": "阿飞的失望如何影响他在海盗游戏中的做法？"
+      },
+      "expectedAnswer": {
+        "en": "Feeling stuck as first mate, he directs the pirate toward the captain instead of protecting the boat, then complains that he is expected to hold the pirates off while Meng and Lulu escape.",
+        "zh": "他觉得自己总做大副，便把海盗引向船长而不是保护船只；随后又抱怨孟和露露逃跑，却要他留下拖住海盗。"
+      },
+      "evidenceDialogIds": [
+        "2200106-220010603",
+        "2200106-220010608",
+        "2200103-220010302",
+        "2200103-220010303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the Lotus Heads help resolve a disagreement that is actually about roles?",
+        "zh": "莲蓬为什么能帮助解决一场实际上与角色分配有关的争执？"
+      },
+      "expectedAnswer": {
+        "en": "The children all love Lotus Heads, so sharing the treat gives them a chance to pause, calm down, and then discuss a fair order for the roles.",
+        "zh": "孩子们都喜欢莲蓬，分享点心让他们暂停争执、冷静下来，再商量公平的角色轮换顺序。"
+      },
+      "evidenceDialogIds": [
+        "2200103-220010311",
+        "2200103-220010315",
+        "2200104-220010407",
+        "2200104-220010409",
+        "2200104-220010412"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Fei use Beidou's lesson to challenge the captain's plan?",
+        "zh": "阿飞如何用北斗教的话反驳船长的打算？"
+      },
+      "expectedAnswer": {
+        "en": "When Meng proposes escaping with Lulu and leaving Fei to distract the pirates, Fei points out that Beidou says never to abandon friends.",
+        "zh": "孟提出带露露逃走、留下阿飞拖住海盗时，阿飞指出北斗教过他们不能抛下朋友。"
+      },
+      "evidenceDialogIds": [
+        "2200103-220010304",
+        "2200103-220010305",
+        "2200103-220010306"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 20053,
+  "title": "Ellin, the Wannabe Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin practicing for?",
+        "zh": "艾琳正在为哪件事练习？"
+      },
+      "expectedAnswer": {
+        "en": "She is practicing for the Knights of Favonius tryouts.",
+        "zh": "她在为西风骑士团的选拔做准备。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What challenge is Ellin trying to solve with the wooden dummies?",
+        "zh": "艾琳想用木制假人解决什么挑战？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to break them all in one fell swoop.",
+        "zh": "她想一口气把所有假人都打破。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Whose power does Ellin say she cannot match?",
+        "zh": "艾琳说自己的力量比不上谁？"
+      },
+      "expectedAnswer": {
+        "en": "She says she is not as powerful as Jean.",
+        "zh": "她说自己没有琴那么强。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two-part tactic does Ellin jokingly suggest for breaking the dummies?",
+        "zh": "艾琳开玩笑提出了什么两部分的破坏策略？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests dealing with one side herself and using a bomb on the other side.",
+        "zh": "她建议自己处理一边，另一边则用炸弹解决。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530114"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ellin immediately admit that her bomb idea is not practical?",
+        "zh": "艾琳为什么马上承认炸弹的主意不实际？"
+      },
+      "expectedAnswer": {
+        "en": "She does not know where she could get a bomb.",
+        "zh": "她不知道去哪里才能弄到炸弹。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530114",
+        "2005301-200530115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does wanting to fight alone shape the kind of solution Ellin seeks?",
+        "zh": "想独自战斗如何影响艾琳寻找解决方案？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to find a technique that lets her handle the challenge herself, rather than relying on another fighter to help.",
+        "zh": "她想找到一种能让自己独立应对挑战的技巧，而不是依靠其他战士帮忙。"
+      },
+      "evidenceDialogIds": [
+        "2005301-200530105",
+        "2005301-200530112",
+        "2005301-200530113",
+        "2005301-200530106"
+      ]
+    }
+  ]
+}

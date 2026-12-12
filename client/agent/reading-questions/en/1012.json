@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "questId": 1012,
+  "title": "Three Poignant Perfumes",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 193,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Zhongli choose all three kinds of Silk Flowers?",
+        "zh": "钟离为什么选用三种不同的霓裳花？"
+      },
+      "expectedAnswer": {
+        "en": "Tradition calls for separate perfumes from different Silk Flower varieties so Rex Lapis can choose among the scents.",
+        "zh": "按照传统，仪式要用不同品种的霓裳花制成三种香，让岩王帝君从中选择。"
+      },
+      "evidenceDialogIds": [
+        "101202-10120205",
+        "101202-10120222",
+        "101202-10120223",
+        "101202-10120227"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Bolai offer the Silk Flowers for free?",
+        "zh": "博来为什么愿意免费送出霓裳花？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to honor Rex Lapis, whom he credits with supporting his business and raising the value of his wares.",
+        "zh": "他想表达对岩王帝君的敬意，并认为岩王帝君曾扶持他的生意、提升货物价值。"
+      },
+      "evidenceDialogIds": [
+        "101202-10120234",
+        "101202-10120236",
+        "101202-10120238",
+        "101202-10120240",
+        "101202-10120241"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Zhongli's friend that guards the Cleansing Bell?",
+        "zh": "钟离那位负责看守涤尘铃的朋友是谁？"
+      },
+      "expectedAnswer": {
+        "en": "Madame Ping guards the Cleansing Bell near Yujing Terrace.",
+        "zh": "萍姥姥负责看守玉京台附近的涤尘铃。"
+      },
+      "evidenceDialogIds": [
+        "101208-10120827",
+        "101208-10120828",
+        "101208-10120829",
+        "101208-10120830"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli insist on following the old perfume tradition for this Rite of Parting?",
+        "zh": "钟离为什么坚持在这次送仙典仪中遵循古老的制香传统？"
+      },
+      "expectedAnswer": {
+        "en": "It is the only farewell rite for one of the Seven in 3,700 years, so he believes the tradition should be honored down to its last detail.",
+        "zh": "这是三千七百年来七神中首次有人离世的送别仪式，因此他认为传统中的每个细节都应该遵守。"
+      },
+      "evidenceDialogIds": [
+        "101202-10120227",
+        "101202-10120228",
+        "101202-10120229"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ying'er explain the key steps for turning Silk Flowers into perfume?",
+        "zh": "莺儿如何说明把霓裳花制成香膏的关键步骤？"
+      },
+      "expectedAnswer": {
+        "en": "The flowers are ground to extract their essence, then the essence is simmered in water over low heat until most of the water evaporates, with careful heat control to preserve the scent.",
+        "zh": "先将花朵捣碎提取精华，再用小火把精华放在水中慢煮，直到大部分水分蒸发，同时小心控火以保留香气。"
+      },
+      "evidenceDialogIds": [
+        "101212-10121202",
+        "101212-10121203",
+        "101212-10121204",
+        "101212-10121205",
+        "101213-10121301",
+        "101213-10121302",
+        "101213-10121303",
+        "101213-10121304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the statue's response resolve the choice among the three perfumes?",
+        "zh": "神像的反应如何帮助众人从三种香中作出选择？"
+      },
+      "expectedAnswer": {
+        "en": "After all three scents are offered, the group sees a response to Fate's Yearning, the soft, lingering fragrance associated with mature women.",
+        "zh": "献上三种香后，众人发现神像对“命运的渴望”有所回应；那是一种柔和持久、与成熟女性相关的香气。"
+      },
+      "evidenceDialogIds": [
+        "101208-10120808",
+        "101208-10120813",
+        "101208-10120814",
+        "101208-10120815",
+        "101208-10120816",
+        "101208-10120817",
+        "101208-10120818",
+        "101208-10120819",
+        "101208-10120820",
+        "101208-10120821",
+        "101213-10121314",
+        "101213-10121315",
+        "101213-10121316"
+      ]
+    }
+  ]
+}

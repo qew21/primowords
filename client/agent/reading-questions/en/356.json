@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 356,
+  "title": "City of Freedom",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 26,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are the townspeople not cheerful when the travelers arrive?",
+        "zh": "旅行者一行抵达时，蒙德市民为何并不开心？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror has disrupted their lives.",
+        "zh": "风魔龙的袭击扰乱了他们的生活。"
+      },
+      "evidenceDialogIds": [
+        "35601-3560104",
+        "35601-3560105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What position does Jean hold in the Knights of Favonius?",
+        "zh": "琴在西风骑士团担任什么职务？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Acting Grand Master and Defender of Mondstadt.",
+        "zh": "她是代理团长，也是蒙德的守护者。"
+      },
+      "evidenceDialogIds": [
+        "35601-3560108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Amber give the Traveler as a reward?",
+        "zh": "为了奖励旅行者清理丘丘人营地，安柏送了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She gives the Traveler a Wind Glider for helping clear the hilichurl camp.",
+        "zh": "她送给旅行者一双风之翼。"
+      },
+      "evidenceDialogIds": [
+        "35601-3560112",
+        "35601-3560113",
+        "35604-3560401",
+        "35604-3560402"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber's confidence in Jean contrast with the townspeople's mood?",
+        "zh": "安柏对琴的信心与市民的心情形成了怎样的对比？"
+      },
+      "expectedAnswer": {
+        "en": "Amber believes Jean can defeat Stormterror, while the residents remain unsettled by the damage and disruption the dragon has caused.",
+        "zh": "安柏相信琴能击败风魔龙，而市民仍因巨龙造成的破坏和混乱感到不安。"
+      },
+      "evidenceDialogIds": [
+        "35601-3560104",
+        "35601-3560105",
+        "35601-3560106",
+        "35601-3560108",
+        "35601-3560109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is a Wind Glider a fitting gift for someone arriving in Mondstadt?",
+        "zh": "为什么风之翼适合作为送给初到蒙德的旅行者的礼物？"
+      },
+      "expectedAnswer": {
+        "en": "It lets the Traveler ride the wind, a practice used by Outriders and local residents that reflects Mondstadt's identity.",
+        "zh": "它能让旅行者乘风而行；这种飞行方式也体现了蒙德的特色，侦察骑士和当地居民都会使用。"
+      },
+      "evidenceDialogIds": [
+        "35604-3560402",
+        "35604-3560403",
+        "35604-3560405",
+        "35604-3560406"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber tailor the welcome gifts to the Traveler and Paimon?",
+        "zh": "安柏分别为旅行者和派蒙准备了什么欢迎礼物？"
+      },
+      "expectedAnswer": {
+        "en": "She gives the Traveler a glider they can use, while offering Paimon Sticky Honey Roast because the glider would be useless to her.",
+        "zh": "她送给旅行者可以使用的风之翼，并给派蒙蜜酱胡萝卜煎肉，因为派蒙用不了风之翼。"
+      },
+      "evidenceDialogIds": [
+        "35601-3560114",
+        "35601-3560115",
+        "35601-3560116",
+        "35601-3560117",
+        "35604-3560402"
+      ]
+    }
+  ]
+}

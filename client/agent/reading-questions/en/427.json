@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 427,
+  "title": "Mondstadt Glider",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 46,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must the Traveler do in the next part of the gliding exam?",
+        "zh": "飞行考试的下一阶段要求旅行者完成什么？"
+      },
+      "expectedAnswer": {
+        "en": "They must glide through the markers and reach the finish without stopping midway.",
+        "zh": "旅行者必须穿过标记并抵达终点，中途不能停下。"
+      },
+      "evidenceDialogIds": [
+        "42702-4270202",
+        "42702-4270203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Raptor?",
+        "zh": "怪鸟是什么人？"
+      },
+      "expectedAnswer": {
+        "en": "He is a known Mondstadt criminal who uses a wind glider to commit crimes.",
+        "zh": "他是蒙德的知名罪犯，利用风之翼实施犯罪。"
+      },
+      "evidenceDialogIds": [
+        "42708-4270812",
+        "42708-4270813",
+        "42708-4270814"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the Sisters mark the stolen artifact?",
+        "zh": "姐妹俩如何在被盗的物品上留下标记？"
+      },
+      "expectedAnswer": {
+        "en": "They placed secret elemental markings on it to leave a trail.",
+        "zh": "她们在物品上留下了秘密的元素标记，以便追踪线索。"
+      },
+      "evidenceDialogIds": [
+        "42708-4270817",
+        "42708-4270818",
+        "42708-4270819"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Otto mistake the Traveler for Raptor's accomplice?",
+        "zh": "为什么奥托误以为旅行者是怪鸟的同伙？"
+      },
+      "expectedAnswer": {
+        "en": "He catches the Traveler gliding during a license exam just after receiving a report that Raptor was seen nearby, and the Traveler cannot show a license.",
+        "zh": "奥托刚收到怪鸟在附近出没的报告，就看见旅行者在参加执照考试时滑翔；而旅行者又拿不出飞行执照。"
+      },
+      "evidenceDialogIds": [
+        "42708-4270803",
+        "42708-4270806",
+        "42708-4270810",
+        "42708-4270812",
+        "42708-4270814"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did the Knights' plan to catch Raptor fail?",
+        "zh": "骑士团抓捕怪鸟的计划为什么失败？"
+      },
+      "expectedAnswer": {
+        "en": "He stole the precious artifact from their ambush and moved too quickly for them to follow the elemental markings it left behind.",
+        "zh": "怪鸟从埋伏中偷走了珍贵物品，并迅速逃离，骑士团来不及沿着物品留下的元素标记追上他。"
+      },
+      "evidenceDialogIds": [
+        "42708-4270816",
+        "42708-4270817",
+        "42708-4270818",
+        "42708-4270819"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber balance the exam with the urgent chase?",
+        "zh": "安柏如何兼顾飞行考试和紧急追捕？"
+      },
+      "expectedAnswer": {
+        "en": "She postpones the final license stage until after helping catch Raptor, while promising to speak with Jean about the interrupted exam.",
+        "zh": "她把最后的执照考核推迟到抓住怪鸟之后，同时答应向琴说明考试被打断的情况。"
+      },
+      "evidenceDialogIds": [
+        "42704-4270401",
+        "42704-4270403",
+        "42708-4270820",
+        "42708-4270825",
+        "42708-4270826"
+      ]
+    }
+  ]
+}

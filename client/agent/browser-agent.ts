@@ -1,12 +1,8 @@
 import { searchBrowserContent } from '../lib/browser-content-search.web';
 import { lookupLocalGenshinTerm, readLocalQuestDetail, readLocalQuestSummaries, readLocalQuestVersions } from '../lib/quest-content-store.web';
 import type { StoryAgentDependencies } from './story-agent';
-import { readDeepSeekApiKey } from './browser-ai-credential.web';
-import { requestDialogueAi } from './browser-debug-dialogue-ai.web';
+import { readDialogueAiSettings, requestDialogueAi } from './browser-debug-dialogue-ai.web';
 import { deleteStoryModelResponseCache } from './browser-story-model-cache.web';
-
-const DEEPSEEK_ENDPOINT = 'https://api.deepseek.com/v1/chat/completions';
-const DEEPSEEK_MODEL = 'deepseek-flash';
 
 export const browserStoryAgent: StoryAgentDependencies = {
   readVersions: async () => (await readLocalQuestVersions()).slice().sort((a, b) =>
@@ -36,8 +32,8 @@ export const browserStoryAgent: StoryAgentDependencies = {
     return { hits: hits.slice(offset, offset + limit), totalHits };
   },
   async requestModel(body, signal) {
-    const key = await readDeepSeekApiKey();
-    if (!key) throw new Error('请先保存当前浏览器的 DeepSeek API Key。');
-    return requestDialogueAi({ endpoint: DEEPSEEK_ENDPOINT, model: DEEPSEEK_MODEL, key }, body, signal);
+    const settings = await readDialogueAiSettings();
+    if (!settings) throw new Error('请先在「我的 → AI」中开启并配置 AI。');
+    return requestDialogueAi(settings, body, signal);
   },
 };

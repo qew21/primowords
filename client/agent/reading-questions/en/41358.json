@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 41358,
+  "title": "The Illumiscreen: II",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What image must the player form in the second Illumiscreen puzzle?",
+        "zh": "第二道灯影谜题要求玩家拼出什么图案？"
+      },
+      "expectedAnswer": {
+        "en": "The player must form an image of Mora.",
+        "zh": "玩家需要拼出摩拉的图案。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580112",
+        "4135806-413580601"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What makes this puzzle harder than the first one?",
+        "zh": "这道谜题为什么比第一道更难？"
+      },
+      "expectedAnswer": {
+        "en": "The lanterns are linked, so rotating one can also rotate another.",
+        "zh": "几盏灯彼此联动，转动一盏也可能带动另一盏。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580107",
+        "4135801-413580109",
+        "4135801-413580110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must the player do before searching for the treasure?",
+        "zh": "开始寻找宝藏之前，玩家必须先做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They must first form the correct image, then study it for the treasure clue.",
+        "zh": "玩家必须先拼出正确图案，再从图案中寻找藏宝线索。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580112",
+        "4135807-413580701"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can the second puzzle be harder even though its image is easy to recognize?",
+        "zh": "尽管图案容易辨认，第二道谜题为什么仍更难？"
+      },
+      "expectedAnswer": {
+        "en": "The image still has only three clear parts, but linked lanterns can move together, making it harder to control their alignment independently.",
+        "zh": "图案仍由三个清晰部分组成，但联动的灯会一起移动，因此很难分别调整它们的位置。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580106",
+        "4135801-413580107",
+        "4135801-413580109",
+        "4135801-413580110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What strategy follows from the lanterns' linked rotation?",
+        "zh": "根据灯具会联动旋转这一点，玩家应采用什么解谜方法？"
+      },
+      "expectedAnswer": {
+        "en": "Players should watch how each turn affects the other lanterns and adjust the combined alignment instead of treating each lantern as independent.",
+        "zh": "玩家应留意每次转动对其他灯的影响，并调整整体图案，而不是把每盏灯当作互不相关的部件。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580109",
+        "4135801-413580110",
+        "4135801-413580111"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the task separate solving the puzzle from finding the reward?",
+        "zh": "这项任务如何把解谜和寻找奖励分成两个步骤？"
+      },
+      "expectedAnswer": {
+        "en": "Players must first align the lanterns to reveal the Mora image, then inspect that image for a clue and use it to locate the Guild-prepared treasure.",
+        "zh": "玩家先把灯拼成摩拉图案，再从图案中找出线索，最后用线索寻找协会准备的宝藏。"
+      },
+      "evidenceDialogIds": [
+        "4135801-413580112",
+        "4135803-413580301",
+        "4135807-413580701"
+      ]
+    }
+  ]
+}

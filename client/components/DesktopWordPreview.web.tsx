@@ -9,36 +9,12 @@ import { readOfflineStudyNotes } from '../lib/study-sync-queue';
 import { initializeWebContentStudyData } from '../lib/web-content-study-data';
 import { updateWebDesktopPreferences, useWebDesktopPreferences } from '../lib/web-desktop';
 import { useAppTheme } from './AppThemeProvider';
+import { wordUnderPointer, type PointerPosition, type WordTarget } from '../lib/word-under-pointer.web';
 
-type WordTarget = { node: Node; start: number; word: string; rect: DOMRect };
-const tokenPattern = /[A-Za-z]+(?:['’‐‑‒–—−-][A-Za-z]+)*/g;
-
-type PointerPosition = { clientX: number; clientY: number };
-
-function wordUnderPointer({ clientX, clientY }: PointerPosition): WordTarget | null {
-  const element = document.elementFromPoint(clientX, clientY);
-  if (!(element instanceof Element)) return null;
-  const text = element.closest('[data-word-preview-text]');
-  if (!text?.closest('[data-word-preview-reader]')) return null;
-  const caretDocument = document as Document & {
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-  };
-  const position = caretDocument.caretPositionFromPoint?.(clientX, clientY);
-  const range = position ? null : document.caretRangeFromPoint?.(clientX, clientY);
-  const node = position?.offsetNode ?? range?.startContainer;
-  const offset = position?.offset ?? range?.startOffset;
-  if (!node || node.nodeType !== Node.TEXT_NODE || !text.contains(node) || offset === undefined) return null;
-  for (const match of (node.textContent ?? '').matchAll(tokenPattern)) {
-    const start = match.index;
-    if (offset < start || offset > start + match[0].length) continue;
-    const token = document.createRange();
-    token.setStart(node, start);
-    token.setEnd(node, start + match[0].length);
-    const rect = Array.from(token.getClientRects()).find(box => clientX >= box.left && clientX <= box.right
-      && clientY >= box.top && clientY <= box.bottom);
-    if (rect) return { node, start, word: match[0], rect };
-  }
-  return null;
+function readerWord(position: PointerPosition) {
+  const element = document.elementFromPoint(position.clientX, position.clientY);
+  const text = element?.closest('[data-word-preview-text]');
+  return text?.closest('[data-word-preview-reader]') ? wordUnderPointer(text, position) : null;
 }
 
 export function DesktopWordPreview({ english }: { english: boolean }) {
@@ -64,7 +40,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
     };
     let pointer: PointerPosition | null = null;
     function previewAt(position: PointerPosition, ctrlHeld: boolean) {
-      const next = ctrlHeld || opened ? wordUnderPointer(position) : null;
+      const next = ctrlHeld || opened ? readerWord(position) : null;
       if (next && candidate?.node === next.node && candidate.start === next.start) {
         if (opened) clearTimeout(timer);
         return;

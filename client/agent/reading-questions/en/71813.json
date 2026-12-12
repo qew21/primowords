@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 71813,
+  "title": "Return of the Jade Chamber?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 69,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book does the Traveler seek for the Jade Chamber preparations?",
+        "zh": "为了筹备重建群玉阁，旅行者在找哪本书？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is looking for a copy of Meadow of Gems.",
+        "zh": "旅行者在找《宝石草甸》这本书。"
+      },
+      "evidenceDialogIds": [
+        "7181302-718130202",
+        "7181302-718130204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Qingzhou request in exchange for writing out the book?",
+        "zh": "清昼要求旅行者带什么来交换书的手抄本？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for a serving of Triple-Layered Consommé.",
+        "zh": "他要一份三层浓汤（Triple-Layered Consommé）。"
+      },
+      "evidenceDialogIds": [
+        "7181303-718130316",
+        "7181303-718130318"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is preventing Master Lu from collecting bamboo?",
+        "zh": "陆师傅为什么无法收集竹子？"
+      },
+      "expectedAnswer": {
+        "en": "A large number of boars have occupied the bamboo forest.",
+        "zh": "一大群野猪占据了竹林。"
+      },
+      "evidenceDialogIds": [
+        "7181306-718130606",
+        "7181306-718130608"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Qingzhou offer a copy without lending the original book?",
+        "zh": "清昼为什么能提供抄本，却无法借出原书？"
+      },
+      "expectedAnswer": {
+        "en": "The text was short enough for him to memorize, and he had already written out a copy for continued study.",
+        "zh": "书中文字不多，他已经记住了内容，也抄写过一份继续研究。"
+      },
+      "evidenceDialogIds": [
+        "7181303-718130312",
+        "7181303-718130313",
+        "7181303-718130314"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What economic inequality does the passage Qingzhou quotes criticize?",
+        "zh": "清昼引用的段落批评了哪种经济不平等？"
+      },
+      "expectedAnswer": {
+        "en": "It contrasts people without jobs, food, or shelter who toil in barren fields with wealthy merchants surrounded by gold and jade, calling the situation unjust.",
+        "zh": "段落对比了无工作、无食物和无住所、在贫瘠田地劳作的人，与被金银珠宝环绕的富商，并称这种处境不公。"
+      },
+      "evidenceDialogIds": [
+        "7181310-718131001",
+        "7181310-718131002"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Baiwen expect the Jade Chamber reconstruction to take a long time?",
+        "zh": "白闻为什么认为重建群玉阁还要花很长时间？"
+      },
+      "expectedAnswer": {
+        "en": "Many items still need to be prepared, and the team has not solved its biggest materials problem.",
+        "zh": "仍有许多物品需要准备，而且团队尚未解决最棘手的材料问题。"
+      },
+      "evidenceDialogIds": [
+        "7181308-718130806",
+        "7181308-718130808",
+        "7181308-718130809"
+      ]
+    }
+  ]
+}

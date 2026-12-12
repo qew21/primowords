@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 71824,
+  "title": "Promises Remembered as Lanterns Rise",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Dusky Ming sometimes scare the guests during past festive periods?",
+        "zh": "过去节日期间，小冥为什么有时会吓唬客人？"
+      },
+      "expectedAnswer": {
+        "en": "She became lonelier as the inn grew livelier and wanted someone to play with her.",
+        "zh": "客栈越热闹，她越感到孤单，于是想找人陪她玩。"
+      },
+      "evidenceDialogIds": [
+        "7182402-718240204",
+        "7182402-718240205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where and when does Verr Goldet suggest hanging the Xiao Lantern for Dusky Ming?",
+        "zh": "菲尔戈黛特建议在何时何地挂霄灯，好让小冥看见？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests hanging it in a nearby forest tree at night so Dusky Ming can see it.",
+        "zh": "她建议夜里把霄灯挂在附近森林的树上。"
+      },
+      "evidenceDialogIds": [
+        "7182402-718240208",
+        "7182402-718240209",
+        "7182402-718240210"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What game does Dusky Ming ask to play when the Traveler returns?",
+        "zh": "旅行者回来时，小冥请他玩什么游戏？"
+      },
+      "expectedAnswer": {
+        "en": "She asks to play hide and seek.",
+        "zh": "她请旅行者玩捉迷藏。"
+      },
+      "evidenceDialogIds": [
+        "7182406-718240602",
+        "7182406-718240603",
+        "7182406-718240604"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can a busier inn make Dusky Ming feel more isolated rather than less?",
+        "zh": "为什么客栈越忙，小冥反而可能越孤独？"
+      },
+      "expectedAnswer": {
+        "en": "The guests and staff are occupied with the festival while she lacks someone to play with, so the lively atmosphere highlights her loneliness.",
+        "zh": "客人和员工都忙着过节，她身边没有玩伴，热闹的气氛反而凸显她的孤单。"
+      },
+      "evidenceDialogIds": [
+        "7182402-718240204",
+        "7182402-718240205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is hanging a lantern a practical way to reach Dusky Ming?",
+        "zh": "为什么挂霄灯是找到小冥的实用办法？"
+      },
+      "expectedAnswer": {
+        "en": "She is difficult to find, but a lantern placed high in a nearby forest tree at night should be visible to her.",
+        "zh": "她不容易被找到，但夜里挂在附近森林高处的霄灯应该能被她看见。"
+      },
+      "evidenceDialogIds": [
+        "7182402-718240208",
+        "7182402-718240209",
+        "7182402-718240210"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Dusky Ming's greeting suggest matters most to her when the Traveler returns?",
+        "zh": "小冥迎接旅行者时的反应表明，旅行者回来对她意味着什么？"
+      },
+      "expectedAnswer": {
+        "en": "She remembers the Traveler and is eager for companionship, immediately inviting them to play together.",
+        "zh": "她记得旅行者并渴望有人陪伴，所以立刻邀请对方一起玩。"
+      },
+      "evidenceDialogIds": [
+        "7182406-718240602",
+        "7182406-718240603",
+        "7182406-718240604"
+      ]
+    }
+  ]
+}

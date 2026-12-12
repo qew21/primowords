@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70102,
+  "title": "The Festering Fang",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 55,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Iris suggest ask about the unusual tooth?",
+        "zh": "艾瑞丝建议向谁打听这颗奇怪的牙齿？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests asking Orban, who encounters many materials while forging weapons.",
+        "zh": "她建议问奥尔班，因为他锻造武器时会接触许多材料。"
+      },
+      "evidenceDialogIds": [
+        "7010201-701020104",
+        "7010201-701020105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What additional materials does Orban request for the weapon?",
+        "zh": "奥尔班还要求哪些材料来制作武器？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for three more Dragontooth pieces, 50 Starsilver, and a Northlander Polearm Billet.",
+        "zh": "他还要三块龙牙、五十份星银矿石和一块北陆长柄武器原胚。"
+      },
+      "evidenceDialogIds": [
+        "7010202-701020215",
+        "7010202-701020216",
+        "7010202-701020218",
+        "7010202-701020220"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What qualities are Dragontooth weapons said to have?",
+        "zh": "据说龙牙武器具有什么特性？"
+      },
+      "expectedAnswer": {
+        "en": "They are said to be extraordinarily strong and sharp and to possess a strange power.",
+        "zh": "据说它们异常坚固锋利，还带有奇异力量。"
+      },
+      "evidenceDialogIds": [
+        "7010202-701020208"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can't Orban forge a weapon from the first tooth alone?",
+        "zh": "为什么奥尔班不能只用最初那颗牙齿锻造武器？"
+      },
+      "expectedAnswer": {
+        "en": "One piece is not enough material, and he also needs Starsilver and a polearm billet to complete the weapon.",
+        "zh": "一颗牙齿的材料不够，他还需要星银矿石和长柄武器原胚才能完成武器。"
+      },
+      "evidenceDialogIds": [
+        "7010202-701020215",
+        "7010202-701020216",
+        "7010202-701020217",
+        "7010202-701020218",
+        "7010202-701020220"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does dragon vitality make the Dragontooth workable?",
+        "zh": "龙的生命力如何让龙牙变得可用于锻造？"
+      },
+      "expectedAnswer": {
+        "en": "One tooth must first absorb dragon-related vitality, then the infused tooth can be used to shape the other Dragontooth pieces.",
+        "zh": "必须先让一颗牙吸收与龙有关的生命力，再用注入力量的牙齿加工其他龙牙。"
+      },
+      "evidenceDialogIds": [
+        "7010203-701020303",
+        "7010203-701020305",
+        "7010203-701020306"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Orban handle his uncertainty about the tooth's identity?",
+        "zh": "奥尔班如何处理自己无法确定牙齿身份的问题？"
+      },
+      "expectedAnswer": {
+        "en": "He admits he has never handled Dragontooth and cannot be certain, but treats the fine specimen as genuine so they can investigate how to forge it.",
+        "zh": "他承认自己从没处理过龙牙，无法完全确定；但他认为这颗优质样本是真的，因此先研究锻造方法。"
+      },
+      "evidenceDialogIds": [
+        "7010202-701020212",
+        "7010202-701020213",
+        "7010202-701020214",
+        "7010202-701020216"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 22111,
+  "title": "New Horizons of Adventure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 34,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mondstadt Katheryne encourage the Traveler to explore beyond Mondstadt?",
+        "zh": "蒙德的凯瑟琳为什么鼓励旅行者去蒙德以外的地方冒险？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler has gained substantial experience, and Katheryne says a great adventurer eventually needs to move beyond familiar places.",
+        "zh": "旅行者已经积累了丰富经验；凯瑟琳说，真正伟大的冒险家终究要离开熟悉的地方。"
+      },
+      "evidenceDialogIds": [
+        "2211101-221110105",
+        "2211101-221110106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who should receive the letter in Liyue, and what will that person do?",
+        "zh": "写给璃月的信应该交给谁，那个人会做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should deliver it to Liyue Katheryne, who will become their local contact for adventuring needs.",
+        "zh": "旅行者应把信交给璃月的凯瑟琳，由她成为旅行者在当地处理冒险事务的联系人。"
+      },
+      "evidenceDialogIds": [
+        "2211101-221110110",
+        "2211101-221110115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Liyue Katheryne find inside the envelope?",
+        "zh": "璃月的凯瑟琳在信封里发现了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She finds a dandelion and wonders why it was included.",
+        "zh": "她发现一朵蒲公英，不明白为什么会夹在里面。"
+      },
+      "evidenceDialogIds": [
+        "2211102-221110204",
+        "2211102-221110205"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Liyue Katheryne decide the dandelion is unnecessary as proof of the Traveler's origin?",
+        "zh": "璃月的凯瑟琳为什么认为蒲公英不是证明旅行者来历所必需的？"
+      },
+      "expectedAnswer": {
+        "en": "The letter already contains enough information to establish the Traveler's identity and background, so the dandelion is not needed as evidence.",
+        "zh": "信里的信息已经足够确认旅行者的身份和背景，因此蒲公英不需要用作证据。"
+      },
+      "evidenceDialogIds": [
+        "2211102-221110205",
+        "2211102-221110206",
+        "2211102-221110207"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the letter support the Traveler's transition to adventuring in Liyue?",
+        "zh": "这封信如何帮助旅行者开始在璃月冒险？"
+      },
+      "expectedAnswer": {
+        "en": "It identifies the Traveler as an experienced Mondstadt adventurer, allowing Liyue Katheryne to accept them for commissions while preserving Mondstadt as a contact when they return.",
+        "zh": "信中确认旅行者是有经验的蒙德冒险家，让璃月的凯瑟琳可以接受他们的委托；旅行者回蒙德时，蒙德的协会仍会继续作为联系人。"
+      },
+      "evidenceDialogIds": [
+        "2211101-221110115",
+        "2211101-221110116",
+        "2211102-221110214",
+        "2211102-221110215"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What can the Traveler infer about the dandelion's purpose, and what remains uncertain?",
+        "zh": "旅行者如何推测蒲公英的用途，又有哪些事仍不确定？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler suspects Mondstadt Katheryne included it, and it may serve as a playful regional marker, but the letter already proves the Traveler's background and no definite purpose is given.",
+        "zh": "旅行者猜它是蒙德凯瑟琳放进去的，可能象征地区特色或是一种玩笑；但信本身已证明旅行者的背景，蒲公英的确切用途并未说明。"
+      },
+      "evidenceDialogIds": [
+        "2211102-221110206",
+        "2211102-221110207",
+        "2211102-221110210",
+        "2211102-221110212",
+        "2211102-221110213"
+      ]
+    }
+  ]
+}

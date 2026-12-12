@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 41112,
+  "title": "The Crisis Deepens",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 248,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two Dawn Winery delivery workers does Adelinde ask the Traveler to find?",
+        "zh": "爱德琳请旅行者帮忙找晨曦酒庄的哪两位送货员？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for help finding Fritz and Ben.",
+        "zh": "她请旅行者帮忙寻找弗里茨和本。"
+      },
+      "evidenceDialogIds": [
+        "4111201-411120123",
+        "4111201-411120124"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Adelinde suggest the search for the missing workers should begin?",
+        "zh": "爱德琳建议从哪里开始寻找失踪的送货员？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests starting at Stone Gate, where delivery workers pass on their return from Liyue.",
+        "zh": "她建议从石门开始，送货员从璃月返回时会经过那里。"
+      },
+      "evidenceDialogIds": [
+        "4111201-411120119",
+        "4111201-411120123"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where are unconscious meteorite victims taken for medical attention?",
+        "zh": "昏睡的陨石受害者会被送到哪里接受治疗？"
+      },
+      "expectedAnswer": {
+        "en": "They are taken to the disaster relief station at Wangshu Inn.",
+        "zh": "他们会被送到望舒客栈的灾害救助站。"
+      },
+      "evidenceDialogIds": [
+        "4111203-411120336",
+        "4111203-411120338"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Ben delayed, and why does he worry about Fritz?",
+        "zh": "本为什么延误了，为什么又担心弗里茨？"
+      },
+      "expectedAnswer": {
+        "en": "After finishing the delivery, Ben was ambushed by monsters, while Fritz's meteorite-struck cart remains stranded and Ben fears Fritz may be in danger too.",
+        "zh": "送完货后本遭到魔物袭击；弗里茨的货车被陨石砸中后仍困在原地，本担心他也有危险。"
+      },
+      "evidenceDialogIds": [
+        "4111218-411121809",
+        "4111218-411121810",
+        "4111218-411121811"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Mona's divination reveal about the meteorites, and what remains unknown?",
+        "zh": "莫娜的占卜揭示陨石什么信息，还有什么未知？"
+      },
+      "expectedAnswer": {
+        "en": "She finds that they came from someone's constellation, but she does not yet know why the stars became meteors and fell.",
+        "zh": "她发现陨石来自某人的命之座，但还不知道星辰为何变成陨石并坠落。"
+      },
+      "evidenceDialogIds": [
+        "4111213-411121309",
+        "4111213-411121312",
+        "4111213-411121313"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What conclusion does Huai'an draw from the team's report, and what does he ask them to do?",
+        "zh": "淮安根据小队的报告得出什么结论，并请他们做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He concludes that the meteorites may be causing the victims' unconsciousness and asks the team to remove the ones near the inn.",
+        "zh": "他推断陨石可能导致受害者昏睡，请小队移走客栈附近的陨石。"
+      },
+      "evidenceDialogIds": [
+        "4111219-411121908",
+        "4111219-411121910",
+        "4111219-411121911",
+        "4111219-411121913"
+      ]
+    }
+  ]
+}

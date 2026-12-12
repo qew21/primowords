@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 70658,
+  "title": "Ballads of Breeze",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What event does Lizzie recommend after Bullseye Balloons?",
+        "zh": "莉兹在“风中万花”之后推荐什么活动？"
+      },
+      "expectedAnswer": {
+        "en": "She recommends the relaxing music event called “Ballads of Breeze.”",
+        "zh": "她推荐轻松的音乐活动“风物之歌”。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Traveler do in Ballads of Breeze?",
+        "zh": "旅行者在“风物之歌”活动中要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler plays songs like Mondstadt's bards.",
+        "zh": "旅行者要像蒙德的吟游诗人一样演奏歌曲。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What should inexperienced players follow to play successfully?",
+        "zh": "缺乏经验的玩家要跟着什么才能顺利演奏？"
+      },
+      "expectedAnswer": {
+        "en": "They should keep up with the hints and the beat.",
+        "zh": "他们要跟上提示和节拍。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580109",
+        "7065801-706580110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ballads of Breeze make music accessible to beginners?",
+        "zh": "“风物之歌”如何让新手也能参与音乐活动？"
+      },
+      "expectedAnswer": {
+        "en": "It is designed for people without performance experience and guides them with prompts and a beat to follow.",
+        "zh": "活动面向没有演奏经验的人设计，并通过提示和节拍引导他们。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580107",
+        "7065801-706580109",
+        "7065801-706580110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lizzie present music as a way to relax during Windblume?",
+        "zh": "莉兹如何把音乐描述成风花节期间放松身心的方式？"
+      },
+      "expectedAnswer": {
+        "en": "She invites players to perform outdoors beside mountains and rivers, where focusing on a tune can help them forget their worries.",
+        "zh": "她邀请玩家在山水之间的户外演奏，专注于旋律便能暂时忘却烦恼。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580104",
+        "7065801-706580106"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the event let visitors experience a bard's role without requiring their skill?",
+        "zh": "这项活动如何让访客体验吟游诗人的角色，同时不要求他们具备同等技巧？"
+      },
+      "expectedAnswer": {
+        "en": "Visitors can play lovely songs like Mondstadt's bards, while simple prompts and a beat support people with no performance experience.",
+        "zh": "访客可以像蒙德吟游诗人一样演奏动听歌曲；简单提示和节拍会帮助没有演奏经验的人。"
+      },
+      "evidenceDialogIds": [
+        "7065801-706580105",
+        "7065801-706580109",
+        "7065801-706580110"
+      ]
+    }
+  ]
+}

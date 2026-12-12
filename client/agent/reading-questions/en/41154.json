@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41154,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Lingguan order from Chef Mao?",
+        "zh": "凌光向卯师傅点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Come And Get It.",
+        "zh": "她点了一份来来菜。"
+      },
+      "evidenceDialogIds": [
+        "4115403-411540302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Lingguan want the dish delivered?",
+        "zh": "凌光想把这道菜送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted it delivered to Jueyun Karst.",
+        "zh": "她想送到绝云间。"
+      },
+      "evidenceDialogIds": [
+        "4115403-411540302",
+        "4115403-411540304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Lingguan say about her appetite before delivery?",
+        "zh": "凌光说送餐前自己的食欲怎么样？"
+      },
+      "expectedAnswer": {
+        "en": "She said her stomach was already grumbling.",
+        "zh": "她说自己肚子已经咕咕叫了。"
+      },
+      "evidenceDialogIds": [
+        "4115402-411540201"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Mao warn against flying or climbing freely on the way to Jueyun Karst?",
+        "zh": "卯师傅为什么提醒旅行者不要随意飞行或攀爬去绝云间？"
+      },
+      "expectedAnswer": {
+        "en": "He feared that those actions might anger the adepti.",
+        "zh": "他担心这些行为可能会惹怒仙人。"
+      },
+      "evidenceDialogIds": [
+        "4115401-411540103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the two sets of travel warnings protect different concerns?",
+        "zh": "两组送餐提醒分别保护了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Avoiding careless flying and climbing is meant to prevent angering the adepti, while avoiding strange elements protects the food flavor.",
+        "zh": "避免乱飞和攀爬是为了不惹怒仙人；避开奇怪元素则是为了保护食物的味道。"
+      },
+      "evidenceDialogIds": [
+        "4115401-411540103",
+        "4115401-411540104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the final question suggest about how well Lingguan knows her location?",
+        "zh": "最后的提问暗示凌光对自己的位置了解得怎么样？"
+      },
+      "expectedAnswer": {
+        "en": "She seems confused about where she is, suggesting that she became lost while walking around.",
+        "zh": "她似乎弄不清自己在哪里，说明她可能在四处散步时迷了路。"
+      },
+      "evidenceDialogIds": [
+        "4115405-411540501"
+      ]
+    }
+  ]
+}

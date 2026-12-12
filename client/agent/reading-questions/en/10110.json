@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 10110,
+  "title": "A Child's Secret",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 151,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What device does Venti borrow from Lisa?",
+        "zh": "温迪向丽莎借了什么装置？"
+      },
+      "expectedAnswer": {
+        "en": "He borrows a nirnama detector that looks like a monocle and can reveal imaginary friends.",
+        "zh": "他借了一种能发现幻想朋友、外形像单片眼镜的虚构朋友探测器。"
+      },
+      "evidenceDialogIds": [
+        "1011001-101100129",
+        "1011001-101100130",
+        "1011001-101100139"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Flora’s imaginary friend, and what does she like about it?",
+        "zh": "芙萝拉的幻想朋友是谁，她喜欢它什么？"
+      },
+      "expectedAnswer": {
+        "en": "Her friend is Mr. Floatty, a Bloatty Floatty plant, and she likes the idea of flying into the sky together when the wind blows.",
+        "zh": "她的朋友是浮浮先生，一株会漂浮的植物；她喜欢想象自己能在起风时和它一起飞上天空。"
+      },
+      "evidenceDialogIds": [
+        "1011002-101100203",
+        "1011002-101100214",
+        "1011002-101100218",
+        "1011002-101100220"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ellin hope to become, and whom does she admire?",
+        "zh": "艾琳希望成为什么，又仰慕谁？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes to become a Knight of Favonius and looks up to Jean and the adventurer Stanley.",
+        "zh": "她希望成为西风骑士团成员，仰慕琴和冒险家斯坦利。"
+      },
+      "evidenceDialogIds": [
+        "1011007-101100711",
+        "1011007-101100712",
+        "1011007-101100713",
+        "1011007-101100714"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What might explain why adults no longer see imaginary friends?",
+        "zh": "什么可能解释了成年人为何不再看见幻想朋友？"
+      },
+      "expectedAnswer": {
+        "en": "The device reveals companions for children, while the adults they check appear to have none; Venti suggests a lack of childlike wonder but still wonders at what age the companions disappear, so the cause is not established.",
+        "zh": "装置能让孩子的伙伴显现，而受检测的成年人似乎没有伙伴；温迪猜测这与童心消失有关，却仍不确定这些伙伴会在几岁时消失，因此原因尚未确定。"
+      },
+      "evidenceDialogIds": [
+        "1011001-101100133",
+        "1011001-101100135",
+        "1011004-101100415",
+        "1011004-101100416",
+        "1011004-101100418",
+        "1011004-101100419"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Flora’s account explain why Mr. Floatty is more than just an unusual plant to her?",
+        "zh": "芙萝拉的讲述如何说明浮浮先生对她而言不只是一株奇怪的植物？"
+      },
+      "expectedAnswer": {
+        "en": "Her friend represents the freedom to share an adventure in the sky, a possibility she first imagined after hearing an explorer’s stories.",
+        "zh": "这位朋友象征着一起在天空冒险的自由，而这个想法源于她听过的一位探险家的故事。"
+      },
+      "evidenceDialogIds": [
+        "1011002-101100218",
+        "1011002-101100220",
+        "1011002-101100223",
+        "1011002-101100224"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Timmie’s imagined Ruin Guard suggest about what he wants from a friend?",
+        "zh": "提米想象中的遗迹守卫体现了他希望朋友具备什么特点？"
+      },
+      "expectedAnswer": {
+        "en": "He imagines a powerful protector who can defend his pigeons from anyone who threatens them, showing that safety and loyalty matter to him.",
+        "zh": "他想象出一个强大的守护者，能保护他的鸽子不受威胁，说明安全和忠诚对他很重要。"
+      },
+      "evidenceDialogIds": [
+        "1011023-101100317"
+      ]
+    }
+  ]
+}

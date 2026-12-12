@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 360,
+  "title": "Going Upon the Breeze",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Amber praise the Traveler for after the hilichurl fight?",
+        "zh": "与丘丘人战斗后，安柏称赞旅行者做了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She thanks the Traveler for backing her up and praises their moves.",
+        "zh": "她感谢旅行者支援自己，并称赞了旅行者的身手。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600102",
+        "36001-3600103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are hilichurls getting closer to Mondstadt than usual?",
+        "zh": "丘丘人为什么比平时更靠近蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror has been around more often, and the hilichurls have been moving closer to the city.",
+        "zh": "风魔龙近期活动频繁，丘丘人也因此逐渐逼近城郊。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600107",
+        "36001-3600108",
+        "36001-3600111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which local problems have Stormterror's storms caused?",
+        "zh": "风魔龙的风暴给当地造成了哪些问题？"
+      },
+      "expectedAnswer": {
+        "en": "They have destroyed orchards, affected the local market, and caused injuries.",
+        "zh": "风暴毁坏了果园、影响了当地市场，还造成了人员受伤。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600109",
+        "36001-3600110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Stormterror make the area more vulnerable to hilichurl attacks?",
+        "zh": "风魔龙如何让这一带更容易遭到丘丘人袭击？"
+      },
+      "expectedAnswer": {
+        "en": "Storms damage local livelihoods and cause injuries while tying up the Knights in defense, allowing hilichurls to approach closer.",
+        "zh": "风暴破坏当地生计并造成伤者，同时牵制骑士团去防守，使丘丘人得以逼近。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600109",
+        "36001-3600110",
+        "36001-3600111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Amber's response reveal about how she treats the travelers' help?",
+        "zh": "安柏的回应体现了她如何看待旅行者提供的帮助？"
+      },
+      "expectedAnswer": {
+        "en": "She appreciates their contribution to the fight, then treats clearing the camp as part of a larger duty to keep the area and travelers safe.",
+        "zh": "她感谢旅行者参与战斗，也把清理营地视为保护当地和旅行者安全这项更大职责的一部分。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600102",
+        "36001-3600103",
+        "36001-3600112",
+        "36001-3600113"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber's escort offer remain necessary after the hilichurl camp is cleared?",
+        "zh": "清理丘丘人营地后，为什么安柏仍认为护送旅行者一行有必要？"
+      },
+      "expectedAnswer": {
+        "en": "The camp is safer, but the travelers still need safe passage to Mondstadt, which Amber sees as her responsibility.",
+        "zh": "营地虽然安全了，但旅行者仍需要安全地前往蒙德；安柏认为护送他们是自己的责任。"
+      },
+      "evidenceDialogIds": [
+        "36001-3600112",
+        "36001-3600113"
+      ]
+    }
+  ]
+}

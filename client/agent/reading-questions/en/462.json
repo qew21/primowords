@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 462,
+  "title": "Mystery of the Arcadian Ruins",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 85,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vile give the Traveler and Paimon the Arcadian Ruins information for free?",
+        "zh": "威尔为什么免费把阿卡狄亚遗迹的情报告诉旅行者和派蒙？"
+      },
+      "expectedAnswer": {
+        "en": "They rescue him, and he says people in his circle value the trust and importance of the network.",
+        "zh": "旅行者一行救了他；他说自己所属圈子的人很看重人脉网络中的信任与情义。"
+      },
+      "evidenceDialogIds": [
+        "46203-4620303",
+        "46203-4620307",
+        "46203-4620308",
+        "46203-4620310"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the riddle's “city in the lake” refer to?",
+        "zh": "谜语里的“湖中之城”指哪里？"
+      },
+      "expectedAnswer": {
+        "en": "It refers to Mondstadt, which Kaeya identifies as the city in the lake.",
+        "zh": "它指的是蒙德，凯亚认出这座湖中之城就是蒙德。"
+      },
+      "evidenceDialogIds": [
+        "46203-4620315",
+        "46205-4620505"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are the “six-armed giants” in the first clue?",
+        "zh": "第一条线索中的“六臂巨人”是什么？"
+      },
+      "expectedAnswer": {
+        "en": "They are Mondstadt's windmills, each with six blades.",
+        "zh": "它们指蒙德的风车，每座风车都有六片叶片。"
+      },
+      "evidenceDialogIds": [
+        "46205-4620516",
+        "46205-4620518",
+        "46205-4620519"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the first riddle narrow the treasure's location?",
+        "zh": "第一条谜语如何缩小宝藏可能所在的范围？"
+      },
+      "expectedAnswer": {
+        "en": "It points to three windmills in Mondstadt: two stand by the statue, while the third is associated with the treasure.",
+        "zh": "它指向蒙德城里的三座风车：两座在神像旁，第三座则与宝藏有关。"
+      },
+      "evidenceDialogIds": [
+        "46203-4620315",
+        "46205-4620511",
+        "46205-4620512",
+        "46205-4620513"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya interpret the second poetic clue?",
+        "zh": "凯亚如何解读第二条诗意线索？"
+      },
+      "expectedAnswer": {
+        "en": "He connects the clear spring to Springvale, the waterfall's heart to the cliff on its left, and the cold, lonely hint to someone who can use Cryo.",
+        "zh": "他把清澈的泉水联系到清泉镇，把瀑布之心指向其左侧的悬崖，并把冰冷孤独的提示解读为需要一位冰元素使用者。"
+      },
+      "evidenceDialogIds": [
+        "46207-4620707",
+        "46207-4620709",
+        "46207-4620710",
+        "46207-4620711",
+        "46207-4620726",
+        "46207-4620727"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the two clues use different methods to guide the search?",
+        "zh": "两条线索分别用什么方法引导寻宝？"
+      },
+      "expectedAnswer": {
+        "en": "The first encodes a map location through the number and placement of windmills, while the second uses poetic images to identify Springvale's waterfall and the need for a Cryo user.",
+        "zh": "第一条通过风车的数量和位置编码地图地点；第二条则用诗意意象指出清泉镇的瀑布，并提示需要冰元素使用者。"
+      },
+      "evidenceDialogIds": [
+        "46203-4620315",
+        "46205-4620511",
+        "46205-4620519",
+        "46207-4620707",
+        "46207-4620709",
+        "46207-4620710",
+        "46207-4620726"
+      ]
+    }
+  ]
+}

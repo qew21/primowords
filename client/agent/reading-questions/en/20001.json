@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 2,
+  "questId": 20001,
+  "title": "Blocked?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 14,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What plan did Quinn have for the fruit he gathered?",
+        "zh": "奎因打算怎样处理采来的水果？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to sell the fruit.",
+        "zh": "他打算把水果卖掉。"
+      },
+      "evidenceDialogIds": [
+        "2000110-200011002"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was keeping Quinn stuck on the road?",
+        "zh": "什么事让奎因被困在路上？"
+      },
+      "expectedAnswer": {
+        "en": "A roadblock was preventing him from continuing.",
+        "zh": "道路被障碍物堵住，他无法继续前进。"
+      },
+      "evidenceDialogIds": [
+        "2000109-200010902",
+        "2000109-200010904"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Quinn plan to sell the fruit?",
+        "zh": "奎因打算在哪里卖水果？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to sell it in the city.",
+        "zh": "他打算在城里卖掉。"
+      },
+      "evidenceDialogIds": [
+        "2000110-200011002"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Quinn need the roadblock cleared soon?",
+        "zh": "奎因为什么希望尽快清除路障？"
+      },
+      "expectedAnswer": {
+        "en": "The delay could make the fruit go bad, wasting the time he spent gathering it.",
+        "zh": "耽搁太久会让水果变质，白费他采摘时花的时间。"
+      },
+      "evidenceDialogIds": [
+        "2000109-200010903"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two setbacks interrupted the plan to sell the fruit?",
+        "zh": "哪两件意外打断了奎因卖水果的计划？"
+      },
+      "expectedAnswer": {
+        "en": "Quinn was held up by a roadblock and then attacked by a group.",
+        "zh": "他先被路障拦住，随后又遭到一伙人袭击。"
+      },
+      "evidenceDialogIds": [
+        "2000110-200011003"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence does Quinn give to support his claim that the fruit is fresh?",
+        "zh": "奎因用什么证据说明自己的水果很新鲜？"
+      },
+      "expectedAnswer": {
+        "en": "He points out how fresh the fruit looks and says Beatrice is always trying to buy it from him.",
+        "zh": "他指出水果看起来很新鲜，还说芭芭拉总想向他买水果。"
+      },
+      "evidenceDialogIds": [
+        "2000110-200011005"
+      ]
+    }
+  ]
+}

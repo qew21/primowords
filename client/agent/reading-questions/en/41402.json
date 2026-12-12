@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 41402,
+  "title": "Perfect Shot",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 46,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the Kamera print only blocks of color?",
+        "zh": "为什么留影机只印出色块？"
+      },
+      "expectedAnswer": {
+        "en": "It needed a special potion, and without it the photos appeared as pages of color instead of clear images.",
+        "zh": "它需要特殊药水；没有药水时，照片只会显示成色块而不是清晰图像。"
+      },
+      "evidenceDialogIds": [
+        "4140201-414020109",
+        "4140201-414020110",
+        "4140201-414020111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What effect can different Kamera potions produce?",
+        "zh": "不同的留影机药水能产生什么效果？"
+      },
+      "expectedAnswer": {
+        "en": "Different potions can give printed photos different effects.",
+        "zh": "不同药水会让打印出的照片呈现不同效果。"
+      },
+      "evidenceDialogIds": [
+        "4140201-414020117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ji Tong give the Traveler to try?",
+        "zh": "季同给旅行者什么东西试用？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Traveler the special Kamera with enough potion for a good amount of use.",
+        "zh": "他把特殊留影机交给旅行者试用，并附上足够使用一阵子的药水。"
+      },
+      "evidenceDialogIds": [
+        "4140202-414020214",
+        "4140202-414020219",
+        "4140203-414020301",
+        "4140203-414020304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the Traveler's photos help Ji Tong resolve his dispute with the merchant?",
+        "zh": "旅行者拍的照片如何帮助季同解决与商人的争议？"
+      },
+      "expectedAnswer": {
+        "en": "The photos showed the printing problem clearly enough that the merchant agreed to inspect the Kamera and explain how it worked.",
+        "zh": "照片清楚呈现打印问题，商人因此同意检查留影机并说明使用方法。"
+      },
+      "evidenceDialogIds": [
+        "4140201-414020106",
+        "4140201-414020107",
+        "4140201-414020108"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ji Tong see more business potential in the potion than in the Kamera?",
+        "zh": "季同为什么认为药水比留影机本身更有生意潜力？"
+      },
+      "expectedAnswer": {
+        "en": "A Kamera is bought once, but its consumable potion must be replaced and can come in varieties with different effects.",
+        "zh": "留影机只需购买一次，但消耗性药水需要补充，而且还能推出不同效果的款式。"
+      },
+      "evidenceDialogIds": [
+        "4140201-414020114",
+        "4140201-414020115",
+        "4140201-414020116",
+        "4140201-414020117",
+        "4140201-414020118"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does giving away the Kamera support Ji Tong's future sales plan?",
+        "zh": "把留影机送给旅行者试用如何支持季同之后的销售计划？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can try the device with its limited potion supply, then return to Ji Tong for more potion or new varieties if interested.",
+        "zh": "旅行者可以先用有限的药水体验设备；如果感兴趣，就能回来购买更多药水或新品种。"
+      },
+      "evidenceDialogIds": [
+        "4140202-414020214",
+        "4140202-414020215",
+        "4140202-414020219",
+        "4140203-414020304",
+        "4140203-414020305",
+        "4140203-414020306"
+      ]
+    }
+  ]
+}

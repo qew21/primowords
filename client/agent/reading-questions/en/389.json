@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 389,
+  "title": "Empty Abode",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 17,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do Paimon and Venti notice above the blocked route?",
+        "zh": "派蒙和温迪注意到被堵住的通道上方有什么？"
+      },
+      "expectedAnswer": {
+        "en": "They notice a large hole in the roof and consider using the wind current to reach it.",
+        "zh": "他们发现屋顶有个大洞，并考虑借助上升气流到达那里。"
+      },
+      "evidenceDialogIds": [
+        "38903-3890301",
+        "38903-3890302",
+        "38903-3890303",
+        "38903-3890304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Did Dvalin create the ancient seals guarding the ruins?",
+        "zh": "守护遗迹的古代封印是特瓦林设置的吗？"
+      },
+      "expectedAnswer": {
+        "en": "No. Venti says the ruins were part of an ancient city and Dvalin is only nesting there now.",
+        "zh": "不是。温迪说这里曾是古城的一部分，特瓦林如今只是在此栖居。"
+      },
+      "evidenceDialogIds": [
+        "38906-3890601",
+        "38906-3890602",
+        "38906-3890603"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What mechanism does Diluc identify in the seal markings?",
+        "zh": "迪卢克从封印标记中辨认出什么机关？"
+      },
+      "expectedAnswer": {
+        "en": "He identifies a light actuator.",
+        "zh": "他辨认出一个导光机关。"
+      },
+      "evidenceDialogIds": [
+        "38906-3890608",
+        "38906-3890609"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the group adapt when the direct route is blocked?",
+        "zh": "直接通道被堵住后，一行人如何调整行动？"
+      },
+      "expectedAnswer": {
+        "en": "They notice a roof opening, use the wind current to take a detour upward, and later investigate the seals instead of forcing the blocked path.",
+        "zh": "他们发现屋顶的开口，借助上升气流绕行到高处；之后转而调查封印，而不是强行通过堵住的道路。"
+      },
+      "evidenceDialogIds": [
+        "38903-3890301",
+        "38903-3890303",
+        "38903-3890304",
+        "38903-3890305",
+        "38906-3890601"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Venti reveal about Mondstadt's political past?",
+        "zh": "温迪透露了蒙德过去怎样的政治历史？"
+      },
+      "expectedAnswer": {
+        "en": "Before becoming a city without a ruler, Mondstadt was ruled by a tyrant.",
+        "zh": "蒙德成为无王统治的城市之前，曾经由一位暴君统治。"
+      },
+      "evidenceDialogIds": [
+        "38906-3890604",
+        "38906-3890605",
+        "38906-3890606"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must the group retrieve and reintegrate the actuator's parts?",
+        "zh": "为什么一行人必须找回并重新装好导光机关的部件？"
+      },
+      "expectedAnswer": {
+        "en": "The parts are needed to make the light actuator work and complete its ceremony.",
+        "zh": "这些部件是让导光机关运作、完成仪式所必需的。"
+      },
+      "evidenceDialogIds": [
+        "38906-3890608",
+        "38906-3890609",
+        "38906-3890610",
+        "38906-3890611"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 71555,
+  "title": "And This Treasure Goes To...",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 38,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Alrani write to Soraya in her diary?",
+        "zh": "阿兰为什么在日记里给索拉雅写信？"
+      },
+      "expectedAnswer": {
+        "en": "She is stuck in her research and hopes Soraya, who is also studying in Liyue, can help her find a useful approach.",
+        "zh": "她的研究陷入停滞，希望同在璃月求学的索拉雅能帮她找到有用的方法。"
+      },
+      "evidenceDialogIds": [
+        "7155503-715550301",
+        "7155503-715550302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What safety advice does Soraya give Alrani?",
+        "zh": "索拉雅给阿兰什么安全建议？"
+      },
+      "expectedAnswer": {
+        "en": "She tells Alrani to avoid camping in the wild and to keep her notes close so Treasure Hoarders will not target her.",
+        "zh": "她建议阿兰不要在野外露营，并把笔记收好，以免成为盗宝团的目标。"
+      },
+      "evidenceDialogIds": [
+        "7155503-715550305",
+        "7155503-715550306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Alrani say the treasure is buried?",
+        "zh": "阿兰说宝藏埋在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "It is beneath the giant golden tree in the middle of Lingju Pass.",
+        "zh": "宝藏埋在灵矩关中央那棵巨大的金色树下。"
+      },
+      "evidenceDialogIds": [
+        "7155510-715551010",
+        "7155510-715551011",
+        "7155511-715551102"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Alrani's diary show the danger escalating before her capture?",
+        "zh": "阿兰的日记如何呈现她被抓之前危险逐步升级？"
+      },
+      "expectedAnswer": {
+        "en": "She first notices silhouettes near the mountain and signs that someone searched her notes, then realizes the Treasure Hoarders are following her and decides she must leave.",
+        "zh": "她先发现山边有黑影、笔记似乎被人翻过，随后意识到盗宝团在跟踪她，于是决定离开。"
+      },
+      "evidenceDialogIds": [
+        "7155503-715550307",
+        "7155503-715550308",
+        "7155503-715550309"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Alrani consider treasure despite Soraya's advice to focus on scholarship?",
+        "zh": "尽管索拉雅建议她专心做学术，阿兰为什么仍考虑寻宝？"
+      },
+      "expectedAnswer": {
+        "en": "Her research funding is limited, and she worries that publishing essays alone will not cover her travel expenses.",
+        "zh": "她的研究经费有限，也担心只发表论文无法支付旅行开销。"
+      },
+      "evidenceDialogIds": [
+        "7155510-715551006",
+        "7155510-715551007",
+        "7155510-715551008"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Alrani give the treasure to the Traveler after being rescued?",
+        "zh": "获救后，阿兰为什么把宝藏交给旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "She has finished gathering her research material and wants to leave before the Treasure Hoarders return, so she lets the Traveler take the treasure instead.",
+        "zh": "她已经收集完研究材料，也想在盗宝团回来前离开，因此让旅行者拿走宝藏。"
+      },
+      "evidenceDialogIds": [
+        "7155510-715551001",
+        "7155510-715551003",
+        "7155510-715551010",
+        "7155510-715551013"
+      ]
+    }
+  ]
+}

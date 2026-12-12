@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 22500,
+  "title": "Growing Pains",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 75,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Little Lulu ask the Traveler to pick up from Ying'er?",
+        "zh": "小露露请旅行者去莺儿那里取什么？"
+      },
+      "expectedAnswer": {
+        "en": "A perfume Ying'er is making for her.",
+        "zh": "莺儿为她制作的香水。"
+      },
+      "evidenceDialogIds": [
+        "2250001-225000112",
+        "2250002-225000203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ying'er say Lulu's perfume needs a child-friendly formula?",
+        "zh": "莺儿为什么说露露的香水需要采用适合孩子的配方？"
+      },
+      "expectedAnswer": {
+        "en": "Lulu is a child, so Ying'er says an adult woman's usual perfume would not be appropriate for her.",
+        "zh": "露露还是孩子，莺儿认为成人女性常用的香水不适合她。"
+      },
+      "evidenceDialogIds": [
+        "2250002-225000206",
+        "2250002-225000207"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which ingredient does Ying'er choose for Lulu's bespoke perfume?",
+        "zh": "莺儿为露露定制的香水选用了什么原料？"
+      },
+      "expectedAnswer": {
+        "en": "Mint Essential Oil.",
+        "zh": "薄荷精油。"
+      },
+      "evidenceDialogIds": [
+        "2250004-225000404",
+        "2250005-225000501"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the mint help adapt Ying'er's perfume for a child?",
+        "zh": "薄荷如何帮助莺儿把香水调整为适合孩子的配方？"
+      },
+      "expectedAnswer": {
+        "en": "Its neutral scent counteracts some of the more stimulating ingredients and suits Lulu's age.",
+        "zh": "薄荷气味较为中性，可以中和部分刺激性较强的成分，也更适合露露的年龄。"
+      },
+      "evidenceDialogIds": [
+        "2250005-225000505",
+        "2250010-225001007",
+        "2250010-225001008"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can the Traveler help Ying'er finish the perfume despite her busy shop?",
+        "zh": "莺儿的店铺很忙时，旅行者如何帮她完成香水？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can gather three Mint leaves and extract the essential oil at a Crafting Bench, leaving Ying'er to handle the remaining steps.",
+        "zh": "旅行者可以采集三片薄荷叶并在合成台提取精油，剩下的步骤交给莺儿完成。"
+      },
+      "evidenceDialogIds": [
+        "2250002-225000204",
+        "2250002-225000205",
+        "2250004-225000404",
+        "2250004-225000405"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lulu describe her friendship with Meng and Fei?",
+        "zh": "露露如何描述自己与孟和阿飞的友情？"
+      },
+      "expectedAnswer": {
+        "en": "She says she does not prefer one over the other because both Meng and Fei are her best friends.",
+        "zh": "她说自己不偏爱其中任何一个，因为孟和阿飞都是她最好的朋友。"
+      },
+      "evidenceDialogIds": [
+        "2250006-225000608",
+        "2250006-225000609"
+      ]
+    }
+  ]
+}

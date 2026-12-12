@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 10112,
+  "title": "Lionfang's Legacy",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 89,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two weapons is Jack searching for?",
+        "zh": "杰克正在寻找哪两件武器？"
+      },
+      "expectedAnswer": {
+        "en": "He is searching for the Sword of Brilliant Valor and the Shield of Magnificent Honor.",
+        "zh": "他在寻找英勇之剑和无上荣光之盾。"
+      },
+      "evidenceDialogIds": [
+        "1011204-101120401",
+        "1011206-101120601"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti compare the sword’s valor to?",
+        "zh": "温迪把剑上的勇气比作什么？"
+      },
+      "expectedAnswer": {
+        "en": "He compares valor to an Anemo Crystalfly whose glow becomes striking against the darkness.",
+        "zh": "他把勇气比作风晶蝶：它的光芒在黑暗中会显得格外耀眼。"
+      },
+      "evidenceDialogIds": [
+        "1011204-101120406",
+        "1011204-101120407",
+        "1011204-101120408"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Venti argue that the damaged shield can represent honor?",
+        "zh": "温迪为什么认为破损的盾牌也能代表荣誉？"
+      },
+      "expectedAnswer": {
+        "en": "He says a broken shield has endured battle, and its owner’s willingness to keep fighting reflects honor.",
+        "zh": "他说破盾经历过战斗，而盾牌主人仍愿继续战斗的意志正体现了荣誉。"
+      },
+      "evidenceDialogIds": [
+        "1011206-101120606",
+        "1011206-101120607",
+        "1011206-101120608"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti persuade Jack to accept the battered weapons as legendary artifacts?",
+        "zh": "温迪如何说服杰克把破旧武器看作传奇遗物？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the sword and shield symbolic meanings—valor shines in hardship and honor comes from surviving battle—so Jack can see purpose in their poor condition and keep believing in the story.",
+        "zh": "他赋予剑和盾象征意义：困境能让勇气发光，经历战斗仍坚持则体现荣誉；这样杰克便能从武器的破旧中看到意义，并继续相信故事。"
+      },
+      "evidenceDialogIds": [
+        "1011204-101120405",
+        "1011204-101120408",
+        "1011206-101120604",
+        "1011206-101120607",
+        "1011206-101120608"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What clues make the group suspect that Stanley planted the weapons for Jack?",
+        "zh": "哪些线索让众人怀疑斯坦利是专为杰克放置武器的？"
+      },
+      "expectedAnswer": {
+        "en": "The weapons look like ordinary discarded items, Stanley appears nearby and acts awkwardly, and Paimon wonders whether he staged the discovery to spare Jack’s feelings.",
+        "zh": "武器看起来像普通的废弃物品，斯坦利恰好在附近且举止尴尬，派蒙因此猜他可能安排了这场发现，好不让杰克难过。"
+      },
+      "evidenceDialogIds": [
+        "1011204-101120402",
+        "1011204-101120405",
+        "1011204-101120416",
+        "1011204-101120417",
+        "1011210-101121006",
+        "1011210-101121011",
+        "1011210-101121017"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Venti’s final reflection suggest about Stanley’s relationship with his past?",
+        "zh": "温迪最后的感慨暗示斯坦利如何面对自己的过去？"
+      },
+      "expectedAnswer": {
+        "en": "Venti sees Stanley as someone clinging to an old heroic identity instead of engaging with the present, and wonders what might help him take a first step toward the future.",
+        "zh": "温迪认为斯坦利紧抓着昔日的英雄身份，不愿面对当下；他也在思考什么能帮助斯坦利迈出走向未来的第一步。"
+      },
+      "evidenceDialogIds": [
+        "1011210-101121018",
+        "1011210-101121019",
+        "1011210-101121020",
+        "1011210-101121021"
+      ]
+    }
+  ]
+}

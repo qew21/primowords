@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 22005,
+  "title": "The Lost Relic",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 28,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What subject does Bao'er say she is researching?",
+        "zh": "宝儿说自己正在研究什么？"
+      },
+      "expectedAnswer": {
+        "en": "She says she is studying the historical architecture and relics of the Guili Plains.",
+        "zh": "她说自己在研究归离原的历史建筑与遗迹。"
+      },
+      "evidenceDialogIds": [
+        "2200501-220050104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Bao'er describe the missing package?",
+        "zh": "宝儿如何描述丢失的包裹？"
+      },
+      "expectedAnswer": {
+        "en": "She describes it as an ordinary box padded with clothes to protect the relic inside.",
+        "zh": "她说那是一个普通箱子，里面用衣物垫着，以保护遗物。"
+      },
+      "evidenceDialogIds": [
+        "2200501-220050111",
+        "2200501-220050113"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Bao'er reject the box the Traveler brings back?",
+        "zh": "旅行者带回箱子后，宝儿为什么说不是她丢的那个？"
+      },
+      "expectedAnswer": {
+        "en": "She says it feels too light to contain the relic she is looking for.",
+        "zh": "她说箱子摸起来太轻，不可能装着她寻找的遗物。"
+      },
+      "evidenceDialogIds": [
+        "2200503-220050302",
+        "2200503-220050303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Bao'er's vague description make the search difficult?",
+        "zh": "宝儿含糊的描述如何增加了寻找难度？"
+      },
+      "expectedAnswer": {
+        "en": "She gives no identifying details about the relic and describes the package only as an everyday box, so the Traveler has little basis for distinguishing it from other boxes.",
+        "zh": "她没有提供遗物的具体特征，只说包裹是普通箱子，旅行者很难据此把它和其他箱子区分开。"
+      },
+      "evidenceDialogIds": [
+        "2200501-220050106",
+        "2200501-220050111",
+        "2200501-220050114"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension appears between Bao'er's claims of expertise and the information she shares?",
+        "zh": "宝儿声称自己很专业，却不愿透露信息，这两者之间有什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "She insists that only an expert can recognize the relic's value, yet refuses to explain what it is and gives the searcher almost no useful description.",
+        "zh": "她坚持只有专家才能辨认遗物价值，却拒绝说明那是什么，也几乎没给寻找者任何有用线索。"
+      },
+      "evidenceDialogIds": [
+        "2200501-220050106",
+        "2200501-220050114",
+        "2200501-220050115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Bao'er respond when the returned box fails to match her account?",
+        "zh": "旅行者带回的箱子与她的说法不符时，宝儿如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "She politely dismisses it as too light, thanks the Traveler, and says she will continue searching on her own.",
+        "zh": "她以箱子太轻为由婉拒，向旅行者道谢，并表示会继续自己寻找。"
+      },
+      "evidenceDialogIds": [
+        "2200503-220050303",
+        "2200503-220050304",
+        "2200503-220050305"
+      ]
+    }
+  ]
+}

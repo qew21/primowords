@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 11031,
+  "title": "A Secretary in a Sea of Humanity",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 239,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Uncle Tian in Liyue’s government?",
+        "zh": "天叔在璃月的政务体系中担任什么职位？"
+      },
+      "expectedAnswer": {
+        "en": "He is the Tianshu, one of the Liyue Qixing.",
+        "zh": "他是璃月七星之一的天枢星。"
+      },
+      "evidenceDialogIds": [
+        "1103102-110310216",
+        "1103102-110310217"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two shops have suspicious tax declarations?",
+        "zh": "慧心发现哪两家店的纳税申报有问题？"
+      },
+      "expectedAnswer": {
+        "en": "Huixin finds irregularities in the records for Second Life and Wanyou Boutique.",
+        "zh": "她发现「再世」和「万有铺子」的记录存在异常。"
+      },
+      "evidenceDialogIds": [
+        "1103103-110310310",
+        "1103103-110310311"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What strategy does Ganyu propose for finding evidence against the shops?",
+        "zh": "甘雨提出用什么策略找出商铺的问题？"
+      },
+      "expectedAnswer": {
+        "en": "She plans to use their rivalry so that each shop exposes the other’s wrongdoing.",
+        "zh": "她计划利用两家商铺之间的竞争，让它们互相揭发对方的不当行为。"
+      },
+      "evidenceDialogIds": [
+        "1103103-110310317",
+        "1103103-110310319",
+        "1103103-110310323",
+        "1103103-110310325"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ganyu turn Bolai’s rivalry with Dongsheng into evidence of tax evasion?",
+        "zh": "甘雨如何利用博来与东升的竞争找到逃税证据？"
+      },
+      "expectedAnswer": {
+        "en": "She provokes Bolai with Second Life’s records, prompting him to identify an unreported furniture purchase, then obtains the supplier’s invoice to prove the transaction occurred.",
+        "zh": "她拿「再世」的账目刺激博来，诱使他指出一笔未申报的家具采购，再取得供应商发票证明交易确实发生。"
+      },
+      "evidenceDialogIds": [
+        "1103104-110310403",
+        "1103104-110310410",
+        "1103104-110310421",
+        "1103104-110310423",
+        "1103104-110310426",
+        "1103105-110310509",
+        "1103105-110310510",
+        "1103105-110310514"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ganyu handle her mistaken accusation that the Fatui skirmisher occupied the warehouse?",
+        "zh": "甘雨误以为愚人众先遣队占用了仓库后，如何处理自己的判断失误？"
+      },
+      "expectedAnswer": {
+        "en": "After checking his explanation and finding no connection to the warehouse, she admits she misjudged him and apologizes, though she uses the Ministry’s likely bias and the option of force to make him leave peacefully.",
+        "zh": "她核实对方说法并确认他与仓库无关后，承认误判并道歉；不过她也利用总务司可能存在的偏见和动武选项，让对方和平离开。"
+      },
+      "evidenceDialogIds": [
+        "1103107-110310713",
+        "1103107-110310719",
+        "1103107-110310725",
+        "1103107-110310727",
+        "1103107-110310728",
+        "1103107-110310730",
+        "1103107-110310735"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ganyu turn Huixin’s investigation into a lesson about her relationship with her father?",
+        "zh": "甘雨如何把慧心的调查变成帮助她理解父亲的机会？"
+      },
+      "expectedAnswer": {
+        "en": "She uses Uncle Tian’s tactic of letting rivals expose one another, then explains that she deliberately reenacted his strategy so Huixin could understand and appreciate her father’s political skill.",
+        "zh": "她借鉴天叔让竞争者互相揭发的办法，并解释自己特意重现这一策略，好让慧心理解并欣赏父亲的政治手腕。"
+      },
+      "evidenceDialogIds": [
+        "1103109-110310927",
+        "1103109-110310929",
+        "1103109-110310931",
+        "1103109-110310934",
+        "1103109-110310935"
+      ]
+    }
+  ]
+}

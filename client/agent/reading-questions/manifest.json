@@ -1,0 +1,4038 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "snapshot": "≤1.4.0",
+    "revision": "6d1b2eda95a04debee70",
+    "archive": "data/local-content-1.4.0.zip",
+    "language": "en",
+    "englishDialogueCountRule": "Count source dialogue rows whose text.en is non-empty."
+  },
+  "questionSpec": {
+    "questionsPerIncludedTask": 6,
+    "difficultyLevel4": 3,
+    "difficultyLevel6OrHigher": 3
+  },
+  "totals": {
+    "catalogTaskCount": 446,
+    "eligibleTaskCount": 385,
+    "includedTaskCount": 385,
+    "skippedShortTaskCount": 61,
+    "questionCount": 2310
+  },
+  "tasks": [
+    {
+      "questId": 352,
+      "title": "Bird's Eye View",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 5,
+      "englishDialogueCount": 5,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 353,
+      "title": "Unexpected Power",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/353.json"
+    },
+    {
+      "questId": 355,
+      "title": "Forest Rendezvous",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/355.json"
+    },
+    {
+      "questId": 354,
+      "title": "Wind-Riding Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/354.json"
+    },
+    {
+      "questId": 360,
+      "title": "Going Upon the Breeze",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/360.json"
+    },
+    {
+      "questId": 356,
+      "title": "City of Freedom",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 26,
+      "englishDialogueCount": 26,
+      "status": "included",
+      "questionFile": "en/356.json"
+    },
+    {
+      "questId": 357,
+      "title": "Dragon Storm",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 19,
+      "englishDialogueCount": 19,
+      "status": "included",
+      "questionFile": "en/357.json"
+    },
+    {
+      "questId": 358,
+      "title": "Knights of Favonius",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/358.json"
+    },
+    {
+      "questId": 306,
+      "title": "Winds of the Past",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/306.json"
+    },
+    {
+      "questId": 307,
+      "title": "Crash Course",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/307.json"
+    },
+    {
+      "questId": 308,
+      "title": "Sparks Amongst the Pages",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 31,
+      "englishDialogueCount": 31,
+      "status": "included",
+      "questionFile": "en/308.json"
+    },
+    {
+      "questId": 370,
+      "title": "Shadow Over Mondstadt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 61,
+      "englishDialogueCount": 61,
+      "status": "included",
+      "questionFile": "en/370.json"
+    },
+    {
+      "questId": 371,
+      "title": "Unexpected Encounter",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/371.json"
+    },
+    {
+      "questId": 372,
+      "title": "That Green Fellow",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 55,
+      "englishDialogueCount": 55,
+      "status": "included",
+      "questionFile": "en/372.json"
+    },
+    {
+      "questId": 373,
+      "title": "Let the Wind Lead",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 40,
+      "englishDialogueCount": 40,
+      "status": "included",
+      "questionFile": "en/373.json"
+    },
+    {
+      "questId": 374,
+      "title": "Venti's Plan",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 65,
+      "englishDialogueCount": 65,
+      "status": "included",
+      "questionFile": "en/374.json"
+    },
+    {
+      "questId": 375,
+      "title": "Venti's New Plan",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/375.json"
+    },
+    {
+      "questId": 376,
+      "title": "Wild Escape",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 71,
+      "englishDialogueCount": 71,
+      "status": "included",
+      "questionFile": "en/376.json"
+    },
+    {
+      "questId": 377,
+      "title": "Behind the Scenes",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 54,
+      "englishDialogueCount": 54,
+      "status": "included",
+      "questionFile": "en/377.json"
+    },
+    {
+      "questId": 20101,
+      "title": "Chasing Shadows",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 89,
+      "englishDialogueCount": 89,
+      "status": "included",
+      "questionFile": "en/20101.json"
+    },
+    {
+      "questId": 379,
+      "title": "State of the Holy Lyre der Himmel",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 46,
+      "englishDialogueCount": 46,
+      "status": "included",
+      "questionFile": "en/379.json"
+    },
+    {
+      "questId": 380,
+      "title": "Fallen Tears",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 6,
+      "englishDialogueCount": 6,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 381,
+      "title": "Hidden Tears",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 3,
+      "englishDialogueCount": 3,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 383,
+      "title": "Crystal Tears",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 39,
+      "englishDialogueCount": 39,
+      "status": "included",
+      "questionFile": "en/383.json"
+    },
+    {
+      "questId": 384,
+      "title": "Reunion With the Dragon",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 35,
+      "englishDialogueCount": 35,
+      "status": "included",
+      "questionFile": "en/384.json"
+    },
+    {
+      "questId": 397,
+      "title": "Abyss Mage",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 63,
+      "englishDialogueCount": 63,
+      "status": "included",
+      "questionFile": "en/397.json"
+    },
+    {
+      "questId": 388,
+      "title": "Hurdle",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 19,
+      "englishDialogueCount": 19,
+      "status": "included",
+      "questionFile": "en/388.json"
+    },
+    {
+      "questId": 389,
+      "title": "Empty Abode",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 17,
+      "englishDialogueCount": 17,
+      "status": "included",
+      "questionFile": "en/389.json"
+    },
+    {
+      "questId": 390,
+      "title": "Light Guiding Ceremony",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/390.json"
+    },
+    {
+      "questId": 393,
+      "title": "Calm Before the Storm",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 37,
+      "englishDialogueCount": 37,
+      "status": "included",
+      "questionFile": "en/393.json"
+    },
+    {
+      "questId": 398,
+      "title": "When the Wind Dies Down",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 124,
+      "englishDialogueCount": 124,
+      "status": "included",
+      "questionFile": "en/398.json"
+    },
+    {
+      "questId": 396,
+      "title": "Ending Note",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 159,
+      "englishDialogueCount": 159,
+      "status": "included",
+      "questionFile": "en/396.json"
+    },
+    {
+      "questId": 1000,
+      "title": "Rite of Descension",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 205,
+      "englishDialogueCount": 205,
+      "status": "included",
+      "questionFile": "en/1000.json"
+    },
+    {
+      "questId": 1002,
+      "title": "An Impromptu Change of Plan",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 26,
+      "englishDialogueCount": 26,
+      "status": "included",
+      "questionFile": "en/1002.json"
+    },
+    {
+      "questId": 1003,
+      "title": "Wangshu",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 144,
+      "englishDialogueCount": 144,
+      "status": "included",
+      "questionFile": "en/1003.json"
+    },
+    {
+      "questId": 1008,
+      "title": "Moulder of Mountains",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 101,
+      "englishDialogueCount": 101,
+      "status": "included",
+      "questionFile": "en/1008.json"
+    },
+    {
+      "questId": 1009,
+      "title": "Custodian of Clouds",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 65,
+      "englishDialogueCount": 65,
+      "status": "included",
+      "questionFile": "en/1009.json"
+    },
+    {
+      "questId": 1018,
+      "title": "Dust to Dust",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 66,
+      "englishDialogueCount": 66,
+      "status": "included",
+      "questionFile": "en/1018.json"
+    },
+    {
+      "questId": 1010,
+      "title": "An Organization Known as Wangsheng",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 83,
+      "englishDialogueCount": 83,
+      "status": "included",
+      "questionFile": "en/1010.json"
+    },
+    {
+      "questId": 1011,
+      "title": "Moonfinger",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 170,
+      "englishDialogueCount": 170,
+      "status": "included",
+      "questionFile": "en/1011.json"
+    },
+    {
+      "questId": 1012,
+      "title": "Three Poignant Perfumes",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 193,
+      "englishDialogueCount": 193,
+      "status": "included",
+      "questionFile": "en/1012.json"
+    },
+    {
+      "questId": 1014,
+      "title": "The Realm Within",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 97,
+      "englishDialogueCount": 97,
+      "status": "included",
+      "questionFile": "en/1014.json"
+    },
+    {
+      "questId": 1013,
+      "title": "Downtown",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 151,
+      "englishDialogueCount": 151,
+      "status": "included",
+      "questionFile": "en/1013.json"
+    },
+    {
+      "questId": 1015,
+      "title": "Guizhong",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 171,
+      "englishDialogueCount": 171,
+      "status": "included",
+      "questionFile": "en/1015.json"
+    },
+    {
+      "questId": 1016,
+      "title": "Zhongli's Treat",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 52,
+      "englishDialogueCount": 52,
+      "status": "included",
+      "questionFile": "en/1016.json"
+    },
+    {
+      "questId": 1020,
+      "title": "The Floating Palace",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 114,
+      "englishDialogueCount": 114,
+      "status": "included",
+      "questionFile": "en/1020.json"
+    },
+    {
+      "questId": 1021,
+      "title": "Equilibrium",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 157,
+      "englishDialogueCount": 157,
+      "status": "included",
+      "questionFile": "en/1021.json"
+    },
+    {
+      "questId": 1022,
+      "title": "Solitary Fragrance",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 167,
+      "englishDialogueCount": 167,
+      "status": "included",
+      "questionFile": "en/1022.json"
+    },
+    {
+      "questId": 1023,
+      "title": "Heart of Glaze",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 93,
+      "englishDialogueCount": 93,
+      "status": "included",
+      "questionFile": "en/1023.json"
+    },
+    {
+      "questId": 1024,
+      "title": "Turning Point",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 31,
+      "englishDialogueCount": 31,
+      "status": "included",
+      "questionFile": "en/1024.json"
+    },
+    {
+      "questId": 1025,
+      "title": "The Fond Farewell",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 373,
+      "englishDialogueCount": 373,
+      "status": "included",
+      "questionFile": "en/1025.json"
+    },
+    {
+      "questId": 8000,
+      "title": "Involuntary Sacrifice",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 75,
+      "englishDialogueCount": 75,
+      "status": "included",
+      "questionFile": "en/8000.json"
+    },
+    {
+      "questId": 8001,
+      "title": "A Herald Without Adherents",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 174,
+      "englishDialogueCount": 174,
+      "status": "included",
+      "questionFile": "en/8001.json"
+    },
+    {
+      "questId": 8002,
+      "title": "Dishonorable Trial",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 171,
+      "englishDialogueCount": 171,
+      "status": "included",
+      "questionFile": "en/8002.json"
+    },
+    {
+      "questId": 8003,
+      "title": "A Soul Set Apart",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 142,
+      "englishDialogueCount": 142,
+      "status": "included",
+      "questionFile": "en/8003.json"
+    },
+    {
+      "questId": 461,
+      "title": "Kaeya's Troubles",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 124,
+      "englishDialogueCount": 124,
+      "status": "included",
+      "questionFile": "en/461.json"
+    },
+    {
+      "questId": 462,
+      "title": "Mystery of the Arcadian Ruins",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 85,
+      "englishDialogueCount": 85,
+      "status": "included",
+      "questionFile": "en/462.json"
+    },
+    {
+      "questId": 463,
+      "title": "Kaeya's Gain",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 139,
+      "englishDialogueCount": 139,
+      "status": "included",
+      "questionFile": "en/463.json"
+    },
+    {
+      "questId": 464,
+      "title": "Legend of the Darknight Hero",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 209,
+      "englishDialogueCount": 209,
+      "status": "included",
+      "questionFile": "en/464.json"
+    },
+    {
+      "questId": 465,
+      "title": "Darknight Hero's Crisis",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 110,
+      "englishDialogueCount": 110,
+      "status": "included",
+      "questionFile": "en/465.json"
+    },
+    {
+      "questId": 466,
+      "title": "Darknight Hero's Alibi",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 168,
+      "englishDialogueCount": 168,
+      "status": "included",
+      "questionFile": "en/466.json"
+    },
+    {
+      "questId": 481,
+      "title": "Glide With the Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 33,
+      "englishDialogueCount": 33,
+      "status": "included",
+      "questionFile": "en/481.json"
+    },
+    {
+      "questId": 480,
+      "title": "License to Glide",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/480.json"
+    },
+    {
+      "questId": 427,
+      "title": "Mondstadt Glider",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 46,
+      "englishDialogueCount": 46,
+      "status": "included",
+      "questionFile": "en/427.json"
+    },
+    {
+      "questId": 484,
+      "title": "They Call Him Raptor",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 49,
+      "englishDialogueCount": 49,
+      "status": "included",
+      "questionFile": "en/484.json"
+    },
+    {
+      "questId": 485,
+      "title": "Outrider Style",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 85,
+      "englishDialogueCount": 85,
+      "status": "included",
+      "questionFile": "en/485.json"
+    },
+    {
+      "questId": 10100,
+      "title": "Troublesome Work",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 262,
+      "englishDialogueCount": 262,
+      "status": "included",
+      "questionFile": "en/10100.json"
+    },
+    {
+      "questId": 10101,
+      "title": "Lost Book",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 87,
+      "englishDialogueCount": 87,
+      "status": "included",
+      "questionFile": "en/10101.json"
+    },
+    {
+      "questId": 451,
+      "title": "Wolves' Territory",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 48,
+      "englishDialogueCount": 48,
+      "status": "included",
+      "questionFile": "en/451.json"
+    },
+    {
+      "questId": 452,
+      "title": "Another Day as an Outrider!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 58,
+      "englishDialogueCount": 58,
+      "status": "included",
+      "questionFile": "en/452.json"
+    },
+    {
+      "questId": 453,
+      "title": "Ravaged by Wolves",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 54,
+      "englishDialogueCount": 54,
+      "status": "included",
+      "questionFile": "en/453.json"
+    },
+    {
+      "questId": 454,
+      "title": "Fate's Chosen Lupical",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 95,
+      "englishDialogueCount": 95,
+      "status": "included",
+      "questionFile": "en/454.json"
+    },
+    {
+      "questId": 486,
+      "title": "When the West Wind Arises",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 249,
+      "englishDialogueCount": 249,
+      "status": "included",
+      "questionFile": "en/486.json"
+    },
+    {
+      "questId": 487,
+      "title": "Margaret's Longing",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 78,
+      "englishDialogueCount": 78,
+      "status": "included",
+      "questionFile": "en/487.json"
+    },
+    {
+      "questId": 488,
+      "title": "Charles' Troubles",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/488.json"
+    },
+    {
+      "questId": 489,
+      "title": "Sara's Worries",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 76,
+      "englishDialogueCount": 76,
+      "status": "included",
+      "questionFile": "en/489.json"
+    },
+    {
+      "questId": 490,
+      "title": "Master's Day Off",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 191,
+      "englishDialogueCount": 191,
+      "status": "included",
+      "questionFile": "en/490.json"
+    },
+    {
+      "questId": 11000,
+      "title": "Little Chef on a Hunt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 71,
+      "englishDialogueCount": 71,
+      "status": "included",
+      "questionFile": "en/11000.json"
+    },
+    {
+      "questId": 11001,
+      "title": "Cooking Appointment",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 59,
+      "englishDialogueCount": 59,
+      "status": "included",
+      "questionFile": "en/11001.json"
+    },
+    {
+      "questId": 11002,
+      "title": "Secret Ingredient",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/11002.json"
+    },
+    {
+      "questId": 11003,
+      "title": "Lucky Find",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 33,
+      "englishDialogueCount": 33,
+      "status": "included",
+      "questionFile": "en/11003.json"
+    },
+    {
+      "questId": 11004,
+      "title": "Present From the Past",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/11004.json"
+    },
+    {
+      "questId": 11005,
+      "title": "Cooking Showdown",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 171,
+      "englishDialogueCount": 171,
+      "status": "included",
+      "questionFile": "en/11005.json"
+    },
+    {
+      "questId": 12000,
+      "title": "Justice, for Books' Sake",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 128,
+      "englishDialogueCount": 128,
+      "status": "included",
+      "questionFile": "en/12000.json"
+    },
+    {
+      "questId": 12001,
+      "title": "Know Thyself, Know Thy Enemy",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 85,
+      "englishDialogueCount": 85,
+      "status": "included",
+      "questionFile": "en/12001.json"
+    },
+    {
+      "questId": 12002,
+      "title": "Calm Before the Storm",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 170,
+      "englishDialogueCount": 170,
+      "status": "included",
+      "questionFile": "en/12002.json"
+    },
+    {
+      "questId": 12003,
+      "title": "Justice Is Its Own Reward",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 110,
+      "englishDialogueCount": 110,
+      "status": "included",
+      "questionFile": "en/12003.json"
+    },
+    {
+      "questId": 10200,
+      "title": "Who Is Mondstadt's Strongest Fighter?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 200,
+      "englishDialogueCount": 200,
+      "status": "included",
+      "questionFile": "en/10200.json"
+    },
+    {
+      "questId": 10201,
+      "title": "The Mystery of the Girl in Red's Treasure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 56,
+      "englishDialogueCount": 56,
+      "status": "included",
+      "questionFile": "en/10201.json"
+    },
+    {
+      "questId": 10202,
+      "title": "A Very Volatile Treasure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 52,
+      "englishDialogueCount": 52,
+      "status": "included",
+      "questionFile": "en/10202.json"
+    },
+    {
+      "questId": 10500,
+      "title": "Astrology and the 50-Year Pact",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 177,
+      "englishDialogueCount": 177,
+      "status": "included",
+      "questionFile": "en/10500.json"
+    },
+    {
+      "questId": 10501,
+      "title": "To Mondstadt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 139,
+      "englishDialogueCount": 139,
+      "status": "included",
+      "questionFile": "en/10501.json"
+    },
+    {
+      "questId": 10502,
+      "title": "A Bewildering Fate",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 143,
+      "englishDialogueCount": 143,
+      "status": "included",
+      "questionFile": "en/10502.json"
+    },
+    {
+      "questId": 11100,
+      "title": "The Master of Stars' Deception",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 89,
+      "englishDialogueCount": 89,
+      "status": "included",
+      "questionFile": "en/11100.json"
+    },
+    {
+      "questId": 11101,
+      "title": "Glimmers of the Vigilant Yaksha",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 78,
+      "englishDialogueCount": 78,
+      "status": "included",
+      "questionFile": "en/11101.json"
+    },
+    {
+      "questId": 11102,
+      "title": "The Purging of Evil",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 64,
+      "englishDialogueCount": 64,
+      "status": "included",
+      "questionFile": "en/11102.json"
+    },
+    {
+      "questId": 11103,
+      "title": "Insights of Drifting Dreams",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 165,
+      "englishDialogueCount": 165,
+      "status": "included",
+      "questionFile": "en/11103.json"
+    },
+    {
+      "questId": 11010,
+      "title": "Across the Sea",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 142,
+      "englishDialogueCount": 142,
+      "status": "included",
+      "questionFile": "en/11010.json"
+    },
+    {
+      "questId": 11011,
+      "title": "Teucer's Terrific Tour",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 320,
+      "englishDialogueCount": 320,
+      "status": "included",
+      "questionFile": "en/11011.json"
+    },
+    {
+      "questId": 11012,
+      "title": "Defender of Childhood Dreams",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 145,
+      "englishDialogueCount": 145,
+      "status": "included",
+      "questionFile": "en/11012.json"
+    },
+    {
+      "questId": 10110,
+      "title": "A Child's Secret",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 151,
+      "englishDialogueCount": 151,
+      "status": "included",
+      "questionFile": "en/10110.json"
+    },
+    {
+      "questId": 10111,
+      "title": "The South Wind Brings Adventure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 54,
+      "englishDialogueCount": 54,
+      "status": "included",
+      "questionFile": "en/10111.json"
+    },
+    {
+      "questId": 10112,
+      "title": "Lionfang's Legacy",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 89,
+      "englishDialogueCount": 89,
+      "status": "included",
+      "questionFile": "en/10112.json"
+    },
+    {
+      "questId": 10113,
+      "title": "Should You Be Trapped in a Windless Land",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 107,
+      "englishDialogueCount": 107,
+      "status": "included",
+      "questionFile": "en/10113.json"
+    },
+    {
+      "questId": 11020,
+      "title": "Shadow of Yore",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 94,
+      "englishDialogueCount": 94,
+      "status": "included",
+      "questionFile": "en/11020.json"
+    },
+    {
+      "questId": 11021,
+      "title": "Vortex's Wake",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/11021.json"
+    },
+    {
+      "questId": 11022,
+      "title": "A Ruin Under Lock and Key",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 59,
+      "englishDialogueCount": 59,
+      "status": "included",
+      "questionFile": "en/11022.json"
+    },
+    {
+      "questId": 11023,
+      "title": "Farewell, Sweet Salt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 143,
+      "englishDialogueCount": 143,
+      "status": "included",
+      "questionFile": "en/11023.json"
+    },
+    {
+      "questId": 11024,
+      "title": "A Record of All Things",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 21,
+      "englishDialogueCount": 21,
+      "status": "included",
+      "questionFile": "en/11024.json"
+    },
+    {
+      "questId": 11030,
+      "title": "The Illuminated Beast of the Sea of Clouds",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 193,
+      "englishDialogueCount": 193,
+      "status": "included",
+      "questionFile": "en/11030.json"
+    },
+    {
+      "questId": 11031,
+      "title": "A Secretary in a Sea of Humanity",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 239,
+      "englishDialogueCount": 239,
+      "status": "included",
+      "questionFile": "en/11031.json"
+    },
+    {
+      "questId": 11032,
+      "title": "A Pact That Crosses Time",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 71,
+      "englishDialogueCount": 71,
+      "status": "included",
+      "questionFile": "en/11032.json"
+    },
+    {
+      "questId": 11040,
+      "title": "The Rumored Alchemist",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 114,
+      "englishDialogueCount": 114,
+      "status": "included",
+      "questionFile": "en/11040.json"
+    },
+    {
+      "questId": 11041,
+      "title": "The Genius Researcher and the Seed of Another World",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 61,
+      "englishDialogueCount": 61,
+      "status": "included",
+      "questionFile": "en/11041.json"
+    },
+    {
+      "questId": 11042,
+      "title": "The First Experiment: Elements",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 131,
+      "englishDialogueCount": 131,
+      "status": "included",
+      "questionFile": "en/11042.json"
+    },
+    {
+      "questId": 11044,
+      "title": "The Second Experiment: The World",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 114,
+      "englishDialogueCount": 114,
+      "status": "included",
+      "questionFile": "en/11044.json"
+    },
+    {
+      "questId": 11043,
+      "title": "The Third Experiment: Life",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 40,
+      "englishDialogueCount": 40,
+      "status": "included",
+      "questionFile": "en/11043.json"
+    },
+    {
+      "questId": 11045,
+      "title": "The Final Experiment: Withering Glory",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 111,
+      "englishDialogueCount": 111,
+      "status": "included",
+      "questionFile": "en/11045.json"
+    },
+    {
+      "questId": 11110,
+      "title": "The Mysterious Wangsheng Parlor",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 231,
+      "englishDialogueCount": 231,
+      "status": "included",
+      "questionFile": "en/11110.json"
+    },
+    {
+      "questId": 11111,
+      "title": "In Pursuit of a Phantom",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 114,
+      "englishDialogueCount": 114,
+      "status": "included",
+      "questionFile": "en/11111.json"
+    },
+    {
+      "questId": 11112,
+      "title": "Friendships, Wishes, and Regrets",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 105,
+      "englishDialogueCount": 105,
+      "status": "included",
+      "questionFile": "en/11112.json"
+    },
+    {
+      "questId": 11113,
+      "title": "Perfect Send-Off",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 144,
+      "englishDialogueCount": 144,
+      "status": "included",
+      "questionFile": "en/11113.json"
+    },
+    {
+      "questId": 19001,
+      "title": "Sister Victoria's Vexation",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/19001.json"
+    },
+    {
+      "questId": 19002,
+      "title": "Sudden Shouting",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 2,
+      "englishDialogueCount": 2,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19003,
+      "title": "The Church's Affairs",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/19003.json"
+    },
+    {
+      "questId": 19008,
+      "title": "Healing Is My Job",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 1,
+      "englishDialogueCount": 1,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19042,
+      "title": "Something... Other Than Adventure?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 1,
+      "englishDialogueCount": 1,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19043,
+      "title": "What Is This, a Day Trip?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 3,
+      "englishDialogueCount": 3,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19044,
+      "title": "Treacherous Thermadon",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 4,
+      "englishDialogueCount": 4,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19045,
+      "title": "Expansive Eya",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 2,
+      "englishDialogueCount": 2,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19061,
+      "title": "Maid-in-Training",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19064,
+      "title": "Noelle's Strength",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 1,
+      "englishDialogueCount": 1,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19065,
+      "title": "Live Practice",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 1,
+      "englishDialogueCount": 1,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19066,
+      "title": "Strength Training",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 5,
+      "englishDialogueCount": 5,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19068,
+      "title": "Gift and Intent",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 18,
+      "englishDialogueCount": 18,
+      "status": "included",
+      "questionFile": "en/19068.json"
+    },
+    {
+      "questId": 19069,
+      "title": "Gift and Intent",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19024,
+      "title": "Popsicles and Their Curious Uses",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 3,
+      "englishDialogueCount": 3,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 19025,
+      "title": "For A Child's Smile",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 28,
+      "englishDialogueCount": 28,
+      "status": "included",
+      "questionFile": "en/19025.json"
+    },
+    {
+      "questId": 19031,
+      "title": "Sudden Discomfort",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 22,
+      "englishDialogueCount": 22,
+      "status": "included",
+      "questionFile": "en/19031.json"
+    },
+    {
+      "questId": 19033,
+      "title": "Ever Deeper",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/19033.json"
+    },
+    {
+      "questId": 19032,
+      "title": "Independent Actions",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/19032.json"
+    },
+    {
+      "questId": 19034,
+      "title": "The Bottom of Things",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/19034.json"
+    },
+    {
+      "questId": 10503,
+      "title": "Mona in the Laboratory",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 3,
+      "englishDialogueCount": 3,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 18000,
+      "title": "Bough Keeper: Dainsleif",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 274,
+      "englishDialogueCount": 274,
+      "status": "included",
+      "questionFile": "en/18000.json"
+    },
+    {
+      "questId": 41357,
+      "title": "The Illumiscreen: I",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 31,
+      "englishDialogueCount": 31,
+      "status": "included",
+      "questionFile": "en/41357.json"
+    },
+    {
+      "questId": 41358,
+      "title": "The Illumiscreen: II",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/41358.json"
+    },
+    {
+      "questId": 41359,
+      "title": "The Illumiscreen: III",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/41359.json"
+    },
+    {
+      "questId": 418,
+      "title": "Break the Sword Cemetery Seal",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 40,
+      "englishDialogueCount": 40,
+      "status": "included",
+      "questionFile": "en/418.json"
+    },
+    {
+      "questId": 467,
+      "title": "The Art of Cooking",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 82,
+      "englishDialogueCount": 82,
+      "status": "included",
+      "questionFile": "en/467.json"
+    },
+    {
+      "questId": 469,
+      "title": "The Blessings of The Seven",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/469.json"
+    },
+    {
+      "questId": 470,
+      "title": "Scent on the Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/470.json"
+    },
+    {
+      "questId": 20030,
+      "title": "Welcome to the Adventurers' Guild",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 34,
+      "englishDialogueCount": 34,
+      "status": "included",
+      "questionFile": "en/20030.json"
+    },
+    {
+      "questId": 20031,
+      "title": "Every Day a New Adventure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 71,
+      "englishDialogueCount": 71,
+      "status": "included",
+      "questionFile": "en/20031.json"
+    },
+    {
+      "questId": 20503,
+      "title": "Sharpening the Axe Won't Hinder the Work",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20503.json"
+    },
+    {
+      "questId": 20504,
+      "title": "Collector of Anemo Sigils",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 28,
+      "englishDialogueCount": 28,
+      "status": "included",
+      "questionFile": "en/20504.json"
+    },
+    {
+      "questId": 20505,
+      "title": "Busy Adventurers' Guild",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 34,
+      "englishDialogueCount": 34,
+      "status": "included",
+      "questionFile": "en/20505.json"
+    },
+    {
+      "questId": 20506,
+      "title": "Wisdom of Ancient Civilizations",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20506.json"
+    },
+    {
+      "questId": 20601,
+      "title": "A Fine Opportunity?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 43,
+      "englishDialogueCount": 43,
+      "status": "included",
+      "questionFile": "en/20601.json"
+    },
+    {
+      "questId": 20602,
+      "title": "Not to be Missed",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 20603,
+      "title": "Time Waits For No Man",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 20740,
+      "title": "Flighty Flora... and Flora",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/20740.json"
+    },
+    {
+      "questId": 20741,
+      "title": "Mondstadt and its Archon",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/20741.json"
+    },
+    {
+      "questId": 20743,
+      "title": "Windrise, Windfall",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/20743.json"
+    },
+    {
+      "questId": 21003,
+      "title": "Overstretched",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 42,
+      "englishDialogueCount": 42,
+      "status": "included",
+      "questionFile": "en/21003.json"
+    },
+    {
+      "questId": 21004,
+      "title": "Treasure Lost, Treasure Found",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 119,
+      "englishDialogueCount": 119,
+      "status": "included",
+      "questionFile": "en/21004.json"
+    },
+    {
+      "questId": 21007,
+      "title": "The Tree who Stands Alone",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 32,
+      "englishDialogueCount": 32,
+      "status": "included",
+      "questionFile": "en/21007.json"
+    },
+    {
+      "questId": 21009,
+      "title": "Old Tastes Die Hard",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 5,
+      "englishDialogueCount": 5,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 21015,
+      "title": "Book in the Woods",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 21020,
+      "title": "Share Not Your Treasures",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 4,
+      "englishDialogueCount": 4,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 21021,
+      "title": "The Chi of Yore",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 187,
+      "englishDialogueCount": 186,
+      "status": "included",
+      "questionFile": "en/21021.json"
+    },
+    {
+      "questId": 21022,
+      "title": "Treasure Lost, Treasure Found",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 81,
+      "englishDialogueCount": 81,
+      "status": "included",
+      "questionFile": "en/21022.json"
+    },
+    {
+      "questId": 21023,
+      "title": "A Provisional Arrangement",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 23,
+      "englishDialogueCount": 23,
+      "status": "included",
+      "questionFile": "en/21023.json"
+    },
+    {
+      "questId": 21024,
+      "title": "Big Business",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 58,
+      "englishDialogueCount": 58,
+      "status": "included",
+      "questionFile": "en/21024.json"
+    },
+    {
+      "questId": 21025,
+      "title": "The Yaksha's Wish",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 3,
+      "englishDialogueCount": 3,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 22111,
+      "title": "New Horizons of Adventure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 34,
+      "englishDialogueCount": 34,
+      "status": "included",
+      "questionFile": "en/22111.json"
+    },
+    {
+      "questId": 40000,
+      "title": "Liyue: Theater Mechanicus",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 14,
+      "englishDialogueCount": 14,
+      "status": "included",
+      "questionFile": "en/40000.json"
+    },
+    {
+      "questId": 41120,
+      "title": "That Which Fell From the Sky",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 89,
+      "englishDialogueCount": 89,
+      "status": "included",
+      "questionFile": "en/41120.json"
+    },
+    {
+      "questId": 41122,
+      "title": "To Each Their Duty",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 114,
+      "englishDialogueCount": 114,
+      "status": "included",
+      "questionFile": "en/41122.json"
+    },
+    {
+      "questId": 41123,
+      "title": "Contingencies",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 68,
+      "englishDialogueCount": 68,
+      "status": "included",
+      "questionFile": "en/41123.json"
+    },
+    {
+      "questId": 41124,
+      "title": "\"That Guy\"'s Scheme",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 66,
+      "englishDialogueCount": 66,
+      "status": "included",
+      "questionFile": "en/41124.json"
+    },
+    {
+      "questId": 41126,
+      "title": "Trouble With Letters",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/41126.json"
+    },
+    {
+      "questId": 41127,
+      "title": "A Mysterious Loss",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 66,
+      "englishDialogueCount": 66,
+      "status": "included",
+      "questionFile": "en/41127.json"
+    },
+    {
+      "questId": 41130,
+      "title": "The Siege of Qingce",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 38,
+      "englishDialogueCount": 38,
+      "status": "included",
+      "questionFile": "en/41130.json"
+    },
+    {
+      "questId": 41131,
+      "title": "Unlimited Opportunity",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 88,
+      "englishDialogueCount": 88,
+      "status": "included",
+      "questionFile": "en/41131.json"
+    },
+    {
+      "questId": 41135,
+      "title": "Thoughts Carried On the Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 57,
+      "englishDialogueCount": 57,
+      "status": "included",
+      "questionFile": "en/41135.json"
+    },
+    {
+      "questId": 41170,
+      "title": "Fly High",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41170.json"
+    },
+    {
+      "questId": 41331,
+      "title": "Qingce's Lanterns",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 92,
+      "englishDialogueCount": 92,
+      "status": "included",
+      "questionFile": "en/41331.json"
+    },
+    {
+      "questId": 41332,
+      "title": "Keeping Wanmin's Patrons Fed",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 96,
+      "englishDialogueCount": 96,
+      "status": "included",
+      "questionFile": "en/41332.json"
+    },
+    {
+      "questId": 41333,
+      "title": "Iron Ingot Meets Ziwei",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 66,
+      "englishDialogueCount": 66,
+      "status": "included",
+      "questionFile": "en/41333.json"
+    },
+    {
+      "questId": 41334,
+      "title": "Lantern Rite, Big Business?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 110,
+      "englishDialogueCount": 110,
+      "status": "included",
+      "questionFile": "en/41334.json"
+    },
+    {
+      "questId": 41335,
+      "title": "Verses and Vistas of Lantern Rite (Part I)",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 56,
+      "englishDialogueCount": 56,
+      "status": "included",
+      "questionFile": "en/41335.json"
+    },
+    {
+      "questId": 41336,
+      "title": "Outspoken Linling",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 123,
+      "englishDialogueCount": 123,
+      "status": "included",
+      "questionFile": "en/41336.json"
+    },
+    {
+      "questId": 41337,
+      "title": "Yesteryear's Lanterns and the Guhua of Today",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 94,
+      "englishDialogueCount": 94,
+      "status": "included",
+      "questionFile": "en/41337.json"
+    },
+    {
+      "questId": 41338,
+      "title": "A Festive First Adventure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 32,
+      "englishDialogueCount": 32,
+      "status": "included",
+      "questionFile": "en/41338.json"
+    },
+    {
+      "questId": 41340,
+      "title": "A Very Festive Problem",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 81,
+      "englishDialogueCount": 81,
+      "status": "included",
+      "questionFile": "en/41340.json"
+    },
+    {
+      "questId": 41341,
+      "title": "Little Lantern, Little Wish",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 68,
+      "englishDialogueCount": 68,
+      "status": "included",
+      "questionFile": "en/41341.json"
+    },
+    {
+      "questId": 41342,
+      "title": "Hammer and Wrench",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 82,
+      "englishDialogueCount": 82,
+      "status": "included",
+      "questionFile": "en/41342.json"
+    },
+    {
+      "questId": 41343,
+      "title": "Mondstadters in Liyue",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/41343.json"
+    },
+    {
+      "questId": 41401,
+      "title": "Kurious Kamera",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 22,
+      "englishDialogueCount": 22,
+      "status": "included",
+      "questionFile": "en/41401.json"
+    },
+    {
+      "questId": 41402,
+      "title": "Perfect Shot",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 46,
+      "englishDialogueCount": 46,
+      "status": "included",
+      "questionFile": "en/41402.json"
+    },
+    {
+      "questId": 41421,
+      "title": "Life Flows On (I)",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 83,
+      "englishDialogueCount": 83,
+      "status": "included",
+      "questionFile": "en/41421.json"
+    },
+    {
+      "questId": 41422,
+      "title": "Life Flows On (II)",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 58,
+      "englishDialogueCount": 58,
+      "status": "included",
+      "questionFile": "en/41422.json"
+    },
+    {
+      "questId": 70000,
+      "title": "Windblume Research Report",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 31,
+      "englishDialogueCount": 31,
+      "status": "included",
+      "questionFile": "en/70000.json"
+    },
+    {
+      "questId": 70001,
+      "title": "The Sound of Discord",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 56,
+      "englishDialogueCount": 56,
+      "status": "included",
+      "questionFile": "en/70001.json"
+    },
+    {
+      "questId": 70003,
+      "title": "Those Hard-to-Reach Places",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/70003.json"
+    },
+    {
+      "questId": 70007,
+      "title": "\"Quiet, please, this is a library!\"",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 88,
+      "englishDialogueCount": 88,
+      "status": "included",
+      "questionFile": "en/70007.json"
+    },
+    {
+      "questId": 70008,
+      "title": "Windbrew",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 124,
+      "englishDialogueCount": 124,
+      "status": "included",
+      "questionFile": "en/70008.json"
+    },
+    {
+      "questId": 70009,
+      "title": "Windblumes and Snowflakes",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 102,
+      "englishDialogueCount": 102,
+      "status": "included",
+      "questionFile": "en/70009.json"
+    },
+    {
+      "questId": 70010,
+      "title": "Adventurers in Windblume",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 91,
+      "englishDialogueCount": 91,
+      "status": "included",
+      "questionFile": "en/70010.json"
+    },
+    {
+      "questId": 70102,
+      "title": "The Festering Fang",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 55,
+      "englishDialogueCount": 55,
+      "status": "included",
+      "questionFile": "en/70102.json"
+    },
+    {
+      "questId": 70104,
+      "title": "The Great Mountain Survey",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 37,
+      "englishDialogueCount": 37,
+      "status": "included",
+      "questionFile": "en/70104.json"
+    },
+    {
+      "questId": 70106,
+      "title": "Ah, Fresh Meat!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 63,
+      "englishDialogueCount": 63,
+      "status": "included",
+      "questionFile": "en/70106.json"
+    },
+    {
+      "questId": 70107,
+      "title": "Low-Temperature Warning",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/70107.json"
+    },
+    {
+      "questId": 70108,
+      "title": "The Great Mountain Survey II",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 26,
+      "englishDialogueCount": 26,
+      "status": "included",
+      "questionFile": "en/70108.json"
+    },
+    {
+      "questId": 70121,
+      "title": "A Land Entombed",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/70121.json"
+    },
+    {
+      "questId": 70123,
+      "title": "Lost in the Snow",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 63,
+      "englishDialogueCount": 63,
+      "status": "included",
+      "questionFile": "en/70123.json"
+    },
+    {
+      "questId": 70141,
+      "title": "In the Mountains",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 120,
+      "englishDialogueCount": 118,
+      "status": "included",
+      "questionFile": "en/70141.json"
+    },
+    {
+      "questId": 70650,
+      "title": "Knight of the Realm",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/70650.json"
+    },
+    {
+      "questId": 70651,
+      "title": "Mine Craft",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70652,
+      "title": "The Path of the Treasure-Seeker, Part I",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/70652.json"
+    },
+    {
+      "questId": 70653,
+      "title": "Vishaps and Where to Find Them",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/70653.json"
+    },
+    {
+      "questId": 70654,
+      "title": "Floral Freefall",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/70654.json"
+    },
+    {
+      "questId": 70655,
+      "title": "Mountainous Summons",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 43,
+      "englishDialogueCount": 43,
+      "status": "included",
+      "questionFile": "en/70655.json"
+    },
+    {
+      "questId": 70656,
+      "title": "Peculiar Wonderland",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/70656.json"
+    },
+    {
+      "questId": 70657,
+      "title": "Bullseye Balloons",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/70657.json"
+    },
+    {
+      "questId": 70658,
+      "title": "Ballads of Breeze",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/70658.json"
+    },
+    {
+      "questId": 70700,
+      "title": "Helen's Special Blend",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70701,
+      "title": "Glory's Wish",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 10,
+      "englishDialogueCount": 10,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70702,
+      "title": "Connor's Brew",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70703,
+      "title": "Connor's Brew",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70704,
+      "title": "Connor's Brew",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70705,
+      "title": "Connor's Brew",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70706,
+      "title": "Timmie's Wish",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70707,
+      "title": "Alfred's Bouquet",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70708,
+      "title": "Alfred's Bouquet",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70709,
+      "title": "Manly Jack's Manly Journey of Manliness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70710,
+      "title": "Manly Jack's Manly Journey of Manliness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70711,
+      "title": "Manly Jack's Manly Journey of Manliness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70712,
+      "title": "Chloris's Flora Studies",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70713,
+      "title": "Brook the Carnivore",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70714,
+      "title": "Brook the Carnivore",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70800,
+      "title": "Flavor of the Month",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 69,
+      "englishDialogueCount": 69,
+      "status": "included",
+      "questionFile": "en/70800.json"
+    },
+    {
+      "questId": 70801,
+      "title": "Question and Answer",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 42,
+      "englishDialogueCount": 42,
+      "status": "included",
+      "questionFile": "en/70801.json"
+    },
+    {
+      "questId": 70810,
+      "title": "Equivalent Exchange",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 135,
+      "englishDialogueCount": 135,
+      "status": "included",
+      "questionFile": "en/70810.json"
+    },
+    {
+      "questId": 70812,
+      "title": "Lingering Malady",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/70812.json"
+    },
+    {
+      "questId": 70813,
+      "title": "Thief-Catcher",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 6,
+      "englishDialogueCount": 6,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70814,
+      "title": "...What Do Adventurers Do Again?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 49,
+      "englishDialogueCount": 49,
+      "status": "included",
+      "questionFile": "en/70814.json"
+    },
+    {
+      "questId": 70815,
+      "title": "Will of Stone",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 76,
+      "englishDialogueCount": 76,
+      "status": "included",
+      "questionFile": "en/70815.json"
+    },
+    {
+      "questId": 70816,
+      "title": "Solo Venture",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70821,
+      "title": "After the Storm",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 70822,
+      "title": "A Quiet Day in Liyue Harbor",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 167,
+      "englishDialogueCount": 167,
+      "status": "included",
+      "questionFile": "en/70822.json"
+    },
+    {
+      "questId": 70823,
+      "title": "Blackcliff Woes",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 11,
+      "englishDialogueCount": 11,
+      "status": "included",
+      "questionFile": "en/70823.json"
+    },
+    {
+      "questId": 70824,
+      "title": "Cleanup At Dawn",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/70824.json"
+    },
+    {
+      "questId": 70825,
+      "title": "In the Aftermath",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/70825.json"
+    },
+    {
+      "questId": 71005,
+      "title": "Nine Pillars of Peace",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 68,
+      "englishDialogueCount": 68,
+      "status": "included",
+      "questionFile": "en/71005.json"
+    },
+    {
+      "questId": 71006,
+      "title": "Luhua Landscape",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 66,
+      "englishDialogueCount": 66,
+      "status": "included",
+      "questionFile": "en/71006.json"
+    },
+    {
+      "questId": 71008,
+      "title": "A Little Game",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 128,
+      "englishDialogueCount": 128,
+      "status": "included",
+      "questionFile": "en/71008.json"
+    },
+    {
+      "questId": 71011,
+      "title": "Trails in Tianqiu",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 5,
+      "englishDialogueCount": 5,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71012,
+      "title": "Time and Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/71012.json"
+    },
+    {
+      "questId": 71014,
+      "title": "The Ocean Pearl",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 171,
+      "englishDialogueCount": 171,
+      "status": "included",
+      "questionFile": "en/71014.json"
+    },
+    {
+      "questId": 71018,
+      "title": "A Lone Ship In Guyun",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 209,
+      "englishDialogueCount": 209,
+      "status": "included",
+      "questionFile": "en/71018.json"
+    },
+    {
+      "questId": 71020,
+      "title": "Pressing Deadlines",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 77,
+      "englishDialogueCount": 77,
+      "status": "included",
+      "questionFile": "en/71020.json"
+    },
+    {
+      "questId": 71022,
+      "title": "No Restoring This Past Land of Beauty",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 55,
+      "englishDialogueCount": 55,
+      "status": "included",
+      "questionFile": "en/71022.json"
+    },
+    {
+      "questId": 71555,
+      "title": "And This Treasure Goes To...",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 38,
+      "englishDialogueCount": 37,
+      "status": "included",
+      "questionFile": "en/71555.json"
+    },
+    {
+      "questId": 71650,
+      "title": "Ministry Missions",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/71650.json"
+    },
+    {
+      "questId": 71651,
+      "title": "The Vishaps Lie Dormant, but the Enigma Lingers Still",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71700,
+      "title": "Let's Make A Flower Garland!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71701,
+      "title": "Herbalist's Forage",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71702,
+      "title": "Herbalist's Forage",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71703,
+      "title": "Herbalist's Forage",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71704,
+      "title": "Herbalist's Forage",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71705,
+      "title": "Smiley's Selections",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71706,
+      "title": "Smiley's Selections",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71707,
+      "title": "Smiley's Selections",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71708,
+      "title": "Hanfeng's Iron-Mongering",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71709,
+      "title": "Geri's Gastro-Nostalgia",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71710,
+      "title": "Geri's Gastro-Nostalgia",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 7,
+      "englishDialogueCount": 7,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71711,
+      "title": "Geri's Gastro-Nostalgia",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71712,
+      "title": "Geri's Gastro-Nostalgia",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71713,
+      "title": "Master Zhang's Metal Commission",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71714,
+      "title": "Yi Zhu's Snack",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 8,
+      "englishDialogueCount": 8,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71802,
+      "title": "An Adeptal Summons",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 74,
+      "englishDialogueCount": 74,
+      "status": "included",
+      "questionFile": "en/71802.json"
+    },
+    {
+      "questId": 71803,
+      "title": "The Adventurers' Guild's Affairs",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 42,
+      "englishDialogueCount": 42,
+      "status": "included",
+      "questionFile": "en/71803.json"
+    },
+    {
+      "questId": 71804,
+      "title": "Necessary Procedures",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 72,
+      "englishDialogueCount": 72,
+      "status": "included",
+      "questionFile": "en/71804.json"
+    },
+    {
+      "questId": 71805,
+      "title": "Words Worth Their Weight in Mora",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/71805.json"
+    },
+    {
+      "questId": 71807,
+      "title": "Changchang's Little Friend",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 6,
+      "englishDialogueCount": 6,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 71808,
+      "title": "The Secret of Nantianmen",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/71808.json"
+    },
+    {
+      "questId": 71809,
+      "title": "An Ode to Yonder City",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/71809.json"
+    },
+    {
+      "questId": 71810,
+      "title": "Endless Research",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 47,
+      "englishDialogueCount": 47,
+      "status": "included",
+      "questionFile": "en/71810.json"
+    },
+    {
+      "questId": 71811,
+      "title": "Snapshots",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/71811.json"
+    },
+    {
+      "questId": 71812,
+      "title": "Tianqiu Treasure Trail",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/71812.json"
+    },
+    {
+      "questId": 71813,
+      "title": "Return of the Jade Chamber?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 69,
+      "englishDialogueCount": 69,
+      "status": "included",
+      "questionFile": "en/71813.json"
+    },
+    {
+      "questId": 71814,
+      "title": "Fishing For Jade",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 22,
+      "englishDialogueCount": 22,
+      "status": "included",
+      "questionFile": "en/71814.json"
+    },
+    {
+      "questId": 71815,
+      "title": "Guests in Qingce",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 192,
+      "englishDialogueCount": 192,
+      "status": "included",
+      "questionFile": "en/71815.json"
+    },
+    {
+      "questId": 71816,
+      "title": "Lantern of the Wayfarer",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 47,
+      "englishDialogueCount": 47,
+      "status": "included",
+      "questionFile": "en/71816.json"
+    },
+    {
+      "questId": 71817,
+      "title": "Yanxiao's Crazy Kitchen",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 99,
+      "englishDialogueCount": 99,
+      "status": "included",
+      "questionFile": "en/71817.json"
+    },
+    {
+      "questId": 71818,
+      "title": "The Gift of a Lantern",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 67,
+      "englishDialogueCount": 67,
+      "status": "included",
+      "questionFile": "en/71818.json"
+    },
+    {
+      "questId": 71819,
+      "title": "City of Chores",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 87,
+      "englishDialogueCount": 87,
+      "status": "included",
+      "questionFile": "en/71819.json"
+    },
+    {
+      "questId": 71820,
+      "title": "Wangshu Once Again",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 75,
+      "englishDialogueCount": 75,
+      "status": "included",
+      "questionFile": "en/71820.json"
+    },
+    {
+      "questId": 71821,
+      "title": "Where the Light Wanes",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 28,
+      "englishDialogueCount": 28,
+      "status": "included",
+      "questionFile": "en/71821.json"
+    },
+    {
+      "questId": 71822,
+      "title": "When Scholar and Legends Meet",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 46,
+      "englishDialogueCount": 46,
+      "status": "included",
+      "questionFile": "en/71822.json"
+    },
+    {
+      "questId": 71823,
+      "title": "Guardians of the Countryside",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/71823.json"
+    },
+    {
+      "questId": 71824,
+      "title": "Promises Remembered as Lanterns Rise",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/71824.json"
+    },
+    {
+      "questId": 71033,
+      "title": "Verses and Vistas of Lantern Rite (Part II)",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 122,
+      "englishDialogueCount": 122,
+      "status": "included",
+      "questionFile": "en/71033.json"
+    },
+    {
+      "questId": 41111,
+      "title": "Unknown Star",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 135,
+      "englishDialogueCount": 135,
+      "status": "included",
+      "questionFile": "en/41111.json"
+    },
+    {
+      "questId": 41112,
+      "title": "The Crisis Deepens",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 248,
+      "englishDialogueCount": 248,
+      "status": "included",
+      "questionFile": "en/41112.json"
+    },
+    {
+      "questId": 41113,
+      "title": "What the Skies Conceal, the Water Reveals",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 130,
+      "englishDialogueCount": 130,
+      "status": "included",
+      "questionFile": "en/41113.json"
+    },
+    {
+      "questId": 41114,
+      "title": "Where Ancient Stars Align",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 140,
+      "englishDialogueCount": 140,
+      "status": "included",
+      "questionFile": "en/41114.json"
+    },
+    {
+      "questId": 41210,
+      "title": "Festering Desire",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 118,
+      "englishDialogueCount": 118,
+      "status": "included",
+      "questionFile": "en/41210.json"
+    },
+    {
+      "questId": 41211,
+      "title": "Archon's Rival",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 70,
+      "englishDialogueCount": 70,
+      "status": "included",
+      "questionFile": "en/41211.json"
+    },
+    {
+      "questId": 41212,
+      "title": "Raiders Amidst Snow Mist",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 164,
+      "englishDialogueCount": 164,
+      "status": "included",
+      "questionFile": "en/41212.json"
+    },
+    {
+      "questId": 41213,
+      "title": "Uninvited Guests",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 159,
+      "englishDialogueCount": 159,
+      "status": "included",
+      "questionFile": "en/41213.json"
+    },
+    {
+      "questId": 41214,
+      "title": "Afterword",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 39,
+      "englishDialogueCount": 39,
+      "status": "included",
+      "questionFile": "en/41214.json"
+    },
+    {
+      "questId": 41311,
+      "title": "The Origin of the Lanterns",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 156,
+      "englishDialogueCount": 156,
+      "status": "included",
+      "questionFile": "en/41311.json"
+    },
+    {
+      "questId": 41312,
+      "title": "Currents Deep Beneath the Lanterns",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 324,
+      "englishDialogueCount": 324,
+      "status": "included",
+      "questionFile": "en/41312.json"
+    },
+    {
+      "questId": 41313,
+      "title": "Light Upon the Sea",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 96,
+      "englishDialogueCount": 96,
+      "status": "included",
+      "questionFile": "en/41313.json"
+    },
+    {
+      "questId": 41410,
+      "title": "Ode to Flower and Cloud",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 332,
+      "englishDialogueCount": 332,
+      "status": "included",
+      "questionFile": "en/41410.json"
+    },
+    {
+      "questId": 41411,
+      "title": "Missive of Cloud and Fog",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 174,
+      "englishDialogueCount": 174,
+      "status": "included",
+      "questionFile": "en/41411.json"
+    },
+    {
+      "questId": 41412,
+      "title": "Realm of Fog and Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 249,
+      "englishDialogueCount": 249,
+      "status": "included",
+      "questionFile": "en/41412.json"
+    },
+    {
+      "questId": 41413,
+      "title": "Dream of Wind and Flowers",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 75,
+      "englishDialogueCount": 75,
+      "status": "included",
+      "questionFile": "en/41413.json"
+    },
+    {
+      "questId": 40911,
+      "title": "One Giant Step for Alchemy?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/40911.json"
+    },
+    {
+      "questId": 41121,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41121.json"
+    },
+    {
+      "questId": 41141,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41141.json"
+    },
+    {
+      "questId": 41142,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/41142.json"
+    },
+    {
+      "questId": 41143,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/41143.json"
+    },
+    {
+      "questId": 41144,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41144.json"
+    },
+    {
+      "questId": 41145,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/41145.json"
+    },
+    {
+      "questId": 41146,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41146.json"
+    },
+    {
+      "questId": 41147,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 14,
+      "englishDialogueCount": 14,
+      "status": "included",
+      "questionFile": "en/41147.json"
+    },
+    {
+      "questId": 41148,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/41148.json"
+    },
+    {
+      "questId": 41149,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41149.json"
+    },
+    {
+      "questId": 41150,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 14,
+      "englishDialogueCount": 14,
+      "status": "included",
+      "questionFile": "en/41150.json"
+    },
+    {
+      "questId": 41151,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/41151.json"
+    },
+    {
+      "questId": 41152,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41152.json"
+    },
+    {
+      "questId": 41153,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41153.json"
+    },
+    {
+      "questId": 41154,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/41154.json"
+    },
+    {
+      "questId": 41155,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41155.json"
+    },
+    {
+      "questId": 41156,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41156.json"
+    },
+    {
+      "questId": 41157,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41157.json"
+    },
+    {
+      "questId": 41158,
+      "title": "Good Hunter Express",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41158.json"
+    },
+    {
+      "questId": 41159,
+      "title": "Wangshu Take-Away",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41159.json"
+    },
+    {
+      "questId": 41160,
+      "title": "Wanmin Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 13,
+      "englishDialogueCount": 13,
+      "status": "included",
+      "questionFile": "en/41160.json"
+    },
+    {
+      "questId": 468,
+      "title": "The Boars are Attacking!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/468.json"
+    },
+    {
+      "questId": 20001,
+      "title": "Blocked?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 14,
+      "englishDialogueCount": 14,
+      "status": "included",
+      "questionFile": "en/20001.json"
+    },
+    {
+      "questId": 20005,
+      "title": "Lost Key",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/20005.json"
+    },
+    {
+      "questId": 20006,
+      "title": "Food Delivery",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/20006.json"
+    },
+    {
+      "questId": 20007,
+      "title": "Urgent Repairs",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20007.json"
+    },
+    {
+      "questId": 20008,
+      "title": "Big Pudgy Problem!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 9,
+      "englishDialogueCount": 9,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 20009,
+      "title": "Language Exchange",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 44,
+      "englishDialogueCount": 44,
+      "status": "included",
+      "questionFile": "en/20009.json"
+    },
+    {
+      "questId": 20011,
+      "title": "Blocked?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/20011.json"
+    },
+    {
+      "questId": 20012,
+      "title": "Blocked?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/20012.json"
+    },
+    {
+      "questId": 20013,
+      "title": "Blocked?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 15,
+      "englishDialogueCount": 15,
+      "status": "included",
+      "questionFile": "en/20013.json"
+    },
+    {
+      "questId": 20016,
+      "title": "Food Delivery",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 45,
+      "englishDialogueCount": 45,
+      "status": "included",
+      "questionFile": "en/20016.json"
+    },
+    {
+      "questId": 20017,
+      "title": "Urgent Repairs",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/20017.json"
+    },
+    {
+      "questId": 20018,
+      "title": "Urgent Repairs",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/20018.json"
+    },
+    {
+      "questId": 20023,
+      "title": "Presumption of Innocence",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 40,
+      "englishDialogueCount": 40,
+      "status": "included",
+      "questionFile": "en/20023.json"
+    },
+    {
+      "questId": 20026,
+      "title": "Food Delivery",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20026.json"
+    },
+    {
+      "questId": 20027,
+      "title": "Big Pudgy Problem!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 10,
+      "englishDialogueCount": 10,
+      "status": "skipped_short",
+      "skipReason": "english_dialogue_count_lte_10"
+    },
+    {
+      "questId": 20028,
+      "title": "Big Pudgy Problem!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 12,
+      "englishDialogueCount": 12,
+      "status": "included",
+      "questionFile": "en/20028.json"
+    },
+    {
+      "questId": 20036,
+      "title": "Whispers in the Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/20036.json"
+    },
+    {
+      "questId": 20037,
+      "title": "Long Distance Love",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 52,
+      "englishDialogueCount": 52,
+      "status": "included",
+      "questionFile": "en/20037.json"
+    },
+    {
+      "questId": 20038,
+      "title": "Grateful to the Gods",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/20038.json"
+    },
+    {
+      "questId": 20039,
+      "title": "Timaeus' Alchemy Tutorial",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 68,
+      "englishDialogueCount": 68,
+      "status": "included",
+      "questionFile": "en/20039.json"
+    },
+    {
+      "questId": 20040,
+      "title": "A New Storm Is Brewing",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 37,
+      "englishDialogueCount": 37,
+      "status": "included",
+      "questionFile": "en/20040.json"
+    },
+    {
+      "questId": 20041,
+      "title": "Adventure Takes Courage!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/20041.json"
+    },
+    {
+      "questId": 20042,
+      "title": "Stop, Albert. Stop!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/20042.json"
+    },
+    {
+      "questId": 20043,
+      "title": "Michelle Never Stops!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 56,
+      "englishDialogueCount": 56,
+      "status": "included",
+      "questionFile": "en/20043.json"
+    },
+    {
+      "questId": 20044,
+      "title": "Ellin, the Wannabe Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 23,
+      "englishDialogueCount": 23,
+      "status": "included",
+      "questionFile": "en/20044.json"
+    },
+    {
+      "questId": 20047,
+      "title": "Step by Step",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/20047.json"
+    },
+    {
+      "questId": 20048,
+      "title": "Pigeon, Duck, and Child",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 32,
+      "englishDialogueCount": 32,
+      "status": "included",
+      "questionFile": "en/20048.json"
+    },
+    {
+      "questId": 20049,
+      "title": "A Little Booze Doesn't Hurt...",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/20049.json"
+    },
+    {
+      "questId": 20050,
+      "title": "Ellin, the Wannabe Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/20050.json"
+    },
+    {
+      "questId": 20051,
+      "title": "Wines of Mondstadt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 266,
+      "englishDialogueCount": 266,
+      "status": "included",
+      "questionFile": "en/20051.json"
+    },
+    {
+      "questId": 20053,
+      "title": "Ellin, the Wannabe Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/20053.json"
+    },
+    {
+      "questId": 20054,
+      "title": "Guy in the Background",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 180,
+      "englishDialogueCount": 180,
+      "status": "included",
+      "questionFile": "en/20054.json"
+    },
+    {
+      "questId": 20058,
+      "title": "Nora, Run!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 58,
+      "englishDialogueCount": 58,
+      "status": "included",
+      "questionFile": "en/20058.json"
+    },
+    {
+      "questId": 20059,
+      "title": "The More Treasures the Merrier",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 48,
+      "englishDialogueCount": 48,
+      "status": "included",
+      "questionFile": "en/20059.json"
+    },
+    {
+      "questId": 20060,
+      "title": "Things a Father Can Do",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 52,
+      "englishDialogueCount": 52,
+      "status": "included",
+      "questionFile": "en/20060.json"
+    },
+    {
+      "questId": 20061,
+      "title": "Pigeons Go AWOL",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 47,
+      "englishDialogueCount": 47,
+      "status": "included",
+      "questionFile": "en/20061.json"
+    },
+    {
+      "questId": 20062,
+      "title": "The Limitations of an Adventurer",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 49,
+      "englishDialogueCount": 49,
+      "status": "included",
+      "questionFile": "en/20062.json"
+    },
+    {
+      "questId": 20063,
+      "title": "The Best Audience in All of Mondstadt",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 96,
+      "englishDialogueCount": 96,
+      "status": "included",
+      "questionFile": "en/20063.json"
+    },
+    {
+      "questId": 20065,
+      "title": "Ellin, the Wannabe Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 16,
+      "englishDialogueCount": 16,
+      "status": "included",
+      "questionFile": "en/20065.json"
+    },
+    {
+      "questId": 20066,
+      "title": "Ellin, the Wannabe Knight",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/20066.json"
+    },
+    {
+      "questId": 20068,
+      "title": "Sorry, Timmie!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 58,
+      "englishDialogueCount": 58,
+      "status": "included",
+      "questionFile": "en/20068.json"
+    },
+    {
+      "questId": 20069,
+      "title": "Floral Fresh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 64,
+      "englishDialogueCount": 64,
+      "status": "included",
+      "questionFile": "en/20069.json"
+    },
+    {
+      "questId": 20070,
+      "title": "Fresh Flora",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 34,
+      "englishDialogueCount": 34,
+      "status": "included",
+      "questionFile": "en/20070.json"
+    },
+    {
+      "questId": 20071,
+      "title": "Fresh Flora",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20071.json"
+    },
+    {
+      "questId": 20072,
+      "title": "Fresh Flora",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 29,
+      "englishDialogueCount": 29,
+      "status": "included",
+      "questionFile": "en/20072.json"
+    },
+    {
+      "questId": 20073,
+      "title": "Emergency Supplies",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/20073.json"
+    },
+    {
+      "questId": 20102,
+      "title": "A Boy's Letter",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 123,
+      "englishDialogueCount": 123,
+      "status": "included",
+      "questionFile": "en/20102.json"
+    },
+    {
+      "questId": 20103,
+      "title": "Poetry Exchange",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 69,
+      "englishDialogueCount": 69,
+      "status": "included",
+      "questionFile": "en/20103.json"
+    },
+    {
+      "questId": 20104,
+      "title": "Cleanup At Dawn II",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 38,
+      "englishDialogueCount": 38,
+      "status": "included",
+      "questionFile": "en/20104.json"
+    },
+    {
+      "questId": 20511,
+      "title": "Miracle Medicine",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 33,
+      "englishDialogueCount": 33,
+      "status": "included",
+      "questionFile": "en/20511.json"
+    },
+    {
+      "questId": 20512,
+      "title": "Miracle Medicine",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 34,
+      "englishDialogueCount": 34,
+      "status": "included",
+      "questionFile": "en/20512.json"
+    },
+    {
+      "questId": 20513,
+      "title": "Miracle Medicine",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 31,
+      "englishDialogueCount": 31,
+      "status": "included",
+      "questionFile": "en/20513.json"
+    },
+    {
+      "questId": 20514,
+      "title": "Recuperating From a Severe Illness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 57,
+      "englishDialogueCount": 57,
+      "status": "included",
+      "questionFile": "en/20514.json"
+    },
+    {
+      "questId": 20515,
+      "title": "Recuperating From a Severe Illness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 47,
+      "englishDialogueCount": 47,
+      "status": "included",
+      "questionFile": "en/20515.json"
+    },
+    {
+      "questId": 20516,
+      "title": "Recuperating From a Severe Illness",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 53,
+      "englishDialogueCount": 53,
+      "status": "included",
+      "questionFile": "en/20516.json"
+    },
+    {
+      "questId": 20517,
+      "title": "A Surprise Gift",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 392,
+      "englishDialogueCount": 392,
+      "status": "included",
+      "questionFile": "en/20517.json"
+    },
+    {
+      "questId": 20518,
+      "title": "A Commission From \"That Guy\"",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 59,
+      "englishDialogueCount": 59,
+      "status": "included",
+      "questionFile": "en/20518.json"
+    },
+    {
+      "questId": 20519,
+      "title": "A Commission From \"That Guy\"",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 48,
+      "englishDialogueCount": 48,
+      "status": "included",
+      "questionFile": "en/20519.json"
+    },
+    {
+      "questId": 20520,
+      "title": "Only Half-Frozen",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/20520.json"
+    },
+    {
+      "questId": 20521,
+      "title": "Eat It While It's Hot",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/20521.json"
+    },
+    {
+      "questId": 20600,
+      "title": "Tales of Winter",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 85,
+      "englishDialogueCount": 85,
+      "status": "included",
+      "questionFile": "en/20600.json"
+    },
+    {
+      "questId": 20700,
+      "title": "Reliable Helper",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 78,
+      "englishDialogueCount": 78,
+      "status": "included",
+      "questionFile": "en/20700.json"
+    },
+    {
+      "questId": 20701,
+      "title": "A Returning Customer",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 37,
+      "englishDialogueCount": 37,
+      "status": "included",
+      "questionFile": "en/20701.json"
+    },
+    {
+      "questId": 20702,
+      "title": "Question and Answer",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 45,
+      "englishDialogueCount": 45,
+      "status": "included",
+      "questionFile": "en/20702.json"
+    },
+    {
+      "questId": 20703,
+      "title": "Leaves on the Wind",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/20703.json"
+    },
+    {
+      "questId": 22000,
+      "title": "Pirate Invasion, in Liyue Harbor!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 54,
+      "englishDialogueCount": 54,
+      "status": "included",
+      "questionFile": "en/22000.json"
+    },
+    {
+      "questId": 22001,
+      "title": "Pirate Invasion, in Liyue Harbor!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 71,
+      "englishDialogueCount": 71,
+      "status": "included",
+      "questionFile": "en/22001.json"
+    },
+    {
+      "questId": 22002,
+      "title": "Pirate Invasion, in Liyue Harbor!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 45,
+      "englishDialogueCount": 45,
+      "status": "included",
+      "questionFile": "en/22002.json"
+    },
+    {
+      "questId": 22003,
+      "title": "Yanxiao's Dilemma",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 46,
+      "englishDialogueCount": 46,
+      "status": "included",
+      "questionFile": "en/22003.json"
+    },
+    {
+      "questId": 22004,
+      "title": "Fishing Jiangxue",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/22004.json"
+    },
+    {
+      "questId": 22005,
+      "title": "The Lost Relic",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 28,
+      "englishDialogueCount": 28,
+      "status": "included",
+      "questionFile": "en/22005.json"
+    },
+    {
+      "questId": 22006,
+      "title": "The Lost Relic",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 64,
+      "englishDialogueCount": 64,
+      "status": "included",
+      "questionFile": "en/22006.json"
+    },
+    {
+      "questId": 22007,
+      "title": "The Lost Relic",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 23,
+      "englishDialogueCount": 23,
+      "status": "included",
+      "questionFile": "en/22007.json"
+    },
+    {
+      "questId": 22008,
+      "title": "Good Medicine Tastes Bitter",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 35,
+      "englishDialogueCount": 35,
+      "status": "included",
+      "questionFile": "en/22008.json"
+    },
+    {
+      "questId": 22009,
+      "title": "A Little Raid",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 41,
+      "englishDialogueCount": 41,
+      "status": "included",
+      "questionFile": "en/22009.json"
+    },
+    {
+      "questId": 22100,
+      "title": "Business in a Marsh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 27,
+      "englishDialogueCount": 27,
+      "status": "included",
+      "questionFile": "en/22100.json"
+    },
+    {
+      "questId": 22101,
+      "title": "Business in a Marsh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 25,
+      "englishDialogueCount": 25,
+      "status": "included",
+      "questionFile": "en/22101.json"
+    },
+    {
+      "questId": 22102,
+      "title": "Business in a Marsh",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/22102.json"
+    },
+    {
+      "questId": 22103,
+      "title": "Guest from Afar",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 24,
+      "englishDialogueCount": 24,
+      "status": "included",
+      "questionFile": "en/22103.json"
+    },
+    {
+      "questId": 22104,
+      "title": "Guest from Afar",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 20,
+      "englishDialogueCount": 20,
+      "status": "included",
+      "questionFile": "en/22104.json"
+    },
+    {
+      "questId": 22105,
+      "title": "Guest from Afar",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 19,
+      "englishDialogueCount": 19,
+      "status": "included",
+      "questionFile": "en/22105.json"
+    },
+    {
+      "questId": 22106,
+      "title": "One Ship, Two Ships, Three Ships...",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 191,
+      "englishDialogueCount": 191,
+      "status": "included",
+      "questionFile": "en/22106.json"
+    },
+    {
+      "questId": 22107,
+      "title": "Good Sign",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 109,
+      "englishDialogueCount": 109,
+      "status": "included",
+      "questionFile": "en/22107.json"
+    },
+    {
+      "questId": 22108,
+      "title": "Where Is the Unseen Razor?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 26,
+      "englishDialogueCount": 26,
+      "status": "included",
+      "questionFile": "en/22108.json"
+    },
+    {
+      "questId": 22109,
+      "title": "Where Is the Unseen Razor?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/22109.json"
+    },
+    {
+      "questId": 22110,
+      "title": "Where Is the Unseen Razor?",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 36,
+      "englishDialogueCount": 36,
+      "status": "included",
+      "questionFile": "en/22110.json"
+    },
+    {
+      "questId": 22112,
+      "title": "Stairway to Wangshu",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/22112.json"
+    },
+    {
+      "questId": 22113,
+      "title": "Stairway to Wangshu",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 28,
+      "englishDialogueCount": 28,
+      "status": "included",
+      "questionFile": "en/22113.json"
+    },
+    {
+      "questId": 22114,
+      "title": "So-Called Work",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 96,
+      "englishDialogueCount": 96,
+      "status": "included",
+      "questionFile": "en/22114.json"
+    },
+    {
+      "questId": 22115,
+      "title": "For Old Time's Sake",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 51,
+      "englishDialogueCount": 51,
+      "status": "included",
+      "questionFile": "en/22115.json"
+    },
+    {
+      "questId": 22116,
+      "title": "A Novel Idea",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 117,
+      "englishDialogueCount": 117,
+      "status": "included",
+      "questionFile": "en/22116.json"
+    },
+    {
+      "questId": 22117,
+      "title": "Visiting a Friend in Jueyun",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 30,
+      "englishDialogueCount": 30,
+      "status": "included",
+      "questionFile": "en/22117.json"
+    },
+    {
+      "questId": 22200,
+      "title": "A Bottomless Appetite",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 61,
+      "englishDialogueCount": 61,
+      "status": "included",
+      "questionFile": "en/22200.json"
+    },
+    {
+      "questId": 22300,
+      "title": "Geo Travel Diary",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 61,
+      "englishDialogueCount": 61,
+      "status": "included",
+      "questionFile": "en/22300.json"
+    },
+    {
+      "questId": 22301,
+      "title": "Cliffhanger",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 93,
+      "englishDialogueCount": 93,
+      "status": "included",
+      "questionFile": "en/22301.json"
+    },
+    {
+      "questId": 22302,
+      "title": "This Novel Is Amazing!",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 38,
+      "englishDialogueCount": 38,
+      "status": "included",
+      "questionFile": "en/22302.json"
+    },
+    {
+      "questId": 22303,
+      "title": "Wine, with a Taste of Freedom",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 21,
+      "englishDialogueCount": 21,
+      "status": "included",
+      "questionFile": "en/22303.json"
+    },
+    {
+      "questId": 22304,
+      "title": "Sailor's Treasure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 56,
+      "englishDialogueCount": 56,
+      "status": "included",
+      "questionFile": "en/22304.json"
+    },
+    {
+      "questId": 22305,
+      "title": "Diamond in the Rough...",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 82,
+      "englishDialogueCount": 82,
+      "status": "included",
+      "questionFile": "en/22305.json"
+    },
+    {
+      "questId": 22500,
+      "title": "Growing Pains",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 75,
+      "englishDialogueCount": 75,
+      "status": "included",
+      "questionFile": "en/22500.json"
+    },
+    {
+      "questId": 22501,
+      "title": "The Essence of Poetry",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 87,
+      "englishDialogueCount": 87,
+      "status": "included",
+      "questionFile": "en/22501.json"
+    },
+    {
+      "questId": 22701,
+      "title": "The Sparrow Studies the Blade",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 47,
+      "englishDialogueCount": 47,
+      "status": "included",
+      "questionFile": "en/22701.json"
+    },
+    {
+      "questId": 41125,
+      "title": "Meteorites and Adventure",
+      "version": "≤1.4.0",
+      "sourceDialogueCount": 64,
+      "englishDialogueCount": 64,
+      "status": "included",
+      "questionFile": "en/41125.json"
+    }
+  ]
+}

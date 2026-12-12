@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 22300,
+  "title": "Geo Travel Diary",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 61,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the speaker say people in Liyue Harbor go to pray to the Geo Lord?",
+        "zh": "讲述者说璃月港的人会去哪里向岩王帝君祈愿？"
+      },
+      "expectedAnswer": {
+        "en": "They go to Yiyan Temple to offer incense and pray for good luck.",
+        "zh": "他们会去一言堂上香并祈求好运。"
+      },
+      "evidenceDialogIds": [
+        "2230001-223000104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the speaker ask the Traveler to gather objects from around Liyue Harbor?",
+        "zh": "讲述者为什么请旅行者在璃月港周边收集物品？"
+      },
+      "expectedAnswer": {
+        "en": "She wants props connected to Liyue Harbor or the Geo Lord to make her narration more vivid and memorable.",
+        "zh": "她想用与璃月港或岩王帝君有关的物品作道具，让讲述更生动、容易记住。"
+      },
+      "evidenceDialogIds": [
+        "2230001-223000110",
+        "2230001-223000114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What title did the Geo Lord gain when early settlers used stone to make cooking fires?",
+        "zh": "早期居民用石头生火做饭后，岩王帝君获得了什么称号？"
+      },
+      "expectedAnswer": {
+        "en": "He became known in many texts as the God of the Stove.",
+        "zh": "许多文献称他为炉灶之神。"
+      },
+      "evidenceDialogIds": [
+        "2230010-223001003",
+        "2230010-223001006"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the story about stone stoves connect the Geo Lord to the settlers' survival?",
+        "zh": "石头炉灶的故事如何把岩王帝君与早期居民的生存联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Settlers used stones to make stoves and fire, which let them cook and gain strength for work; the storyteller presents the rocks that enabled this as a gift from the Geo Lord.",
+        "zh": "早期居民用石头搭炉生火，借此烹饪并获得劳动所需的体力；讲述者把这些石头视为岩王帝君的馈赠。"
+      },
+      "evidenceDialogIds": [
+        "2230010-223001003",
+        "2230010-223001004",
+        "2230010-223001005"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the collected props illustrate different ways the Geo Lord shapes Liyue's life?",
+        "zh": "收集到的道具如何体现岩王帝君对璃月生活不同方面的影响？"
+      },
+      "expectedAnswer": {
+        "en": "Ore points to early survival and metalwork, useful plants to settlement and cultivation, Glaze Lilies and Mora to wealth and trade, and food to Liyue's restaurant traditions and history.",
+        "zh": "矿石关联早期生存与冶炼，有用植物关联聚居与耕作，琉璃百合和摩拉关联财富贸易，食物则联系璃月的餐馆传统与历史。"
+      },
+      "evidenceDialogIds": [
+        "2230010-223001002",
+        "2230010-223001003",
+        "2230011-223001106",
+        "2230011-223001107",
+        "2230012-223001206",
+        "2230012-223001207",
+        "2230013-223001302",
+        "2230013-223001305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is worship of the Geo Lord woven into Liyue's business customs and public stories?",
+        "zh": "为什么对岩王帝君的崇敬会融入璃月的商业习惯和民间故事？"
+      },
+      "expectedAnswer": {
+        "en": "Merchants seek his blessing before doing business, Mora bears Morax's name, and restaurants invoke his visits to advertise their histories, so faith is tied to prosperity and civic identity.",
+        "zh": "商人会在出门做生意前祈求他的庇佑，摩拉以摩拉克斯命名，餐馆也借他的到访讲述自身历史，因此信仰与繁荣及城市认同相连。"
+      },
+      "evidenceDialogIds": [
+        "2230012-223001207",
+        "2230012-223001208",
+        "2230013-223001303",
+        "2230013-223001304",
+        "2230013-223001305"
+      ]
+    }
+  ]
+}

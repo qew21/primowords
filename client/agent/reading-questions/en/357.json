@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 357,
+  "title": "Dragon Storm",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 19,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What position does Kaeya hold in the Knights of Favonius?",
+        "zh": "凯亚在西风骑士团担任什么职务？"
+      },
+      "expectedAnswer": {
+        "en": "He is the Cavalry Captain.",
+        "zh": "他是骑兵队长。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572303",
+        "35723-3572304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Kaeya say he will not press the Traveler about seeking the Anemo God?",
+        "zh": "凯亚为什么说不会追问旅行者寻找风神的事？"
+      },
+      "expectedAnswer": {
+        "en": "He believes everyone has secrets and chooses not to demand more details.",
+        "zh": "他认为每个人都有秘密，因此不打算逼问更多细节。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572310",
+        "35723-3572311",
+        "35723-3572312"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What reward does Kaeya offer the Traveler for helping defend Mondstadt?",
+        "zh": "为了感谢旅行者协助保卫蒙德，凯亚提出送什么？"
+      },
+      "expectedAnswer": {
+        "en": "He offers the traditional Mondstadt dish Sticky Honey Roast.",
+        "zh": "他提出送一道蒙德传统料理——蜜酱胡萝卜煎肉。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572313",
+        "35723-3572315",
+        "35723-3572316"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya balance curiosity about the Traveler with respect for their privacy?",
+        "zh": "凯亚如何在好奇旅行者的来历与尊重其隐私之间取得平衡？"
+      },
+      "expectedAnswer": {
+        "en": "He notices that little is known about them and asks about their goal, but accepts that they have secrets and does not press further.",
+        "zh": "他注意到自己对旅行者所知甚少，也询问了旅行者的目标；但他接受每个人都有秘密，因此没有继续追问。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572305",
+        "35723-3572306",
+        "35723-3572310",
+        "35723-3572311",
+        "35723-3572312"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Kaeya mention that many citizens witnessed the Traveler's fight?",
+        "zh": "凯亚为什么提到许多市民都看见了旅行者战斗？"
+      },
+      "expectedAnswer": {
+        "en": "Their defense of the city has attracted attention, which helps explain why Jean is interested in meeting them and formally invites them.",
+        "zh": "旅行者保卫城市的表现引起了关注，这也解释了琴为何想见他们并正式发出邀请。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572318",
+        "35723-3572319"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the reward exchange shift the conversation from crisis to welcome?",
+        "zh": "送出奖励的对话如何把气氛从危机转向欢迎？"
+      },
+      "expectedAnswer": {
+        "en": "After thanking the Traveler for helping in the attack, Kaeya responds to their playful request with a local delicacy and an invitation to meet Jean.",
+        "zh": "凯亚先感谢旅行者协助应对袭击，随后回应他们的玩笑，送上当地美食并邀请他们去见琴。"
+      },
+      "evidenceDialogIds": [
+        "35723-3572313",
+        "35723-3572315",
+        "35723-3572316",
+        "35723-3572319"
+      ]
+    }
+  ]
+}

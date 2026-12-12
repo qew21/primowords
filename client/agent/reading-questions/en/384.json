@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 384,
+  "title": "Reunion With the Dragon",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 35,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has the group gathered at the cliff?",
+        "zh": "众人为什么聚集在悬崖上？"
+      },
+      "expectedAnswer": {
+        "en": "They are ready to use the restored lyre in an attempt to purify Dvalin.",
+        "zh": "他们准备使用修复好的天空之琴，尝试净化特瓦林。"
+      },
+      "evidenceDialogIds": [
+        "38402-3840201",
+        "38402-3840203",
+        "38402-3840204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti thank Jean for after she nearly uses his divine name?",
+        "zh": "琴差点直呼温迪的神名后，温迪感谢她什么？"
+      },
+      "expectedAnswer": {
+        "en": "He thanks her for continuing to call him Venti.",
+        "zh": "他感谢琴继续称呼他为温迪。"
+      },
+      "evidenceDialogIds": [
+        "38404-3840401",
+        "38404-3840402",
+        "38404-3840403"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Jean initially propose calling to track the Abyss Mage?",
+        "zh": "琴最初提议叫谁来追踪深渊法师？"
+      },
+      "expectedAnswer": {
+        "en": "She proposes calling Outrider Amber.",
+        "zh": "她提议叫侦察骑士安柏来帮忙。"
+      },
+      "evidenceDialogIds": [
+        "38404-3840413"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Diluc argue they must fight the Abyss Mage rather than focus only on Dvalin?",
+        "zh": "迪卢克为什么主张先对付深渊法师，而不是只专注于特瓦林？"
+      },
+      "expectedAnswer": {
+        "en": "He believes they cannot save Dvalin unless they confront the evil acting at its source.",
+        "zh": "他认为若不从源头对抗邪恶势力，就无法拯救特瓦林。"
+      },
+      "evidenceDialogIds": [
+        "38404-3840408",
+        "38404-3840409",
+        "38404-3840410",
+        "38404-3840411",
+        "38404-3840412"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Paimon's comment reveal about Diluc's relationship with the Knights and Mondstadt?",
+        "zh": "派蒙的话体现了迪卢克与骑士团和蒙德之间怎样的关系？"
+      },
+      "expectedAnswer": {
+        "en": "Although Diluc dislikes the Knights, he still protects Mondstadt through his own methods and contacts.",
+        "zh": "迪卢克虽然不喜欢骑士团，仍通过自己的方式和人脉保护蒙德。"
+      },
+      "evidenceDialogIds": [
+        "38404-3840418",
+        "38404-3840419",
+        "38404-3840420"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jean's treatment of Venti reveal what she knows about him?",
+        "zh": "琴对待温迪的方式透露了她知道什么？"
+      },
+      "expectedAnswer": {
+        "en": "She almost calls him Barbatos, showing she knows his true identity, but deliberately continues using the name Venti as he appreciates.",
+        "zh": "她差点称呼温迪为巴巴托斯，表明她知道他的真实身份；但她特意继续叫他温迪，因为这是他喜欢的称呼。"
+      },
+      "evidenceDialogIds": [
+        "38404-3840401",
+        "38404-3840402",
+        "38404-3840403"
+      ]
+    }
+  ]
+}

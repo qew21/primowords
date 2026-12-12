@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 22107,
+  "title": "Good Sign",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 109,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who gave the fortune-teller's advice about Qiming's love life?",
+        "zh": "谁为启明的爱情运势给出了占卜建议？"
+      },
+      "expectedAnswer": {
+        "en": "Qiming says the fortune-teller advised him.",
+        "zh": "启明说这段建议来自占卜师。"
+      },
+      "evidenceDialogIds": [
+        "2210701-221070104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qiming ask the Traveler to look for around the area?",
+        "zh": "启明请旅行者在周围寻找什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to look for signs that his true love is on the way.",
+        "zh": "他请旅行者寻找真爱即将到来的征兆。"
+      },
+      "evidenceDialogIds": [
+        "2210701-221070106",
+        "2210701-221070108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qiming think a pair of birds on the roof means?",
+        "zh": "启明认为屋顶上的一对鸟意味着什么？"
+      },
+      "expectedAnswer": {
+        "en": "He sees them as a sign that he will soon meet someone who loves only him.",
+        "zh": "他把它们看作自己很快会遇见专一爱人的征兆。"
+      },
+      "evidenceDialogIds": [
+        "2210710-221071001",
+        "2210710-221071004"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Qiming ask an outsider to interpret signs instead of looking for them himself?",
+        "zh": "启明为什么请别人解读征兆，而不自己寻找？"
+      },
+      "expectedAnswer": {
+        "en": "He admits that he would interpret anything he saw as proof that love was coming, so an outsider may help counter his bias.",
+        "zh": "他承认自己可能把看到的一切都解读成爱情即将到来的证据，因此希望局外人能帮他避免偏见。"
+      },
+      "evidenceDialogIds": [
+        "2210701-221070112",
+        "2210701-221070113",
+        "2210701-221070114"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can the same group of friendly dogs prompt both fear and hope in Qiming?",
+        "zh": "同一群友善的狗为什么会让启明既害怕又看到希望？"
+      },
+      "expectedAnswer": {
+        "en": "He first sees their close friendship and lack of mates as a warning that he may never find love, but later considers that being surrounded by friends could give them an incentive to seek partners.",
+        "zh": "他起初把它们关系亲密却没有伴侣看作自己可能永远找不到爱情的警告；后来又觉得身边都是朋友或许会促使它们寻找伴侣。"
+      },
+      "evidenceDialogIds": [
+        "2210714-221071403",
+        "2210714-221071405",
+        "2210714-221071407",
+        "2210719-221071903",
+        "2210719-221071906",
+        "2210719-221071907",
+        "2210719-221071910"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Qiming's reaction to the Traveler altering a sign reveal about his beliefs?",
+        "zh": "旅行者改变某个征兆后启明的反应，透露出他相信什么？"
+      },
+      "expectedAnswer": {
+        "en": "He believes signs and turning points should unfold naturally, and that physically changing them could disrupt fate and ruin the love they were meant to predict.",
+        "zh": "他相信征兆和转机应该自然发生，若人为改变，可能扰乱命运并破坏它们原本预示的爱情。"
+      },
+      "evidenceDialogIds": [
+        "2210717-221071712",
+        "2210717-221071713",
+        "2210718-221071810",
+        "2210718-221071811"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20740,
+  "title": "Flighty Flora... and Flora",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Flora want fresh flowers displayed outside her shop?",
+        "zh": "芙萝拉为什么想在店外摆放新鲜花朵？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes the flowers will attract more customers to the storefront.",
+        "zh": "她希望鲜花能吸引更多顾客来到店门前。"
+      },
+      "evidenceDialogIds": [
+        "2074004-207400404"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Flora say the Traveler can gather different kinds of flowers?",
+        "zh": "芙萝拉说旅行者可以去哪里采集不同的花？"
+      },
+      "expectedAnswer": {
+        "en": "Small Lamp Grass and Sweet Flowers grow in Whispering Woods, Windwheel Asters grow in Windrise, and Cecilias grow on Starsnatch Cliff.",
+        "zh": "小灯草和甜甜花长在低语森林，风车菊长在风起地，塞西莉亚花长在摘星崖。"
+      },
+      "evidenceDialogIds": [
+        "2074006-207400602"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Flora ask for Dandelion Seeds instead of picked dandelions?",
+        "zh": "芙萝拉为什么要蒲公英籽，而不是直接采下蒲公英？"
+      },
+      "expectedAnswer": {
+        "en": "Dandelions must be regrown from seed rather than simply plucked and brought back.",
+        "zh": "蒲公英需要用种子重新培育，而不是采下来带回就行。"
+      },
+      "evidenceDialogIds": [
+        "2074004-207400408",
+        "2074004-207400409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Flora's request combine the immediate needs of her shop with longer-term planting?",
+        "zh": "芙萝拉的请求如何兼顾商店眼下的需要和长远种植？"
+      },
+      "expectedAnswer": {
+        "en": "The collected flowers can decorate the storefront right away, while the Dandelion Seeds must be sown and will take time to grow before they can be displayed.",
+        "zh": "采来的鲜花可以马上装饰店面；蒲公英籽则要先播种，等它们长大后才能展示。"
+      },
+      "evidenceDialogIds": [
+        "2074004-207400404",
+        "2074005-207400504",
+        "2074005-207400505",
+        "2074009-207400509"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Flora rely on the Traveler to gather seeds that grow just outside Mondstadt?",
+        "zh": "蒲公英籽就在蒙德城外，芙萝拉为什么仍要旅行者帮忙采集？"
+      },
+      "expectedAnswer": {
+        "en": "The seeds are nearby, but Flora is busy cleaning the shop and has no time to leave to collect them herself.",
+        "zh": "种子离城不远，但芙萝拉忙着打扫店铺，没有时间出门采集。"
+      },
+      "evidenceDialogIds": [
+        "2074007-207400702",
+        "2074007-207400703",
+        "2074004-207400411",
+        "2074004-207400413"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Flora remove the newly planted Dandelion Seeds from display?",
+        "zh": "芙萝拉为什么把刚播下的蒲公英籽从展示区撤下来？"
+      },
+      "expectedAnswer": {
+        "en": "They have only just been sown, so nothing has grown in the pots yet; she plans to display them once they grow.",
+        "zh": "种子才刚播下，花盆里还没有长出东西；她打算等它们发芽后再展示。"
+      },
+      "evidenceDialogIds": [
+        "2074005-207400504",
+        "2074005-207400507",
+        "2074009-207400509",
+        "2074009-207400510"
+      ]
+    }
+  ]
+}

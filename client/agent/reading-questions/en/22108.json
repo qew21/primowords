@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 22108,
+  "title": "Where Is the Unseen Razor?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 26,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the main task in the Branch Master's personal commission?",
+        "zh": "分会长的个人委托主要要求做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Defeat two strong hilichurls carrying giant Geo-infused shields.",
+        "zh": "击败两只持有巨大岩元素护盾的强壮丘丘人。"
+      },
+      "evidenceDialogIds": [
+        "2210801-221080106",
+        "2210801-221080111",
+        "2210801-221080112"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What optional item does the Branch Master ask the Traveler to look for?",
+        "zh": "分会长还请旅行者顺便寻找什么东西？"
+      },
+      "expectedAnswer": {
+        "en": "Anything related to a sword.",
+        "zh": "任何与剑有关的物品。"
+      },
+      "evidenceDialogIds": [
+        "2210801-221080114",
+        "2210801-221080115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What affects the amount of compensation for this commission?",
+        "zh": "这项委托的报酬会受什么因素影响？"
+      },
+      "expectedAnswer": {
+        "en": "The compensation depends on how quickly the assignment is completed.",
+        "zh": "报酬取决于完成任务的速度。"
+      },
+      "evidenceDialogIds": [
+        "2210802-221080203",
+        "2210802-221080204"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Branch Master balance caution with the need for speed?",
+        "zh": "分会长如何兼顾谨慎与速度？"
+      },
+      "expectedAnswer": {
+        "en": "She warns that the Geo-shielded hilichurls still require care and that hasty adventurers can get hurt, but explains that the payment improves with a faster completion.",
+        "zh": "她提醒旅行者仍需小心对付岩盾丘丘人，贸然行动可能受伤；同时也说明完成得越快，报酬越好。"
+      },
+      "evidenceDialogIds": [
+        "2210801-221080112",
+        "2210802-221080203",
+        "2210802-221080204"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does finding the sword not determine whether the Traveler is paid?",
+        "zh": "为什么找到那把剑并不决定旅行者能否拿到报酬？"
+      },
+      "expectedAnswer": {
+        "en": "The official objective is to defeat the two hilichurls; the sword search is an optional personal request, and compensation is promised even if no sword-related item is found.",
+        "zh": "正式任务是击败两只丘丘人；找剑只是额外的私人请求，即使没有发现相关物品也照样支付报酬。"
+      },
+      "evidenceDialogIds": [
+        "2210801-221080113",
+        "2210801-221080115",
+        "2210803-221080305",
+        "2210803-221080307"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Branch Master's repeated lack of sword-related leads suggest about her search?",
+        "zh": "分会长一再找不到剑的线索，说明她的寻找进展如何？"
+      },
+      "expectedAnswer": {
+        "en": "She has very few leads and has searched repeatedly without finding anything, so she is willing to treat the sword as a separate personal search while continuing her ordinary commissions.",
+        "zh": "她的线索所剩无几，反复寻找仍一无所获，因此一边继续常规委托，一边把寻剑当作独立的个人目标。"
+      },
+      "evidenceDialogIds": [
+        "2210801-221080101",
+        "2210801-221080106",
+        "2210803-221080305",
+        "2210803-221080306"
+      ]
+    }
+  ]
+}

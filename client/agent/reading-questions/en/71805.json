@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71805,
+  "title": "Words Worth Their Weight in Mora",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book did Gentry De'an order from Jifang?",
+        "zh": "纪芳替德安公订了哪本书？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered the fourth volume of Rex Incognito.",
+        "zh": "她替他订了《岩王帝君传》的第四卷。"
+      },
+      "evidenceDialogIds": [
+        "7180504-718050402",
+        "7180504-718050403"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did De'an's book take so long to arrive?",
+        "zh": "德安公的书为什么过了很久才送到？"
+      },
+      "expectedAnswer": {
+        "en": "It was a first edition, which made it harder to obtain.",
+        "zh": "因为那是初版，很难找到。"
+      },
+      "evidenceDialogIds": [
+        "7180504-718050403",
+        "7180504-718050404"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What book had Uncle Tian ordered?",
+        "zh": "田铁嘴叔叔订了哪本书？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered a copy of the Verses of Equilibrium.",
+        "zh": "他订了一册《衡论》。"
+      },
+      "evidenceDialogIds": [
+        "7180505-718050503",
+        "7180505-718050504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the surge in business affect Jifang's relationships with regular customers?",
+        "zh": "生意突然变忙如何影响纪芳与老顾客的关系？"
+      },
+      "expectedAnswer": {
+        "en": "She fell behind on prepared orders, leading both longtime customers to worry that she had forgotten them.",
+        "zh": "纪芳没能及时完成预订，两位老顾客因此担心她把他们忘了。"
+      },
+      "evidenceDialogIds": [
+        "7180504-718050405",
+        "7180505-718050504",
+        "7180507-718050702",
+        "7180507-718050703",
+        "7180507-718050704"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jifang value getting these two books to their customers?",
+        "zh": "纪芳为什么重视把这两本书交给顾客？"
+      },
+      "expectedAnswer": {
+        "en": "The recipients are longtime supporters and genuine book lovers, so delivering good books helps them and supports the bookshop's continuing business.",
+        "zh": "收书的人是长期支持书店、真正热爱阅读的客人；把好书交到他们手上既能帮助客人，也能维持书店生意。"
+      },
+      "evidenceDialogIds": [
+        "7180506-718050604",
+        "7180506-718050605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What business risk does Jifang face when she delays orders during a busy period?",
+        "zh": "繁忙时期延迟订单会给纪芳带来什么经营风险？"
+      },
+      "expectedAnswer": {
+        "en": "Customers may think she has forgotten them and lose confidence, even though their long-term support is important to keeping the shop open.",
+        "zh": "顾客可能觉得她忘了订单、失去信任，即使他们长期以来的支持对书店存续十分重要。"
+      },
+      "evidenceDialogIds": [
+        "7180504-718050405",
+        "7180505-718050504",
+        "7180506-718050604",
+        "7180507-718050703",
+        "7180507-718050704"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71809,
+  "title": "An Ode to Yonder City",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hao consider the quickest way to judge whether a place is good?",
+        "zh": "浩认为判断一个地方好不好，最快的方法是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says to see how its cuisine tastes.",
+        "zh": "尝尝当地的菜肴。"
+      },
+      "evidenceDialogIds": [
+        "7180902-718090207"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of opera does Fan Er'ye say he is used to hearing?",
+        "zh": "范二爷说自己习惯听哪种戏曲？"
+      },
+      "expectedAnswer": {
+        "en": "He is used to hearing old classics.",
+        "zh": "他习惯听古典戏曲。"
+      },
+      "evidenceDialogIds": [
+        "7180903-718090306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler report seeing many finches?",
+        "zh": "旅行者说在哪里看到许多雀鸟？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler says many finches are near Bubu Pharmacy.",
+        "zh": "旅行者说不卜庐附近有很多雀鸟。"
+      },
+      "evidenceDialogIds": [
+        "7180904-718090406"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Fan Er'ye feel both attached to old operas and open to new ones?",
+        "zh": "范二爷为什么既留恋老戏，又愿意接受新戏？"
+      },
+      "expectedAnswer": {
+        "en": "He is comfortable with old classics, but recognizes that new operas fit Liyue's changing mood; he still worries that change is too swift and the old operas have not been performed lately.",
+        "zh": "他习惯听老戏，但也承认新戏符合璃月正在变化的气氛；他仍担心变化太快，而且老戏最近没怎么上演。"
+      },
+      "evidenceDialogIds": [
+        "7180903-718090304",
+        "7180903-718090306",
+        "7180903-718090307",
+        "7180903-718090308"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Qingzhou plan to use the Traveler's observations in his anthology?",
+        "zh": "清昼打算如何把旅行者的观察用于自己的诗集？"
+      },
+      "expectedAnswer": {
+        "en": "He records both concrete details and opinions about change as possible material, while noting that the broad issue of Liyue changing may be too large for one poem.",
+        "zh": "他把具体见闻以及对变化的看法都记作素材，同时指出“璃月正在变化”这个议题太宽广，一首诗未必能写尽。"
+      },
+      "evidenceDialogIds": [
+        "7180904-718090404",
+        "7180904-718090406",
+        "7180904-718090410",
+        "7180904-718090411",
+        "7180904-718090413",
+        "7180904-718090415"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast do Hao and Fan Er'ye reveal between everyday continuity and cultural change in Liyue?",
+        "zh": "浩和范二爷的谈话揭示了璃月日常延续与文化变化之间什么对照？"
+      },
+      "expectedAnswer": {
+        "en": "Hao is relieved that the food stalls remain open because he values local cuisine, while Fan accepts new operas as fitting the city's mood but worries that rapid change has displaced old performances.",
+        "zh": "浩因食摊仍营业而安心，体现他珍视本地美食；范二爷认为新戏符合城市气氛，却担心迅速变化让老戏失去舞台。"
+      },
+      "evidenceDialogIds": [
+        "7180902-718090204",
+        "7180902-718090207",
+        "7180903-718090306",
+        "7180903-718090307",
+        "7180903-718090308"
+      ]
+    }
+  ]
+}

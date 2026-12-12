@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22006,
+  "title": "The Lost Relic",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 64,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is the scholar the Traveler rescues from the Treasure Hoarders?",
+        "zh": "旅行者从盗宝团手中救下的学者是谁？"
+      },
+      "expectedAnswer": {
+        "en": "She is Soraya, a visiting scholar.",
+        "zh": "她是来访的学者索拉雅。"
+      },
+      "evidenceDialogIds": [
+        "2200603-220060301",
+        "2200603-220060303"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Soraya's jade plate record?",
+        "zh": "索拉雅的玉盘记录了什么？"
+      },
+      "expectedAnswer": {
+        "en": "It records details from the Archon War.",
+        "zh": "它记录了魔神战争时期的情况。"
+      },
+      "evidenceDialogIds": [
+        "2200603-220060304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Soraya suspect the Treasure Hoarders want from her?",
+        "zh": "索拉雅怀疑盗宝团想从她身上得到什么？"
+      },
+      "expectedAnswer": {
+        "en": "She suspects they followed her in hopes of finding fresh ruin treasure through her research.",
+        "zh": "她怀疑他们一直跟踪她，想借她的研究找到新的遗迹宝藏。"
+      },
+      "evidenceDialogIds": [
+        "2200603-220060308",
+        "2200603-220060313"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What clues lead Soraya to suspect Bao'er is connected to the Treasure Hoarders?",
+        "zh": "哪些线索让索拉雅怀疑宝儿与盗宝团有关？"
+      },
+      "expectedAnswer": {
+        "en": "She heard a Treasure Hoarder complain that Bao'er was keeping treasure for herself, and the locations Bao'er sent the Traveler to were the same places Soraya was investigating; Soraya presents the connection as a suspicion, not certainty.",
+        "zh": "她听到盗宝团成员抱怨宝儿独吞宝物，而且宝儿指给旅行者的地点与索拉雅调查的地点相同；索拉雅强调这只是怀疑，并非定论。"
+      },
+      "evidenceDialogIds": [
+        "2200603-220060309",
+        "2200603-220060312",
+        "2200603-220060313",
+        "2200603-220060316"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya give the Traveler a substitute object to take back to Bao'er?",
+        "zh": "索拉雅为什么给旅行者一件替代物，让他带回给宝儿？"
+      },
+      "expectedAnswer": {
+        "en": "Returning empty-handed could make Bao'er suspicious, so Soraya offers a low-value item that might satisfy her temporarily while keeping the jade plate safe.",
+        "zh": "空手回去可能会引起宝儿怀疑，所以索拉雅给了一件价值不高的东西，希望暂时应付她并保住玉盘。"
+      },
+      "evidenceDialogIds": [
+        "2200603-220060317",
+        "2200603-220060320",
+        "2200603-220060322",
+        "2200603-220060324"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Soraya distinguish the cultural value of the jade plate from its sale price?",
+        "zh": "索拉雅如何区分玉盘的文化价值与出售价格？"
+      },
+      "expectedAnswer": {
+        "en": "She believes relics should be studied, inspire artists, and be displayed for people, rather than sold cheaply; deciphering this plate may also fill gaps in the Akademiya's historical records.",
+        "zh": "她认为遗物应该供学者研究、启发艺术家并展出给公众欣赏，而不是廉价卖掉；解读这块玉盘还可能补充教令院史料中的空缺。"
+      },
+      "evidenceDialogIds": [
+        "2200607-220060703",
+        "2200607-220060704",
+        "2200607-220060708",
+        "2200607-220060709"
+      ]
+    }
+  ]
+}

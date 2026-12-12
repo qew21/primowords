@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 20062,
+  "title": "The Limitations of an Adventurer",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 49,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin training for, and what does she hope to join?",
+        "zh": "艾琳正在为哪件事训练，她希望加入什么组织？"
+      },
+      "expectedAnswer": {
+        "en": "She is training for the Knights of Favonius tryouts because she wants to join the Knights.",
+        "zh": "她想加入西风骑士团，正在为骑士选拔训练。"
+      },
+      "evidenceDialogIds": [
+        "2006201-200620103",
+        "2006205-200620503"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Herman struggle to mentor Ellin himself?",
+        "zh": "赫尔曼为什么难以亲自指导艾琳？"
+      },
+      "expectedAnswer": {
+        "en": "Ellin does not believe he used to be an adventurer and prefers to train alone.",
+        "zh": "艾琳不相信他以前当过冒险家，而且想独自训练。"
+      },
+      "evidenceDialogIds": [
+        "2006201-200620104",
+        "2006205-200620503",
+        "2006205-200620504"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What training equipment does Herman ask the Traveler to collect?",
+        "zh": "赫尔曼请旅行者收集什么训练器材？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for wooden training dummies used by hilichurls.",
+        "zh": "他请旅行者收集丘丘人使用的木制训练假人。"
+      },
+      "evidenceDialogIds": [
+        "2006201-200620108",
+        "2006201-200620109",
+        "2006201-200620110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Herman weigh his old desire for adventure against his current responsibilities?",
+        "zh": "赫尔曼如何权衡过去的冒险愿望与现在的责任？"
+      },
+      "expectedAnswer": {
+        "en": "He puts caring for his family ahead of the ego boost of adventuring and sees dangerous expeditions as selfish and reckless now that he has a family.",
+        "zh": "他把照顾家人放在冒险带来的满足感之前；有了家庭后，他认为继续进行危险冒险既自私又鲁莽。"
+      },
+      "evidenceDialogIds": [
+        "2006201-200620105",
+        "2006201-200620106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What change does Herman observe in young people's career ambitions in Mondstadt?",
+        "zh": "赫尔曼观察到蒙德年轻人的职业志向发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights of Favonius have become influential and attract young people, while the harsh, solitary life of an adventurer appeals to fewer people and former adventurers leave the trade.",
+        "zh": "西风骑士团如今颇具影响力，吸引了许多年轻人；相比之下，艰苦而孤独的冒险生活不再受欢迎，许多昔日的冒险家也退出了这一行。"
+      },
+      "evidenceDialogIds": [
+        "2006204-200620405",
+        "2006204-200620406",
+        "2006204-200620407"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Herman's insistence on paying reveal about his values?",
+        "zh": "赫尔曼坚持付钱体现了他怎样的价值观？"
+      },
+      "expectedAnswer": {
+        "en": "He still respects the adventurers' code and believes a favor should be rewarded, even though he no longer goes on adventures himself.",
+        "zh": "即使自己不再冒险，他仍尊重冒险家守则，认为受人帮助就应该给予报酬。"
+      },
+      "evidenceDialogIds": [
+        "2006201-200620110",
+        "2006202-200620205",
+        "2006203-200620307",
+        "2006203-200620308"
+      ]
+    }
+  ]
+}

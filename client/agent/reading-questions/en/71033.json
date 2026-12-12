@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 71033,
+  "title": "Verses and Vistas of Lantern Rite (Part II)",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 122,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What had Qingzhou and Vermeer originally agreed to create?",
+        "zh": "清昼和梵米尔最初约好各自创作什么？"
+      },
+      "expectedAnswer": {
+        "en": "They each agreed to create a work of art that summed up the Lantern Rite.",
+        "zh": "他们约定各自创作一件能概括海灯节的艺术作品。"
+      },
+      "evidenceDialogIds": [
+        "7103301-710330103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Vermeer dissatisfied with the paintings he has made?",
+        "zh": "梵米尔为什么不满意自己画出的作品？"
+      },
+      "expectedAnswer": {
+        "en": "Although they portray their subjects accurately, none captures the spirit of the Lantern Rite.",
+        "zh": "画作虽然准确描绘了对象，却没有一幅能表现海灯节的精神。"
+      },
+      "evidenceDialogIds": [
+        "7103301-710330107",
+        "7103301-710330108",
+        "7103301-710330109"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Qingzhou not finished his poem by the agreed date?",
+        "zh": "清昼为什么没能在约定日期前完成诗作？"
+      },
+      "expectedAnswer": {
+        "en": "He has not found a suitable way to summarize Lantern Rite, and the children still want to play his riddles.",
+        "zh": "他还没找到概括海灯节的合适方式，而且孩子们仍想玩他的谜语。"
+      },
+      "evidenceDialogIds": [
+        "7103305-710330504",
+        "7103305-710330505",
+        "7103305-710330508",
+        "7103305-710330509",
+        "7103305-710330510"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do Qingzhou and Vermeer agree that their original contest ended in a draw?",
+        "zh": "清昼和梵米尔为什么都认为最初的比赛平局收场？"
+      },
+      "expectedAnswer": {
+        "en": "Neither could create a poem or painting broad enough to encompass Liyue Harbor and the Lantern Rite.",
+        "zh": "两人都没能创作出足以概括璃月港和海灯节的诗或画。"
+      },
+      "evidenceDialogIds": [
+        "7103311-710331104",
+        "7103311-710331105",
+        "7103311-710331106",
+        "7103311-710331107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the new competition change the challenge and involve the children?",
+        "zh": "新的比赛如何改变挑战，并让孩子们参与其中？"
+      },
+      "expectedAnswer": {
+        "en": "Qingzhou writes a lantern riddle and Vermeer paints its Xiao Lantern, while the children judge which work they like more.",
+        "zh": "清昼写灯谜，梵米尔画出谜底对应的霄灯图案，再由孩子们评选更喜欢的作品。"
+      },
+      "evidenceDialogIds": [
+        "7103311-710331128",
+        "7103311-710331129",
+        "7103311-710331131",
+        "7103311-710331132",
+        "7103311-710331133"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Qingzhou reinterpret his time entertaining the children despite his writer's block?",
+        "zh": "尽管遭遇创作瓶颈，清昼如何重新理解自己陪孩子们度过的时光？"
+      },
+      "expectedAnswer": {
+        "en": "He realizes the experience may itself be the poem he was seeking, even though he still cannot put it into a poem for the original contest.",
+        "zh": "他意识到那段经历本身也许就是自己寻找的诗，虽然仍无法把它写成最初比赛要求的作品。"
+      },
+      "evidenceDialogIds": [
+        "7103311-710331119",
+        "7103311-710331120",
+        "7103311-710331122",
+        "7103311-710331123",
+        "7103311-710331124"
+      ]
+    }
+  ]
+}

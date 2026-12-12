@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "questId": 383,
+  "title": "Crystal Tears",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 39,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti notice about the gathered crystals?",
+        "zh": "温迪注意到收集来的结晶有什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Their color looks muddy, which makes him think Dvalin is in great pain.",
+        "zh": "结晶的颜色显得浑浊，这让他觉得特瓦林正承受着巨大的痛苦。"
+      },
+      "evidenceDialogIds": [
+        "38302-3830203",
+        "38302-3830204",
+        "38302-3830205",
+        "38302-3830206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happens to the Holy Lyre after the Traveler purifies the crystals?",
+        "zh": "旅行者净化结晶后，天空之琴发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Its Anemo power is fully restored, so the group can use it.",
+        "zh": "天空之琴的风元素力量完全恢复，一行人可以使用它了。"
+      },
+      "evidenceDialogIds": [
+        "38303-3830211",
+        "38303-3830302",
+        "38304-3830401",
+        "38304-3830402",
+        "38304-3830403"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the group decide to summon Stormterror?",
+        "zh": "一行人决定在哪里召唤风魔龙？"
+      },
+      "expectedAnswer": {
+        "en": "They choose Starsnatch Cliff, away from the city.",
+        "zh": "他们选择在远离城市的摘星崖召唤它。"
+      },
+      "evidenceDialogIds": [
+        "38304-3830405",
+        "38304-3830406",
+        "38304-3830418",
+        "38304-3830420",
+        "38304-3830423",
+        "38304-3830424"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jean want to summon Stormterror away from Mondstadt?",
+        "zh": "琴为什么希望在蒙德城外召唤风魔龙？"
+      },
+      "expectedAnswer": {
+        "en": "If the attempt fails near the city, people could be killed, so she wants a safer location.",
+        "zh": "如果尝试失败，在城边可能会有人丧命，所以她希望选择更安全的地点。"
+      },
+      "evidenceDialogIds": [
+        "38304-3830405",
+        "38304-3830406"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti use the needs of his music to guide the choice of location?",
+        "zh": "温迪如何根据音乐的需要来决定召唤地点？"
+      },
+      "expectedAnswer": {
+        "en": "He says a bard's words travel best where the wind blows at sea or high places, so the group selects a high cliff.",
+        "zh": "他说吟游诗人的歌声在海上或高处更容易随风传远，因此一行人选择了高处的悬崖。"
+      },
+      "evidenceDialogIds": [
+        "38304-3830410",
+        "38304-3830411",
+        "38304-3830412",
+        "38304-3830413",
+        "38304-3830414",
+        "38304-3830415",
+        "38304-3830418",
+        "38304-3830420"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Diluc prefer Starsnatch Cliff to summoning Dvalin at the winery?",
+        "zh": "迪卢克为什么更愿意在摘星崖而不是酒庄召唤特瓦林？"
+      },
+      "expectedAnswer": {
+        "en": "He admits he could repair the winery if it were damaged but would rather avoid that trouble, and the cliff still meets Venti's wind conditions.",
+        "zh": "他承认酒庄受损后自己也能修好，但更愿意免去这番麻烦；而摘星崖也符合温迪对风势的要求。"
+      },
+      "evidenceDialogIds": [
+        "38304-3830407",
+        "38304-3830408",
+        "38304-3830418",
+        "38304-3830420",
+        "38304-3830421"
+      ]
+    }
+  ]
+}

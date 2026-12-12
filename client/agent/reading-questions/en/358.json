@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 358,
+  "title": "Knights of Favonius",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Jean introduce as the Knights' resident librarian?",
+        "zh": "琴介绍哪位角色为骑士团的驻团图书管理员？"
+      },
+      "expectedAnswer": {
+        "en": "She introduces Lisa as the resident librarian.",
+        "zh": "她介绍丽莎担任驻团图书管理员。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580102",
+        "35801-3580103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is happening to Mondstadt's elemental sphere and ley lines?",
+        "zh": "蒙德的元素环境和地脉发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror's resurgence has disturbed them, leaving them tangled and unstable.",
+        "zh": "风魔龙再度出现后，它们受到扰乱，变得纠缠而不稳定。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580107",
+        "35801-3580108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Lisa locate the sources of Stormterror's power?",
+        "zh": "丽莎在哪里找到了风魔龙力量的源头？"
+      },
+      "expectedAnswer": {
+        "en": "She locates them in the abandoned Temples of the Four Winds.",
+        "zh": "她在已经废弃的四风神殿中找到了源头。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580118",
+        "35801-3580120",
+        "35801-3580121"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lisa's description show that Stormterror's interference affects her personally?",
+        "zh": "丽莎的描述如何表明风魔龙的干扰也影响到了她本人？"
+      },
+      "expectedAnswer": {
+        "en": "As a mage, she feels the elemental disruption directly and jokes that even a tiny elemental particle could cause her a severe breakout.",
+        "zh": "身为魔法师，她能直接感受到元素紊乱，还开玩笑说哪怕一点元素微粒都可能让她严重过敏。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580108",
+        "35801-3580109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can the Knights offer only limited help with the Traveler's search for their brother?",
+        "zh": "为什么骑士团只能有限地帮助旅行者寻找其兄长？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror's interference is disrupting the region, leaving the Knights able to put up missing-person posters while asking the Traveler to wait in Mondstadt.",
+        "zh": "风魔龙的干扰正在扰乱整个地区，骑士团只能张贴寻人启事，并请旅行者暂时留在蒙德。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580107",
+        "35801-3580110",
+        "35801-3580111"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jean call for an offensive plan instead of maintaining the city's defense?",
+        "zh": "琴为什么决定制定主动进攻的计划，而不是继续只守卫城市？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror is attacking Mondstadt directly and the storm is worsening, so the Knights decide to act against the power source before the situation escalates.",
+        "zh": "风魔龙正在直接袭击蒙德，风暴也愈发严重，因此骑士团决定在局势恶化前对付力量源头。"
+      },
+      "evidenceDialogIds": [
+        "35801-3580117",
+        "35801-3580118",
+        "35801-3580121",
+        "35801-3580127",
+        "35801-3580128",
+        "35801-3580129"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 377,
+  "title": "Behind the Scenes",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 54,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Jean at the tavern as Jean rather than as Acting Grand Master?",
+        "zh": "琴为什么以普通身份而非代理团长的身份出现在酒馆？"
+      },
+      "expectedAnswer": {
+        "en": "Diluc says she came as herself, not in her official role, so this is a private meeting.",
+        "zh": "迪卢克说她是以个人身份前来，而非执行代理团长职责，因此这是一次私下会面。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770204",
+        "37702-3770205",
+        "37702-3770206",
+        "37702-3770207"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jean believe Dvalin may be restored instead of blamed?",
+        "zh": "琴为什么认为特瓦林仍有可能恢复，而不该被归咎？"
+      },
+      "expectedAnswer": {
+        "en": "She believes Dvalin was poisoned in the old battle and corrupted by the Abyss Mage after waking.",
+        "zh": "她相信特瓦林在过去的战斗中中了毒，醒来后又被深渊法师侵蚀。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770216",
+        "37702-3770218",
+        "37702-3770219",
+        "37702-3770220"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Diluc determine the Holy Lyre is not being kept?",
+        "zh": "迪卢克确认天空之琴不在什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "He determines that it is not being held in the Goth Grand Hotel.",
+        "zh": "他确认天空之琴没有存放在歌德大酒店。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770244",
+        "37702-3770245",
+        "37702-3770246",
+        "37702-3770247"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Jean support a peaceful resolution only in private?",
+        "zh": "为什么琴只能私下支持和平解决问题？"
+      },
+      "expectedAnswer": {
+        "en": "Fatui diplomatic pressure makes it politically dangerous to oppose an attempt on Dvalin publicly, and people might think she is ignoring the threat's severity.",
+        "zh": "愚人众的外交压力使她很难公开反对针对特瓦林的行动；市民也可能误以为她低估了威胁的严重性。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770221",
+        "37702-3770222",
+        "37702-3770223",
+        "37702-3770236",
+        "37702-3770237",
+        "37702-3770241",
+        "37702-3770242"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti's account change Jean's interpretation of Dvalin's behavior?",
+        "zh": "温迪的讲述如何改变了琴对特瓦林行为的理解？"
+      },
+      "expectedAnswer": {
+        "en": "She sees Dvalin's actions as the result of poisoning and corruption rather than an inexplicable betrayal by a former protector.",
+        "zh": "她开始把特瓦林的行为视为中毒和受侵蚀的结果，而不是一位昔日守护者无缘无故的背叛。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770218",
+        "37702-3770219",
+        "37702-3770220"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why might the Fatui target the Holy Lyre if they cannot openly take over Mondstadt's defense?",
+        "zh": "如果愚人众无法公开接管蒙德防务，琴推测他们可能会如何利用天空之琴？"
+      },
+      "expectedAnswer": {
+        "en": "Jean reasons that if the Knights cannot publicly stop an attempt on Dvalin, the lyre is another way to affect the Anemo God's power.",
+        "zh": "琴推测，如果骑士团无法公开阻止针对特瓦林的行动，愚人众可能会通过天空之琴影响风神的力量。"
+      },
+      "evidenceDialogIds": [
+        "37702-3770236",
+        "37702-3770237",
+        "37702-3770239",
+        "37702-3770240",
+        "37702-3770241",
+        "37702-3770242",
+        "37702-3770243"
+      ]
+    }
+  ]
+}

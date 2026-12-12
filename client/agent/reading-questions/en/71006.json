@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 71006,
+  "title": "Luhua Landscape",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 66,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vermeer ask the Traveler to find his painting tools?",
+        "zh": "梵米尔为什么请旅行者帮忙寻找画具？"
+      },
+      "expectedAnswer": {
+        "en": "He left most of them at his previous painting spots because he was so absorbed in the scenery.",
+        "zh": "他沉浸在景色中，先前画画时把大部分画具都落在了各个地点。"
+      },
+      "evidenceDialogIds": [
+        "7100601-710060103",
+        "7100601-710060105",
+        "7100601-710060106",
+        "7100601-710060108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What rumor brought Vermeer to the statues at Luhua Pool?",
+        "zh": "什么传闻吸引梵米尔来到渌华池的雕像旁？"
+      },
+      "expectedAnswer": {
+        "en": "He heard that their eyes could light up and be seen from far away.",
+        "zh": "他听说雕像的眼睛会发光，而且远处也能看见。"
+      },
+      "evidenceDialogIds": [
+        "7100602-710060206",
+        "7100602-710060207"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the two rocks make Vermeer think of?",
+        "zh": "两块石头让梵米尔联想到什么？"
+      },
+      "expectedAnswer": {
+        "en": "They look like eyes that may belong to the two statues.",
+        "zh": "它们看起来像是属于那两座雕像的眼睛。"
+      },
+      "evidenceDialogIds": [
+        "7100606-710060612",
+        "7100606-710060613",
+        "7100606-710060617"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Vermeer's search for painting tools lead to a clue about the statues?",
+        "zh": "梵米尔寻找画具的过程如何让他发现与雕像有关的线索？"
+      },
+      "expectedAnswer": {
+        "en": "While searching near his reference locations, he finds a stone that resembles an eye, then recognizes a second identical stone and an inscription connecting them to the statues.",
+        "zh": "他在参考地点附近寻找时发现一块像眼睛的石头，之后认出另一块相同的石头，并找到把它们与雕像联系起来的碑文。"
+      },
+      "evidenceDialogIds": [
+        "7100602-710060211",
+        "7100602-710060212",
+        "7100606-710060611",
+        "7100606-710060613",
+        "7100606-710060615",
+        "7100606-710060618"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the inscription suggest is needed to complete the stone sentinels?",
+        "zh": "碑文暗示要完成石像守卫，还需要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The wording about a “finishing touch” suggests that the statues need the two eye-like stones placed into them.",
+        "zh": "“最后的点睛”一语暗示应把两块眼睛形状的石头装进雕像。"
+      },
+      "evidenceDialogIds": [
+        "7100606-710060615",
+        "7100606-710060617",
+        "7100606-710060618"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What confirms Vermeer's guess about the two stones?",
+        "zh": "什么证实了梵米尔对两块石头的猜测？"
+      },
+      "expectedAnswer": {
+        "en": "After the stones are inserted, the statues' eyes light up, confirming that the stones were their missing eyes.",
+        "zh": "把石头装进去后，雕像的眼睛亮了起来，证明石头就是它们缺失的眼睛。"
+      },
+      "evidenceDialogIds": [
+        "7100603-710060301",
+        "7100604-710060401",
+        "7100610-710061001"
+      ]
+    }
+  ]
+}
