@@ -13,8 +13,13 @@ function entries() {
   return dictionary.entries;
 }
 
+function ownEntry(key: string): GhosunEntry | undefined {
+  const data = entries();
+  return Object.hasOwn(data, key) ? data[key] : undefined;
+}
+
 export function lookupExactGhosunPhonetic(word: string) {
-  return entries()[normalize(word)]?.phonetic ?? null;
+  return ownEntry(normalize(word))?.phonetic ?? null;
 }
 
 export function canonicalKnowledgeWord(value: string) {
@@ -35,9 +40,9 @@ function knowledgeFromEntry(entry: GhosunEntry | undefined) {
 }
 
 export function lookupGhosunKnowledge(word: string) {
-  return knowledgeFromEntry(entries()[canonicalKnowledgeWord(word)]);
+  return knowledgeFromEntry(ownEntry(canonicalKnowledgeWord(word)));
 }
 
 export function lookupExactGhosunKnowledge(word: string) {
-  return knowledgeFromEntry(entries()[normalize(word)]);
+  return knowledgeFromEntry(ownEntry(normalize(word)));
 }

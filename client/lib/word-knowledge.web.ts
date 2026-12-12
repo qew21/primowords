@@ -1,6 +1,6 @@
 import { lookupGhosunKnowledge } from './content-knowledge-helpers.web';
 import { getWebContentWordKnowledgeData } from './web-content-study-data';
-import { lookupSentenceWord, normalizeSentenceWord } from './sentence-tools';
+import { lookupSentenceWord, normalizeSentenceWord, ownDictionaryEntry } from './sentence-tools';
 import { getLocalCharacterVoiceWords } from './character-voice-store';
 import { isExcludedGenshinQuestId } from '../../shared/excluded-genshin-quest-ids';
 import { stripQuestRuby } from './quest-text-format';
@@ -67,7 +67,7 @@ let localCharacterVoiceWords: ReadonlySet<string> | null = null;
 export function lookupGenshinExampleOverride(word: string): LocalGenshinExampleOverride | null {
   const { vocabularyOverrides, generatedExamples } = getWebContentWordKnowledgeData();
   const normalized = normalizeSentenceWord(word);
-  const curated = vocabularyOverrides.entries[normalized] as GenshinExampleOverrideEntry | undefined;
+  const curated = ownDictionaryEntry(vocabularyOverrides.entries, normalized) as GenshinExampleOverrideEntry | undefined;
   let curatedExample: LocalGenshinExampleOverride | null = null;
   if (curated) {
     const targetKey = `${curated.version}/${curated.questId}/${curated.itemId}`;
@@ -77,7 +77,7 @@ export function lookupGenshinExampleOverride(word: string): LocalGenshinExampleO
     }
     curatedExample = { ...curated, speakerNameZh };
   }
-  const generated = generatedExamples.entries[normalized] as unknown as GeneratedGenshinExampleEntry | undefined;
+  const generated = ownDictionaryEntry(generatedExamples.entries, normalized) as unknown as GeneratedGenshinExampleEntry | undefined;
   const generatedExample: LocalGenshinExampleOverride | null = generated ? {
     ...generated,
     reason: 'generated',
@@ -104,7 +104,7 @@ export function hasLocalGenshinDialogueExample(word: string): boolean {
 }
 
 export function lookupBaseVocabularyExample(word: string): LocalVocabularyExample | null {
-  const entry = getWebContentWordKnowledgeData().dictionary[normalizeSentenceWord(word)];
+  const entry = ownDictionaryEntry(getWebContentWordKnowledgeData().dictionary, normalizeSentenceWord(word));
   if (!entry?.exampleEn) return null;
   return { en: entry.exampleEn, zh: entry.exampleZh || '' };
 }
@@ -116,7 +116,7 @@ export function lookupVocabularyExample(word: string): LocalVocabularyExample | 
 }
 
 export function lookupWordFrequency(word: string): LocalWordFrequency | null {
-  return getWebContentWordKnowledgeData().dictionary[normalizeSentenceWord(word)]?.frequency ?? null;
+  return ownDictionaryEntry(getWebContentWordKnowledgeData().dictionary, normalizeSentenceWord(word))?.frequency ?? null;
 }
 
 export function formatWordFrequencyLabel(frequency: LocalWordFrequency | null): string {
@@ -136,7 +136,7 @@ export function lookupWordKnowledge(word: string): LocalWordKnowledge {
   const normalized = normalizeSentenceWord(word);
   const ghosun = lookupGhosunKnowledge(normalized);
   const lexical = lookupSentenceWord(normalized);
-  const wordData = getWebContentWordKnowledgeData().dictionary[normalized];
+  const wordData = ownDictionaryEntry(getWebContentWordKnowledgeData().dictionary, normalized);
   return {
     phonetic: lexical.phonetic,
     partOfSpeech: lexical.partOfSpeech || inferPartOfSpeech(lexical.definition),
