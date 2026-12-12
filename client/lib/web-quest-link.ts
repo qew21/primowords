@@ -5,9 +5,15 @@ export const clearWebQuestLinkParams = {
   returnToHistory: undefined, returnToStudy: undefined,
 };
 
-// Keep only the public task address through login. Playback and return
-// instructions are meaningful only in the tab where they were issued.
+// Among reading links, only the public story preview may use questReturn.
+// Never carry private reading locations or import data through login.
+const STORY_PATH = '/reading';
+const STORY_SEARCH = '?view=story';
+const STORY_PREVIEW = STORY_PATH + STORY_SEARCH;
+
 export function webQuestLoginReturn(pathname: string, search: string): string | undefined {
+  if (pathname === STORY_PATH && search === STORY_SEARCH) return STORY_PREVIEW;
+  // Playback and return instructions are meaningful only in the original tab.
   if (pathname !== '/quests') return undefined;
   const params = new URLSearchParams(search);
   const questId = params.get('questId');
@@ -26,6 +32,7 @@ export function webQuestLoginReturn(pathname: string, search: string): string | 
 }
 
 export function validateWebQuestLoginReturn(href: unknown): string | undefined {
+  if (href === STORY_PREVIEW) return STORY_PREVIEW;
   if (typeof href !== 'string' || href.length > 1000 || !href.startsWith('/quests?')) return undefined;
   return webQuestLoginReturn('/quests', href.slice('/quests'.length));
 }

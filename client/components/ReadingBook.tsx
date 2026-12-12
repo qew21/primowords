@@ -12,6 +12,7 @@ import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { SelectionOption, SelectionSheet } from './SelectionSheet';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { ReadingActions } from './ReadingActions';
+import { ReadingCredit } from './ReadingStoryPreview';
 import { SentenceWordPanel } from './SentenceWordPanel';
 import type { ThemePalette } from '../theme';
 
@@ -146,7 +147,8 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
             if (top > 0 && bottom >= event.contentSize.height - 2) current = end - 1;
             setVisible(current);
           }}>
-        <Text style={s.kicker}>{book.author}{book.license ? '   /   ' + book.license : ''}</Text>
+        {book.credit ? <ReadingCredit book={book} /> :
+          <Text style={s.kicker}>{book.author}{book.license ? '   /   ' + book.license : ''}</Text>}
         <Text selectable style={s.heading}>{info.title}</Text>
         {info.title !== book.title && <Text style={s.kicker}>{book.title}</Text>}
         {!!info.url && <Pressable accessibilityRole="link" style={s.button} onPress={async () => {
@@ -209,7 +211,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           detail={chapter.count + ' 段'} selected={chapter.id===chapterId} onPress={()=>{showPicker(false); move(index,0);}} />)}
       </SelectionSheet>
     </Modal>}
-    {selection && selected && <SentenceWordPanel title="阅读选词" sentence={{
+    {selection && selected && <SentenceWordPanel title="阅读选词" definitions={book.glossary} sentence={{
       en:selected.en, zh:selected.zh ?? '', initialWordOffset:selection.offset,
       localActions:(word, words, definition)=><ReadingActions account={account} book={book}
         anchor={{...anchor,paragraphIndex:selection.paragraphIndex}} paragraph={selected}

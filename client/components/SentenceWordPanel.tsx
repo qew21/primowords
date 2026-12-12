@@ -248,7 +248,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   };
   const entry = canonicalWord ? lookupSentenceWord(canonicalWord) : null;
   const localKnowledge = canonicalWord ? lookupWordKnowledge(canonicalWord) : null;
-  const definition = localKnowledge?.definition || entry?.definition || (canonicalWord && Object.hasOwn(definitions, canonicalWord) ? definitions[canonicalWord] : null);
+  const supplied = canonicalWord && Object.hasOwn(definitions, canonicalWord) ? definitions[canonicalWord] : null;
+  const contextual = sentence.localActions && supplied;
+  const definition = contextual || localKnowledge?.definition || entry?.definition || supplied;
   const termDisplay = phraseEntry?.phrase || (genshinTerm ? termLookupQuery : null) || canonicalWord;
   useEffect(() => {
     setGenshinTerm(null);

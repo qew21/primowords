@@ -6,6 +6,8 @@ import { parseReadingLocation, readingWord, type ReadingAnchor } from '../../sha
 import { ReadingBook } from '../components/ReadingBook';
 import { ReadingShelf } from '../components/ReadingShelf';
 import { ReadingImport } from '../components/ReadingImport';
+import { ReadingStoryPreview } from '../components/ReadingStoryPreview';
+import { storyPreview } from '../lib/reading-story-preview';
 import { ReadingPlan } from '../components/ReadingPlan';
 import { PersonalDecks } from '../components/PersonalDecks';
 import { useThemeStyles } from '../components/AppThemeProvider';
@@ -121,7 +123,21 @@ export default function ReadingScreen() {
     if (params.view==='plan' && book) return <ReadingPlan account={account} book={book} onBack={back} onOpen={open} />;
     if (params.view==='decks') return <PersonalDecks userId={account} onBack={back} onLookup={lookup} />;
     if (params.view==='excerpts') return <Excerpts key={account+'-'+route.word} account={account} word={route.word} onBack={back} />;
-    if (params.view==='import') return <ReadingImport onImport={async item=>{
+    if (params.view === 'story') {
+      const existing = books.find(entry => entry.id === storyPreview.indexed.material.id);
+      return <ReadingStoryPreview added={!!existing} onBack={back} onRead={async item => {
+        if (!existing) await importReadingMaterial(account, item);
+        if (!focused.current) return;
+        const { material } = item;
+        const position = existing?.position ?? {
+          materialId: material.id, revision: material.revision,
+          chapterId: material.chapters[0].id, paragraphIndex: 0,
+        };
+        const { params } = readingLocation(position);
+        router.replace({ pathname: '/reading', params: { ...params, resume: 'yes' } });
+      }} />;
+    }
+    if (params.view==='import') return <ReadingImport onStory={()=>go('story')} onImport={async item=>{
       await importReadingMaterial(account,item);
       if (focused.current) back();
     }} onBack={back} />;

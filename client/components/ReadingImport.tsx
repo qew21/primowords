@@ -8,14 +8,14 @@ import { borderRadius, spacing, surfaceRadius, typography, type ThemePalette } f
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { ReaderControlIcon } from './ReaderControlIcon';
 
-type Props = { onImport: (value: IndexedMaterial) => Promise<void>; onBack: () => void };
+type Props = { onImport: (value: IndexedMaterial) => Promise<void>; onBack: () => void; onStory: () => void };
 type Details = { title: string; author: string };
 
 function listWords(words: string[]) {
   return words.slice(0, 4).join('、') + (words.length > 4 ? ' 等' : '');
 }
 
-export function ReadingImport({ onImport, onBack }: Props) {
+export function ReadingImport({ onImport, onBack, onStory }: Props) {
   const { colors } = useAppTheme();
   const styles = useThemeStyles(createStyles);
   const [text, setText] = useState('');
@@ -74,6 +74,15 @@ export function ReadingImport({ onImport, onBack }: Props) {
       </Pressable>
       <Text style={styles.heading}>导入阅读材料</Text>
     </View>
+    {!file && !text && !details.title && !details.author && <Pressable
+      accessibilityRole="button" disabled={busy} onPress={onStory} style={[styles.card, styles.story]}>
+      <Feather name="book-open" size={22} color={colors.primaryDark} />
+      <View style={styles.grow}>
+        <Text style={styles.action}>试读双语故事 · Goat, Dog, and Cow</Text>
+        <Text style={styles.hint}>Storybooks Canada · 预览后可加入书架</Text>
+      </View>
+      <ReaderControlIcon kind="forward" color={colors.primaryDark} />
+    </Pressable>}
     <View style={styles.card}>
       {pickReadingFile && <>
         <View style={styles.row}>
@@ -138,6 +147,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: { padding: spacing.lg, gap: spacing.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: surfaceRadius.card },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center', flexWrap: 'wrap' },
   grow: { flex: 1, minWidth: 168 },
+  story: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primarySoft },
   choose: { backgroundColor: colors.primarySoft, borderRadius: borderRadius.md, paddingHorizontal: spacing.lg, justifyContent: 'center', minHeight: 44 },
   edit: { minHeight: 44, justifyContent: 'center' },
   action: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: '600' },

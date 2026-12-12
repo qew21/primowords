@@ -146,7 +146,7 @@ function Shelf({ account, books, onBack, onOpen, onPlan, onImport, onDecks, onMa
     const featured = book === suggestion;
     const [icon, tint, ink] = covers[book.id as keyof typeof covers]
       ?? [book.kind === 'article' ? 'file-text' : 'book-open', 'muted', 'primaryDark'] as const;
-    const [title, translation] = imported ? [book.title] : book.title.split(' · ');
+    const [title, translation] = imported && !book.credit ? [book.title] : book.title.split(' · ');
     const instruction = book.sampleUpdated ? '打开新版' : book.position ? '继续阅读' : '开始阅读';
     return <View style={[styles.card, featured && styles.featured]}>
       <View style={styles.top}>
