@@ -1,6 +1,6 @@
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -14,6 +14,7 @@ import { favoriteValue } from '../lib/favorite-state';
 import { WordKnowledge } from './WordKnowledge';
 import { lookupWordKnowledge } from '../lib/word-knowledge';
 import { canonicalKnowledgeWord } from '../../shared/ghosun-knowledge';
+import { vocabularyLookupTokens } from '../../shared/study-word-forms.js';
 import type { SavedSentenceSource } from '../../shared/saved-sentences';
 import { savedSentenceSourceKey } from '../../shared/saved-sentences';
 import { useSavedSentences } from '../hooks/useSavedSentences';
@@ -29,6 +30,9 @@ import { SavedVoiceAudioButton } from './SavedVoiceAudioButton';
 import type { SentencePlayback } from '../lib/sentence-playback';
 import { SentencePosterPreview } from './SentencePosterPreview';
 
+type LocalActionState = 'idle' | 'editing' | 'saving';
+export const LocalActionStatus = createContext<((state: LocalActionState) => void) | null>(null);
+
 export type SentenceContext = {
   en: string;
   zh: string;
@@ -40,6 +44,8 @@ export type SentenceContext = {
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
   initialWordOffset?: number;
+  /** Private reading selections use device storage only, even for standard words. */
+  localActions?: (word: string | null, selection: string[], definition?: string | null) => React.ReactNode;
 };
 
 export function SentenceWordPanel({ sentence, title, favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
@@ -91,6 +97,15 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const [busy, setBusy] = useState(false);
   const [posterOpen, setPosterOpen] = useState(false);
   const busyRef = useRef(false);
+  const [localState, setLocalState] = useState<LocalActionState>('idle');
+  const localRef = useRef<LocalActionState>('idle');
+  const reportLocalState = useCallback((state: LocalActionState) => {
+    // Also guard backdrop/system back during the same event as the save tap.
+    localRef.current = state;
+    setLocalState(state);
+  }, []);
+  const locked = busy || (!!sentence.localActions && localState !== 'idle');
+  const blockChange = () => busyRef.current || (sentence.localActions && localRef.current !== 'idle');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [contentHeight, setContentHeight] = useState(0);
@@ -141,7 +156,14 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const isSentenceSaved = savedSentenceKey ? Boolean(savedSentenceSnapshot.sentences[savedSentenceKey]) : false;
   const phrase = selectedSentencePhrase(parts, selected);
   const phraseEntry = phrase ? lookupSentencePhrase(phrase) : null;
-  const canonicalWord = word ? canonicalKnowledgeWord(word) : null;
+  const selectionWord = (raw: string) => {
+    const canonical = canonicalKnowledgeWord(raw);
+    if (!sentence.localActions || canonical !== raw || lookupSentenceWord(raw).definition) return canonical;
+    // Some preview dictionaries omit entries found in the shared inflection index.
+    const keys: string[] = vocabularyLookupTokens(raw);
+    return keys.length === 2 ? keys[1] : canonical;
+  };
+  const canonicalWord = word ? selectionWord(word) : null;
   const termLookupQuery = phrase && !phraseEntry ? phrase : canonicalWord;
   const pronunciationText = phraseEntry?.phrase || canonicalWord;
   const allowBrowserSpeech = Boolean(selectedWords.length === 1 && canonicalWord && !phraseEntry
@@ -149,7 +171,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     && /^[a-z]+(?:[-'][a-z]+)*$/i.test(canonicalWord));
   const pronunciation = useWordPronunciation(pronunciationText, setError, { allowBrowserSpeech });
   const selectWord = (partIndex: number, nextWord: string) => {
-    if (busyRef.current) return;
+    if (blockChange()) return;
     pronunciation.stop();
     setWord(nextWord);
     setGenshinTerm(null);
@@ -169,6 +191,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const pendingSelectedWords = collectableSelectedWords.filter((item) => !favoriteFor(item));
   const save = async (target: string, favorite: boolean) => {
     const canonical = canonicalKnowledgeWord(target);
+    if (sentence.localActions) throw new Error('个人原文只能保存在本机。');
     const context = { word: canonical, contextEn: sentence.en, contextZh: sentence.zh };
     await updateQuestWordStudy(!favorite ? { action: 'remove', word: canonical }
       : sentence.studyCard && canonicalKnowledgeWord(sentence.studyCard.word) === canonical
@@ -225,7 +248,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   };
   const entry = canonicalWord ? lookupSentenceWord(canonicalWord) : null;
   const localKnowledge = canonicalWord ? lookupWordKnowledge(canonicalWord) : null;
-  const definition = localKnowledge?.definition || entry?.definition || (canonicalWord ? definitions[canonicalWord] : null);
+  const definition = localKnowledge?.definition || entry?.definition || (canonicalWord && Object.hasOwn(definitions, canonicalWord) ? definitions[canonicalWord] : null);
   const termDisplay = phraseEntry?.phrase || (genshinTerm ? termLookupQuery : null) || canonicalWord;
   useEffect(() => {
     setGenshinTerm(null);
@@ -246,7 +269,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     return () => { active = false; };
   }, [canonicalWord, definition, termLookupQuery]);
   const bilingualText = display.primary ? [display.primary, display.translation].filter(Boolean).join('\n') : '';
-  const close = () => { if (!busyRef.current) { pronunciation.stop(); onClose(); } };
+  const close = () => { if (!blockChange()) { pronunciation.stop(); onClose(); } };
 
   const sentenceView = <View key="sentence" testID="sentence-panel-sentence" style={[styles.sentenceArea, oneHanded && styles.reachableSentence, contentHeight > 0 && (oneHanded ? { height: contentHeight * 0.42 } : { maxHeight: contentHeight * (word ? 0.46 : 0.75) })]}>
     <ScrollView style={styles.sentenceTextScroll} contentContainerStyle={styles.sentenceTextContent} nestedScrollEnabled>
@@ -270,7 +293,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
       <View style={styles.actions}>
         {pronunciation.available && <DialoguePlaybackButton source={pronunciation.source} isPlaying={pronunciation.playing} loading={pronunciation.loading} accessibilityLabel={`${pronunciation.playing ? '停止' : '播放'} ${pronunciationText} 的${pronunciation.source === 'speech' ? '系统发音' : '发音'}`} onPress={() => void pronunciation.toggle()} />}
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={`复制${phraseEntry || (genshinTerm && termLookupQuery !== canonicalWord) ? '短语' : '单词'} ${termDisplay}`} onPress={() => void copy(termDisplay || '')} style={styles.iconButton}><Ionicons name="copy-outline" size={20} color={colors.primary} /></TouchableOpacity>
-        {!phraseEntry && !genshinTerm && canonicalWord && isStandardVocabularyWord(canonicalWord) ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${favoriteFor(word) ? '取消收藏' : '收藏'} ${canonicalWord}`} accessibilityState={{ selected: favoriteFor(word), disabled: busy }} disabled={busy} onPress={() => void toggleFavorite()} style={[styles.iconButton, busy && styles.disabled]}><FavoriteIcon selected={favoriteFor(word)} /></TouchableOpacity> : null}
+        {!sentence.localActions && !phraseEntry && !genshinTerm && canonicalWord && isStandardVocabularyWord(canonicalWord) ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${favoriteFor(word) ? '取消收藏' : '收藏'} ${canonicalWord}`} accessibilityState={{ selected: favoriteFor(word), disabled: busy }} disabled={busy} onPress={() => void toggleFavorite()} style={[styles.iconButton, busy && styles.disabled]}><FavoriteIcon selected={favoriteFor(word)} /></TouchableOpacity> : null}
       </View>
     </View>
     <ScrollView key={phraseEntry?.phrase || canonicalWord} style={styles.definitionScroll} contentContainerStyle={styles.definitionContent} nestedScrollEnabled keyboardShouldPersistTaps="handled">
@@ -283,9 +306,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
         learningNotes={phraseEntry ? [] : localKnowledge?.learningNotes}
         frequency={phraseEntry ? undefined : localKnowledge?.frequency}
       />
-      {genshinTerm ? <View style={styles.genshinTermAttribution}><Text style={styles.genshinTermBadge}>原神专有名词</Text><Text style={styles.hint}>此术语仅供查阅，不支持收藏和学习</Text>{genshinTerm.notesZh ? <Text style={styles.hint}>{genshinTerm.notesZh}</Text> : null}</View> : null}
+      {genshinTerm ? <View style={styles.genshinTermAttribution}><Text style={styles.genshinTermBadge}>原神专有名词</Text>{!sentence.localActions && <Text style={styles.hint}>此术语仅供查阅，不支持收藏和学习</Text>}{genshinTerm.notesZh ? <Text style={styles.hint}>{genshinTerm.notesZh}</Text> : null}</View> : null}
       {!!genshinTermError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{genshinTermError}</Text> : null}
-      {!phraseEntry && !genshinTerm && canonicalWord && !isStandardVocabularyWord(canonicalWord) ? <Text style={styles.hint}>扩展词仅供查词，不支持收藏和学习</Text> : null}
+      {!sentence.localActions && !phraseEntry && !genshinTerm && canonicalWord && !isStandardVocabularyWord(canonicalWord) ? <Text style={styles.hint}>扩展词仅供查词，不支持收藏和学习</Text> : null}
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
@@ -309,7 +332,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
               onPress={() => void toggleSavedSentence()}
               style={[styles.iconButton, busy && styles.disabled]}
             ><FavoriteIcon selected={isSentenceSaved} /></TouchableOpacity> : null}
-            {canExportSentencePoster && bilingualText ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="分享句子图片" disabled={busy}
+            {!sentence.localActions && canExportSentencePoster && bilingualText ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="分享句子图片" disabled={busy}
               onPress={() => setPosterOpen(true)} style={[styles.iconButton, busy && styles.disabled]}>
               <Ionicons name="share-social-outline" size={21} color={colors.primary} />
             </TouchableOpacity> : null}
@@ -323,10 +346,12 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
               }}
               style={[styles.iconButton, busy && styles.disabled]}
             ><Ionicons name="link-outline" size={21} color={colors.primary} /></TouchableOpacity> : null}
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={locked} style={[styles.iconButton, locked && styles.disabled]}>{sentence.localActions ? <Text style={styles.saveText}>完成</Text> : <Ionicons name="close" size={24} color={colors.mutedForeground} />}</TouchableOpacity>
           </View>
         </View>
-        {englishSelection ? <Text style={styles.hint}>{oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
+        {sentence.localActions && localState !== 'idle'
+          ? <Text accessibilityLiveRegion="polite" style={styles.hint}>{localState === 'editing' ? '请先保存或取消制卡，再切换单词或关闭面板。' : '正在保存，请稍候…'}</Text>
+          : englishSelection ? <Text style={styles.hint}>{oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
         {sentence.playback ? <View style={styles.actions}>
           <SavedVoiceAudioButton {...sentence.playback} locale="zh" onErrorChange={(message) => setError(message ?? '')} />
         </View> : null}
@@ -340,11 +365,14 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
           <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>重试</Text></TouchableOpacity>
         </View>}
         <View style={styles.footer}>
-          {!genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
+          {sentence.localActions && <LocalActionStatus.Provider value={reportLocalState}>
+            {sentence.localActions(phraseEntry ? null : canonicalWord, selectedWords.map(selectionWord), definition)}
+          </LocalActionStatus.Provider>}
+          {!sentence.localActions && !genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
             <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
             {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}
           </TouchableOpacity>}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>
+          {!sentence.localActions && <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>}
         </View>
         {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
         </>}

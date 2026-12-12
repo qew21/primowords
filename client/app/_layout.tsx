@@ -178,6 +178,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
             <Stack.Screen name="study-cloze" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="saved-sentences" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="game-text" options={PUSHED_SCREEN_OPTIONS} />
+            <Stack.Screen name="reading" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="vocabulary" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="help" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="history" options={PUSHED_SCREEN_OPTIONS} />

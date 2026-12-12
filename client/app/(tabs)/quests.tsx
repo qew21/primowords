@@ -3614,6 +3614,11 @@ function QuestsContent() {
     </View>
     <Modal visible={versionOpen} transparent animationType="slide" onRequestClose={() => setVersionOpen(false)}>
       <ContentDirectorySheet
+        onOpenReading={() => {
+          stopQuestAudio();
+          setVersionOpen(false);
+          router.push('/reading');
+        }}
         contentMode={contentMode}
         version={version}
         versions={versionDirectory.versions}
@@ -3791,6 +3796,7 @@ function ContentDirectorySheet({
   error,
   onRetry,
   archiveAccess,
+  onOpenReading,
   onSelectSettings,
   onSelectVersion,
   onDismiss,
@@ -3802,6 +3808,7 @@ function ContentDirectorySheet({
   error: string | null;
   onRetry: () => void;
   archiveAccess: boolean;
+  onOpenReading: () => void;
   onSelectSettings: () => void;
   onSelectVersion: (version: string) => void;
   onDismiss: () => void;
@@ -3810,6 +3817,7 @@ function ContentDirectorySheet({
 
   const availableVersions = archiveAccess ? versions : versions.slice(0, 1);
   return <SelectionSheet title="内容目录" onClose={onDismiss}>
+    <SelectionOption title="阅读书架" detail="双语文章、书籍、我的摘录与个人牌组" selected={false} onPress={onOpenReading} />
     <SelectionOption title="游戏设定" detail="角色、场景文本、图书与文书等" selected={contentMode === 'settings'} onPress={onSelectSettings} />
     <Text style={styles.versionSectionLabel}>任务版本</Text>
     {loading ? <View style={styles.versionStatus}><ActivityIndicator /><Text style={styles.versionStatusText}>正在读取本地任务版本…</Text></View>
