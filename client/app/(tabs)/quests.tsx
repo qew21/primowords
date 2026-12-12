@@ -69,6 +69,7 @@ import { AppBottomNav } from '../../components/AppBottomNav';
 import { useTabletLayout } from '../../hooks/useTabletLayout';
 import { PlaybackIcon } from '../../components/PlaybackIcon';
 import { DialoguePlaybackButton } from '../../components/DialoguePlaybackButton';
+import { SentencePressable } from '../../components/SentencePressable';
 import { PlaybackFollowButton } from '../../components/PlaybackFollowButton';
 import { playbackFollowOffset, PLAYBACK_FOLLOW_POSITION, PLAYBACK_FOLLOW_TOLERANCE } from '../../lib/playback-follow';
 import { SentenceWordPanel, type SentenceContext } from '../../components/SentenceWordPanel';
@@ -91,7 +92,7 @@ import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../
 import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStudyPreferencesCache, subscribeStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { clearWebQuestLinkParams } from '../../lib/web-quest-link';
-import { readerSentencePresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
+import { readerSentencePresentation, selectionPresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
@@ -422,7 +423,7 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
     const isPlaying = Boolean(dialogId && playingAudioId === dialogId);
     const visibleRole = language === 'none' ? `第 ${index + 1} 句` : roleLabel(item.role, item.fallbackRole, language, voiceLanguage);
     if (!visibleRole && !item.text.en && !item.text.zh && !item.text.ja) return null;
-    return <Pressable
+    return <SentencePressable
       accessibilityHint={language === 'none' ? undefined : '长按台词打开选词、发音和收藏面板'}
       onLongPress={language === 'none' ? undefined : () => handleDialogueLongPress(itemId)}
       style={[
@@ -466,7 +467,7 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
           ? <LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('dialogue', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} />
           : blindTextRevealed ? <LocalizedBlock value={item.text} mode={voiceLanguageOption(voiceLanguage).text} voiceLanguage={voiceLanguage} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('dialogue', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} /> : null}
       </View>
-    </Pressable>;
+    </SentencePressable>;
   }
   const itemId = String(item.id);
   return <View
@@ -3405,7 +3406,9 @@ function QuestsContent() {
         /> : null}
       </ReaderPlaybackDock>
       {sentenceContext ? <SentenceWordPanel
-        sentence={{ ...sentenceContext, playback: sentencePlayback ? { ...sentencePlayback, playbackRate } : undefined }}
+        sentence={{ ...sentenceContext,
+          presentation: selectionPresentation(sentenceContext, voiceLanguage, sentenceContext.presentation),
+          playback: sentencePlayback ? { ...sentencePlayback, playbackRate } : undefined }}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import type { SavedSentenceRef } from '../../shared/saved-sentences';
 import { savedSentenceSourceKey } from '../../shared/saved-sentences';
@@ -12,6 +12,7 @@ import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { SavedVoiceAudioButton } from './SavedVoiceAudioButton';
 import { DEFAULT_SENTENCE_PRESENTATION, presentSentence, readerSentencePresentation } from '../lib/sentence-presentation';
+import { SentencePressable } from './SentencePressable';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
 import { FavoriteIcon } from './FavoriteIcon';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
@@ -191,14 +192,13 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
     </View>
     {content ? <>
       <View style={styles.dialogueLine}>
-        <Pressable
+        <SentencePressable
           accessibilityHint={locale === 'zh' ? '长按选择句子中的单词' : 'Long press to select a word'}
-          delayLongPress={350}
           onLongPress={openWordPanel}
           style={styles.englishPressable}
         >
           <Text style={styles.english}>{display?.primary || `本地未收录这句的${display?.label ?? ''}文本。`}</Text>
-        </Pressable>
+        </SentencePressable>
         {audioDialogId !== null && currentAudioAvailability?.available ? <SavedVoiceAudioButton
           key={audioTargetKey ?? String(audioDialogId)}
           dialogue={{ id: audioDialogId, language: voiceLanguage }}

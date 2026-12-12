@@ -40,6 +40,14 @@ export function sentenceVoiceLanguage(presentation: SentencePresentation): GameV
   return languages[primaryLanguage(presentation)].voice;
 }
 
+// Pair the chosen foreign text with its translation in the lookup panel.
+// Audio still belongs to the reader's current voice. If either text is absent,
+// preserve the exact original mode, including its missing-text diagnostic.
+export function selectionPresentation(text: QuestLocalizedText, voice: VoiceLanguagePreference, mode = DEFAULT_SENTENCE_PRESENTATION) {
+  const paired = readerSentencePresentation('both', voice);
+  return text.zh.trim() && text[primaryLanguage(paired)]?.trim() ? paired : mode;
+}
+
 export function presentSentence(text: QuestLocalizedText, presentation: SentencePresentation = DEFAULT_SENTENCE_PRESENTATION) {
   const requested = primaryLanguage(presentation);
   const original = text[requested]?.trim() ?? '';

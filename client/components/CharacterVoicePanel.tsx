@@ -20,7 +20,7 @@ import { readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLang
 import { recordPlaybackHistory } from '../lib/playback-history';
 import type { CharacterVoice } from '../types/genshin';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
-import { readerSentencePresentation, sentenceVoiceLanguage } from '../lib/sentence-presentation';
+import { readerSentencePresentation, selectionPresentation, sentenceVoiceLanguage } from '../lib/sentence-presentation';
 import { PlaybackIcon } from './PlaybackIcon';
 import { PlaybackFollowButton } from './PlaybackFollowButton';
 import { playbackFollowOffset, PLAYBACK_FOLLOW_POSITION, PLAYBACK_FOLLOW_TOLERANCE } from '../lib/playback-follow';
@@ -816,7 +816,9 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       <View style={styles.rateSheet}><Text style={styles.rateTitle}>播放速度</Text>{PLAYBACK_RATES.map((rate) => <TouchableOpacity key={rate} onPress={() => choosePlaybackRate(rate)} style={[styles.rateOption, playbackRate === rate && styles.rateOptionActive]}><Text style={[styles.rateOptionText, playbackRate === rate && styles.rateOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}</View>
     </TouchableOpacity>
   </Modal>
-  {sentence ? <SentenceWordPanel sentence={{ ...sentence, playback: sentencePlayback }} onClose={() => setSentence(null)} /> : null}
+  {sentence ? <SentenceWordPanel sentence={{ ...sentence,
+    presentation: selectionPresentation(sentence, foreignVoiceLanguage, sentence.presentation),
+    playback: sentencePlayback ? { ...sentencePlayback, playbackRate } : undefined }} onClose={() => setSentence(null)} /> : null}
   </View>;
 }
 

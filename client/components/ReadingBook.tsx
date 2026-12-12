@@ -22,6 +22,7 @@ import { DialoguePlaybackButton } from './DialoguePlaybackButton';
 import { PlaybackFollowButton } from './PlaybackFollowButton';
 import { ReaderAudioPlayer, ReaderDockButton, ReaderHeader, ReaderPlaybackDock, ReaderPlayButton, ReaderSpeedModal } from './ReaderPlaybackControls';
 import { ReadingSentencePanel } from './ReadingSentencePanel';
+import { SentencePressable } from './SentencePressable';
 import { ReadingCredit } from './ReadingStoryPreview';
 import { spacing, surfaceRadius, type ThemePalette } from '../theme';
 
@@ -61,7 +62,6 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
   const [retry, setRetry] = useState(0);
   const [picker, showPicker] = useState(false);
   const [selection, setSelection] = useState<Selection>();
-  const longPressed = useRef(false);
   const [language, setLanguage] = useState<ReadingLanguage>('both');
   const scroll = useRef<ScrollView>(null);
   const infoIndex = book.chapters.findIndex(c => c.id === anchor.chapterId);
@@ -270,16 +270,9 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
           const target = !resume && paragraphIndex === initial.paragraphIndex && chapterId === initial.chapterId;
           const current = playing === paragraphIndex && audio.state?.phase !== 'error';
           let offset = 0;
-          return <Pressable key={paragraphIndex} style={[s.paragraph, target && s.target,
+          return <SentencePressable key={paragraphIndex} style={[s.paragraph, target && s.target,
             current && s.playing]}
-            delayLongPress={350}
-            onTouchStart={() => { longPressed.current = false; }}
-            onLongPress={() => { longPressed.current = true; openParagraph(paragraphIndex); }}
-            onTouchEnd={event => {
-              // A browser can dispatch a compatibility click to the newly opened
-              // backdrop or a panel button at the original finger position.
-              if (longPressed.current) event.preventDefault();
-            }}
+            onLongPress={() => openParagraph(paragraphIndex)}
             accessibilityHint="长按打开选词与收藏面板"
             accessibilityActions={[{ name:'longpress', label:'选词与收藏' }]}
             onAccessibilityAction={({nativeEvent}) => { if (nativeEvent.actionName === 'longpress') openParagraph(paragraphIndex); }}
@@ -307,7 +300,7 @@ export function ReadingBook({ account, book, initial, highlight, resume, onBack,
               accessibilityLabel={current ? `停止第 ${paragraphIndex+1} 段` : `播放第 ${paragraphIndex+1} 段`}
               isPlaying={current} loading={current && audio.state?.phase === 'loading'}
               onPress={() => { pauseFollow(false); audio.single(spoken, paragraphIndex); }} />}
-          </Pressable>;
+          </SentencePressable>;
         })}
         {book.credit ? <ReadingCredit book={book} voice={audio.voice} /> :
           !!book.license && <Text style={s.kicker}>{book.license}</Text>}
