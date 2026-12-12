@@ -156,9 +156,16 @@ test('account-scoped import is atomic, idempotent and stores media and independe
 });
 
 test('the same word from two reading passages keeps both cards, a repeated selection is idempotent', async () => {
-  const card = { word: 'read', definition: '阅读', source: 'A', sourceId: '1' };
+  const anchor = { materialId: 'private-one', revision: 'v1', chapterId: 'A', paragraphIndex: 1 };
+  const card = { word: 'read', definition: '阅读', example: 'We read.', source: 'A', anchor };
   expect(await addReadingCard('reader', card)).toBe('added');
   expect(await addReadingCard('reader', card)).toBe('existing');
-  expect(await addReadingCard('reader', { ...card, sourceId: '2' })).toBe('added');
+  const second = { ...anchor, paragraphIndex: 2 };
+  expect(await addReadingCard('reader', { ...card, anchor: second })).toBe('added');
   expect(await personalDecks('reader')).toMatchObject([{ name: '阅读生词', total: 2 }]);
+  const [deck] = await personalDecks('reader');
+  const queue = await personalQueue('reader', deck.id);
+  expect(queue.card?.anchor).toEqual(anchor);
+  await ratePersonalCard('reader', queue, 'good');
+  expect((await personalQueue('reader', deck.id)).card?.anchor).toEqual(second);
 });

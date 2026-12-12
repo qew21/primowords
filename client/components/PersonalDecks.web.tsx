@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { readingLocation } from '../lib/reading-library';
 import { useAppTheme } from './AppThemeProvider';
 import {
   mapPersonalCard, nextPersonalReview, parseDelimitedDeck, preparePersonalCards,
@@ -95,6 +97,7 @@ export function PersonalDecks(props: Props) {
 }
 
 function DeckScreen({ userId, onBack, onLookup }: Props) {
+  const router = useRouter();
   const { colors: c, resolvedAppearance } = useAppTheme();
   const [decks, setDecks] = useState<PersonalQueue['deck'][]>();
   const [draft, setDraft] = useState<Draft>();
@@ -217,6 +220,9 @@ function DeckScreen({ userId, onBack, onLookup }: Props) {
               {card.tags && <small>{card.tags}</small>}
               {queue.media.map((blob, i) => <CardMedia key={card.id + '/' + i} blob={blob} />)}
             </div>
+            {card.anchor && <button disabled={!!busy} onClick={() => {
+              if (card.anchor) router.push(readingLocation({ ...card.anchor, word: card.front }));
+            }}>返回制卡原文</button>}
             {lookup && <button disabled={!!busy} onClick={() => onLookup(lookup)}>查看「{lookup}」的阅读出处</button>}
             <div className="pd-row">{ratings.map(([rating, label]) => <button key={rating} disabled={!!busy}
               style={{ flex: '1 1 106px', borderTop: '3px solid ' + c[rating] }} onClick={() => void run('保存评分…', async () => {

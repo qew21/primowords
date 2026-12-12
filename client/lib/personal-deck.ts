@@ -1,5 +1,15 @@
 import { Parser } from 'htmlparser2';
 import { calculateFsrsSchedule } from '../../shared/fsrs-scheduling';
+import type { ReadingAnchor } from '../../shared/reading-library';
+
+export type ReadingCardInput = {
+  word: string;
+  definition: string;
+  example: string;
+  translation?: string;
+  source: string;
+  anchor: ReadingAnchor;
+};
 
 export type PersonalMapping = { front: number; back: number; example: number; translation: number };
 export type PersonalRow = { id: string; fields: string[]; cloze?: number; tags?: string };
@@ -23,6 +33,7 @@ export type PersonalCard = {
   translation: string;
   tags?: string;
   files: string[];
+  anchor?: ReadingAnchor;
   schedule?: ReturnType<typeof calculateFsrsSchedule>;
 };
 export type PersonalRating = Parameters<typeof calculateFsrsSchedule>[0];

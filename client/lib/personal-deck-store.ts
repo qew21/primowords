@@ -1,4 +1,5 @@
-import { nextPersonalReview, type PersonalCard, type PersonalRating } from './personal-deck';
+import { nextPersonalReview, type PersonalCard, type PersonalRating, type ReadingCardInput } from './personal-deck';
+import { readingAnchorKey } from '../../shared/reading-library';
 
 const DB_NAME = 'primowords-private-decks';
 const READINGS = 'reading-cards';
@@ -87,20 +88,18 @@ export function savePersonalDeck(user: string, id: string, name: string, cards: 
   });
 }
 
-export function addReadingCard(userId: string, input: {
-  word: string; definition: string; example?: string; translation?: string; source?: string; sourceId?: string;
-}): Promise<'added' | 'existing'> {
+export function addReadingCard(userId: string, input: ReadingCardInput): Promise<'added' | 'existing'> {
   return usingDecks(userId, 'readwrite', async (decks, cards) => {
     const front = input.word.trim(), back = input.definition.trim();
     if (!front || !back) throw new Error('请填写单词及释义后再制卡。');
-    const id = JSON.stringify([front.toLowerCase(), input.sourceId || input.example || back]);
+    const id = JSON.stringify([front.toLowerCase(), readingAnchorKey(input.anchor)]);
     if (await read(cards.getKey([userId, READINGS, id]))) return 'existing' as const;
     const deck: Deck = await read(decks.get([userId, READINGS])) ?? {
       user: userId, id: READINGS, name: '阅读生词', total: 0, created: Date.now(),
     };
     const card: PersonalCard = {
-      id, front, back, example: input.example?.trim() ?? '', translation: input.translation?.trim() ?? '',
-      tags: input.source, files: [],
+      id, front, back, example: input.example.trim(), translation: input.translation?.trim() ?? '',
+      tags: input.source, anchor: input.anchor, files: [],
     };
     cards.add({ user: userId, deck: READINGS, position: deck.total, due: NEW, card } satisfies Entry);
     decks.put({ ...deck, total: deck.total + 1 });

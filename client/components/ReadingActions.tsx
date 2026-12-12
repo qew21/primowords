@@ -75,7 +75,7 @@ export function ReadingActions({ account, book, anchor, paragraph, word, selecte
       <TextInput multiline editable={!busy} value={back} onChangeText={edit} style={styles.input} placeholder="填写或修改释义" accessibilityLabel="词卡背面" />
       {action(busy ? '保存中…' : '保存卡片', () => void run(async () => {
         const status = await createReadingCard(account, {
-          word:matching, definition:back, example:paragraph.en, translation:paragraph.zh, sourceId:ref,
+          word:matching, definition:back, example:paragraph.en, translation:paragraph.zh, anchor,
           source:[...new Set([book.title,book.chapters.find(c=>c.id===anchor.chapterId)?.title])].filter(Boolean).join(' · '),
         });
         if (status === 'existing') throw new Error('此原句已制卡，本次释义未保存。可复制草稿后取消制卡。');
