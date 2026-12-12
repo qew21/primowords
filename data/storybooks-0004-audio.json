@@ -1,0 +1,83 @@
+{
+  "materialId": "private-cb6a3c827679cffc41f0177f",
+  "revision": "cb6a3c827679cffc41f0177f",
+  "chapterId": "c0001",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "en": {
+    "narrator": "Darshan Soni",
+    "source": "https://www.storybookscanada.ca/stories/en/0004/",
+    "clips": [
+      {
+        "file": "en-02.mp3",
+        "sha256": "5e1d7c713753bf1cde6f9004ecc56c761d682c5ce5232dbf14449164347d6965"
+      },
+      {
+        "file": "en-03.mp3",
+        "sha256": "fb875a46b31d4ffd43de6d3e3476986eb822b0975f5ff157f0160009576e6a1d"
+      },
+      {
+        "file": "en-04.mp3",
+        "sha256": "3e5108a0886b23a6f2c842e3521e273b590f1adc4c3a769adaf07bce9cf446a1"
+      },
+      {
+        "file": "en-05.mp3",
+        "sha256": "d920f88795b6d797d681f987f5fe43d520f9f018dc885a2be7daf1cce10de1f3"
+      },
+      {
+        "file": "en-06.mp3",
+        "sha256": "a944363f789f31fd49e15c0074172ae683118871fc6ce2107fd2f0b46353123b"
+      },
+      {
+        "file": "en-07.mp3",
+        "sha256": "0c792d3d3db5f7bc692a8651a13fdbfa45ce6878830f7901518971ee2d352621"
+      },
+      {
+        "file": "en-08.mp3",
+        "sha256": "6bb5a3f07954c798bff59f3e8503315b0b4cc9e20e59d19b82307616e10a8949"
+      },
+      {
+        "file": "en-09.mp3",
+        "sha256": "b3582625e399ff0aeb8226e019209cb87616e26ef421ee521103947a08b3004e"
+      }
+    ]
+  },
+  "zh": {
+    "narrator": "Zhuo Sun",
+    "source": "https://www.storybookscanada.ca/stories/zh/0004/",
+    "clips": [
+      {
+        "file": "zh-02.mp3",
+        "sha256": "49795cf5f9dd7dbf0a44de1647927b44b72397a2f86fc52eacd55b688541b7c5"
+      },
+      {
+        "file": "zh-03.mp3",
+        "sha256": "c59c2508110f696f4738e5c1ef659ffb0ab59b7a7bbd6afe2a21084f68b816d7"
+      },
+      {
+        "file": "zh-04.mp3",
+        "sha256": "0078e8e345bd579a3ddd38f819e810ae6ed45461204a908d0f9535e5bbb645d0"
+      },
+      {
+        "file": "zh-05.mp3",
+        "sha256": "bb0ac96251552a9cbbfe726f5486a731d61f3a4fef354f4b08e4ba40bec9238c"
+      },
+      {
+        "file": "zh-06.mp3",
+        "sha256": "ca6de8f98a6246dfd53e0b415eb5f7a589a86e8458f260620f335152b9c1d3a6"
+      },
+      {
+        "file": "zh-07.mp3",
+        "sha256": "12bd15b7819dc99d58eca8d7df380d84aa68164c3f0608df41b29ef3a2a56e3b"
+      },
+      {
+        "file": "zh-08.mp3",
+        "sha256": "a97f78c4943006ae3163314d4ecc67ba132d45c66835a5d1c1fa6d814d517ded"
+      },
+      {
+        "file": "zh-09.mp3",
+        "sha256": "3a22baaf2e1d871615ee2012eaa5816e7f335f2ecf9be2aa6132db5d07e397cc"
+      }
+    ]
+  }
+}
