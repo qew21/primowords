@@ -4,7 +4,7 @@ import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { Link, useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateManager } from '../../components/UpdateProvider';
 import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, getOxfordDefinitionsEnabled, setAnswerMode, setDifficultyMode, setExampleAudioAutoplay, setFilterNonGenshinExamples, setOxfordDefinitionsEnabled, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
@@ -1066,7 +1066,17 @@ function SettingsContent() {
                 <Text style={styles.webBuildNumberNote}>
                   {locale === 'zh'
                     ? '原语单词也上架了 iOS、鸿蒙和应用宝，移动端可能有更佳体验。'
-                    : '原语单词 is also available on iOS, HarmonyOS, and Tencent App Store. The mobile app may offer a better experience.'}
+                    : '原语单词 is also available on iOS, HarmonyOS, and Tencent App Store. The mobile app may offer a better experience.'}{' '}
+                  <Link
+                    href="https://www.2langs.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    accessibilityLabel={locale === 'zh' ? '访问官网（在新标签页打开）' : 'Visit website (opens in a new tab)'}
+                    numberOfLines={1}
+                    style={styles.webSiteLink}
+                  >
+                    {locale === 'zh' ? '访问官网 ↗' : 'Visit website ↗'}
+                  </Link>
                 </Text>
               </View>
             )}
@@ -1405,6 +1415,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   webBuildNumberHeader: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   webBuildNumberValue: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20, letterSpacing: 0.2 },
   webBuildNumberNote: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
+  webSiteLink: { color: colors.primary, fontWeight: typography.weights.semibold },
   settingRowLast: { borderBottomWidth: 0 },
   settingTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
   studyWordHighlightRecovery: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
