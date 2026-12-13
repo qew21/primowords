@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { AnswerText } from './AnswerText.web';
+import { StorySharePreview } from './StorySharePreview.web';
 import type { StoryTrace } from './StoryActivity.web';
 import { STORY_TURN_PAGE_SIZE } from './browser-story-history.web';
 import { storyReplyLanguage } from './story-language';
@@ -73,6 +74,7 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const { step, busy, unsaved, send } = request;
+  const [preview, setPreview] = useState(false);
   function action(label: string, onPress: () => void, primary = false, disabled = false) {
     return <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
       style={[styles.control, primary && styles.primary, disabled && styles.disabled]}>
@@ -127,8 +129,17 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
             ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push('/ai-settings')) : null}
           {action(english ? 'Retry' : '重试', () => void send(item), true, busy || !!unsaved)}
         </View>
-      </> : pending ? null : <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
-        onSource={sourceIndex => setTrace({ id: item.id, kind: 'sources', sourceIndex })} />}
+      </> : pending ? null : <>
+        <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
+          onSource={sourceIndex => setTrace({ id: item.id, kind: 'sources', sourceIndex })} />
+        <View style={styles.row}>
+          <Pressable accessibilityRole="button" style={styles.detailButton} onPress={() => setPreview(true)}>
+            <Ionicons aria-hidden name="share-social-outline" size={16} color={colors.mutedForeground} />
+            <Text style={styles.detailText}>{english ? 'Share image' : '分享图片'}</Text>
+          </Pressable>
+        </View>
+        {preview ? <StorySharePreview turn={item} english={english} onClose={() => setPreview(false)} /> : null}
+      </>}
     </View>
   </View>;
 }

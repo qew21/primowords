@@ -44,6 +44,12 @@ Web 使用 Enter 发送，Shift+Enter 换行。提交后清空输入框，等待
 | 英文 | How do I use “give me a hand”? Give me an example and a short practice question. | 给出用法、例句和可作答的英文练习。 |
 | 英文 | What did “Windblume” originally mean? Was there one real flower? | 引用任务 41413 的反抗暗语及没有唯一实物对应的对白。 |
 
+## 图片分享
+
+已完成的 Web 问答与读后练习可从回答下方打开「分享图片」。默认包含本轮输入，可关闭「显示我的问题」或「显示我的回答」。关闭后请检查 AI 正文是否引用了个人内容。预览按原有回答生成，保留出处序号和任务标题，长回答可逐页下载 PNG。不生成分享链接、二维码或音频，也无需再次调用模型。
+
+可导出的字段见 `story-share.ts`，分页规则见 `story-share-layout.ts`。打开预览时才绘制当前页，下载直接使用这张画布。图片宽度固定为 1440 像素，高度随内容调整，缩放浏览器窗口不改变换行。
+
 ## 浏览器联调
 
 在开源仓库根目录运行下列命令。
