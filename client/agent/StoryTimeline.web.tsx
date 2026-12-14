@@ -100,6 +100,10 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
           color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
         <Text style={styles.assistantLabel}>AI</Text>
         <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
+        {!pending && !failed ? <Pressable accessibilityRole="button" accessibilityLabel={english ? 'Share image' : '分享图片'}
+          style={styles.shareIcon} onPress={() => setPreview(true)}>
+          <Ionicons aria-hidden name="share-social-outline" size={18} color={colors.primaryDark} />
+        </Pressable> : null}
       </View>
       <View style={styles.row}>
         <Pressable accessibilityRole="button"
@@ -132,12 +136,6 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
       </> : pending ? null : <>
         <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
           onSource={sourceIndex => setTrace({ id: item.id, kind: 'sources', sourceIndex })} />
-        <View style={styles.row}>
-          <Pressable accessibilityRole="button" style={styles.detailButton} onPress={() => setPreview(true)}>
-            <Ionicons aria-hidden name="share-social-outline" size={16} color={colors.mutedForeground} />
-            <Text style={styles.detailText}>{english ? 'Share image' : '分享图片'}</Text>
-          </Pressable>
-        </View>
         {preview ? <StorySharePreview turn={item} english={english} onClose={() => setPreview(false)} /> : null}
       </>}
     </View>

@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -28,6 +28,7 @@ export default function BrowserAiSettings() {
   const [baseUrl, setBaseUrl] = useState(DEFAULT_AI_BASE_URL);
   const [model, setModel] = useState(DEFAULT_AI_MODEL);
   const [key, setKey] = useState('');
+  const [showHelp, setShowHelp] = useState(false);
   const [confirm, setConfirm] = useState<'remove' | 'cache' | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -154,7 +155,12 @@ export default function BrowserAiSettings() {
         <Ionicons name="arrow-back" size={20} color={colors.primaryDark} />
       </Pressable>
       <Text accessibilityRole="header" style={styles.headerTitle}>AI</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="如何获取 DeepSeek API Key"
+        style={styles.iconAction} onPress={() => setShowHelp(true)}>
+        <Ionicons aria-hidden name="help-circle-outline" size={21} color={colors.primaryDark} />
+      </Pressable>
     </View>
+    {showHelp ? <DeepSeekKeyHelp saved={!!saved} onClose={() => setShowHelp(false)} /> : null}
     <ScrollView keyboardShouldPersistTaps="handled"
       contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
       {loading ? <ActivityIndicator accessibilityLabel="正在读取本机配置" color={colors.primary} style={styles.loader} /> : <>
@@ -253,6 +259,44 @@ export default function BrowserAiSettings() {
   </View>;
 }
 
+function DeepSeekKeyHelp({ saved, onClose }: { saved: boolean; onClose: () => void }) {
+  const { colors } = useAppTheme();
+  const styles = useThemeStyles(createStyles);
+  return <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <View style={styles.helpBackdrop}>
+      <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onClose} />
+      <View style={[styles.card, styles.helpCard]}>
+        <View style={styles.row}>
+          <Text accessibilityRole="header" style={[styles.title, styles.grow]}>获取 DeepSeek API Key</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="关闭帮助" style={styles.iconAction} onPress={onClose}>
+            <Ionicons aria-hidden name="close" size={22} color={colors.mutedForeground} />
+          </Pressable>
+        </View>
+        <ScrollView contentContainerStyle={styles.helpBody}>
+          <Text style={styles.hint}>API Key 就像密码，请勿分享。DeepSeek 按用量收费，请确认账户余额。</Text>
+          <View style={styles.step}>
+            <Text style={styles.number}>1</Text>
+            <Text style={styles.instruction}>打开 <a href="https://platform.deepseek.com/api_keys" target="_blank"
+              rel="noopener noreferrer" style={{ color: colors.primaryDark, fontWeight: 600 }}>DeepSeek 开放平台 ↗</a>，注册或登录。</Text>
+          </View>
+          <View style={styles.step}>
+            <Text style={styles.number}>2</Text>
+            <Text style={styles.instruction}>在「API keys」里创建密钥，名称可填「原语单词」。创建后立即复制密钥。</Text>
+          </View>
+          <View style={styles.step}>
+            <Text style={styles.number}>3</Text>
+            <Text style={styles.instruction}>回到这里启用 AI，选「DeepSeek」。把密钥粘贴到「API Key」，点「{saved ? '保存更改' : '保存并开启'}」。</Text>
+          </View>
+          <View style={[styles.privacy, styles.helpPrivacy]}>
+            <Ionicons aria-hidden name="lock-closed-outline" size={16} color={colors.primaryDark} />
+            <Text style={[styles.hint, styles.grow]}>密钥在当前浏览器加密保存，不上传到原语单词的线上服务器。用此预设提问时，浏览器将密钥和必要内容直接发给 DeepSeek。</Text>
+          </View>
+        </ScrollView>
+      </View>
+    </View>
+  </Modal>;
+}
+
 function StoryDiagnosticSettings({ account }: { account: string }) {
   const styles = useThemeStyles(createStyles);
   const [confirm, setConfirm] = useState(false);
@@ -326,6 +370,14 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   header: { minHeight: 58, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, gap: spacing.sm, backgroundColor: colors.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
   headerTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  iconAction: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  helpBackdrop: { flex: 1, backgroundColor: '#0006', padding: spacing.md, alignItems: 'center', justifyContent: 'center' },
+  helpCard: { width: '100%', maxWidth: 460, maxHeight: '92%', gap: spacing.sm },
+  helpBody: { gap: spacing.md },
+  step: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  number: { color: colors.primaryDark, backgroundColor: colors.primarySoft, fontSize: 14, fontWeight: '600', textAlign: 'center', lineHeight: 24, width: 24, borderRadius: 12 },
+  instruction: { flex: 1, color: colors.foreground, fontSize: 15, lineHeight: 24 },
+  helpPrivacy: { backgroundColor: colors.muted, padding: spacing.md, borderRadius: borderRadius.md },
   content: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: spacing.md, gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   icon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft },
