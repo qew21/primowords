@@ -38,6 +38,8 @@ The **AMD Radeon** preset uses `DeepSeek-V4.1-Flash`. Because Radeon rejects bro
 
 ## What is included
 
+The [reading question bank](client/agent/reading-questions/README.md) covers only the bundled quests through version 1.4.0. It includes 2,310 bilingual questions for 385 quests. The remaining 61 have ten or fewer lines of English dialogue.
+
 The demo includes all 446 quests from version 1.4.0 or earlier, nine study phrases with linked quest dialogue, searchable game settings and character dialogue, and an [ECDICT](https://github.com/skywind3000/ECDICT) dictionary subset. The three word cards (abandon, ability, and abstract) each include a word recording, ECDICT frequency ranks, and an example linked to its original quest dialogue. Quest dialogue uses browser speech synthesis by default. An optional `EXPO_PUBLIC_GAME_VOICE_API_URL` provides original English, Japanese, Chinese, and Korean recordings from a compatible media service.
 
 The preview uses a same-origin local API and does not send requests to the production backend or external content services. The login screen's **Start learning** action opens the app directly. Demo favorites, study records, and study preferences are kept in the preview process's memory and reset when the preview server restarts.

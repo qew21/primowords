@@ -13,3 +13,5 @@ Quests with 10 or fewer English dialogue lines are excluded from the question ba
 ## Source and scope
 
 Questions are reviewed one quest at a time from the local English task details. This is authored local content; no backend lookup is used.
+
+The public bank is limited to the 446 quests in `data/local-content-1.4.0.zip` (through version 1.4.0). The [manifest](manifest.json) lists 385 question sets (2,310 questions) and 61 short quests. Only the files listed there belong in `en/`. Keep later releases, batch manifests and supplemental questions outside this repository.

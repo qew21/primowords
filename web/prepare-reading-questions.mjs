@@ -5,11 +5,10 @@ import { validateReadingQuestions } from '../client/agent/reading-question-schem
 
 const sourceRoot = new URL('../client/agent/reading-questions/', import.meta.url);
 
-// The source directory also contains later releases. Only the root manifest
-// belongs to this demo, and each entry must match the packaged quest.
+// The public bank is scoped to the bundled catalog through version 1.4.0.
 export async function loadReadingQuestionBank(catalog, revision, exportedDirectory) {
   const manifest = JSON.parse(await fs.readFile(new URL('manifest.json', sourceRoot), 'utf8'));
-  if (manifest.schemaVersion !== 1 || manifest.source?.revision !== revision
+  if (manifest.source?.snapshot !== '≤1.4.0' || manifest.schemaVersion !== 1 || manifest.source?.revision !== revision
     || manifest.source.snapshot !== catalog.latestSnapshot
     || manifest.tasks?.length !== catalog.quests.length || manifest.totals?.catalogTaskCount !== catalog.quests.length) {
     throw new Error('The reading question manifest does not match the local content package.');
