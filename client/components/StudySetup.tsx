@@ -1,14 +1,16 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { useAppPreferences } from '../lib/app-preferences';
 import { publicClientConfig } from '../lib/public-client-config';
-import { WORD_LEVEL_LABELS, WORD_LEVELS, type WordLevel } from '../../shared/preferences';
+import type { StudyLevel } from '../../shared/preferences';
+import { AppLanguageSwitch } from './AppLanguageSwitch';
+import { StudyLevelPicker, studyLevelSummary } from './StudyLevelPicker';
 import type { ThemePalette } from '../theme';
 
-const initialLevels: WordLevel[] = ['cet', 'cet6'];
+const initialLevels: StudyLevel[] = ['cet', 'cet6'];
 
 // The same miniature reader appears in both choices. Study adds a flashcard
 // and a progress chart. No screenshots, downloaded assets or platform fonts.
@@ -35,23 +37,36 @@ function ModePreview({ study }: { study: boolean }) {
 }
 
 export function StudySetup() {
-  const { locale, saving, updateAppPreferences } = useAppPreferences();
+  const { locale: accountLocale, saving, updateAppPreferences } = useAppPreferences();
+  // Saving even a single preference completes setup on the server.
+  // Keep every choice local until the user explicitly gets started.
+  const [locale, setLocale] = useState(accountLocale);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const zh = locale === 'zh';
   const { colors } = useAppTheme();
   const styles = useThemeStyles(createStyles);
   const [study, setStudy] = useState(true);
-  const [levels, setLevels] = useState<WordLevel[]>(initialLevels);
+  const [levels, setLevels] = useState<StudyLevel[]>(initialLevels);
   const [error, setError] = useState('');
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 500;
   const stacked = width / fontScale < 345;
-  const invalid = study && !levels.length;
+  const levelLabel = zh ? '学习范围' : 'Study levels';
+  const startLabel = zh ? '开始使用' : 'Get started';
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const previous = document.documentElement.lang;
+    document.documentElement.lang = zh ? 'zh-CN' : 'en';
+    return () => { document.documentElement.lang = previous; };
+  }, [zh]);
+
   async function save() {
-    if (saving || invalid) return;
+    if (saving || pickerOpen) return;
     setError('');
     try {
-      await updateAppPreferences({ wordStudyEnabled: study, studyLevels: study ? levels : initialLevels, locale });
+      await updateAppPreferences({ wordStudyEnabled: study, studyLevels: levels, locale });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     }
@@ -61,8 +76,11 @@ export function StudySetup() {
     paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24,
   }]}>
     <View style={styles.content}>
-      <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: 25 }]}>{zh ? '想怎么使用？' : 'How would you like to start?'}</Text>
-      <Text style={styles.subtitle}>{zh ? '两种模式都能读剧情、听语音、查单词。' : 'Both modes include stories, voice lines and a dictionary.'}</Text>
+      <View style={[styles.header, width / fontScale < 355 && styles.headerStacked]}>
+        <AppLanguageSwitch prominent locale={locale} disabled={saving} onChange={language => { setLocale(language); setError(''); }} />
+        <Text accessibilityRole="header" style={[styles.title, compact && { fontSize: width / fontScale < 380 ? 23 : 25 }]}>{zh ? '想怎么使用？' : 'Choose a mode'}</Text>
+      </View>
+      <Text style={styles.subtitle}>{zh ? '两种模式都能读剧情、听语音、查单词。' : 'Both modes include stories, audio and a dictionary.'}</Text>
       <View style={[styles.row, stacked && { flexDirection: 'column' }]}>
         {[true, false].map(enabled => {
           const selected = enabled === study;
@@ -85,39 +103,37 @@ export function StudySetup() {
         })}
       </View>
       {study && <View style={styles.levels}>
-        <View style={styles.heading}>
-          <Text style={styles.optionTitle}>{zh ? '单词级别' : 'Word levels'}</Text>
-          <Text style={styles.detail}>{zh ? '可多选' : 'Select one or more'}</Text>
-        </View>
-        <View style={styles.chips}>
-          {WORD_LEVELS.map((level, index) => {
-            const checked = levels.includes(level);
-            const twoColumns = stacked || (!zh && compact);
-            const flexBasis = twoColumns ? '46%' : compact ? (index % 4 === 3 ? '28%' : '19%') : '21%';
-            return <Pressable key={level} accessibilityRole="checkbox" accessibilityLabel={WORD_LEVEL_LABELS[level][locale]} aria-checked={checked} accessibilityState={{ checked }} disabled={saving}
-              style={({ pressed }) => [styles.chip, { flexBasis }, checked && styles.activeChip, pressed && styles.pressed]}
-              onPress={() => {
-                setError('');
-                setLevels(previous => WORD_LEVELS.filter(item => item === level ? !previous.includes(item) : previous.includes(item)));
-              }}>
-              {checked && <Ionicons name="checkmark" color={colors.primaryDark} size={14} />}
-              <Text style={[styles.chipText, checked && styles.checkedText]}>{zh && compact && level === 'coca_20000' ? 'COCA 2万' : WORD_LEVEL_LABELS[level][locale]}</Text>
-            </Pressable>;
-          })}
-        </View>
-        {publicClientConfig.localMode && <Text style={styles.detail}>{zh ? '本地演示包仅含初中、高中样例词，可勾选体验。' : 'Select Junior high or Senior high to try the sample cards in this demo.'}</Text>}
+        <Pressable accessibilityRole="button" accessibilityLabel={levelLabel}
+          accessibilityValue={{ text: studyLevelSummary(levels, locale, levels.length) }}
+          accessibilityState={{ disabled: saving, expanded: pickerOpen }} disabled={saving}
+          style={({ pressed }) => [styles.levelRow, pressed && styles.pressed]}
+          onPress={() => { setPickerOpen(true); setError(''); }}>
+          <View style={styles.levelCopy}>
+            <Text style={styles.optionTitle}>{levelLabel}</Text>
+            <Text style={styles.detail}>{studyLevelSummary(levels, locale, 3)}</Text>
+          </View>
+          <View style={styles.edit}>
+            <Text style={styles.editLabel}>{zh ? '更改' : 'Change'}</Text>
+            <Ionicons name="chevron-forward" color={colors.primary} size={17} />
+          </View>
+        </Pressable>
+        {publicClientConfig.localMode && <Text style={styles.detail}>{zh ? '本地演示包仅含初中、高中样例词，可勾选体验。' : 'Select Junior high or Senior high to try the sample words in this demo.'}</Text>}
       </View>}
-      {(error || invalid) ? <Text accessibilityRole="alert" style={styles.error}>{error || (zh ? '请至少选择一个单词级别。' : 'Select at least one level.')}</Text> : null}
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving || invalid, busy: saving }}
-        disabled={saving || invalid} onPress={() => void save()}
-        style={({ pressed }) => [styles.start, (invalid || saving) && styles.disabled, pressed && styles.pressed]}>
+      {!!error && <Text accessibilityRole="alert" style={styles.error}>
+        {zh ? '保存失败，请重试。' : 'Could not save. Please try again.'} {error}
+      </Text>}
+      <Pressable accessibilityRole="button" accessibilityLabel={startLabel} accessibilityState={{ disabled: saving, busy: saving }}
+        disabled={saving} onPress={() => void save()}
+        style={({ pressed }) => [styles.start, saving && styles.disabled, pressed && styles.pressed]}>
         {saving ? <ActivityIndicator color={colors.primaryForeground} /> : <>
-          <Text style={styles.startLabel}>{zh ? '开始使用' : 'Get started'}</Text>
+          <Text style={styles.startLabel}>{startLabel}</Text>
           <Ionicons name="arrow-forward" color={colors.primaryForeground} size={18} />
         </>}
       </Pressable>
       <Text style={styles.footnote}>{zh ? '以后可在「我的」中随时更改。' : 'You can change this anytime in Me.'}</Text>
     </View>
+    {pickerOpen && <StudyLevelPicker setup locale={locale} levels={levels} saving={saving}
+      onClose={() => setPickerOpen(false)} onConfirm={next => { setLevels(next); setPickerOpen(false); }} />}
   </ScrollView>;
 }
 
@@ -125,7 +141,9 @@ const createStyles = (c: ThemePalette) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.background },
   container: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 18 },
   content: { width: '100%', maxWidth: 560 },
-  title: { fontSize: 30, fontWeight: '700', color: c.foreground },
+  header: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  headerStacked: { flexDirection: 'column', alignItems: 'flex-end' },
+  title: { alignSelf: 'flex-start', flexShrink: 1, lineHeight: 42, fontSize: 30, fontWeight: '700', color: c.foreground },
   subtitle: { fontSize: 15, lineHeight: 23, color: c.mutedForeground, marginTop: 8, marginBottom: 24 },
   row: { flexDirection: 'row', gap: 12 },
   choice: { borderWidth: 2, borderRadius: 18, borderColor: c.border, padding: 5, backgroundColor: c.surface },
@@ -149,13 +167,11 @@ const createStyles = (c: ThemePalette) => StyleSheet.create({
   checked: { backgroundColor: c.primary, borderColor: c.primary },
   optionTitle: { fontSize: 16, lineHeight: 23, fontWeight: '600', color: c.foreground },
   detail: { color: c.mutedForeground, fontSize: 13, lineHeight: 20 },
-  levels: { marginTop: 24, gap: 12 },
-  heading: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  chip: { minHeight: 44, flexGrow: 1, paddingHorizontal: 3, paddingVertical: 4, backgroundColor: c.surface, borderRadius: 12, borderColor: c.border, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 2 },
-  activeChip: { backgroundColor: c.primarySoft, borderColor: c.primary },
-  chipText: { color: c.foreground, fontSize: 14, flexShrink: 1, textAlign: 'center' },
-  checkedText: { fontWeight: '600', color: c.primaryDark },
+  levels: { marginTop: 18, gap: 10 },
+  levelRow: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderWidth: 1, borderColor: c.border, borderRadius: 16, backgroundColor: c.surface },
+  levelCopy: { flex: 1, gap: 3 },
+  edit: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  editLabel: { color: c.primary, fontWeight: '600', fontSize: 14 },
   start: { minHeight: 52, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary, borderRadius: 14, marginTop: 24 },
   startLabel: { fontSize: 16, fontWeight: '600', color: c.primaryForeground },
   footnote: { marginTop: 12, textAlign: 'center', fontSize: 13, color: c.mutedForeground },

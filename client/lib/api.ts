@@ -21,7 +21,7 @@ import type {
   QuestWordStudyResponse,
 } from '../types/genshin';
 import type { AppLocale, StudyLevel, WordLevel } from '../../shared/preferences';
-import { DEFAULT_WORD_LEVEL, isAppLocale, normalizeWordLevels, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
+import { DEFAULT_WORD_LEVEL, isAppLocale, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceListResponse, type SavedSentenceRef, type SavedSentenceSource } from '../../shared/saved-sentences';
 import type { GameVoiceLanguage } from './voice-preferences';
@@ -1029,7 +1029,6 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
     }
     data.studyLevels = normalizeStudyLevels(data.studyLevels ?? data.wordLevels ?? data.wordLevel);
     data.wordLevels = wordLevelsFromStudyLevels(data.studyLevels);
-    if (!data.wordLevels.length) data.wordLevels = normalizeWordLevels(undefined);
     data.wordLevel = data.wordLevels[data.wordLevels.length - 1] ?? DEFAULT_WORD_LEVEL;
     data.schedulerVersion = data.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy';
     const value = data as StudyPreferences;

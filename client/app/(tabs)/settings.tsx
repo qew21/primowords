@@ -3,7 +3,8 @@ import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } 
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { AppLanguageSwitch } from '../../components/AppLanguageSwitch';
+import { StudyLevelPicker, studyLevelSummary } from '../../components/StudyLevelPicker';
 import { Link, useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUpdateManager } from '../../components/UpdateProvider';
@@ -33,20 +34,7 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FO
 import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import type { NotificationSummary } from '../../types/notifications';
 import { spacing, borderRadius, createSegmentedControlStyles, layoutSpacing, shadows, surfaceRadius, typography, type ThemePalette } from '../../theme';
-import {
-  PHRASE_LEVEL_ONE,
-  PHRASE_LEVEL_TWO,
-  STUDY_LEVELS,
-  STUDY_LEVEL_LABELS,
-  type AppLocale,
-  type StudyLevel,
-  normalizeStudyLevels,
-  wordLevelsFromStudyLevels,
-} from '../../../shared/preferences';
-import { wordLevelCounts } from '../../../shared/word-levels';
-import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
-import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
-import { getWebContentLexicalData, initializeWebContentStudyData } from '../../lib/web-content-study-data';
+import { type AppLocale, type StudyLevel, normalizeStudyLevels } from '../../../shared/preferences';
 import { getNewWordOrder, setNewWordOrder } from '../../lib/study-preferences';
 import { NEW_WORD_ORDERS, type NewWordOrder } from '../../lib/new-word-order';
 
@@ -124,7 +112,6 @@ export default function SettingsScreen() {
   const [newWordOrder, setNewWordOrderState] = useState<NewWordOrder | null>(null);
   const [newWordOrderOpen, setNewWordOrderOpen] = useState(false);
   const [savingNewWordOrder, setSavingNewWordOrder] = useState(false);
-  const [levelDraft, setLevelDraft] = useState<StudyLevel[]>(studyLevels);
   const [dailyDraft, setDailyDraft] = useState<string | null>(null);
   const dailyNewCards = dailyDraft ?? String(preferences.dailyNewCards);
   const validDailyGoal = /^\d{1,3}$/.test(dailyNewCards) && Number(dailyNewCards) >= 1 && Number(dailyNewCards) <= 200;
@@ -139,8 +126,6 @@ export default function SettingsScreen() {
   const [customSleepMinutes, setCustomSleepMinutes] = useState('90');
   const [autoplaySleepTimerError, setAutoplaySleepTimerError] = useState<string | null>(null);
   const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState(false);
-  const [levelLoading, setLevelLoading] = useState(false);
-  const levelRequest = useRef(0);
   const [levelOpen, setLevelOpen] = useState(false);
   const [fontSizeOpen, setFontSizeOpen] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -172,8 +157,6 @@ export default function SettingsScreen() {
   useEffect(() => {
     let active = true;
     if (!wordStudyEnabled) {
-      levelRequest.current += 1;
-      setLevelLoading(false);
       setLevelOpen(false);
       setNewWordOrderOpen(false);
       setDailyDraft(null);
@@ -348,50 +331,15 @@ export default function SettingsScreen() {
     }
   };
 
-  useFocusEffect(useCallback(() => {
-    setLevelLoading(false);
-    return () => { levelRequest.current += 1; };
-  }, []));
-
-  const openLevelPicker = async () => {
-    if (levelLoading || saving) return;
-    setPreferenceError(null);
-    const request = ++levelRequest.current;
-    try {
-      // Account and reading preferences stay accessible without the study dictionary.
-      if (Platform.OS === 'web') {
-        setLevelLoading(true);
-        // The example filter can finish loading while the picker is opening.
-        await initializeWebContentStudyData('word-knowledge');
-      }
-      if (levelRequest.current !== request) return;
-      setLevelDraft([...studyLevels]);
-      setLevelOpen(true);
-    } catch (error) {
-      if (levelRequest.current === request) {
-        setPreferenceError(error instanceof Error ? error.message : (zh ? '学习范围读取失败，请重试。' : 'Could not load study levels. Try again.'));
-      }
-    } finally {
-      if (levelRequest.current === request) setLevelLoading(false);
-    }
-  };
-
   const closeLevelPicker = () => {
-    if (saving) return;
     setPreferenceError(null);
-    setLevelDraft([...studyLevels]);
     setLevelOpen(false);
   };
 
-  const confirmLevelPicker = async () => {
+  const confirmLevelPicker = async (levels: StudyLevel[]) => {
     if (saving) return;
-    const unchanged = levelDraft.length === studyLevels.length
-      && levelDraft.every((level) => studyLevels.includes(level));
-    if (unchanged) {
-      setLevelOpen(false);
-      return;
-    }
-    if (await updatePreferences({ studyLevels: levelDraft })) setLevelOpen(false);
+    const unchanged = levels.length === studyLevels.length && levels.every(level => studyLevels.includes(level));
+    if (unchanged || await updatePreferences({ studyLevels: levels })) closeLevelPicker();
   };
 
   const saveDailyNewCards = async () => {
@@ -631,10 +579,6 @@ export default function SettingsScreen() {
     : '';
   const updateDetail = [installedVersionDetail, updateStatus].filter(Boolean).join(' · ');
   const showLevelPicker = wordStudyEnabled && levelOpen;
-  const visibleWordLevelCounts = showLevelPicker && filterNonGenshinExamples ? getGenshinExampleWordLevelCounts() : wordLevelCounts;
-  const demoPhrases = showLevelPicker && isLocalWebDemo ? getWebContentLexicalData().phraseDictionary.studyPhrases : null;
-  const phraseOneCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_ONE).length : PHRASE_ONE_COUNT;
-  const phraseTwoCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_TWO).length : PHRASE_TWO_COUNT;
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={[styles.content, tabletLayout && styles.contentTablet]} showsVerticalScrollIndicator={false}>
@@ -672,21 +616,7 @@ export default function SettingsScreen() {
           <View style={styles.group}>
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{zh ? '界面语言' : 'App language'}</Text>
-              <View style={styles.segment}>
-                {(['zh', 'en'] as const).map(language => (
-                  <TouchableOpacity
-                    key={language}
-                    accessibilityRole="radio"
-                    aria-checked={locale === language}
-                    accessibilityState={{ checked: locale === language, disabled: saving }}
-                    disabled={saving}
-                    onPress={() => { if (locale !== language) void updatePreferences({ locale: language }); }}
-                    style={[styles.segmentButton, locale === language && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, locale === language && styles.segmentTextActive]}>{language === 'zh' ? '中文' : 'English'}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <AppLanguageSwitch locale={locale} disabled={saving} onChange={language => void updatePreferences({ locale: language })} />
             </View>
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '外观' : 'Appearance'}</Text>
@@ -733,8 +663,12 @@ export default function SettingsScreen() {
           <View style={styles.group}>
             <SettingRow
               title={locale === 'zh' ? '学习范围' : 'Study levels'}
-              detail={levelLoading ? (zh ? '加载中…' : 'Loading…') : studyLevels.map(level => STUDY_LEVEL_LABELS[level][locale]).slice(0, 2).join(' · ') + (studyLevels.length > 2 ? ` +${studyLevels.length - 2}` : '')}
-              onPress={() => void openLevelPicker()}
+              detail={studyLevelSummary(studyLevels, locale)}
+              onPress={() => {
+                if (saving) return;
+                setPreferenceError(null);
+                setLevelOpen(true);
+              }}
             />
             <View style={styles.settingRow}>
               <View style={styles.dailyCopy}>
@@ -1117,103 +1051,14 @@ export default function SettingsScreen() {
           ))}
         </SelectionSheet>
       </Modal>}
-      {showLevelPicker && <Modal visible transparent animationType="slide" onRequestClose={closeLevelPicker}>
-        <View style={styles.levelPickerBackdrop}>
-          <View style={[styles.levelPickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.levelPickerHeader}>
-              <View style={styles.levelPickerHeadingCopy}>
-                <Text style={styles.levelPickerEyebrow}>{locale === 'zh' ? '学习计划' : 'YOUR STUDY PLAN'}</Text>
-                <Text style={styles.levelPickerTitle}>{locale === 'zh' ? '选择学习范围' : 'Choose study levels'}</Text>
-                <Text style={styles.levelPickerSubtitle}>
-                  {zh ? '单词和原神词组共用学习队列，词组的新学数量单独计算。' : 'Words and Genshin phrases share a queue. Phrases have a separate daily goal.'}
-                </Text>
-              </View>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={locale === 'zh' ? '关闭学习范围选择' : 'Close study level selection'}
-                disabled={saving}
-                onPress={closeLevelPicker}
-                style={styles.levelPickerClose}
-              >
-                <Ionicons name="close" size={21} color={colors.mutedForeground} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.levelSummaryCard}>
-              <View style={styles.levelSummaryIcon}>
-                <Ionicons name="library-outline" size={21} color={colors.primary} />
-              </View>
-              <View style={styles.levelSummaryCopy}>
-                <Text style={styles.levelSummaryTitle}>
-                  {locale === 'zh' ? `已选择 ${levelDraft.length} 个级别` : `${levelDraft.length} levels selected`}
-                </Text>
-                <Text numberOfLines={1} style={styles.levelSummaryLabels}>
-                  {levelDraft.map((level) => STUDY_LEVEL_LABELS[level][locale]).slice(0, 3).join(' · ')}{levelDraft.length > 3 ? ` +${levelDraft.length - 3}` : ''}
-                </Text>
-              </View>
-              <View style={styles.levelSummaryCount}>
-                <Text style={styles.levelSummaryNumber}>{(
-                  wordLevelsFromStudyLevels(levelDraft).reduce((total, level) => total + (visibleWordLevelCounts[level] ?? 0), 0)
-                  + (levelDraft.includes(PHRASE_LEVEL_ONE) ? phraseOneCount : 0)
-                  + (levelDraft.includes(PHRASE_LEVEL_TWO) ? phraseTwoCount : 0)
-                ).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')}</Text>
-                <Text style={styles.levelSummaryCountLabel}>{locale === 'zh' ? '个学习条目' : 'items'}</Text>
-              </View>
-            </View>
-
-            <ScrollView style={styles.levelPickerScroll} contentContainerStyle={styles.levelPickerContent} showsVerticalScrollIndicator={false}>
-              <Text style={styles.levelGridTitle}>{locale === 'zh' ? '可选级别' : 'AVAILABLE LEVELS'}</Text>
-              <View style={styles.levelGrid}>
-                {STUDY_LEVELS.map((level) => {
-                  const selected = levelDraft.includes(level);
-                  return (
-                    <TouchableOpacity
-                      key={level}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: selected, disabled: saving }}
-                      disabled={saving}
-                      onPress={() => {
-                        const next = selected
-                          ? levelDraft.filter((item) => item !== level)
-                          : [...levelDraft, level];
-                        if (!next.length) return;
-                        setLevelDraft(next);
-                      }}
-                      style={[styles.levelTile, selected && styles.levelTileSelected, saving && styles.levelTileDisabled]}
-                    >
-                      <View style={styles.levelTileTop}>
-                        <Text style={[styles.levelTileName, selected && styles.levelTileNameSelected]}>
-                          {STUDY_LEVEL_LABELS[level][locale]}
-                        </Text>
-                        <View style={[styles.levelCheck, selected && styles.levelCheckSelected]}>
-                          {selected ? <Ionicons name="checkmark" size={14} color={colors.primaryForeground} /> : null}
-                        </View>
-                      </View>
-                      <Text style={[styles.levelTileCount, selected && styles.levelTileCountSelected]}>
-                        {level === PHRASE_LEVEL_ONE
-                          ? `${phraseOneCount.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
-                          : level === PHRASE_LEVEL_TWO
-                            ? `${phraseTwoCount.toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词组' : 'phrases'}`
-                            : `${(visibleWordLevelCounts[level] ?? 0).toLocaleString(locale === 'zh' ? 'zh-CN' : 'en-US')} ${locale === 'zh' ? '个词条' : 'words'}`}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-            </ScrollView>
-
-            {!!preferenceError && <Text accessibilityRole="alert" style={styles.settingErrorText}>{preferenceError}</Text>}
-            <View style={styles.levelPickerFooter}>
-              <Text style={styles.levelPickerFootnote}>{locale === 'zh' ? '点完成保存，关闭则放弃修改' : 'Tap Done to save. Close to discard changes.'}</Text>
-              <TouchableOpacity disabled={saving} onPress={() => void confirmLevelPicker()} style={[styles.levelPickerDone, saving && styles.levelTileDisabled]}>
-                <Text style={styles.levelPickerDoneText}>{saving ? (locale === 'zh' ? '保存中…' : 'Saving…') : (locale === 'zh' ? '完成' : 'Done')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>}
+      {showLevelPicker && <StudyLevelPicker
+        locale={locale}
+        levels={studyLevels}
+        saving={saving}
+        error={preferenceError}
+        onClose={closeLevelPicker}
+        onConfirm={confirmLevelPicker}
+      />}
       <AppBottomNav active="settings" />
       <AccountMenu visible={accountOpen} inPage={accountMenuInPage} onClose={closeAccountMenu}>
         <View style={styles.modalBackdrop}>
@@ -1464,41 +1309,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   saveButton: { minWidth: 50, alignItems: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary, paddingHorizontal: spacing.sm, paddingVertical: 8 },
   saveButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   ...createSegmentedControlStyles(colors),
-  levelPickerBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15, 23, 42, 0.48)' },
-  levelPickerSheet: { width: '100%', maxWidth: 560, maxHeight: '92%', alignSelf: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.sm, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface, ...shadows.lg },
-  sheetHandle: { width: 38, height: 4, alignSelf: 'center', marginBottom: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.border },
-  levelPickerHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
-  levelPickerHeadingCopy: { flex: 1 },
-  levelPickerEyebrow: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold, letterSpacing: 1 },
-  levelPickerTitle: { marginTop: spacing.xs, color: colors.foreground, fontSize: typography.sizes['2xl'], lineHeight: 30, fontWeight: typography.weights.bold },
   levelPickerSubtitle: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
-  levelPickerClose: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
-  levelSummaryCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
-  levelSummaryIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
-  levelSummaryCopy: { flex: 1, minWidth: 0 },
-  levelSummaryTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  levelSummaryLabels: { marginTop: 3, color: colors.mutedForeground, fontSize: typography.sizes.xs },
-  levelSummaryCount: { alignItems: 'flex-end' },
-  levelSummaryNumber: { color: colors.primary, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
-  levelSummaryCountLabel: { marginTop: 1, color: colors.mutedForeground, fontSize: 10 },
-  levelPickerScroll: { flexShrink: 1, marginTop: spacing.lg },
-  levelPickerContent: { paddingBottom: spacing.md, gap: spacing.md },
-  levelGridTitle: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
-  levelGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
-  levelTile: { width: '48.5%', minHeight: 84, justifyContent: 'space-between', padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.lg, backgroundColor: colors.background },
-  levelTileSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  levelTileDisabled: { opacity: 0.65 },
-  levelTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
-  levelTileName: { flex: 1, flexWrap: 'wrap', color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
-  levelTileNameSelected: { color: colors.primary },
-  levelCheck: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, backgroundColor: colors.surface },
-  levelCheckSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
-  levelTileCount: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
-  levelTileCountSelected: { color: colors.primary },
-  levelPickerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
-  levelPickerFootnote: { flex: 1, color: colors.mutedForeground, fontSize: typography.sizes.xs },
-  levelPickerDone: { minWidth: 112, minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary },
-  levelPickerDoneText: { color: colors.primaryForeground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
   modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
   nameDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.surface, ...shadows.lg },
   accountDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.background, ...shadows.lg },
