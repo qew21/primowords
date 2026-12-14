@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { retryReadingProgress, readingProgressKey, saveReadingProgress } from '../lib/reading-progress';
@@ -9,7 +10,10 @@ export function ReadingProgressIndicator({ kind = 'quest', id, editable = false 
   const state = useReadingProgress();
   const record = state.records.get(readingProgressKey(kind, id));
   const progress = record?.completed ? 1 : record?.progress ?? 0;
-  const label = state.error ? '阅读进度保存或读取失败，点击重试' : !state.ready ? '正在读取阅读进度' : record?.completed ? '已读完' : progress > 0 ? `阅读进度 ${Math.round(progress * 100)}%` : '未阅读';
+  const english = useAppPreferences().locale === 'en';
+  const label = english
+    ? state.error ? 'Reading progress failed. Tap to retry.' : !state.ready ? 'Loading progress' : record?.completed ? 'Completed' : progress > 0 ? `Read ${Math.round(progress * 100)}%` : 'Unread'
+    : state.error ? '阅读进度保存或读取失败，点击重试' : !state.ready ? '正在读取阅读进度' : record?.completed ? '已读完' : progress > 0 ? `阅读进度 ${Math.round(progress * 100)}%` : '未阅读';
   const color = record?.completed ? colors.primaryDark : colors.primary;
   const showProgress = state.ready && !state.error;
   // Paint one complete border, then overlay only the shorter arc. Neither a
@@ -28,14 +32,14 @@ export function ReadingProgressIndicator({ kind = 'quest', id, editable = false 
   </View>;
   if (!editable && !state.error) return <View accessible accessibilityLabel={label}>{ring}</View>;
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} hitSlop={10} onPress={() => {
-    if (state.error) { void retryReadingProgress().catch(error => Alert.alert('阅读进度未恢复', String(error))); return; }
+    if (state.error) { void retryReadingProgress().catch(error => Alert.alert(english ? 'Could not restore progress' : '阅读进度未恢复', String(error))); return; }
     const account = state.account;
     if (!account || !state.ready) return;
-    const save = (reset: boolean) => { void saveReadingProgress(account, kind, String(id), { completed: true }, reset).catch(error => Alert.alert('阅读进度保存失败', String(error))); };
-    Alert.alert('阅读进度', label, [
-      ...(record?.completed ? [] : [{ text: '标记为已读完', onPress: () => save(false) }]),
-      { text: '重置进度', onPress: () => save(true) },
-      { text: '取消', style: 'cancel' },
+    const save = (reset: boolean) => { void saveReadingProgress(account, kind, String(id), { completed: true }, reset).catch(error => Alert.alert(english ? 'Could not save progress' : '阅读进度保存失败', String(error))); };
+    Alert.alert(english ? 'Reading progress' : '阅读进度', label, [
+      ...(record?.completed ? [] : [{ text: english ? 'Mark as read' : '标记为已读完', onPress: () => save(false) }]),
+      { text: english ? 'Reset progress' : '重置进度', onPress: () => save(true) },
+      { text: english ? 'Cancel' : '取消', style: 'cancel' },
     ]);
   }}>{ring}</TouchableOpacity>;
 }

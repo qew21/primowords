@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import * as Speech from '../lib/short-speech';
+import type { AppLocale } from '../../shared/preferences';
 import type { SelectedExample } from '../types/anki';
 import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, isMissingRecording } from '../lib/audio-cache';
@@ -13,7 +14,8 @@ import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/a
 import { DialoguePlaybackButton } from './DialoguePlaybackButton';
 import { spacing } from '../theme';
 
-export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, onStatusChange, disabled = false }: {
+export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, onStatusChange, disabled = false, locale = 'zh' }: {
+  locale?: AppLocale;
   word: string;
   example: SelectedExample;
   beforePlay: () => Promise<void>;
@@ -21,6 +23,7 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
   onStatusChange?: (message: string | null) => void;
   disabled?: boolean;
 }) {
+  const zh = locale === 'zh';
   const owner = useRef(Symbol('dialogue-cloze-audio'));
   const requestId = useRef(0);
   const playingRef = useRef(false);
@@ -67,7 +70,10 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
   useEffect(() => {
     if (status.didJustFinish) { playingRef.current = false; setPlaying(false); releaseAudioFocus(owner.current); }
   }, [status.didJustFinish]);
-  useEffect(() => { onStatusChange?.(error || (speechStarted ? '原声暂不可用，已改为系统朗读' : null)); }, [error, onStatusChange, speechStarted]);
+  useEffect(() => {
+    const speechMessage = zh ? '原声暂不可用，已改为系统朗读' : 'Recording unavailable. Using text to speech.';
+    onStatusChange?.(error || (speechStarted ? speechMessage : null));
+  }, [error, onStatusChange, speechStarted, zh]);
 
   const play = async () => {
     if (!canPlay || loadingRef.current || disabled) return;
@@ -123,14 +129,16 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
           onDone: finished, onStopped: finished,
           onError: caught => {
             if (request !== requestId.current) return;
-            finished(); setError(caught.message || '系统朗读失败，请重试。');
+            finished(); setError(caught.message || (zh ? '系统朗读失败，请重试。' : 'Text to speech failed. Try again.'));
           },
         });
       }
     } catch (caught) {
       if (request === requestId.current) {
         playingRef.current = false; setPlaying(false); releaseAudioFocus(owner.current);
-        setError(`配音播放失败：${caught instanceof Error ? caught.message : '请重试'}`);
+        setError(zh
+          ? `配音播放失败：${caught instanceof Error ? caught.message : '请重试'}`
+          : `Could not play audio. ${caught instanceof Error ? caught.message + ' ' : ''}Tap play to retry.`);
       }
     } finally {
       if (request === requestId.current) { loadingRef.current = false; setLoading(false); }
@@ -145,7 +153,11 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
     loading={loading}
     disabled={disabled}
     source={synthesized ? 'speech' : 'recording'}
-    accessibilityLabel={playing ? '停止播放' : synthesized ? '系统朗读例句' : original ? (mainline ? '播放主线任务例句原声' : '播放例句原声') : '播放例句配音'}
+    accessibilityLabel={playing ? (zh ? '停止播放' : 'Stop playback')
+      : synthesized ? (zh ? '系统朗读例句' : 'Read example aloud')
+      : !original ? (zh ? '播放例句配音' : 'Play example audio')
+      : mainline ? (zh ? '播放主线任务例句原声' : 'Play original Archon Quest audio')
+      : (zh ? '播放例句原声' : 'Play original recording')}
     onPress={() => { void play(); }}
     style={{ marginLeft: spacing.xs }}
   />;

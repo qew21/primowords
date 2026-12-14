@@ -14,7 +14,6 @@ import { useTabletLayout } from '../../hooks/useTabletLayout';
 import { useTabBack } from '../../hooks/useTabBack';
 import { FeedbackModal } from '../../components/FeedbackModal';
 import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
-import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
@@ -23,28 +22,22 @@ import {
   changePassword,
   deleteAccount,
   fetchNotificationSummary,
-  fetchStudyPreferences,
   getStoredUser,
-  saveStudyPreferences,
   updateProfileName,
   type MobileUser,
-  type StudyPreferences,
 } from '../../lib/api';
+import { useAppPreferences } from '../../lib/app-preferences';
 import { readNotificationSummaryCache, writeNotificationSummaryCache } from '../../lib/notification-cache';
-import { beginStudyPreferencesCacheUpdate, isStudyPreferencesCacheFresh, readStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { VOICE_LANGUAGE_OPTIONS, DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
 import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
 import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import type { NotificationSummary } from '../../types/notifications';
 import { spacing, borderRadius, createSegmentedControlStyles, layoutSpacing, shadows, surfaceRadius, typography, type ThemePalette } from '../../theme';
 import {
-  DEFAULT_APP_LOCALE,
-  DEFAULT_WORD_LEVELS,
   PHRASE_LEVEL_ONE,
   PHRASE_LEVEL_TWO,
   STUDY_LEVELS,
   STUDY_LEVEL_LABELS,
-  WORD_LEVEL_LABELS,
   type AppLocale,
   type StudyLevel,
   normalizeStudyLevels,
@@ -53,7 +46,7 @@ import {
 import { wordLevelCounts } from '../../../shared/word-levels';
 import { getGenshinExampleWordLevelCounts } from '../../lib/genshin-example-word-level-counts';
 import { PHRASE_ONE_COUNT, PHRASE_TWO_COUNT } from '../../lib/phrase-study-counts';
-import { getWebContentLexicalData } from '../../lib/web-content-study-data';
+import { getWebContentLexicalData, initializeWebContentStudyData } from '../../lib/web-content-study-data';
 import { getNewWordOrder, setNewWordOrder } from '../../lib/study-preferences';
 import { NEW_WORD_ORDERS, type NewWordOrder } from '../../lib/new-word-order';
 
@@ -98,10 +91,10 @@ function SettingRow({
 }
 
 export default function SettingsScreen() {
-  return <WebContentDataGate><SettingsContent /></WebContentDataGate>;
-}
-
-function SettingsContent() {
+  const { preferences, wordStudyEnabled, locale, saving, updateAppPreferences } = useAppPreferences();
+  const [preferenceError, setPreferenceError] = useState<string | null>(null);
+  const zh = locale === 'zh';
+  const { schedulerVersion, capabilities: { favorites: favoritesAccess } } = preferences;
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const webPreferences = useWebDesktopPreferences();
@@ -111,7 +104,6 @@ function SettingsContent() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isLocalWebDemo = Platform.OS === 'web' && publicClientConfig.localMode;
-  const studyPreferencesRef = useRef<StudyPreferences | null>(null);
   const { appearance, setAppearance } = useAppTheme();
   const {
     versionInfo,
@@ -122,21 +114,21 @@ function SettingsContent() {
     openStore,
   } = useUpdateManager();
   const [user, setUser] = useState<MobileUser | null>(null);
-  const [locale, setLocale] = useState<AppLocale>(DEFAULT_APP_LOCALE);
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
   const [questReaderFontSize, setQuestReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
   const [questStudyWordHighlights, setQuestStudyWordHighlights] = useState(DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS);
   const [questStudyWordHighlightsReady, setQuestStudyWordHighlightsReady] = useState(false);
   const [questStudyWordHighlightsError, setQuestStudyWordHighlightsError] = useState<string | null>(null);
   const [savingQuestStudyWordHighlights, setSavingQuestStudyWordHighlights] = useState(false);
-  const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
+  const studyLevels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel);
   const [newWordOrder, setNewWordOrderState] = useState<NewWordOrder | null>(null);
   const [newWordOrderOpen, setNewWordOrderOpen] = useState(false);
   const [savingNewWordOrder, setSavingNewWordOrder] = useState(false);
-  const [levelDraft, setLevelDraft] = useState<StudyLevel[]>([...DEFAULT_WORD_LEVELS]);
-  const [dailyNewCards, setDailyNewCards] = useState('20');
-  const [accountNotesEnabled, setMemoryNotesEnabled] = useState(false);
-  const memoryNotesEnabled = Platform.OS === 'web' ? webPreferences.notes : accountNotesEnabled;
+  const [levelDraft, setLevelDraft] = useState<StudyLevel[]>(studyLevels);
+  const [dailyDraft, setDailyDraft] = useState<string | null>(null);
+  const dailyNewCards = dailyDraft ?? String(preferences.dailyNewCards);
+  const validDailyGoal = /^\d{1,3}$/.test(dailyNewCards) && Number(dailyNewCards) >= 1 && Number(dailyNewCards) <= 200;
+  const memoryNotesEnabled = Platform.OS === 'web' ? webPreferences.notes : preferences.memoryNotesEnabled === true;
   const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState(false);
   const [savingOxfordDefinitions, setSavingOxfordDefinitions] = useState(false);
   const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode>('four');
@@ -147,8 +139,8 @@ function SettingsContent() {
   const [customSleepMinutes, setCustomSleepMinutes] = useState('90');
   const [autoplaySleepTimerError, setAutoplaySleepTimerError] = useState<string | null>(null);
   const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState(false);
-  const [schedulerVersion, setSchedulerVersion] = useState<'legacy' | 'fsrs'>('legacy');
-  const [saving, setSaving] = useState(false);
+  const [levelLoading, setLevelLoading] = useState(false);
+  const levelRequest = useRef(0);
   const [levelOpen, setLevelOpen] = useState(false);
   const [fontSizeOpen, setFontSizeOpen] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -166,7 +158,6 @@ function SettingsContent() {
   const [changingPassword, setChangingPassword] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [nameSaving, setNameSaving] = useState(false);
-  const [favoritesAccess, setFavoritesAccess] = useState(false);
   const questStudyWordHighlightsRevisionRef = useRef(0);
   const [announcementState, setAnnouncementState] = useState<NotificationSummary>({ total: 0, unreadCount: 0, latestPublishedAt: null });
   const accountMenuInPage = (Platform.OS as string) === 'harmony';
@@ -180,13 +171,21 @@ function SettingsContent() {
 
   useEffect(() => {
     let active = true;
+    if (!wordStudyEnabled) {
+      levelRequest.current += 1;
+      setLevelLoading(false);
+      setLevelOpen(false);
+      setNewWordOrderOpen(false);
+      setDailyDraft(null);
+      return;
+    }
     void getNewWordOrder().then(order => {
       if (active) setNewWordOrderState(current => current ?? order);
     }).catch(error => {
-      if (active) Alert.alert('新词顺序', error instanceof Error ? error.message : '读取新词顺序失败，请重新选择。');
+      if (active) setPreferenceError(zh ? (error instanceof Error ? error.message : '读取新词顺序失败，请重新选择。') : 'Could not load the word order. Please choose it again.');
     });
     return () => { active = false; };
-  }, []);
+  }, [wordStudyEnabled, zh]);
 
   const chooseNewWordOrder = async (order: NewWordOrder) => {
     if (savingNewWordOrder) return;
@@ -215,6 +214,7 @@ function SettingsContent() {
 
   useEffect(() => {
     let active = true;
+    if (!wordStudyEnabled) return;
     const revisionAtRead = questStudyWordHighlightsRevisionRef.current;
     const unsubscribe = subscribeQuestStudyWordHighlights((enabled) => {
       questStudyWordHighlightsRevisionRef.current += 1;
@@ -237,7 +237,7 @@ function SettingsContent() {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [wordStudyEnabled]);
 
   const chooseAutoplaySleepDuration = async (minutes: number) => {
     try {
@@ -273,61 +273,43 @@ function SettingsContent() {
 
   useEffect(() => {
     let active = true;
-    const applyPreferences = (preferences: Awaited<ReturnType<typeof fetchStudyPreferences>>) => {
-      studyPreferencesRef.current = preferences;
-      setLocale(preferences.locale);
-      setStudyLevels(normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel));
-      setDailyNewCards(String(preferences.dailyNewCards));
-      setMemoryNotesEnabled(preferences.memoryNotesEnabled === true);
-      setFavoritesAccess(preferences.capabilities.favorites);
-      setSchedulerVersion(preferences.schedulerVersion);
-    };
-    void (async () => {
-      const [storedUser, storedVoiceLanguage, storedQuestReaderFontSize, storedDifficultyMode, storedAnswerMode, storedExampleAudioAutoplay, storedFilterNonGenshinExamples, storedOxfordDefinitionsEnabled] = await Promise.all([
-        getStoredUser(),
-        getVoiceLanguagePreference(),
-        getQuestReaderFontSize(),
-        getDifficultyMode(),
-        getAnswerMode(),
-        getExampleAudioAutoplay(),
-        getFilterNonGenshinExamples(),
-        getOxfordDefinitionsEnabled(),
-      ]);
-      if (!active) return;
-      setUser(storedUser);
-      setVoiceLanguage(storedVoiceLanguage);
-      setQuestReaderFontSize(storedQuestReaderFontSize);
-      setDifficultyModeState(storedDifficultyMode);
-      setAnswerModeState(storedAnswerMode);
-      setExampleAudioAutoplayState(storedExampleAudioAutoplay);
-      setFilterNonGenshinExamplesState(storedFilterNonGenshinExamples);
-      setOxfordDefinitionsEnabledState(storedOxfordDefinitionsEnabled);
-
-      const cached = storedUser ? await readStudyPreferencesCache(storedUser.id) : null;
-      if (!active) return;
-      if (cached) applyPreferences(cached.value);
-      if (cached && isStudyPreferencesCacheFresh(cached.cachedAt)) return;
-
-      const preferences = await fetchStudyPreferences();
-      if (!active) return;
-      applyPreferences(preferences);
-      if (storedUser) {
-        await writeStudyPreferencesCache(storedUser.id, preferences);
-      }
-    })().catch((caught: unknown) => {
-      if (active) Alert.alert('学习设置读取失败', caught instanceof Error ? caught.message : '请稍后重新进入设置重试。');
-    });
+    void Promise.all([getStoredUser(), getVoiceLanguagePreference(), getQuestReaderFontSize()])
+      .then(([storedUser, voice, fontSize]) => {
+        if (!active) return;
+        setUser(storedUser);
+        setVoiceLanguage(voice);
+        setQuestReaderFontSize(fontSize);
+      }).catch((error: unknown) => {
+        if (active) setPreferenceError(error instanceof Error ? error.message : (zh ? '设置读取失败，请重试。' : 'Could not load settings. Please try again.'));
+      });
     return () => { active = false; };
-  }, []);
+  }, [zh]);
+
+  useEffect(() => {
+    if (!wordStudyEnabled) return;
+    let active = true;
+    void Promise.all([getDifficultyMode(), getAnswerMode(), getExampleAudioAutoplay(), getFilterNonGenshinExamples(), getOxfordDefinitionsEnabled()])
+      .then(([difficulty, answer, autoplay, filter, oxford]) => {
+        if (!active) return;
+        setDifficultyModeState(difficulty);
+        setAnswerModeState(answer);
+        setExampleAudioAutoplayState(autoplay);
+        setFilterNonGenshinExamplesState(filter);
+        setOxfordDefinitionsEnabledState(oxford);
+      }).catch((error: unknown) => {
+        if (active) setPreferenceError(error instanceof Error ? error.message : (zh ? '学习设置读取失败，请重试。' : 'Could not load study settings. Please try again.'));
+      });
+    return () => { active = false; };
+  }, [wordStudyEnabled, zh]);
 
   useFocusEffect(useCallback(() => {
     if (!user?.id || isLocalWebDemo) return;
     let cancelled = false;
     void (async () => {
       try {
-      const cached = await readNotificationSummaryCache(user.id);
-      if (cancelled) return;
-      if (cached) setAnnouncementState(cached.data);
+        const cached = await readNotificationSummaryCache(user.id);
+        if (cancelled) return;
+        if (cached) setAnnouncementState(cached.data);
         const summary = await fetchNotificationSummary();
         if (cancelled) return;
         setAnnouncementState(summary);
@@ -341,82 +323,62 @@ function SettingsContent() {
     return () => { cancelled = true; };
   }, [isLocalWebDemo, user?.id]));
 
-  const updatePreferences = async (next: {
-    locale?: AppLocale;
-    studyLevels?: readonly StudyLevel[];
-    sourceCode?: string;
-    dailyNewCards?: number;
-    schedulerVersion?: 'legacy' | 'fsrs';
-    memoryNotesEnabled?: boolean;
-  }) => {
-    if (Platform.OS === 'web' && next.memoryNotesEnabled !== undefined) {
-      try { updateWebDesktopPreferences({ notes: next.memoryNotesEnabled }); }
-      catch { Alert.alert(locale === 'zh' ? '无法保存浏览器偏好' : 'Could not save browser preference'); }
-      return;
-    }
-    const cacheRevision = beginStudyPreferencesCacheUpdate();
-    setSaving(true);
+  const updatePreferences = async (next: Parameters<typeof updateAppPreferences>[0]) => {
+    if (saving) return false;
+    setPreferenceError(null);
     try {
-      await saveStudyPreferences(next);
-      if (next.locale) setLocale(next.locale);
-      if (next.studyLevels) setStudyLevels([...next.studyLevels]);
-      if (next.dailyNewCards) setDailyNewCards(String(next.dailyNewCards));
-      if (next.schedulerVersion) setSchedulerVersion(next.schedulerVersion);
-      if (next.memoryNotesEnabled !== undefined) setMemoryNotesEnabled(next.memoryNotesEnabled);
-      let cachedPreferences = studyPreferencesRef.current;
-      if (cachedPreferences) {
-        cachedPreferences = { ...cachedPreferences };
-        if (next.studyLevels) {
-          const levels = normalizeStudyLevels(next.studyLevels);
-          const selectedWordLevels = wordLevelsFromStudyLevels(levels);
-          cachedPreferences.studyLevels = levels;
-          cachedPreferences.wordLevels = selectedWordLevels.length ? selectedWordLevels : [...DEFAULT_WORD_LEVELS];
-          cachedPreferences.wordLevel = cachedPreferences.wordLevels[cachedPreferences.wordLevels.length - 1];
-        }
-        if (next.dailyNewCards !== undefined) cachedPreferences.dailyNewCards = next.dailyNewCards;
-        if (next.locale) cachedPreferences.locale = next.locale;
-        if (next.schedulerVersion) cachedPreferences.schedulerVersion = next.schedulerVersion;
-        if (next.memoryNotesEnabled !== undefined) cachedPreferences.memoryNotesEnabled = next.memoryNotesEnabled;
-        if (next.sourceCode) cachedPreferences.preferredSourceCode = next.sourceCode;
-        studyPreferencesRef.current = cachedPreferences;
-      }
-      // The settings screen normally has a preference snapshot already. Patch
-      // that local snapshot after POST instead of adding a second backend read.
-      if (user?.id && cachedPreferences) {
-        await writeStudyPreferencesCache(user.id, cachedPreferences, cacheRevision);
-      } else if (user?.id) {
-        // Only the rare save-before-initial-load path needs a read-back.
-        try {
-          const refreshed = await fetchStudyPreferences({ forceRefresh: true });
-          studyPreferencesRef.current = refreshed;
-          await writeStudyPreferencesCache(user.id, refreshed, cacheRevision);
-        } catch (cacheError) {
-          console.warn('[settings] could not refresh preferences cache after save', cacheError);
-        }
+      if (Platform.OS === 'web' && next.memoryNotesEnabled !== undefined) {
+        updateWebDesktopPreferences({ notes: next.memoryNotesEnabled });
+      } else {
+        await updateAppPreferences(next);
       }
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
-      const noteSettingsError = message.includes('private note setting')
-        ? (locale === 'zh' ? '服务端尚不支持单词笔记设置，请先更新服务端。' : message)
-        : null;
-      Alert.alert(
-        locale === 'zh' ? '保存失败' : 'Could not save',
-        noteSettingsError || (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.')),
-      );
+      const detail = zh && message.includes('private note setting')
+        ? '服务端尚不支持单词笔记设置，请先更新服务端。'
+        : message;
+      const title = zh ? '保存失败，请重试。' : 'Could not save. Please try again.';
+      if (Platform.OS === 'web' || next.locale || next.wordStudyEnabled !== undefined) {
+        setPreferenceError([title, detail].filter(Boolean).join(' '));
+      } else {
+        Alert.alert(title, detail);
+      }
       return false;
-    } finally {
-      setSaving(false);
     }
   };
 
-  const openLevelPicker = () => {
-    setLevelDraft([...studyLevels]);
-    setLevelOpen(true);
+  useFocusEffect(useCallback(() => {
+    setLevelLoading(false);
+    return () => { levelRequest.current += 1; };
+  }, []));
+
+  const openLevelPicker = async () => {
+    if (levelLoading || saving) return;
+    setPreferenceError(null);
+    const request = ++levelRequest.current;
+    try {
+      // Account and reading preferences stay accessible without the study dictionary.
+      if (Platform.OS === 'web') {
+        setLevelLoading(true);
+        // The example filter can finish loading while the picker is opening.
+        await initializeWebContentStudyData('word-knowledge');
+      }
+      if (levelRequest.current !== request) return;
+      setLevelDraft([...studyLevels]);
+      setLevelOpen(true);
+    } catch (error) {
+      if (levelRequest.current === request) {
+        setPreferenceError(error instanceof Error ? error.message : (zh ? '学习范围读取失败，请重试。' : 'Could not load study levels. Try again.'));
+      }
+    } finally {
+      if (levelRequest.current === request) setLevelLoading(false);
+    }
   };
 
   const closeLevelPicker = () => {
     if (saving) return;
+    setPreferenceError(null);
     setLevelDraft([...studyLevels]);
     setLevelOpen(false);
   };
@@ -432,9 +394,8 @@ function SettingsContent() {
     if (await updatePreferences({ studyLevels: levelDraft })) setLevelOpen(false);
   };
 
-  const saveDailyNewCards = () => {
-    const normalized = Math.max(1, Math.min(200, Number.parseInt(dailyNewCards, 10) || 20));
-    void updatePreferences({ dailyNewCards: normalized });
+  const saveDailyNewCards = async () => {
+    if (validDailyGoal && await updatePreferences({ dailyNewCards: Number(dailyNewCards) })) setDailyDraft(null);
   };
 
   const updateVoiceLanguage = async (next: VoiceLanguagePreference) => {
@@ -669,18 +630,17 @@ function SettingsContent() {
     ? (locale === 'zh' ? `可更新至 v${release?.version}` : `Update to v${release?.version}`)
     : '';
   const updateDetail = [installedVersionDetail, updateStatus].filter(Boolean).join(' · ');
-  const visibleWordLevelCounts = filterNonGenshinExamples ? getGenshinExampleWordLevelCounts() : wordLevelCounts;
-  const demoPhrases = isLocalWebDemo ? getWebContentLexicalData().phraseDictionary.studyPhrases : null;
+  const showLevelPicker = wordStudyEnabled && levelOpen;
+  const visibleWordLevelCounts = showLevelPicker && filterNonGenshinExamples ? getGenshinExampleWordLevelCounts() : wordLevelCounts;
+  const demoPhrases = showLevelPicker && isLocalWebDemo ? getWebContentLexicalData().phraseDictionary.studyPhrases : null;
   const phraseOneCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_ONE).length : PHRASE_ONE_COUNT;
   const phraseTwoCount = demoPhrases ? demoPhrases.filter(item => item.level === PHRASE_LEVEL_TWO).length : PHRASE_TWO_COUNT;
-  const wordLevels = wordLevelsFromStudyLevels(studyLevels);
-  const selectedWordLevelNames = wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]);
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={[styles.content, tabletLayout && styles.contentTablet]} showsVerticalScrollIndicator={false}>
         <View style={styles.pageHeading}>
           <Text style={styles.pageTitle}>{locale === 'zh' ? '我的' : 'My account'}</Text>
-          <Text style={styles.pageSubtitle}>{locale === 'zh' ? '管理学习偏好与账户设置' : 'Manage your study preferences and account'}</Text>
+          <Text style={styles.pageSubtitle}>{locale === 'zh' ? '管理账户、界面和阅读偏好' : 'Manage your account and reading preferences'}</Text>
         </View>
         <TouchableOpacity
           accessibilityRole="button"
@@ -707,169 +667,27 @@ function SettingsContent() {
 
         <View style={styles.section}>
           <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>{locale === 'zh' ? '学习偏好' : 'Learning preferences'}</Text>
+            <Text style={styles.sectionTitle}>{zh ? '通用' : 'General'}</Text>
           </View>
-          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '学习范围' : 'STUDY SCOPE'}</Text>
           <View style={styles.group}>
-          <SettingRow
-            title={locale === 'zh' ? '学习范围' : 'Study levels'}
-            detail={locale === 'zh' ? `已选 ${studyLevels.length} 个级别` : `${studyLevels.length} levels selected`}
-            onPress={openLevelPicker}
-          />
-          <SettingRow
-            title={locale === 'zh' ? '新词顺序' : 'New word order'}
-            detail={newWordOrder ? NEW_WORD_ORDER_LABELS[newWordOrder][locale] : undefined}
-            onPress={() => setNewWordOrderOpen(true)}
-          />
-          <View style={styles.settingRow}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '过滤非原神例句' : 'Filter non-Genshin examples'}</Text>
+            <View style={styles.settingRow}>
+              <Text style={styles.settingTitle}>{zh ? '界面语言' : 'App language'}</Text>
+              <View style={styles.segment}>
+                {(['zh', 'en'] as const).map(language => (
+                  <TouchableOpacity
+                    key={language}
+                    accessibilityRole="radio"
+                    aria-checked={locale === language}
+                    accessibilityState={{ checked: locale === language, disabled: saving }}
+                    disabled={saving}
+                    onPress={() => { if (locale !== language) void updatePreferences({ locale: language }); }}
+                    style={[styles.segmentButton, locale === language && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, locale === language && styles.segmentTextActive]}>{language === 'zh' ? '中文' : 'English'}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
-            <View style={styles.segment}>
-              {[false, true].map((value) => (
-                <TouchableOpacity
-                  key={String(value)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: filterNonGenshinExamples === value }}
-                  onPress={() => updateGenshinExampleFilter(value)}
-                  style={[styles.segmentButton, filterNonGenshinExamples === value && styles.segmentButtonActive]}
-                >
-                  <Text style={[styles.segmentText, filterNonGenshinExamples === value && styles.segmentTextActive]}>
-                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-            <SettingRow
-              title={locale === 'zh' ? '浏览词库' : 'Browse vocabulary'}
-              detail={selectedWordLevelNames.slice(0, 2).join(locale === 'zh' ? '、' : ' · ') + (selectedWordLevelNames.length > 2 ? '…' : '')}
-              onPress={() => router.push('/vocabulary?scope=selected')}
-            />
-          {favoritesAccess ? <>
-              <SettingRow
-                title={locale === 'zh' ? '收藏词库' : 'Favorite vocabulary'}
-                onPress={() => router.push('/vocabulary?scope=favorites')}
-              />
-              <SettingRow
-                title={locale === 'zh' ? '收藏句子' : 'Saved sentences'}
-                onPress={() => router.push('/saved-sentences')}
-              />
-          </> : null}
-          <View style={styles.settingRow}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '单词笔记' : 'Word notes'}</Text>
-              <Text style={styles.optionCaption}>
-                {locale === 'zh' ? '仅自己可见' : 'Notes stay private'}
-              </Text>
-            </View>
-            <View style={styles.segment}>
-              {[false, true].map((value) => (
-                <TouchableOpacity
-                  key={String(value)}
-                  disabled={saving}
-                  onPress={() => { if (memoryNotesEnabled !== value) void updatePreferences({ memoryNotesEnabled: value }); }}
-                  style={[styles.segmentButton, memoryNotesEnabled === value && styles.segmentButtonActive]}
-                >
-                  <Text style={[styles.segmentText, memoryNotesEnabled === value && styles.segmentTextActive]}>
-                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          <View style={styles.settingRow}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '牛津释义' : 'Oxford definitions'}</Text>
-              <Text style={styles.optionCaption}>{locale === 'zh' ? '替换学习卡主释义' : 'Replaces the study card definition'}</Text>
-            </View>
-            <View style={styles.segment}>
-              {[false, true].map((value) => (
-                <TouchableOpacity
-                  key={String(value)}
-                  disabled={savingOxfordDefinitions}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: oxfordDefinitionsEnabled === value }}
-                  onPress={() => { if (oxfordDefinitionsEnabled !== value) void updateOxfordDefinitions(value); }}
-                  style={[styles.segmentButton, oxfordDefinitionsEnabled === value && styles.segmentButtonActive]}
-                >
-                  <Text style={[styles.segmentText, oxfordDefinitionsEnabled === value && styles.segmentTextActive]}>
-                    {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '每日新学' : 'Daily new items'}</Text>
-              <Text style={styles.optionCaption}>{locale === 'zh' ? '范围 1–200' : '1–200'}</Text>
-            </View>
-            <View style={styles.dailyControls}>
-              <TextInput
-                value={dailyNewCards}
-                onChangeText={(value) => setDailyNewCards(value.replace(/[^\d]/g, '').slice(0, 3))}
-                keyboardType="number-pad"
-                style={styles.numberInput}
-              />
-              <TouchableOpacity disabled={saving} onPress={saveDailyNewCards} style={styles.saveButton}>
-                <Text style={styles.saveButtonText}>{saving ? '…' : (locale === 'zh' ? '保存' : 'Save')}</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-          </View>
-          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '复习方式' : 'REVIEW'}</Text>
-          <View style={styles.group}>
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '评分前显示答案' : 'Show answer before rating'}</Text>
-            </View>
-            <View style={styles.segment}>
-              {(['after-answer', 'skip-answer'] as const).map((value) => (
-                <TouchableOpacity key={value} onPress={() => { setAnswerModeState(value); void setAnswerMode(value); }} style={[styles.segmentButton, answerMode === value && styles.segmentButtonActive]}>
-                  <Text style={[styles.segmentText, answerMode === value && styles.segmentTextActive]}>{value === 'after-answer' ? (locale === 'zh' ? '先看答案' : 'Show') : (locale === 'zh' ? '跳过答案' : 'Skip')}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '评分按钮' : 'Rating buttons'}</Text>
-            </View>
-            <View style={styles.segment}>
-              {(['four', 'two'] as const).map((value) => (
-                <TouchableOpacity key={value} onPress={() => { setDifficultyModeState(value); void setDifficultyMode(value); }} style={[styles.segmentButton, difficultyMode === value && styles.segmentButtonActive]}>
-                  <Text style={[styles.segmentText, difficultyMode === value && styles.segmentTextActive]}>{value === 'four' ? (locale === 'zh' ? '四档' : '4') : (locale === 'zh' ? '二档' : '2')}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          <View style={[styles.settingRow, styles.settingRowLast]}>
-            <View style={styles.dailyCopy}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? 'FSRS 智能排程' : 'FSRS scheduler'}</Text>
-            </View>
-            <View style={styles.segment}>
-              {(['legacy', 'fsrs'] as const).map((value) => (
-                <TouchableOpacity
-                  key={value}
-                  disabled={saving}
-                  onPress={() => void updatePreferences({ schedulerVersion: value })}
-                  style={[styles.segmentButton, schedulerVersion === value && styles.segmentButtonActive]}
-                >
-                  <Text style={[styles.segmentText, schedulerVersion === value && styles.segmentTextActive]}>{value === 'fsrs' ? 'FSRS' : (locale === 'zh' ? '现有' : 'Classic')}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>{locale === 'zh' ? '通用' : 'General'}</Text>
-          </View>
-          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '显示与阅读' : 'DISPLAY & READING'}</Text>
-          <View style={styles.group}>
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '外观' : 'Appearance'}</Text>
               <View style={styles.segment}>
@@ -881,6 +699,246 @@ function SettingsContent() {
               </View>
             </View>
             <OneHandedModeSetting locale={locale} />
+            <View style={[styles.settingRow, styles.settingRowLast, styles.preferenceRow]}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{zh ? '背单词' : 'Vocabulary practice'}</Text>
+                <Text style={styles.optionCaption}>{zh ? '显示学习和数据页，关闭后保留进度。' : 'Show Study and Stats. Turning this off keeps your progress.'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map(enabled => (
+                  <TouchableOpacity
+                    key={String(enabled)}
+                    accessibilityRole="button"
+                    accessibilityLabel={zh ? `${enabled ? '开启' : '关闭'}背单词` : `${enabled ? 'Enable' : 'Disable'} vocabulary practice`}
+                    aria-selected={wordStudyEnabled === enabled}
+                    accessibilityState={{ selected: wordStudyEnabled === enabled, disabled: saving }}
+                    disabled={saving}
+                    onPress={() => { if (enabled !== wordStudyEnabled) void updatePreferences({ wordStudyEnabled: enabled }); }}
+                    style={[styles.segmentButton, wordStudyEnabled === enabled && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, wordStudyEnabled === enabled && styles.segmentTextActive]}>{enabled ? (zh ? '开' : 'On') : (zh ? '关' : 'Off')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+          {!!preferenceError && !showLevelPicker && <Text accessibilityRole="alert" style={styles.settingErrorText}>{preferenceError}</Text>}
+        </View>
+
+        {wordStudyEnabled && <View style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{zh ? '背单词设置' : 'Vocabulary settings'}</Text>
+          </View>
+          <Text style={styles.subsectionLabel}>{zh ? '学习计划' : 'STUDY PLAN'}</Text>
+          <View style={styles.group}>
+            <SettingRow
+              title={locale === 'zh' ? '学习范围' : 'Study levels'}
+              detail={levelLoading ? (zh ? '加载中…' : 'Loading…') : studyLevels.map(level => STUDY_LEVEL_LABELS[level][locale]).slice(0, 2).join(' · ') + (studyLevels.length > 2 ? ` +${studyLevels.length - 2}` : '')}
+              onPress={() => void openLevelPicker()}
+            />
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '每日新学' : 'Daily new items'}</Text>
+                <Text style={[styles.optionCaption, !validDailyGoal && styles.settingErrorText]}>
+                  {validDailyGoal ? (zh ? '范围 1–200' : '1–200') : (zh ? '请输入 1–200 的整数' : 'Enter a number from 1 to 200')}
+                </Text>
+              </View>
+              <View style={styles.dailyControls}>
+                <TextInput
+                  value={dailyNewCards}
+                  accessibilityLabel={zh ? '每日新学数量' : 'Daily new items'}
+                  editable={!saving}
+                  onChangeText={(value) => setDailyDraft(value.replace(/[^\d]/g, '').slice(0, 3))}
+                  keyboardType="number-pad"
+                  style={styles.numberInput}
+                />
+                <TouchableOpacity disabled={saving || !validDailyGoal} onPress={() => void saveDailyNewCards()} style={[styles.saveButton, !validDailyGoal && styles.buttonDisabled]}>
+                  <Text style={styles.saveButtonText}>{saving ? '…' : (locale === 'zh' ? '保存' : 'Save')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+            <SettingRow
+              title={locale === 'zh' ? '新词顺序' : 'New word order'}
+              detail={newWordOrder ? NEW_WORD_ORDER_LABELS[newWordOrder][locale] : undefined}
+              onPress={() => setNewWordOrderOpen(true)}
+            />
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '过滤非原神例句' : 'Filter non-Genshin examples'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map((value) => (
+                  <TouchableOpacity
+                    key={String(value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: filterNonGenshinExamples === value }}
+                    onPress={() => updateGenshinExampleFilter(value)}
+                    style={[styles.segmentButton, filterNonGenshinExamples === value && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, filterNonGenshinExamples === value && styles.segmentTextActive]}>
+                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <SettingRow
+              title={locale === 'zh' ? '浏览词库' : 'Browse vocabulary'}
+              onPress={() => router.push('/vocabulary?scope=selected')}
+              last={!favoritesAccess}
+            />
+            {favoritesAccess ? (
+              <SettingRow
+                title={locale === 'zh' ? '收藏词库' : 'Favorite vocabulary'}
+                onPress={() => router.push('/vocabulary?scope=favorites')}
+                last
+              />
+            ) : null}
+          </View>
+          <Text style={styles.subsectionLabel}>{zh ? '卡片与例句' : 'CARDS & EXAMPLES'}</Text>
+          <View style={styles.group}>
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '例句自动播放' : 'Autoplay examples'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map((value) => (
+                  <TouchableOpacity key={String(value)} onPress={() => void updateExampleAudioAutoplay(value)} style={[styles.segmentButton, exampleAudioAutoplay === value && styles.segmentButtonActive]}>
+                    <Text style={[styles.segmentText, exampleAudioAutoplay === value && styles.segmentTextActive]}>{value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View style={styles.settingRow}>
+              <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情中标记可学词' : 'Mark learnable words in quests'}</Text>
+              <View style={styles.segment}>
+                {[false, true].map((enabled) => (
+                  <TouchableOpacity
+                    key={String(enabled)}
+                    disabled={!questStudyWordHighlightsReady || savingQuestStudyWordHighlights}
+                    onPress={() => void updateQuestStudyWordHighlights(enabled)}
+                    style={[styles.segmentButton, questStudyWordHighlights === enabled && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, questStudyWordHighlights === enabled && styles.segmentTextActive]}>
+                      {enabled ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            {questStudyWordHighlightsError ? <View style={styles.studyWordHighlightRecovery}>
+              <Text style={styles.settingErrorText}>{locale === 'zh' ? questStudyWordHighlightsError : 'Could not read the saved setting. Restore the default to continue.'}</Text>
+              <TouchableOpacity disabled={savingQuestStudyWordHighlights} onPress={() => void restoreQuestStudyWordHighlights()} style={styles.studyWordHighlightRecoveryButton}>
+                <Text style={styles.studyWordHighlightRecoveryText}>{locale === 'zh' ? '恢复默认并开启' : 'Restore default and enable'}</Text>
+              </TouchableOpacity>
+            </View> : null}
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '单词笔记' : 'Word notes'}</Text>
+                <Text style={styles.optionCaption}>
+                  {locale === 'zh' ? '仅自己可见' : 'Notes stay private'}
+                </Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map((value) => (
+                  <TouchableOpacity
+                    key={String(value)}
+                    disabled={saving}
+                    onPress={() => { if (memoryNotesEnabled !== value) void updatePreferences({ memoryNotesEnabled: value }); }}
+                    style={[styles.segmentButton, memoryNotesEnabled === value && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, memoryNotesEnabled === value && styles.segmentTextActive]}>
+                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View style={[styles.settingRow, styles.settingRowLast]}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '牛津释义' : 'Oxford definitions'}</Text>
+                <Text style={styles.optionCaption}>{locale === 'zh' ? '替换学习卡主释义' : 'Replaces the study card definition'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {[false, true].map((value) => (
+                  <TouchableOpacity
+                    key={String(value)}
+                    disabled={savingOxfordDefinitions}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: oxfordDefinitionsEnabled === value }}
+                    onPress={() => { if (oxfordDefinitionsEnabled !== value) void updateOxfordDefinitions(value); }}
+                    style={[styles.segmentButton, oxfordDefinitionsEnabled === value && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, oxfordDefinitionsEnabled === value && styles.segmentTextActive]}>
+                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '复习方式' : 'REVIEW'}</Text>
+          <View style={styles.group}>
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '评分前显示答案' : 'Show answer before rating'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {(['after-answer', 'skip-answer'] as const).map((value) => (
+                  <TouchableOpacity key={value} onPress={() => { setAnswerModeState(value); void setAnswerMode(value); }} style={[styles.segmentButton, answerMode === value && styles.segmentButtonActive]}>
+                    <Text style={[styles.segmentText, answerMode === value && styles.segmentTextActive]}>{value === 'after-answer' ? (locale === 'zh' ? '先看答案' : 'Show') : (locale === 'zh' ? '跳过答案' : 'Skip')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View style={styles.settingRow}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? '评分按钮' : 'Rating buttons'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {(['four', 'two'] as const).map((value) => (
+                  <TouchableOpacity key={value} onPress={() => { setDifficultyModeState(value); void setDifficultyMode(value); }} style={[styles.segmentButton, difficultyMode === value && styles.segmentButtonActive]}>
+                    <Text style={[styles.segmentText, difficultyMode === value && styles.segmentTextActive]}>{value === 'four' ? (locale === 'zh' ? '四档' : '4') : (locale === 'zh' ? '二档' : '2')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View style={[styles.settingRow, styles.settingRowLast]}>
+              <View style={styles.dailyCopy}>
+                <Text style={styles.settingTitle}>{locale === 'zh' ? 'FSRS 智能排程' : 'FSRS scheduler'}</Text>
+              </View>
+              <View style={styles.segment}>
+                {(['legacy', 'fsrs'] as const).map((value) => (
+                  <TouchableOpacity
+                    key={value}
+                    disabled={saving}
+                    onPress={() => void updatePreferences({ schedulerVersion: value })}
+                    style={[styles.segmentButton, schedulerVersion === value && styles.segmentButtonActive]}
+                  >
+                    <Text style={[styles.segmentText, schedulerVersion === value && styles.segmentTextActive]}>{value === 'fsrs' ? 'FSRS' : (locale === 'zh' ? '现有' : 'Classic')}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </View>
+        </View>}
+
+        <View style={styles.section}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{zh ? '剧情与播放' : 'Story & playback'}</Text>
+          </View>
+          <View style={styles.group}>
+            {favoritesAccess && <SettingRow
+              title={zh ? '收藏句子' : 'Saved sentences'}
+              onPress={() => router.push('/saved-sentences')}
+            />}
+            <SettingRow
+              title={zh ? '播放历史' : 'Playback history'}
+              onPress={() => router.push({ pathname: '/history', params: { locale } })}
+              last
+            />
+          </View>
+          <View style={styles.group}>
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情语音' : 'Dialogue voice'}</Text>
               <View style={styles.segment}>
@@ -894,18 +952,6 @@ function SettingsContent() {
                     style={[styles.segmentButton, voiceLanguage === item && styles.segmentButtonActive]}
                   >
                     <Text style={[styles.segmentText, voiceLanguage === item && styles.segmentTextActive]}>{label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-            <View style={styles.settingRow}>
-              <View style={styles.dailyCopy}>
-                <Text style={styles.settingTitle}>{locale === 'zh' ? '例句自动播放' : 'Autoplay examples'}</Text>
-              </View>
-              <View style={styles.segment}>
-                {[false, true].map((value) => (
-                  <TouchableOpacity key={String(value)} onPress={() => void updateExampleAudioAutoplay(value)} style={[styles.segmentButton, exampleAudioAutoplay === value && styles.segmentButtonActive]}>
-                    <Text style={[styles.segmentText, exampleAudioAutoplay === value && styles.segmentTextActive]}>{value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -957,7 +1003,7 @@ function SettingsContent() {
                   <Text style={styles.sleepTimerCustomButtonText}>{locale === 'zh' ? '设置' : 'Set'}</Text>
                 </TouchableOpacity>
               </View>
-              <Text style={styles.sleepTimerHint}>{locale === 'zh' ? '1–180 分钟；自动播放开始后计时，后台和锁屏时继续。' : '1–180 minutes; starts with autoplay and continues in the background.'}</Text>
+              <Text style={styles.sleepTimerHint}>{locale === 'zh' ? '1–180 分钟，自动播放开始后计时，后台和锁屏时继续。' : 'The 1–180 minute timer starts with autoplay and runs in the background.'}</Text>
               {!!autoplaySleepTimerError && <Text style={styles.sleepTimerError}>{autoplaySleepTimerError}</Text>}
             </View>}
             <SettingRow
@@ -966,6 +1012,7 @@ function SettingsContent() {
                 ? (locale === 'zh' ? '标准' : 'Default')
                 : `${questReaderFontSize}px`}
               onPress={() => setFontSizeOpen((value) => !value)}
+              last
             />
             {fontSizeOpen && <View style={styles.optionList}>
               {QUEST_READER_FONT_SIZES.map((fontSize) => {
@@ -992,53 +1039,22 @@ function SettingsContent() {
                 </TouchableOpacity>;
               })}
             </View>}
-            <View style={styles.settingRow}>
-              <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情中标记可学词' : 'Mark learnable words in quests'}</Text>
-              <View style={styles.segment}>
-                {[false, true].map((enabled) => (
-                  <TouchableOpacity
-                    key={String(enabled)}
-                    disabled={!questStudyWordHighlightsReady || savingQuestStudyWordHighlights}
-                    onPress={() => void updateQuestStudyWordHighlights(enabled)}
-                    style={[styles.segmentButton, questStudyWordHighlights === enabled && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, questStudyWordHighlights === enabled && styles.segmentTextActive]}>
-                      {enabled ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-            {questStudyWordHighlightsError ? <View style={styles.studyWordHighlightRecovery}>
-              <Text style={styles.settingErrorText}>{locale === 'zh' ? questStudyWordHighlightsError : 'Could not read the saved setting. Restore the default to continue.'}</Text>
-              <TouchableOpacity disabled={savingQuestStudyWordHighlights} onPress={() => void restoreQuestStudyWordHighlights()} style={styles.studyWordHighlightRecoveryButton}>
-                <Text style={styles.studyWordHighlightRecoveryText}>{locale === 'zh' ? '恢复默认并开启' : 'Restore default and enable'}</Text>
-              </TouchableOpacity>
-            </View> : null}
-          </View>
-          <Text style={styles.subsectionLabel}>{locale === 'zh' ? '帮助与记录' : 'HELP & HISTORY'}</Text>
-          <View style={styles.group}>
-            <SettingRow
-              title={locale === 'zh' ? '使用帮助' : 'Help'}
-              onPress={() => router.push({ pathname: '/help', params: { locale } })}
-            />
-            {desktop ? <SettingRow
-              title={locale === 'zh' ? '键盘快捷键' : 'Keyboard shortcuts'}
-              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })}
-            /> : null}
-            <SettingRow
-              title={locale === 'zh' ? '播放历史' : 'Playback history'}
-              onPress={() => router.push({ pathname: '/history', params: { locale } })}
-              last
-            />
           </View>
         </View>
 
         <View style={styles.section}>
           <View style={styles.sectionHeading}>
-            <Text style={styles.sectionTitle}>{locale === 'zh' ? '关于' : 'About'}</Text>
+            <Text style={styles.sectionTitle}>{zh ? '帮助与关于' : 'Help & about'}</Text>
           </View>
           <View style={styles.group}>
+            <SettingRow
+              title={zh ? '使用帮助' : 'Help'}
+              onPress={() => router.push({ pathname: '/help', params: { locale } })}
+            />
+            {desktop ? <SettingRow
+              title={zh ? '键盘快捷键' : 'Keyboard shortcuts'}
+              onPress={() => router.push({ pathname: '/keyboard-shortcuts', params: { locale } })}
+            /> : null}
             <SettingRow
               title={locale === 'zh' ? '用户协议' : 'User Agreement'}
               onPress={() => router.push({ pathname: '/legal', params: { document: 'terms', locale } })}
@@ -1089,7 +1105,7 @@ function SettingsContent() {
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
       </ScrollView>
-      <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
+      {wordStudyEnabled && <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
         <SelectionSheet title={locale === 'zh' ? '新词顺序' : 'New word order'} onClose={() => setNewWordOrderOpen(false)}>
           <Text style={styles.levelPickerSubtitle}>{locale === 'zh'
             ? '适用于尚未学习的单词，收藏词仍优先。'
@@ -1100,8 +1116,8 @@ function SettingsContent() {
               selected={order === newWordOrder} onPress={() => void chooseNewWordOrder(order)} />
           ))}
         </SelectionSheet>
-      </Modal>
-      <Modal visible={levelOpen} transparent animationType="slide" onRequestClose={closeLevelPicker}>
+      </Modal>}
+      {showLevelPicker && <Modal visible transparent animationType="slide" onRequestClose={closeLevelPicker}>
         <View style={styles.levelPickerBackdrop}>
           <View style={[styles.levelPickerSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sheetHandle} />
@@ -1110,7 +1126,7 @@ function SettingsContent() {
                 <Text style={styles.levelPickerEyebrow}>{locale === 'zh' ? '学习计划' : 'YOUR STUDY PLAN'}</Text>
                 <Text style={styles.levelPickerTitle}>{locale === 'zh' ? '选择学习范围' : 'Choose study levels'}</Text>
                 <Text style={styles.levelPickerSubtitle}>
-                  {locale === 'zh' ? '单词和原神词组会进入同一学习队列；词组新学数量单独计算' : 'Words and Genshin phrases share one queue; phrase new cards have a separate quota'}
+                  {zh ? '单词和原神词组共用学习队列，词组的新学数量单独计算。' : 'Words and Genshin phrases share a queue. Phrases have a separate daily goal.'}
                 </Text>
               </View>
               <TouchableOpacity
@@ -1167,7 +1183,7 @@ function SettingsContent() {
                       style={[styles.levelTile, selected && styles.levelTileSelected, saving && styles.levelTileDisabled]}
                     >
                       <View style={styles.levelTileTop}>
-                        <Text numberOfLines={1} style={[styles.levelTileName, selected && styles.levelTileNameSelected]}>
+                        <Text style={[styles.levelTileName, selected && styles.levelTileNameSelected]}>
                           {STUDY_LEVEL_LABELS[level][locale]}
                         </Text>
                         <View style={[styles.levelCheck, selected && styles.levelCheckSelected]}>
@@ -1188,15 +1204,16 @@ function SettingsContent() {
 
             </ScrollView>
 
+            {!!preferenceError && <Text accessibilityRole="alert" style={styles.settingErrorText}>{preferenceError}</Text>}
             <View style={styles.levelPickerFooter}>
-              <Text style={styles.levelPickerFootnote}>{locale === 'zh' ? '点完成后统一保存；关闭则放弃本次修改' : 'Tap Done to save; closing discards these changes'}</Text>
+              <Text style={styles.levelPickerFootnote}>{locale === 'zh' ? '点完成保存，关闭则放弃修改' : 'Tap Done to save. Close to discard changes.'}</Text>
               <TouchableOpacity disabled={saving} onPress={() => void confirmLevelPicker()} style={[styles.levelPickerDone, saving && styles.levelTileDisabled]}>
                 <Text style={styles.levelPickerDoneText}>{saving ? (locale === 'zh' ? '保存中…' : 'Saving…') : (locale === 'zh' ? '完成' : 'Done')}</Text>
               </TouchableOpacity>
             </View>
           </View>
         </View>
-      </Modal>
+      </Modal>}
       <AppBottomNav active="settings" />
       <AccountMenu visible={accountOpen} inPage={accountMenuInPage} onClose={closeAccountMenu}>
         <View style={styles.modalBackdrop}>
@@ -1410,20 +1427,21 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   sectionTitle: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
   subsectionLabel: { marginLeft: spacing.xs, marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, letterSpacing: 0.5 },
   group: { overflow: 'hidden', borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
-  settingRow: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border },
+  preferenceRow: { paddingVertical: spacing.sm, gap: spacing.sm },
+  settingRow: { minHeight: 58, gap: spacing.xs, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderBottomColor: colors.border },
   webBuildNumberRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border },
   webBuildNumberHeader: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   webBuildNumberValue: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20, letterSpacing: 0.2 },
   webBuildNumberNote: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
   webSiteLink: { color: colors.primary, fontWeight: typography.weights.semibold },
   settingRowLast: { borderBottomWidth: 0 },
-  settingTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
+  settingTitle: { flexShrink: 1, color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
   studyWordHighlightRecovery: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.xs },
   settingErrorText: { color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
   studyWordHighlightRecoveryButton: { alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
   studyWordHighlightRecoveryText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
-  settingValueWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  settingDetail: { maxWidth: 160, flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.sm },
+  settingValueWrap: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  settingDetail: { textAlign: 'right', maxWidth: 160, flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.sm },
   destructiveText: { color: colors.error },
   optionList: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
   optionRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -1438,7 +1456,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   sleepTimerHint: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   sleepTimerError: { marginTop: spacing.xs, color: colors.error, fontSize: typography.sizes.xs },
   optionTextWrap: { flex: 1 },
-  optionCaption: { marginTop: 2, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  optionCaption: { marginTop: 3, lineHeight: 17, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   check: { color: colors.primary, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
   dailyCopy: { flex: 1, paddingRight: spacing.sm },
   dailyControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
@@ -1471,7 +1489,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   levelTileSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   levelTileDisabled: { opacity: 0.65 },
   levelTileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
-  levelTileName: { flex: 1, color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
+  levelTileName: { flex: 1, flexWrap: 'wrap', color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
   levelTileNameSelected: { color: colors.primary },
   levelCheck: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.full, backgroundColor: colors.surface },
   levelCheckSelected: { borderColor: colors.primary, backgroundColor: colors.primary },

@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,17 +7,16 @@ import * as Speech from '../lib/short-speech';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cancelCompletedVocabulary, fetchCompletedVocabulary, fetchFavoriteCatalog, fetchPhraseFavorites, fetchStudyPreferences, getStoredUser, updatePhraseFavorite, updateQuestWordStudy } from '../lib/api';
+import { cancelCompletedVocabulary, fetchCompletedVocabulary, fetchFavoriteCatalog, fetchPhraseFavorites, updatePhraseFavorite, updateQuestWordStudy } from '../lib/api';
 import type { CompletedVocabularyResponse, VocabularyBrowserItem } from '../types/genshin';
 import type { AppLocale } from '../../shared/preferences';
-import { DEFAULT_APP_LOCALE, PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO, STUDY_LEVEL_LABELS, WORD_LEVELS, WORD_LEVEL_LABELS, normalizeStudyLevels, wordLevelsFromStudyLevels, type PhraseStudyLevel, type StudyLevel, type WordLevel } from '../../shared/preferences';
+import { PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO, STUDY_LEVEL_LABELS, WORD_LEVELS, WORD_LEVEL_LABELS, normalizeStudyLevels, wordLevelsFromStudyLevels, type PhraseStudyLevel, type StudyLevel, type WordLevel } from '../../shared/preferences';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useFavorites } from '../hooks/useFavorites';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { localListMaintainPosition, localListViewabilityConfig, useLocalListPosition } from '../hooks/useLocalListPosition';
 import { dictionaryFavoriteKey, dictionaryFavoriteValue, favoriteValue } from '../lib/favorite-state';
 import { favoriteState } from '../lib/favorite-sync';
-import { isStudyPreferencesCacheFresh, readStudyPreferencesCache } from '../lib/study-preferences-cache';
 import { WordKnowledge } from '../components/WordKnowledge';
 import { WebContentDataGate } from '../components/WebContentDataGate';
 import { lookupStudyDefinitions, lookupStudySearchDefinition } from '../lib/study-definitions';
@@ -139,7 +139,7 @@ function VocabularyContent() {
   const insets = useSafeAreaInsets();
   const requestId = useRef(0);
   const isFavoritesPage = routeParams.scope === 'favorites';
-  const [locale, setLocale] = useState<AppLocale>(DEFAULT_APP_LOCALE);
+  const { locale, preferences } = useAppPreferences();
   const [browseScope, setBrowseScope] = useState<'selected' | 'all' | 'completed'>(routeParams.scope === 'all' || routeParams.scope === 'completed' ? routeParams.scope : 'selected');
   const scope: VocabularyScope = isFavoritesPage ? 'favorites' : browseScope;
   const [kind, setKind] = useState<VocabularyKind>('word');
@@ -180,7 +180,7 @@ function VocabularyContent() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [favoritesAccess, setFavoritesAccess] = useState<boolean | null>(null);
+  const favoritesAccess = preferences.capabilities.favorites;
   const [favoriteReadError, setFavoriteReadError] = useState<string | null>(null);
   const [completedWarning, setCompletedWarning] = useState<string | null>(null);
   const [progressUpdating, setProgressUpdating] = useState<string | null>(null);
@@ -350,43 +350,20 @@ function VocabularyContent() {
   }, [query, submittedQuery]);
 
   useEffect(() => {
-    let active = true;
-    const applyPreferences = (preferences: Awaited<ReturnType<typeof fetchStudyPreferences>>) => {
-      setLocale(preferences.locale);
-      setFavoritesAccess(preferences.capabilities.favorites);
-      const levels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels);
-      setStudyLevels(levels);
-      if (!initialKindResolved.current) {
-        const selectedWords = wordLevelsFromStudyLevels(levels);
-        const selectedPhrases = levels.filter((level) => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
-        setKind(selectedWords.length === 0 && selectedPhrases.length > 0 ? 'phrase' : 'word');
-        initialKindResolved.current = true;
-      }
-      setKindPreferenceResolved(true);
-      if (isFavoritesPage && !preferences.capabilities.favorites) {
-        setError(preferences.locale === 'zh' ? '当前账号暂不能使用收藏词库，请检查账号权限。' : 'Favorites are unavailable for this account.');
-        setLoading(false);
-      }
-    };
-    void (async () => {
-      const storedUser = await getStoredUser();
-      const cached = storedUser ? await readStudyPreferencesCache(storedUser.id) : null;
-      if (!active) return;
-      if (cached) applyPreferences(cached.value);
-      if (cached && isStudyPreferencesCacheFresh(cached.cachedAt)) return;
-
-      const preferences = await fetchStudyPreferences();
-      if (!active) return;
-      applyPreferences(preferences);
-    })().catch((caught: unknown) => {
-      if (active) {
-        setError(caught instanceof Error ? caught.message : '学习设置读取失败，请重试。');
-        setKindPreferenceResolved(true);
-        setLoading(false);
-      }
-    });
-    return () => { active = false; };
-  }, [isFavoritesPage]);
+    const levels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels);
+    setStudyLevels(levels);
+    if (!initialKindResolved.current) {
+      const selectedWords = wordLevelsFromStudyLevels(levels);
+      const selectedPhrases = levels.filter((level) => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
+      setKind(selectedWords.length === 0 && selectedPhrases.length > 0 ? 'phrase' : 'word');
+      initialKindResolved.current = true;
+    }
+    setKindPreferenceResolved(true);
+    if (isFavoritesPage && !preferences.capabilities.favorites) {
+      setError(preferences.locale === 'zh' ? '当前账号暂不能使用收藏词库，请检查账号权限。' : 'Favorites are unavailable for this account.');
+      setLoading(false);
+    }
+  }, [isFavoritesPage, preferences]);
 
   // One shared word/phrase snapshot; never block bundled list rendering on it.
   // Star lookups below are in-memory map/Set reads, with no per-row API calls.

@@ -1,5 +1,6 @@
 export const PROFILE_HELP = [
   {
+    studyOnly: true,
     title: { zh: '学习范围', en: 'Study scope' },
     items: [
       {
@@ -40,6 +41,7 @@ export const PROFILE_HELP = [
     ],
   },
   {
+    studyOnly: true,
     title: { zh: '复习方式', en: 'Review' },
     items: [
       {
@@ -68,6 +70,13 @@ export const PROFILE_HELP = [
   {
     title: { zh: '显示与阅读', en: 'Display and reading' },
     items: [
+      {
+        title: { zh: '背单词与界面语言', en: 'Word study and app language' },
+        text: {
+          zh: '在「我的」中切换中文或英文界面。关闭「背单词」会隐藏学习和数据页，阅读、听语音和查词仍可使用。重新开启后保留原来的级别和进度。',
+          en: 'In Me, choose Chinese or English. Turn off Word study to hide Study and Stats. Reading, audio and dictionary lookup stay available. Turning it back on restores your plan and progress.',
+        },
+      },
       {
         title: { zh: '外观与剧情字体', en: 'Appearance and dialogue text size' },
         text: {

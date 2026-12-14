@@ -5,10 +5,12 @@ import { StatsPanel } from '../../components/StatsPanel';
 import { type ThemePalette } from '../../theme';
 import { AppBottomNav } from '../../components/AppBottomNav';
 import { useTabBack } from '../../hooks/useTabBack';
+import { useAppPreferences } from '../../lib/app-preferences';
 import { useRouter } from 'expo-router';
 
 export default function StatsScreen() {
-  useTabBack();
+  const { locale } = useAppPreferences();
+  useTabBack(undefined, locale);
   const styles = useThemeStyles(createStyles);
   const router = useRouter();
 

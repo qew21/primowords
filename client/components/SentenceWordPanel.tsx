@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -50,8 +51,9 @@ export function SentenceWordPanel({ sentence, title, favorites = {}, definitions
   onFavoriteChange?: (word: string, favorite: boolean) => void;
   onClose: () => void;
 }) {
+  const { wordStudyEnabled } = useAppPreferences();
   const panel = <SentenceWordPanelContent sentence={sentence} title={title} favorites={favorites} definitions={definitions} onFavoriteChange={onFavoriteChange} onClose={onClose} />;
-  return presentSentence(sentence, sentence.presentation).language === 'en' ? <WebContentDataGate>{panel}</WebContentDataGate> : panel;
+  return presentSentence(sentence, sentence.presentation).language === 'en' ? <WebContentDataGate scope={wordStudyEnabled ? 'word-knowledge' : 'lexical'}>{panel}</WebContentDataGate> : panel;
 }
 
 function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
@@ -66,7 +68,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   const { colors } = useAppTheme();
 
   const insets = useSafeAreaInsets();
-  const favoriteSnapshot = useFavorites();
+  const { wordStudyEnabled, locale } = useAppPreferences();
+  const english = locale === 'en';
+  const favoriteSnapshot = useFavorites(wordStudyEnabled);
   const savedSentenceSnapshot = useSavedSentences();
   const presentation = sentence.presentation ?? DEFAULT_SENTENCE_PRESENTATION;
   const display = presentSentence(sentence, presentation);
@@ -109,10 +113,10 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     void readOneHandedMode().then((enabled) => {
       if (active) setOneHanded(enabled);
     }).catch((caught) => {
-      if (active) setLayoutError(`${caught instanceof Error ? caught.message : '读取单手模式设置失败'}。请重试，或到“我的”重新设置。`);
+      if (active) setLayoutError(english ? 'Could not load one-handed mode. Try again or change it in Me.' : `${caught instanceof Error ? caught.message : '读取单手模式设置失败'}。请重试，或到“我的”重新设置。`);
     }).finally(() => { if (active) setLayoutLoading(false); });
     return () => { active = false; };
-  }, [layoutReadAttempt]);
+  }, [english, layoutReadAttempt]);
   useEffect(() => {
     return () => {
       if (messageTimer.current) clearTimeout(messageTimer.current);
@@ -125,8 +129,8 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     messageTimer.current = setTimeout(() => setMessage(''), 1400);
   };
   const copy = async (text: string) => {
-    try { await Clipboard.setStringAsync(text); feedback('已复制'); }
-    catch { setError('复制失败，请重试'); }
+    try { await Clipboard.setStringAsync(text); feedback(english ? 'Copied' : '已复制'); }
+    catch { setError(english ? 'Copy failed. Try again.' : '复制失败，请重试'); }
   };
   const selectedWords = selected.flatMap((index) => parts[index]?.word ? [parts[index].word!] : []);
   const savedSentenceSource = useMemo(() => sentence.savedSource ?? (sentence.quest ? {
@@ -137,7 +141,8 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     itemId: sentence.quest.itemId,
   } : null), [sentence.quest, sentence.savedSource]);
   const savedSentenceKey = savedSentenceSource ? savedSentenceSourceKey(savedSentenceSource) : null;
-  const savedContentNoun = savedSentenceSource?.kind === 'gameText' ? '片段' : '句子';
+  const savedContentNoun = savedSentenceSource?.kind === 'gameText'
+    ? (english ? 'passage' : '片段') : (english ? 'sentence' : '句子');
   const isSentenceSaved = savedSentenceKey ? Boolean(savedSentenceSnapshot.sentences[savedSentenceKey]) : false;
   const phrase = selectedSentencePhrase(parts, selected);
   const phraseEntry = phrase ? lookupSentencePhrase(phrase) : null;
@@ -164,7 +169,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     const canonical = canonicalKnowledgeWord(target);
     return favoriteValue(favoriteSnapshot, canonical, changes[canonical] ?? favorites[canonical] ?? false);
   };
-  const collectableSelectedWords = [...new Set(selectedWords.map(canonicalKnowledgeWord))].filter((item) =>
+  const collectableSelectedWords = !wordStudyEnabled ? [] : [...new Set(selectedWords.map(canonicalKnowledgeWord))].filter((item) =>
     isStandardVocabularyWord(item) && !(genshinTerm && item === canonicalWord));
   const pendingSelectedWords = collectableSelectedWords.filter((item) => !favoriteFor(item));
   const save = async (target: string, favorite: boolean) => {
@@ -179,19 +184,19 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     onFavoriteChange?.(canonical, favorite);
   };
   const toggleFavorite = async () => {
-    if (!word || genshinTerm || busyRef.current) return;
+    if (!wordStudyEnabled || !word || genshinTerm || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
     setError('');
     try {
       const favorite = !favoriteFor(word);
       await save(word, favorite);
-      feedback(favorite ? '已收藏' : '已取消收藏');
-    } catch (caught) { setError(caught instanceof Error ? caught.message : '收藏失败，请重试'); }
+      feedback(english ? (favorite ? 'Word saved' : 'Word removed') : (favorite ? '已收藏' : '已取消收藏'));
+    } catch (caught) { setError(caught instanceof Error ? caught.message : english ? 'Could not save. Try again.' : '收藏失败，请重试'); }
     finally { busyRef.current = false; setBusy(false); }
   };
   const favoriteSelected = async () => {
-    if (busyRef.current || !selectedWords.length) return;
+    if (!wordStudyEnabled || busyRef.current || !pendingSelectedWords.length) return;
     busyRef.current = true;
     setBusy(true);
     setError('');
@@ -202,9 +207,9 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     }));
     if (failed.length) {
       setWord(failed[0]);
-      setError(`${failed.length} 个词收藏失败，保留选中以便重试`);
+      setError(english ? `Could not save ${failed.length} words. Tap again to retry.` : `${failed.length} 个词收藏失败，保留选中以便重试`);
     }
-    else feedback(`已收藏 ${pendingSelectedWords.length} 个标准词`);
+    else feedback(english ? `Saved ${pendingSelectedWords.length} words` : `已收藏 ${pendingSelectedWords.length} 个标准词`);
     busyRef.current = false;
     setBusy(false);
   };
@@ -215,16 +220,16 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     setError('');
     try {
       await updateSavedSentence(isSentenceSaved ? 'remove' : 'add', savedSentenceSource);
-      feedback(isSentenceSaved ? `已取消收藏${savedContentNoun}` : `已收藏${savedContentNoun}`);
+      feedback(english ? (isSentenceSaved ? 'Removed from favorites' : 'Saved to favorites') : isSentenceSaved ? `已取消收藏${savedContentNoun}` : `已收藏${savedContentNoun}`);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : `收藏${savedContentNoun}失败，请重试`);
+      setError(caught instanceof Error ? caught.message : english ? 'Could not save. Try again.' : `收藏${savedContentNoun}失败，请重试`);
     } finally {
       busyRef.current = false;
       setBusy(false);
     }
   };
   const entry = canonicalWord ? lookupSentenceWord(canonicalWord) : null;
-  const localKnowledge = canonicalWord ? lookupWordKnowledge(canonicalWord) : null;
+  const localKnowledge = wordStudyEnabled && canonicalWord ? lookupWordKnowledge(canonicalWord) : null;
   const definition = localKnowledge?.definition || entry?.definition || (canonicalWord ? definitions[canonicalWord] : null);
   const termDisplay = phraseEntry?.phrase || (genshinTerm ? termLookupQuery : null) || canonicalWord;
   useEffect(() => {
@@ -239,12 +244,12 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     void lookupLocalGenshinTerm(termLookupQuery).then((term) => {
       if (active) setGenshinTerm(term);
     }).catch((caught) => {
-      if (active) setGenshinTermError(caught instanceof Error ? caught.message : '专有名词词典读取失败，请更新内容后重试。');
+      if (active) setGenshinTermError(caught instanceof Error ? caught.message : english ? 'Could not read game terms. Update local content and retry.' : '专有名词词典读取失败，请更新内容后重试。');
     }).finally(() => {
       if (active) setGenshinTermLoading(false);
     });
     return () => { active = false; };
-  }, [canonicalWord, definition, termLookupQuery]);
+  }, [canonicalWord, definition, english, termLookupQuery]);
   const bilingualText = display.primary ? [display.primary, display.translation].filter(Boolean).join('\n') : '';
   const close = () => { if (!busyRef.current) { pronunciation.stop(); onClose(); } };
 
@@ -257,7 +262,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
           : styles.punctuation}
       >{part.text}</Text>)}</Text> : display.primary
         ? <Text selectable style={styles.sentence}>{display.primary}</Text>
-        : <Text accessibilityRole="alert" style={styles.error}>{`本地未收录这句的${display.label}文本。`}</Text>}
+        : <Text accessibilityRole="alert" style={styles.error}>{english ? 'This line is unavailable in the selected language.' : `本地未收录这句的${display.label}文本。`}</Text>}
       {!!display.translation && <Text selectable style={styles.translation}>{display.translation}</Text>}
     </ScrollView>
   </View>;
@@ -265,12 +270,12 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
     <View style={styles.wordHeader}>
       <View style={styles.wordHeading}>
         <Text selectable style={styles.title}>{termDisplay}</Text>
-        {phraseEntry ? <Text style={styles.phraseBadge}>短语</Text> : null}
+        {phraseEntry ? <Text style={styles.phraseBadge}>{english ? 'Phrase' : '短语'}</Text> : null}
       </View>
       <View style={styles.actions}>
-        {pronunciation.available && <DialoguePlaybackButton source={pronunciation.source} isPlaying={pronunciation.playing} loading={pronunciation.loading} accessibilityLabel={`${pronunciation.playing ? '停止' : '播放'} ${pronunciationText} 的${pronunciation.source === 'speech' ? '系统发音' : '发音'}`} onPress={() => void pronunciation.toggle()} />}
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`复制${phraseEntry || (genshinTerm && termLookupQuery !== canonicalWord) ? '短语' : '单词'} ${termDisplay}`} onPress={() => void copy(termDisplay || '')} style={styles.iconButton}><Ionicons name="copy-outline" size={20} color={colors.primary} /></TouchableOpacity>
-        {!phraseEntry && !genshinTerm && canonicalWord && isStandardVocabularyWord(canonicalWord) ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${favoriteFor(word) ? '取消收藏' : '收藏'} ${canonicalWord}`} accessibilityState={{ selected: favoriteFor(word), disabled: busy }} disabled={busy} onPress={() => void toggleFavorite()} style={[styles.iconButton, busy && styles.disabled]}><FavoriteIcon selected={favoriteFor(word)} /></TouchableOpacity> : null}
+        {pronunciation.available && <DialoguePlaybackButton source={pronunciation.source} isPlaying={pronunciation.playing} loading={pronunciation.loading} accessibilityLabel={english ? `${pronunciation.playing ? 'Stop' : 'Play'} pronunciation of ${pronunciationText}` : `${pronunciation.playing ? '停止' : '播放'} ${pronunciationText} 的${pronunciation.source === 'speech' ? '系统发音' : '发音'}`} onPress={() => void pronunciation.toggle()} />}
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? `Copy ${termDisplay}` : `复制${phraseEntry || (genshinTerm && termLookupQuery !== canonicalWord) ? '短语' : '单词'} ${termDisplay}`} onPress={() => void copy(termDisplay || '')} style={styles.iconButton}><Ionicons name="copy-outline" size={20} color={colors.primary} /></TouchableOpacity>
+        {wordStudyEnabled && !phraseEntry && !genshinTerm && canonicalWord && isStandardVocabularyWord(canonicalWord) ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? `${favoriteFor(word) ? 'Remove' : 'Save'} ${canonicalWord}` : `${favoriteFor(word) ? '取消收藏' : '收藏'} ${canonicalWord}`} accessibilityState={{ selected: favoriteFor(word), disabled: busy }} disabled={busy} onPress={() => void toggleFavorite()} style={[styles.iconButton, busy && styles.disabled]}><FavoriteIcon selected={favoriteFor(word)} /></TouchableOpacity> : null}
       </View>
     </View>
     <ScrollView key={phraseEntry?.phrase || canonicalWord} style={styles.definitionScroll} contentContainerStyle={styles.definitionContent} nestedScrollEnabled keyboardShouldPersistTaps="handled">
@@ -279,42 +284,44 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
         showMissingPhonetic={!phraseEntry && !genshinTerm}
         phonetic={phraseEntry?.phonetic || localKnowledge?.phonetic || entry?.phonetic}
         partOfSpeech={phraseEntry?.partOfSpeech || localKnowledge?.partOfSpeech || entry?.partOfSpeech}
-        definition={phraseEntry?.definition || (genshinTerm && termLookupQuery !== canonicalWord ? genshinTerm.zh : null) || definition || genshinTerm?.zh || (genshinTermLoading ? '正在查询原神专有名词…' : pronunciation.available ? '本地词典暂未收录，仍可发音和复制' : '本地词典暂未收录')}
+        definition={phraseEntry?.definition || (genshinTerm && termLookupQuery !== canonicalWord ? genshinTerm.zh : null) || definition || genshinTerm?.zh || (english
+          ? genshinTermLoading ? 'Looking up a Genshin term…' : pronunciation.available ? 'No local definition. You can still play or copy this word.' : 'No local definition.'
+          : genshinTermLoading ? '正在查询原神专有名词…' : pronunciation.available ? '本地词典暂未收录，仍可发音和复制' : '本地词典暂未收录')}
         learningNotes={phraseEntry ? [] : localKnowledge?.learningNotes}
         frequency={phraseEntry ? undefined : localKnowledge?.frequency}
       />
-      {genshinTerm ? <View style={styles.genshinTermAttribution}><Text style={styles.genshinTermBadge}>原神专有名词</Text><Text style={styles.hint}>此术语仅供查阅，不支持收藏和学习</Text>{genshinTerm.notesZh ? <Text style={styles.hint}>{genshinTerm.notesZh}</Text> : null}</View> : null}
+      {genshinTerm ? <View style={styles.genshinTermAttribution}><Text style={styles.genshinTermBadge}>{english ? 'Genshin term' : '原神专有名词'}</Text>{wordStudyEnabled ? <Text style={styles.hint}>{english ? 'This term is for reference only.' : '此术语仅供查阅，不支持收藏和学习'}</Text> : null}{genshinTerm.notesZh ? <Text style={styles.hint}>{genshinTerm.notesZh}</Text> : null}</View> : null}
       {!!genshinTermError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{genshinTermError}</Text> : null}
-      {!phraseEntry && !genshinTerm && canonicalWord && !isStandardVocabularyWord(canonicalWord) ? <Text style={styles.hint}>扩展词仅供查词，不支持收藏和学习</Text> : null}
+      {wordStudyEnabled && !phraseEntry && !genshinTerm && canonicalWord && !isStandardVocabularyWord(canonicalWord) ? <Text style={styles.hint}>{english ? 'This word is for reference only.' : '扩展词仅供查词，不支持收藏和学习'}</Text> : null}
     </ScrollView>
-  </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
+  </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{english ? 'Select a word to see its definition.' : oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
   const closePanel = posterOpen ? () => setPosterOpen(false) : close;
   return <Modal visible transparent animationType="none" onRequestClose={closePanel}>
     <View style={styles.backdrop}>
-      <Pressable accessibilityLabel={posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
+      <Pressable accessibilityLabel={english ? (posterOpen ? 'Close preview' : 'Close word lookup') : posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : <>
         <View style={styles.row}>
-          <Text style={styles.title}>{title ?? (englishSelection ? '例句选词' : '原句')}</Text>
+          <Text style={styles.title}>{title ?? (english ? (englishSelection ? 'Lookup' : 'Text') : englishSelection ? '例句选词' : '原句')}</Text>
           <View style={styles.actions}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={display.translation ? '复制双语句子' : `复制${display.label}原文`} disabled={!bilingualText} onPress={() => void copy(bilingualText)} style={[styles.iconButton, !bilingualText && styles.disabled]}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Copy text' : display.translation ? '复制双语句子' : `复制${display.label}原文`} disabled={!bilingualText} onPress={() => void copy(bilingualText)} style={[styles.iconButton, !bilingualText && styles.disabled]}>
               <Ionicons name="copy-outline" size={20} color={colors.primary} />
             </TouchableOpacity>
             {savedSentenceSource ? <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={isSentenceSaved ? `取消收藏${savedContentNoun}` : `收藏${savedContentNoun}`}
+              accessibilityLabel={english ? `${isSentenceSaved ? 'Remove' : 'Save'} ${savedContentNoun}` : isSentenceSaved ? `取消收藏${savedContentNoun}` : `收藏${savedContentNoun}`}
               accessibilityState={{ selected: isSentenceSaved, disabled: busy }}
               disabled={busy}
               onPress={() => void toggleSavedSentence()}
               style={[styles.iconButton, busy && styles.disabled]}
             ><FavoriteIcon selected={isSentenceSaved} /></TouchableOpacity> : null}
-            {canExportSentencePoster && bilingualText ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="分享句子图片" disabled={busy}
+            {canExportSentencePoster && bilingualText ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Share sentence image' : '分享句子图片'} disabled={busy}
               onPress={() => setPosterOpen(true)} style={[styles.iconButton, busy && styles.disabled]}>
               <Ionicons name="share-social-outline" size={21} color={colors.primary} />
             </TouchableOpacity> : null}
             {Platform.OS === 'web' && savedSentenceSource?.kind === 'quest' ? <TouchableOpacity
-              accessibilityRole="button" accessibilityLabel="复制原句链接" disabled={busy || !display.primary}
+              accessibilityRole="button" accessibilityLabel={english ? 'Copy link to this sentence' : '复制原句链接'} disabled={busy || !display.primary}
               onPress={() => {
                 const href = presentation === DEFAULT_SENTENCE_PRESENTATION
                   ? sharedSentenceReaderHref(savedSentenceSource)
@@ -323,28 +330,28 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
               }}
               style={[styles.iconButton, busy && styles.disabled]}
             ><Ionicons name="link-outline" size={21} color={colors.primary} /></TouchableOpacity> : null}
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭选词面板" onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close word lookup' : '关闭选词面板'} onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
           </View>
         </View>
-        {englishSelection ? <Text style={styles.hint}>{oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
+        {englishSelection ? <Text style={styles.hint}>{english ? 'Tap a word to look it up, or select adjacent words for a phrase.' : oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
         {sentence.playback ? <View style={styles.actions}>
-          <SavedVoiceAudioButton {...sentence.playback} locale="zh" onErrorChange={(message) => setError(message ?? '')} />
+          <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />
         </View> : null}
         <View style={styles.content} onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
-          {!englishSelection ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel="正在读取单手模式设置" /></View>
+          {!englishSelection ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel={english ? 'Loading one-handed mode' : '正在读取单手模式设置'} /></View>
             : oneHanded !== null ? (oneHanded ? [wordDetail, sentenceView] : [sentenceView, wordDetail]) : null}
         </View>
         {!!error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
         {englishSelection && !!layoutError && <View style={styles.layoutError}>
           <Text accessibilityLiveRegion="polite" style={[styles.error, { flex: 1 }]}>{layoutError}</Text>
-          <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>重试</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>{english ? 'Retry' : '重试'}</Text></TouchableOpacity>
         </View>}
         <View style={styles.footer}>
-          {!genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
+          {wordStudyEnabled && !genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? (busy ? 'Saving words…' : pendingSelectedWords.length ? `Save ${pendingSelectedWords.length} selected words` : 'All words saved') : busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
             <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
             {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}
           </TouchableOpacity>}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="完成选词，关闭面板" disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>完成</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Done' : '完成选词，关闭面板'} disabled={busy} onPress={close} style={[styles.doneButton, busy && styles.disabled]}><Text style={styles.saveText}>{english ? 'Done' : '完成'}</Text></TouchableOpacity>
         </View>
         {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
         </>}

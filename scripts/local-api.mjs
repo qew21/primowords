@@ -4,6 +4,7 @@ const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本
 const deck = { id: 'local-deck', name: '本地词库', totalCards: 3, tag: 'local' };
 const exampleRevision = 'bundled-quest-example-v5-voiced-quest-first';
 const phraseLevels = new Set(['genshin_phrase_one', 'genshin_phrase_two']);
+const studyLevels = ['junior', 'senior', 'cet', 'cet6', 'postgrad', 'ielts', 'toefl', 'coca_20000', ...phraseLevels];
 const phraseProgress = new Map();
 const phraseReviewReceipts = new Set();
 const introducedPhraseDays = new Map();
@@ -15,6 +16,7 @@ let lastProgressCursor = 0;
 
 let state = {
   preferences: {
+    hasStudyPreferences: false, wordStudyEnabled: true,
     preferredSourceCode: 'genshin', selectedDeckId: deck.id, dailyNewCards: 10, memoryNotesEnabled: true,
     locale: 'zh', schedulerVersion: 'fsrs',
     sources: [{ id: 'genshin', code: 'genshin', name: '游戏例句' }],
@@ -114,10 +116,34 @@ function includeMemoryNotes(url) {
   return mode === 'on' || (mode !== 'off' && state.preferences.memoryNotesEnabled);
 }
 
+function updatePreferences(body) {
+  if (body.wordStudyEnabled !== undefined && typeof body.wordStudyEnabled !== 'boolean') {
+    throw Object.assign(new Error('Invalid word study preference'), { status: 400 });
+  }
+  if (body.locale !== undefined && !['zh', 'en'].includes(body.locale)) {
+    throw Object.assign(new Error('Invalid locale'), { status: 400 });
+  }
+  const next = { ...state.preferences, ...body, hasStudyPreferences: true };
+  let levels = body.studyLevels !== undefined ? body.studyLevels : body.wordLevels;
+  if (levels === undefined && body.wordLevel !== undefined) levels = [body.wordLevel];
+  if (levels === undefined && !state.preferences.hasStudyPreferences && body.wordStudyEnabled !== undefined) {
+    levels = ['cet', 'cet6'];
+  }
+  if (levels !== undefined) {
+    if (!Array.isArray(levels) || !levels.length || levels.some(level => !studyLevels.includes(level))) {
+      throw Object.assign(new Error('Invalid study levels'), { status: 400 });
+    }
+    next.studyLevels = studyLevels.filter(level => levels.includes(level));
+    next.wordLevels = next.studyLevels.filter(level => !phraseLevels.has(level));
+    next.wordLevel = next.wordLevels.at(-1) ?? 'toefl_ielts';
+  }
+  state.preferences = next;
+  return { success: true, ...next };
+}
+
 function todayStudy(url) {
   const dateKey = url.searchParams.get('dateKey') || localDateKey();
   const selectedLevels = [...new Set(state.preferences.studyLevels.filter(level => phraseLevels.has(level)))];
-  const introducedToday = introducedWordDays.get(dateKey) ?? new Set();
   const cards = localCards.flatMap(card => {
     if (!state.preferences.studyLevels.includes(localCardLevels.get(card.id)) && !state.favoriteWords.includes(card.front)) return [];
     const progress = wordProgress.get(card.id);
@@ -197,6 +223,9 @@ function offlineStudyBootstrap(url, request) {
       ...(includeNotes && memoryNotes.has(card.study.cardId) ? { myComment: memoryNotes.get(card.study.cardId) } : {}),
     })),
     preferences: {
+      hasStudyPreferences: state.preferences.hasStudyPreferences,
+      wordStudyEnabled: state.preferences.wordStudyEnabled,
+      locale: state.preferences.locale,
       dailyNewCards: state.preferences.dailyNewCards,
       memoryNotesEnabled: includeMemoryNotes(url),
       schedulerVersion: state.preferences.schedulerVersion,
@@ -331,8 +360,7 @@ export async function handleLocalApi(request, response, url) {
     }
     if (route === '/api/study/preferences' && method === 'GET') return writeJson(response, state.preferences), true;
     if (route === '/api/study/preferences' && method === 'POST') {
-      state.preferences = { ...state.preferences, ...body };
-      return writeJson(response, state.preferences), true;
+      return writeJson(response, updatePreferences(body)), true;
     }
     if (route === '/api/stats' && method === 'GET') return writeJson(response, stats(Number(url.searchParams.get('period') || 90), url.searchParams.get('dateKey'))), true;
     if (route === '/api/progress' && method === 'GET') return writeJson(response, { progress: Object.fromEntries(wordProgress) }), true;

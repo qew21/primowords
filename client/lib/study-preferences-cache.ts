@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { StudyPreferences } from './api';
+import { isAppLocale } from '../../shared/preferences';
 
 // Local cache for /api/study/preferences. A fresh-enough cache lets the new APK
 // open quest content with zero backend calls. The server route is kept for
@@ -10,7 +11,7 @@ export const STUDY_PREFS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type CachedStudyPreferences = { value: StudyPreferences; cachedAt: number };
 
-type StudyPreferencesListener = (value: StudyPreferences) => void;
+type StudyPreferencesListener = (value: StudyPreferences, userId: string) => void;
 
 const listeners = new Set<StudyPreferencesListener>();
 let cacheRevision = 0;
@@ -44,6 +45,11 @@ export async function readStudyPreferencesCache(userId: string): Promise<CachedS
   let parsed: CachedStudyPreferences;
   try { parsed = JSON.parse(raw); } catch { throw new Error('学习设置缓存无法解析，请联系支持；本地数据已保留。'); }
   if (!parsed?.value?.capabilities || !Number.isFinite(parsed.cachedAt)) throw new Error('学习设置缓存格式无效，请联系支持。');
+  const { hasStudyPreferences, wordStudyEnabled, locale } = parsed.value;
+  if (!isAppLocale(locale) || ((hasStudyPreferences !== undefined || wordStudyEnabled !== undefined)
+    && (typeof hasStudyPreferences !== 'boolean' || typeof wordStudyEnabled !== 'boolean'))) {
+    throw new Error('本地偏好不完整，请重新同步账号设置。');
+  }
   return parsed;
 }
 
@@ -51,7 +57,7 @@ export async function writeStudyPreferencesCache(userId: string, value: StudyPre
   if (revision < cacheRevision) return;
   await AsyncStorage.setItem(cacheKey(userId), JSON.stringify({ value, cachedAt: Date.now() }));
   if (revision !== cacheRevision) return;
-  for (const listener of listeners) listener(value);
+  for (const listener of listeners) listener(value, userId);
 }
 
 export function isStudyPreferencesCacheFresh(cachedAt: number): boolean {

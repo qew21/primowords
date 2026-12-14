@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
@@ -80,6 +81,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
 }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
+  const english = useAppPreferences().locale === 'en';
 
   const requestId = useRef(0);
   const [categories, setCategories] = useState<GameSettingCategory[]>([]);
@@ -210,22 +212,22 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
     {showEntries ? (
       <View style={styles.resultHeader}>
         <View style={styles.resultTitleRow}>
-          <TouchableOpacity accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
+          <TouchableOpacity accessibilityLabel={english ? 'Back to game archive' : '返回游戏设定'} onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
           <View>
-            <Text style={styles.resultTitle}>{selectedCategory ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : '搜索结果'}</Text>
+            <Text style={styles.resultTitle}>{selectedCategory ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : english ? 'Search results' : '搜索结果'}</Text>
             <Text style={styles.resultSubtitle}>{selectedCategory ? secondaryCategoryLabel(selectedCategory) : japaneseEnabled ? '検索結果' : 'Search results'}</Text>
           </View>
         </View>
         <View style={styles.resultActions}>
-          <Text style={styles.resultCount}>{total.toLocaleString()} {selectedCategory ? categoryCountUnit(selectedCategory.code) : '项'}</Text>
-          {category ? <TouchableOpacity onPress={() => { setQuery(''); setCategory(null); }}><Text style={styles.allCategories}>全部分类</Text></TouchableOpacity> : null}
+          <Text style={styles.resultCount}>{total.toLocaleString()} {english ? 'items' : selectedCategory ? categoryCountUnit(selectedCategory.code) : '项'}</Text>
+          {category ? <TouchableOpacity onPress={() => { setQuery(''); setCategory(null); }}><Text style={styles.allCategories}>{english ? 'All categories' : '全部分类'}</Text></TouchableOpacity> : null}
         </View>
       </View>
     ) : (
       <View style={styles.categorySection}>
         <View style={styles.resultHeader}>
-          <Text style={styles.resultTitle}>游戏设定</Text>
-          <Text style={styles.resultCount}>{total.toLocaleString()} 项</Text>
+          <Text style={styles.resultTitle}>{english ? 'Game archive' : '游戏设定'}</Text>
+          <Text style={styles.resultCount}>{total.toLocaleString()} {english ? 'items' : '项'}</Text>
         </View>
         <View style={styles.categoryGrid}>
           {categories.map((item) => (
@@ -238,7 +240,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
               <View style={styles.categoryGlyph}><Text style={styles.categoryGlyphText}>{categoryGlyphs[item.code]}</Text></View>
               <Text style={styles.categoryTitle}>{primaryCategoryLabel(item, japaneseEnabled)}</Text>
               <Text style={styles.categorySecondary}>{secondaryCategoryLabel(item)}</Text>
-              <Text style={styles.categoryCount}>{item.count.toLocaleString()} {categoryCountUnit(item.code)}</Text>
+              <Text style={styles.categoryCount}>{item.count.toLocaleString()} {english ? 'items' : categoryCountUnit(item.code)}</Text>
             </TouchableOpacity>
             {item.code === 'characters' ? <TouchableOpacity
               accessibilityRole="button"
@@ -249,7 +251,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
               <View style={styles.categoryGlyph}><Text style={styles.categoryGlyphText}>战</Text></View>
               <Text style={styles.categoryTitle}>{japaneseEnabled ? '战斗语音' : 'Battle Voices'}</Text>
               <Text style={styles.categorySecondary}>{japaneseEnabled ? '戦闘ボイス' : '战斗语音'}</Text>
-              <Text style={styles.categoryCount}>{battleVoiceError || (battleVoiceCount === null ? '战斗语音目录加载中…' : `${battleVoiceCount.toLocaleString()} 位角色`)}</Text>
+              <Text style={styles.categoryCount}>{battleVoiceError || (english ? (battleVoiceCount === null ? 'Loading…' : `${battleVoiceCount.toLocaleString()} characters`) : battleVoiceCount === null ? '战斗语音目录加载中…' : `${battleVoiceCount.toLocaleString()} 位角色`)}</Text>
             </TouchableOpacity> : null}
             </Fragment>
           ))}
@@ -275,7 +277,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
     ListEmptyComponent={showEntries ? (
       <View style={styles.empty}>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
-        <Text style={styles.emptyText}>{loading ? '正在读取最新游戏设定…' : error || '没有找到匹配的内容'}</Text>
+        <Text style={styles.emptyText}>{english ? (loading ? 'Loading game archive…' : error || 'No matches') : loading ? '正在读取最新游戏设定…' : error || '没有找到匹配的内容'}</Text>
       </View>
     ) : null}
     ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}

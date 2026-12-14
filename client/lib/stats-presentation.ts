@@ -1,3 +1,4 @@
+import type { AppLocale } from '../../shared/preferences';
 import { formatLocalDateKey } from './date-key';
 
 export type DailyStat = { date: string; cardsStudied: number; newCards: number; reviewCards: number; durationSecs: number; sessions: number };
@@ -16,8 +17,10 @@ export type StatsData = {
 export type StatsRange = 7 | 30 | 90;
 export type TrendMetric = 'durationSecs' | 'cardsStudied';
 
-export function parseStatsData(value: unknown): StatsData {
-  const fail = (field: string): never => { throw new Error(`学习数据不完整（${field}），请刷新重试；若仍失败，请通过反馈联系我们。`); };
+export function parseStatsData(value: unknown, locale: AppLocale = 'zh'): StatsData {
+  const fail = (field: string): never => { throw new Error(locale === 'zh'
+    ? `学习数据不完整（${field}），请刷新重试。若仍失败，请通过反馈联系我们。`
+    : `Incomplete statistics (${field}). Refresh and try again. If the problem continues, contact support through Feedback.`); };
   const object = (item: unknown, field: string): Record<string, unknown> => item !== null && typeof item === 'object' && !Array.isArray(item) ? item as Record<string, unknown> : fail(field);
   const numbers = (item: Record<string, unknown>, fields: string[], path: string) => {
     for (const field of fields) if (typeof item[field] !== 'number' || !Number.isFinite(item[field]) || (item[field] as number) < 0) fail(`${path}.${field}`);
@@ -35,14 +38,14 @@ export function parseStatsData(value: unknown): StatsData {
   const dates = new Set<string>();
   array(root.dailyStats, 'dailyStats').forEach((item, i) => {
     const row = day(item, `dailyStats[${i}]`);
-    if (dates.has(row.date as string)) fail('dailyStats 重复日期');
+    if (dates.has(row.date as string)) fail(locale === 'zh' ? 'dailyStats 重复日期' : 'dailyStats duplicate date');
     dates.add(row.date as string);
   });
   const insights = object(root.insights, 'insights');
   numbers(insights, ['trackedReviews'], 'insights');
   numbers(day(insights.today, 'insights.today'), ['dailyNewGoal', 'goalProgressPercent'], 'insights.today');
   numbers(object(insights.difficulty, 'difficulty'), ['again', 'hard', 'good', 'easy'], 'difficulty');
-  if (Object.values(insights.difficulty as Record<string, number>).reduce((sum, count) => sum + count, 0) !== insights.trackedReviews) fail('difficulty 评分总数');
+  if (Object.values(insights.difficulty as Record<string, number>).reduce((sum, count) => sum + count, 0) !== insights.trackedReviews) fail(locale === 'zh' ? 'difficulty 评分总数' : 'difficulty rating total');
   const accuracy = object(insights.accuracy, 'accuracy');
   for (const field of ['overall', 'newCards', 'reviewCards']) if (accuracy[field] !== null && (typeof accuracy[field] !== 'number' || !Number.isFinite(accuracy[field]) || (accuracy[field] as number) < 0 || (accuracy[field] as number) > 100)) fail(`accuracy.${field}`);
   array(insights.recentDifficultWords, 'recentDifficultWords').forEach((item, i) => {
@@ -70,17 +73,19 @@ export function shiftDate(key: string, offset: number) {
   return formatLocalDateKey(date);
 }
 
-export function shortDate(key: string) {
+export function shortDate(key: string, locale: AppLocale = 'zh') {
   const date = localDate(key);
+  if (locale === 'en') return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   return `${date.getMonth() + 1}月${date.getDate()}日`;
 }
 
-export function formatStudyDuration(seconds: number) {
-  if (seconds < 60) return seconds > 0 ? `${Math.floor(seconds)}秒` : '0分钟';
+export function formatStudyDuration(seconds: number, locale: AppLocale = 'zh') {
+  const zh = locale === 'zh';
+  if (seconds < 60) return seconds > 0 ? `${Math.floor(seconds)}${zh ? '秒' : 's'}` : (zh ? '0分钟' : '0m');
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}分钟`;
+  if (minutes < 60) return `${minutes}${zh ? '分钟' : 'm'}`;
   const rest = minutes % 60;
-  return `${Math.floor(minutes / 60)}小时${rest ? `${rest}分` : ''}`;
+  return `${Math.floor(minutes / 60)}${zh ? '小时' : 'h'}${rest ? (zh ? `${rest}分` : ` ${rest}m`) : ''}`;
 }
 
 export function hasStudy(stat: DailyStat) {

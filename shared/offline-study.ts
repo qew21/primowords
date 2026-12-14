@@ -1,4 +1,4 @@
-import type { PhraseStudyLevel } from './preferences';
+import type { AppLocale, PhraseStudyLevel } from './preferences';
 import type { PhraseStudyProgress } from './phrase-study';
 import type { StudyDayBoundary } from './study-day';
 
@@ -37,6 +37,10 @@ export type OfflineWordProgress = {
 };
 
 export type OfflineStudyPreferences = {
+  // Older snapshots predate account-level study visibility.
+  hasStudyPreferences?: boolean;
+  wordStudyEnabled?: boolean;
+  locale?: AppLocale;
   dailyNewCards: number;
   memoryNotesEnabled: boolean;
   schedulerVersion: 'legacy' | 'fsrs';

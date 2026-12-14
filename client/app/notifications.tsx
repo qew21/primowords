@@ -1,7 +1,7 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   fetchNotifications,
@@ -22,10 +22,6 @@ import type { AppLocale } from '../../shared/preferences';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useSafeBack } from '../hooks/useSafeBack';
 
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 function formatDate(value: string, locale: AppLocale) {
   try {
     return new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en', {
@@ -44,8 +40,7 @@ export default function NotificationsScreen() {
 
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ locale?: string }>();
-  const locale: AppLocale = firstParam(params.locale) === 'en' ? 'en' : 'zh';
+  const { locale } = useAppPreferences();
   const [user, setUser] = useState<MobileUser | null>(null);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);

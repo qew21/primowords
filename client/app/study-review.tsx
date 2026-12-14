@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -60,7 +61,29 @@ function cardDefinition(card: StudyCard) {
   return cleanField(card.fields?.[3] || card.back);
 }
 
+const reviewLabels = {
+  zh: {
+    list: '今日学习单', detail: '学习回顾', quiz: '翻卡自测', complete: '自测完成', meaning: '词义选择',
+    choice: '语境选词', typing: '台词填空', retry: '重试', back: '返回', returnToList: '返回今日词单',
+    new: '今日新学', review: '今日复习', pronunciation: '发音', play: '播放发音', definition: '释义',
+    noDefinition: '暂无释义', example: '例句', showAnswer: '显示答案',
+    forgot: '忘记', fuzzy: '模糊', remembered: '记得', afterThree: '隔 3 个词', afterEight: '隔 8 个词', done: '本轮完成',
+    correct: '答对了', answer: '正确答案', results: '查看本轮结果', next: '下一题',
+  },
+  en: {
+    list: 'Today’s list', detail: 'Review', quiz: 'Flashcards', complete: 'Quiz complete', meaning: 'Word meanings',
+    choice: 'Words in context', typing: 'Fill in the blank', retry: 'Retry', back: 'Back', returnToList: 'Back to today’s list',
+    new: 'New today', review: 'Reviewed today', pronunciation: 'Listen', play: 'Listen', definition: 'Meaning',
+    noDefinition: 'No definition available', example: 'Example', showAnswer: 'Show answer',
+    forgot: 'Forgot', fuzzy: 'Unsure', remembered: 'Got it', afterThree: 'After 3 cards', afterEight: 'After 8 cards', done: 'Done for now',
+    correct: 'Correct', answer: 'Correct answer', results: 'See results', next: 'Next',
+  },
+};
+
 export default function StudyReviewScreen() {
+  const { locale } = useAppPreferences();
+  const zh = locale === 'zh';
+  const labels = reviewLabels[locale];
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
@@ -122,10 +145,10 @@ export default function StudyReviewScreen() {
       if (event.phase === 'loading' || event.phase === 'recording' || event.phase === 'speech') setPronunciationError(null);
       if (event.phase === 'failed') {
         if (!deviceSpeechEnabled && event.reason === 'no-recording') setMissingWordRecording(word);
-        else setPronunciationError(event.error instanceof Error ? event.error.message : '发音失败，请重试。');
+        else setPronunciationError(event.error instanceof Error ? event.error.message : (zh ? '发音失败，请重试。' : 'Could not play the pronunciation. Try again.'));
       }
     },
-  }), [pronunciationPlayer, stopAudio]);
+  }), [pronunciationPlayer, stopAudio, zh]);
   const retryLoad = useCallback(() => {
     setLoading(true); setError(null);
     setAttempt(value => value + 1);
@@ -151,17 +174,17 @@ export default function StudyReviewScreen() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      if (!deckId) throw new Error('未指定学习词库，请返回学习页重新打开今日词单。');
+      if (!deckId) throw new Error(zh ? '未指定学习词库，请返回学习页重新打开今日词单。' : 'No deck selected. Reopen today’s list from Study.');
       const items = todayStudiedHistory(await readTodayStudyHistory(deckId), dateKey);
       const eligible = items.filter(item => isLocalStudyCardEligible(item.card));
       if (!active) return;
       setHistory(items);
       setQuizHistory(eligible);
     })().catch(caught => {
-      if (active) { setHistory([]); setError(caught instanceof Error ? caught.message : '今日学习记录读取失败，请重试。'); }
+      if (active) { setHistory([]); setError(caught instanceof Error ? caught.message : (zh ? '今日学习记录读取失败，请重试。' : 'Could not load today’s activity. Try again.')); }
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [deckId, dateKey, attempt]);
+  }, [deckId, dateKey, attempt, zh]);
 
   useEffect(() => () => wordAudio.cancel(), [wordAudio]);
 
@@ -263,29 +286,29 @@ export default function StudyReviewScreen() {
     if (word) void wordAudio.play({ word, filename: card.audio?.[0] || '' });
   };
 
-  const title = view === 'meaning' ? '词义选择' : view === 'quiz' ? '翻卡自测' : view === 'detail' ? '学习回顾' : view === 'complete' ? '自测完成' : '今日学习单';
+  const meaningScore = meaningAnswers.filter((answer, index) => answer === meaningRound[index]?.answer).length;
 
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.header}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回" onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
-      <View style={styles.headerCopy}><Text style={styles.title}>{title}</Text><Text style={styles.subtitle}>新学 {newCount} · 复习 {oldCount}</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={labels.back} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
+      <View style={styles.headerCopy}><Text style={styles.title}>{labels[view]}</Text><Text style={styles.subtitle}>{zh ? '新学' : 'New'} {newCount} · {zh ? '复习' : 'Review'} {oldCount}</Text></View>
     </View>
 
     {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : null}
-    {!loading && error ? <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={retryLoad} style={styles.quizButton}><Text style={styles.quizButtonText}>重试</Text></TouchableOpacity></View> : null}
+    {!loading && error ? <View style={styles.errorBox}><Text accessibilityRole="alert" style={styles.errorText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={retryLoad} style={styles.quizButton}><Text style={styles.quizButtonText}>{labels.retry}</Text></TouchableOpacity></View> : null}
     {pronunciationError ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.audioError}>{pronunciationError}</Text> : null}
 
     {!loading && !error && view === 'list' ? <>
       <View style={styles.introCard}>
-        <Text style={styles.introTitle}>今天学习了 {orderedHistory.length} 个条目</Text>
-        <Text style={styles.introText}>以下练习只记录本轮结果。熟练度和下次复习时间保持不变。</Text>
+        <Text style={styles.introTitle}>{zh ? `今天学习了 ${orderedHistory.length} 个条目` : `${orderedHistory.length} ${orderedHistory.length === 1 ? 'item' : 'items'} studied today`}</Text>
+        <Text style={styles.introText}>{zh ? '以下练习只记录本轮结果。熟练度和下次复习时间保持不变。' : 'Practice scores apply to this round only. Your mastery and review schedule stay the same.'}</Text>
         {quizEligibleCount > 0 ? <View style={styles.practiceActions}>
-          <TouchableOpacity accessibilityRole="button" onPress={startQuiz} style={styles.quizButton}><Text style={styles.quizButtonText}>翻卡自测</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: meaningPool.length < 2 }} disabled={meaningPool.length < 2} onPress={startMeaningReview} style={[styles.quizButton, meaningPool.length < 2 && styles.disabled]}><Text style={styles.quizButtonText}>词义选择</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" onPress={() => openDialoguePractice('choice')} style={styles.quizButton}><Text style={styles.quizButtonText}>语境选词</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" onPress={() => openDialoguePractice('typing')} style={styles.quizButton}><Text style={styles.quizButtonText}>台词填空</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={startQuiz} style={styles.quizButton}><Text style={styles.quizButtonText}>{labels.quiz}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: meaningPool.length < 2 }} disabled={meaningPool.length < 2} onPress={startMeaningReview} style={[styles.quizButton, meaningPool.length < 2 && styles.disabled]}><Text style={styles.quizButtonText}>{labels.meaning}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => openDialoguePractice('choice')} style={styles.quizButton}><Text style={styles.quizButtonText}>{labels.choice}</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => openDialoguePractice('typing')} style={styles.quizButton}><Text style={styles.quizButtonText}>{labels.typing}</Text></TouchableOpacity>
         </View> : null}
-        {quizEligibleCount > 0 && meaningPool.length < 2 ? <Text style={styles.introText}>词义选择至少需要两个不同释义。</Text> : null}
+        {quizEligibleCount > 0 && meaningPool.length < 2 ? <Text style={styles.introText}>{zh ? '词义选择至少需要两个不同释义。' : 'You need at least two different meanings for this quiz.'}</Text> : null}
       </View>
       <FlatList
         ref={listRef}
@@ -299,51 +322,51 @@ export default function StudyReviewScreen() {
           const previous = orderedHistory[index - 1];
           const showSection = index === 0 || previous?.source !== item.source;
           return <View>
-            {showSection ? <Text style={styles.sectionTitle}>{item.source === 'new' ? `今日新学 · ${newCount}` : `今日复习 · ${oldCount}`}</Text> : null}
+            {showSection ? <Text style={styles.sectionTitle}>{item.source === 'new' ? `${labels.new} · ${newCount}` : `${labels.review} · ${oldCount}`}</Text> : null}
             <TouchableOpacity onPress={() => openDetail(item)} activeOpacity={0.8} style={styles.wordCard}>
               <View style={styles.wordCopy}><Text style={styles.word}>{cardWord(item.card)}</Text>{cardPhonetic(item.card) ? <Text style={styles.phonetic}>{cardPhonetic(item.card)}</Text> : null}</View>
-              {item.card.study.kind !== 'phrase' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`播放 ${cardWord(item.card)}`} onPress={(event) => { event.stopPropagation(); speak(item.card); }} style={styles.speakButton}><Text style={styles.speakText}>发音</Text></TouchableOpacity> : null}
+              {item.card.study.kind !== 'phrase' ? <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${zh ? '播放' : 'Play'} ${cardWord(item.card)}`} onPress={(event) => { event.stopPropagation(); speak(item.card); }} style={styles.speakButton}><Text style={styles.speakText}>{labels.pronunciation}</Text></TouchableOpacity> : null}
               <Text style={styles.chevron}>›</Text>
             </TouchableOpacity>
           </View>;
         }}
-        ListEmptyComponent={<Text style={styles.empty}>今天还没有可回顾的单词。</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{zh ? '今天还没有可回顾的单词。' : 'No words to review yet today.'}</Text>}
       />
     </> : null}
 
     {!loading && view === 'detail' && selected ? <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       <View style={styles.detailCard}>
-        <View style={styles.detailWordRow}><View style={styles.detailWordCopy}><Text style={styles.detailWord}>{cardWord(selected.card)}</Text>{cardPhonetic(selected.card) ? <Text style={styles.detailPhonetic}>{cardPhonetic(selected.card)}</Text> : null}</View>{canPlayWord(selected.card) ? <TouchableOpacity onPress={() => speak(selected.card)} style={styles.detailSpeak}><Text style={styles.detailSpeakText}>播放发音</Text></TouchableOpacity> : null}</View>
-        {cardDefinition(selected.card) ? <View style={styles.definitionCard}><Text style={styles.blockLabel}>释义</Text>{selected.card.study.kind === 'phrase' ? <Text style={styles.definition}>{cardDefinition(selected.card)}</Text> : <StudyDefinition key={selected.card.id} word={cardWord(selected.card)} textStyle={styles.definition} />}</View> : null}
-        {cleanField(selected.card.fields[4]) ? <View style={styles.exampleCard}><Text style={styles.blockLabel}>例句</Text><Text style={styles.exampleEn}>{cleanField(selected.card.fields[4])}</Text>{cleanField(selected.card.fields[5]) ? <Text style={styles.exampleZh}>{cleanField(selected.card.fields[5])}</Text> : null}</View> : null}
+        <View style={styles.detailWordRow}><View style={styles.detailWordCopy}><Text style={styles.detailWord}>{cardWord(selected.card)}</Text>{cardPhonetic(selected.card) ? <Text style={styles.detailPhonetic}>{cardPhonetic(selected.card)}</Text> : null}</View>{canPlayWord(selected.card) ? <TouchableOpacity onPress={() => speak(selected.card)} style={styles.detailSpeak}><Text style={styles.detailSpeakText}>{labels.play}</Text></TouchableOpacity> : null}</View>
+        {cardDefinition(selected.card) ? <View style={styles.definitionCard}><Text style={styles.blockLabel}>{labels.definition}</Text>{selected.card.study.kind === 'phrase' ? <Text style={styles.definition}>{cardDefinition(selected.card)}</Text> : <StudyDefinition key={selected.card.id} word={cardWord(selected.card)} textStyle={styles.definition} />}</View> : null}
+        {cleanField(selected.card.fields[4]) ? <View style={styles.exampleCard}><Text style={styles.blockLabel}>{labels.example}</Text><Text style={styles.exampleEn}>{cleanField(selected.card.fields[4])}</Text>{cleanField(selected.card.fields[5]) ? <Text style={styles.exampleZh}>{cleanField(selected.card.fields[5])}</Text> : null}</View> : null}
       </View>
-      <TouchableOpacity onPress={returnToList} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>返回词单</Text></TouchableOpacity>
+      <TouchableOpacity onPress={returnToList} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>{labels.returnToList}</Text></TouchableOpacity>
     </ScrollView> : null}
 
-    {!loading && view === 'quiz' && quizItem ? <View style={styles.quizShell}>
-      <View style={styles.quizMetaRow}><Text style={styles.quizMeta}>已记得 {quizRememberedCount}/{quizEligibleCount}</Text><Text style={styles.quizMeta}>本轮作答 {quizAnsweredCount}</Text></View>
+    {!loading && view === 'quiz' && quizItem ? <ScrollView style={styles.flex} contentContainerStyle={styles.quizShell}>
+      <View style={styles.quizMetaRow}><Text style={styles.quizMeta}>{zh ? '已记得' : 'Recalled'} {quizRememberedCount}/{quizEligibleCount}</Text><Text style={styles.quizMeta}>{zh ? '本轮作答' : 'Attempts'} {quizAnsweredCount}</Text></View>
       <View style={styles.quizCard}>
-        <Text style={styles.quizSource}>{quizItem.source === 'new' ? '今日新词' : '今日复习'}</Text>
+        <Text style={styles.quizSource}>{quizItem.source === 'new' ? labels.new : labels.review}</Text>
         <Text style={styles.quizWord}>{cardWord(quizItem.card)}</Text>
         {cardPhonetic(quizItem.card) ? <Text style={styles.quizPhonetic}>{cardPhonetic(quizItem.card)}</Text> : null}
-        {canPlayWord(quizItem.card) ? <TouchableOpacity onPress={() => speak(quizItem.card)} style={styles.inlineSpeak}><Text style={styles.inlineSpeakText}>播放发音</Text></TouchableOpacity> : null}
-        {answerVisible ? <View style={styles.quizAnswer}><Text style={styles.blockLabel}>释义</Text>{quizItem.card.study.kind === 'phrase' ? <Text style={styles.definition}>{cardDefinition(quizItem.card) || '暂无释义'}</Text> : <StudyDefinition key={`${quizItem.card.id}-${quizAnsweredCount}`} word={cardWord(quizItem.card)} textStyle={styles.definition} />}</View> : <TouchableOpacity onPress={() => setAnswerVisible(true)} style={styles.revealButton}><Text style={styles.revealButtonText}>显示答案</Text></TouchableOpacity>}
+        {canPlayWord(quizItem.card) ? <TouchableOpacity onPress={() => speak(quizItem.card)} style={styles.inlineSpeak}><Text style={styles.inlineSpeakText}>{labels.play}</Text></TouchableOpacity> : null}
+        {answerVisible ? <View style={styles.quizAnswer}><Text style={styles.blockLabel}>{labels.definition}</Text>{quizItem.card.study.kind === 'phrase' ? <Text style={styles.definition}>{cardDefinition(quizItem.card) || labels.noDefinition}</Text> : <StudyDefinition key={`${quizItem.card.id}-${quizAnsweredCount}`} word={cardWord(quizItem.card)} textStyle={styles.definition} />}</View> : <TouchableOpacity onPress={() => setAnswerVisible(true)} style={styles.revealButton}><Text style={styles.revealButtonText}>{labels.showAnswer}</Text></TouchableOpacity>}
       </View>
       {answerVisible ? <View style={styles.ratingRow}>
-        <TouchableOpacity onPress={() => answerQuiz('forgot')} style={[styles.ratingButton, styles.forgotButton]}><Text style={styles.ratingLabel}>忘记</Text><Text style={styles.ratingHint}>隔 3 个词</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => answerQuiz('fuzzy')} style={[styles.ratingButton, styles.fuzzyButton]}><Text style={styles.ratingLabel}>模糊</Text><Text style={styles.ratingHint}>隔 8 个词</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => answerQuiz('remembered')} style={[styles.ratingButton, styles.rememberButton]}><Text style={styles.ratingLabel}>记得</Text><Text style={styles.ratingHint}>本轮完成</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => answerQuiz('forgot')} style={[styles.ratingButton, styles.forgotButton]}><Text style={styles.ratingLabel}>{labels.forgot}</Text><Text style={styles.ratingHint}>{labels.afterThree}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => answerQuiz('fuzzy')} style={[styles.ratingButton, styles.fuzzyButton]}><Text style={styles.ratingLabel}>{labels.fuzzy}</Text><Text style={styles.ratingHint}>{labels.afterEight}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => answerQuiz('remembered')} style={[styles.ratingButton, styles.rememberButton]}><Text style={styles.ratingLabel}>{labels.remembered}</Text><Text style={styles.ratingHint}>{labels.done}</Text></TouchableOpacity>
       </View> : null}
-      <Text style={styles.quizNotice}>本轮反馈只调整翻卡顺序，熟练度和复习计划保持不变。</Text>
-    </View> : null}
+      <Text style={styles.quizNotice}>{zh ? '本轮反馈只调整翻卡顺序，熟练度和复习计划保持不变。' : 'Ratings only change the card order in this round.'}</Text>
+    </ScrollView> : null}
 
     {!loading && view === 'meaning' ? <ScrollView style={styles.flex} contentContainerStyle={styles.detailContent}>
       {meaningQuestion ? <>
-        <Text style={styles.quizMeta}>第 {meaningIndex + 1} / {meaningRound.length} 题</Text>
+        <Text style={styles.quizMeta}>{zh ? `第 ${meaningIndex + 1} / ${meaningRound.length} 题` : `Question ${meaningIndex + 1} of ${meaningRound.length}`}</Text>
         <View style={styles.quizCard}>
-          <Text style={styles.blockLabel}>选出这个词最接近的意思</Text>
+          <Text style={styles.blockLabel}>{zh ? '选出这个词最接近的意思' : 'Choose the closest meaning'}</Text>
           <Text style={styles.quizWord}>{cardWord(meaningQuestion.card)}</Text>
-          {canPlayWord(meaningQuestion.card) ? <TouchableOpacity accessibilityRole="button" onPress={() => speak(meaningQuestion.card)} style={styles.inlineSpeak}><Text style={styles.inlineSpeakText}>播放发音</Text></TouchableOpacity> : null}
+          {canPlayWord(meaningQuestion.card) ? <TouchableOpacity accessibilityRole="button" onPress={() => speak(meaningQuestion.card)} style={styles.inlineSpeak}><Text style={styles.inlineSpeakText}>{labels.play}</Text></TouchableOpacity> : null}
         </View>
         {meaningQuestion.options.map(option => <TouchableOpacity key={option} accessibilityRole="button"
           disabled={meaningAnswer !== undefined} accessibilityState={{ disabled: meaningAnswer !== undefined, selected: meaningAnswer === option }}
@@ -352,21 +375,21 @@ export default function StudyReviewScreen() {
             setMeaningAnswers(previous => previous.length === meaningIndex ? [...previous, option] : previous);
           }} style={styles.secondaryButton}><Text style={styles.secondaryButtonText}>{option}</Text></TouchableOpacity>)}
         {meaningAnswer !== undefined ? <View accessibilityLiveRegion="polite">
-          <Text style={styles.definition}>{meaningAnswer === meaningQuestion.answer ? '答对了' : '正确答案'} · {meaningQuestion.answer}</Text>
+          <Text style={styles.definition}>{meaningAnswer === meaningQuestion.answer ? labels.correct : labels.answer} · {meaningQuestion.answer}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => {
             if (studyDateKey(new Date()) !== dateKey) { expireDay(); return; }
             void wordAudio.stop().catch(caught => recordAppLog('warn', ['[study-review-audio] stop failed', caught]));
             setMeaningIndex(meaningIndex + 1);
-          }} style={styles.revealButton}><Text style={styles.revealButtonText}>{meaningIndex + 1 === meaningRound.length ? '查看本轮结果' : '下一题'}</Text></TouchableOpacity>
+          }} style={styles.revealButton}><Text style={styles.revealButtonText}>{meaningIndex + 1 === meaningRound.length ? labels.results : labels.next}</Text></TouchableOpacity>
         </View> : null}
       </> : <View style={styles.completeCard}>
-        <Text style={styles.completeTitle}>词义练习完成</Text>
-        <Text style={styles.completeText}>答对 {meaningRound.filter((item, index) => item.answer === meaningAnswers[index]).length} / {meaningRound.length} 题</Text>
-        <TouchableOpacity accessibilityRole="button" onPress={returnToList} style={styles.revealButton}><Text style={styles.revealButtonText}>返回今日词单</Text></TouchableOpacity>
+        <Text style={styles.completeTitle}>{zh ? '词义练习完成' : 'Word meanings complete'}</Text>
+        <Text style={styles.completeText}>{zh ? `答对 ${meaningScore} / ${meaningRound.length} 题` : `${meaningScore} of ${meaningRound.length} correct`}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={returnToList} style={styles.revealButton}><Text style={styles.revealButtonText}>{labels.returnToList}</Text></TouchableOpacity>
       </View>}
     </ScrollView> : null}
 
-    {!loading && view === 'complete' ? <View style={styles.completeCard}><Text style={styles.completeTitle}>这一轮都记住了</Text><Text style={styles.completeText}>本次共作答 {quizAnsweredCount} 次，长期复习计划没有被修改。</Text><TouchableOpacity onPress={returnToList} style={styles.revealButton}><Text style={styles.revealButtonText}>返回今日词单</Text></TouchableOpacity></View> : null}
+    {!loading && view === 'complete' ? <View style={styles.completeCard}><Text style={styles.completeTitle}>{zh ? '这一轮都记住了' : 'You recalled every card'}</Text><Text style={styles.completeText}>{zh ? `本次共作答 ${quizAnsweredCount} 次，长期复习计划没有被修改。` : `${quizAnsweredCount} ${quizAnsweredCount === 1 ? 'attempt' : 'attempts'}. Your review schedule stays the same.`}</Text><TouchableOpacity onPress={returnToList} style={styles.revealButton}><Text style={styles.revealButtonText}>{labels.returnToList}</Text></TouchableOpacity></View> : null}
   </View>;
 }
 
@@ -416,8 +439,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   exampleZh: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
   secondaryButton: { paddingVertical: spacing.md, alignItems: 'center', borderRadius: borderRadius.md, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   secondaryButtonText: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.semibold },
-  quizShell: { flex: 1, padding: spacing.md },
-  quizMetaRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+  quizShell: { flexGrow: 1, padding: spacing.md },
+  quizMetaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'space-between', marginBottom: spacing.sm },
   quizMeta: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   quizCard: { flex: 1, minHeight: 340, padding: spacing.xl, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.md },
   quizSource: { marginBottom: spacing.md, paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: borderRadius.full, overflow: 'hidden', backgroundColor: colors.primarySoft, color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },

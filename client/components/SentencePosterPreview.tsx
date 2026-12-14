@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import qrcode from 'qrcode-generator';
@@ -63,6 +64,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   source: SavedSentenceSource | null;
   onBack: () => void;
 }) {
+  const english = useAppPreferences().locale === 'en';
   const poster = useRef<View>(null);
   const exportPending = useRef(false);
   const [details, setDetails] = useState<(SavedSentenceContent & { hasAudio: boolean }) | null>(null);
@@ -116,8 +118,8 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   const previewError = sourceError || (USE_QR_IMAGE && qrStatus === 'error' ? '二维码生成失败，请重试。' : '');
   return <View style={styles.preview}>
     <View style={styles.toolbar}>
-      <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>‹ 返回</Text></Pressable>
-      <Text accessibilityRole="header" style={styles.heading}>预览分享图片</Text>
+      <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>{english ? '‹ Back' : '‹ 返回'}</Text></Pressable>
+      <Text accessibilityRole="header" style={styles.heading}>{english ? 'Share preview' : '预览分享图片'}</Text>
     </View>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.canvas}>
       <View ref={poster} nativeID="sentence-share-poster" collapsable={false} style={styles.poster}>
@@ -151,14 +153,14 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
         </View> : null}
       </View>
     </ScrollView>
-    {loading || qrLoading || busy ? <ActivityIndicator accessibilityLabel={loading ? '正在读取出处' : '正在生成图片'} /> : null}
+    {loading || qrLoading || busy ? <ActivityIndicator accessibilityLabel={english ? (loading ? 'Loading source' : 'Creating image') : loading ? '正在读取出处' : '正在生成图片'} /> : null}
     {previewError || exportError ? <Text accessibilityRole="alert" style={styles.error}>{previewError || exportError}</Text> : null}
     {previewError ? <Pressable accessibilityRole="button" style={styles.primary} onPress={() => {
       setQrStatus('loading');
       setAttempt(value => value + 1);
-    }}><Text style={styles.primaryText}>重试生成预览</Text></Pressable>
+    }}><Text style={styles.primaryText}>{english ? 'Retry preview' : '重试生成预览'}</Text></Pressable>
       : <Pressable accessibilityRole="button" disabled={busy || loading || qrLoading} style={[styles.primary, (busy || loading || qrLoading) && styles.disabled]} onPress={() => void send()}>
-        <Text style={styles.primaryText}>{Platform.OS === 'web' ? '下载图片' : '分享图片'}</Text>
+        <Text style={styles.primaryText}>{Platform.OS === 'web' ? (english ? 'Download image' : '下载图片') : (english ? 'Share image' : '分享图片')}</Text>
       </Pressable>}
   </View>;
 }
