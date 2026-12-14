@@ -1,17 +1,14 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles } from '../components/AppThemeProvider';
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DEFAULT_APP_LOCALE, type AppLocale } from '../../shared/preferences';
+import { type AppLocale } from '../../shared/preferences';
 import { readPlaybackHistory, type PlaybackHistoryEntry } from '../lib/playback-history';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { createQuestOpenRequestId } from '../lib/navigation';
 import { useSafeBack } from '../hooks/useSafeBack';
-
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 function formatPlayedAt(timestamp: number, locale: AppLocale) {
   return new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en', {
@@ -25,8 +22,7 @@ export default function HistoryScreen() {
   const router = useRouter();
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ locale?: string }>();
-  const locale: AppLocale = firstParam(params.locale) === 'en' ? 'en' : DEFAULT_APP_LOCALE;
+  const { locale } = useAppPreferences();
   const [items, setItems] = useState<PlaybackHistoryEntry[]>([]);
 
   useFocusEffect(useCallback(() => {

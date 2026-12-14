@@ -1,12 +1,11 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from '../components/ReaderControlIcon';
 import { useState } from 'react';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DEFAULT_APP_LOCALE, type AppLocale } from '../../shared/preferences';
 import { PROFILE_HELP } from '../lib/profile-help';
-import { LEARNING_HELP } from '../lib/help-content';
+import { LEARNING_HELP, readingHelp, readingProfileHelp } from '../lib/help-content';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useSafeBack } from '../hooks/useSafeBack';
 
@@ -15,18 +14,13 @@ const HELP_TABS = [
   { id: 'profile', title: { zh: '我的', en: 'My account' } },
 ] as const;
 
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-
 export default function HelpScreen() {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ locale?: string }>();
-  const locale: AppLocale = firstParam(params.locale) === 'en' ? 'en' : DEFAULT_APP_LOCALE;
+  const { locale, wordStudyEnabled } = useAppPreferences();
   const [section, setSection] = useState<'profile' | 'study'>('study');
   const showProfile = section === 'profile';
 
@@ -48,13 +42,13 @@ export default function HelpScreen() {
             onPress={() => setSection(id)}
             style={[styles.tab, section === id && styles.selectedTab]}
           >
-            <Text style={[styles.tabLabel, section === id && styles.selectedTabLabel]}>{title[locale]}</Text>
+            <Text style={[styles.tabLabel, section === id && styles.selectedTabLabel]}>{!wordStudyEnabled && id === 'study' ? (locale === 'zh' ? '阅读与查词' : 'Reading') : title[locale]}</Text>
           </TouchableOpacity>
         ))}
       </View>
       <ScrollView key={section} contentContainerStyle={styles.content}>
         {showProfile
-          ? PROFILE_HELP.map(({ title, items }) => (
+          ? (wordStudyEnabled ? PROFILE_HELP : readingProfileHelp).map(({ title, items }) => (
             <View key={title.en} style={styles.group}>
               <Text accessibilityRole="header" style={styles.groupTitle}>{title[locale]}</Text>
               <View style={styles.card}>
@@ -67,7 +61,7 @@ export default function HelpScreen() {
               </View>
             </View>
           ))
-          : LEARNING_HELP.map((item) => {
+          : (wordStudyEnabled ? LEARNING_HELP : readingHelp).map((item) => {
             const { title, text } = item[locale];
             return (
               <View key={item.id} style={[styles.card, styles.row]}>

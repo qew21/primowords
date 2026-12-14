@@ -1,12 +1,12 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fetchSavedSentences, fetchStudyPreferences, getStoredUser, updateSavedSentence } from '../lib/api';
+import { fetchSavedSentences, updateSavedSentence } from '../lib/api';
 import type { SavedSentenceListResponse, SavedSentenceRef } from '../../shared/saved-sentences';
 import { savedSentenceSourceKey } from '../../shared/saved-sentences';
-import { DEFAULT_APP_LOCALE, type AppLocale } from '../../shared/preferences';
 import { SavedSentenceCard } from '../components/SavedSentenceCard';
 import { FavoriteIcon } from '../components/FavoriteIcon';
 import { useSafeBack } from '../hooks/useSafeBack';
@@ -14,7 +14,6 @@ import { localListMaintainPosition, localListViewabilityConfig, useLocalListPosi
 import type { LocalListPosition } from '../lib/local-list-position';
 import { useSavedSentences } from '../hooks/useSavedSentences';
 import { savedSentenceState } from '../lib/saved-sentence-sync';
-import { isStudyPreferencesCacheFresh, readStudyPreferencesCache, writeStudyPreferencesCache } from '../lib/study-preferences-cache';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, type VoiceLanguagePreference } from '../lib/voice-preferences';
@@ -34,9 +33,9 @@ export default function SavedSentencesScreen() {
   useSavedSentences();
   const requestId = useRef(0);
   const loadedMutation = useRef<number | null>(null);
-  const [locale, setLocale] = useState<AppLocale>(DEFAULT_APP_LOCALE);
+  const { locale, preferences } = useAppPreferences();
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
-  const [favoritesAccess, setFavoritesAccess] = useState<boolean | null>(null);
+  const favoritesAccess = preferences.capabilities.favorites;
   const [response, setResponse] = useState<SavedSentenceListResponse | null>(null);
   const [sentences, setSentences] = useState<SavedSentenceRef[]>([]);
   const listPosition = useLocalListPosition('saved-sentences', true, sentences, savedSentencePositionKey, PAGE_SIZE);
@@ -47,30 +46,6 @@ export default function SavedSentencesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const applyPreferences = (preferences: Awaited<ReturnType<typeof fetchStudyPreferences>>) => {
-      setLocale(preferences.locale);
-      setFavoritesAccess(preferences.capabilities.favorites);
-    };
-    void (async () => {
-      const storedUser = await getStoredUser();
-      const cached = storedUser ? await readStudyPreferencesCache(storedUser.id) : null;
-      if (!active) return;
-      if (cached) applyPreferences(cached.value);
-      if (cached && isStudyPreferencesCacheFresh(cached.cachedAt)) return;
-      const preferences = await fetchStudyPreferences();
-      if (!active) return;
-      applyPreferences(preferences);
-      if (storedUser) await writeStudyPreferencesCache(storedUser.id, preferences);
-    })().catch((caught: unknown) => {
-      if (!active) return;
-      setFavoritesAccess(false);
-      setError(caught instanceof Error ? caught.message : '无法读取收藏权限');
-    });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -164,8 +139,7 @@ export default function SavedSentencesScreen() {
 
       {(error || listPosition.positionError) && sentences.length > 0 ? <Text style={styles.errorBanner}>{error || listPosition.positionError}</Text> : null}
 
-      {favoritesAccess === null ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
-        : favoritesAccess === false ? <View style={styles.accessState}>
+      {!favoritesAccess ? <View style={styles.accessState}>
           <Text style={styles.accessText}>{error || (locale === 'zh' ? '当前账号无法访问收藏内容' : 'Favorites are unavailable for this account.')}</Text>
           <TouchableOpacity onPress={goBack} style={styles.actionButton}><Text style={styles.actionButtonText}>{locale === 'zh' ? '返回' : 'Go back'}</Text></TouchableOpacity>
         </View>

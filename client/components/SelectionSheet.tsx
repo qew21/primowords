@@ -1,3 +1,4 @@
+import { useOptionalAppPreferences } from '../lib/app-preferences';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
@@ -9,13 +10,14 @@ export function SelectionSheet({ title, onClose, children }: { title: string; on
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
+  const closeLabel = useOptionalAppPreferences()?.locale === 'en' ? `Close ${title}` : `关闭${title}`;
   return <View style={styles.root}>
-    <TouchableOpacity accessibilityRole="button" accessibilityLabel={`关闭${title}`} activeOpacity={1} onPress={onClose} style={styles.scrim} />
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} activeOpacity={1} onPress={onClose} style={styles.scrim} />
     <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
       <View style={styles.handle} />
       <View style={styles.heading}>
         <Text style={styles.title}>{title}</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`关闭${title}`} onPress={onClose} style={styles.close}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={styles.close}>
           <Feather name="x" size={21} color={colors.mutedForeground} />
         </TouchableOpacity>
       </View>

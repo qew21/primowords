@@ -6,6 +6,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { UpdateProvider } from '../components/UpdateProvider';
 import { PrivacyGate } from '../components/PrivacyGate';
 import { AppThemeProvider } from '../components/AppThemeProvider';
+import { AppPreferenceProvider, PreferenceGate } from '../components/PreferenceGate';
+import { useOptionalAppPreferences } from '../lib/app-preferences';
 import { installAppLogger } from '../lib/app-logger';
 import { pruneKnownAudioCachesInBackground } from '../lib/audio-cache-eviction';
 import { restoreAuthentication, subscribeToAuthExpired, subscribeToAuthState, usesWebCookieSession, WEB_AUTH_CHANGE_KEY } from '../lib/api';
@@ -47,10 +49,34 @@ function runNativeStorageMaintenance() {
   return nativeStorageMaintenance;
 }
 
-function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
+function DesktopShortcuts() {
   const router = useRouter();
   const pathname = usePathname();
   const desktop = useDesktopWeb();
+  const preferences = useOptionalAppPreferences();
+  const configured = preferences && preferences.preferences.hasStudyPreferences !== false;
+  const studyEnabled = preferences?.wordStudyEnabled;
+  useEffect(() => {
+    if (!desktop || !configured) return;
+    const routes = { study: '/main', quests: '/quests', stats: '/stats', settings: '/settings' } as const;
+    function navigateShortcut(event: KeyboardEvent) {
+      if (pathname === '/keyboard-shortcuts') return;
+      const action = desktopShortcut(event, studyEnabled ? ['study', 'quests', 'stats', 'settings'] : ['quests', 'settings']);
+      if (!action || !(action in routes)) return;
+      event.preventDefault();
+      const route = routes[action as keyof typeof routes];
+      if (pathname !== route) router.navigate(route);
+    }
+    window.addEventListener('keydown', navigateShortcut);
+    return () => window.removeEventListener('keydown', navigateShortcut);
+  }, [desktop, pathname, router, configured, studyEnabled]);
+
+  return null;
+}
+
+function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
   // A stored token alone does not identify the owner of reading progress
@@ -61,21 +87,6 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const startupFinished = pathname !== '/' && pathname !== '/index';
   const [initialQuestReturn, setInitialQuestReturn] = useState(() => Platform.OS === 'web' && !webAuthenticated && typeof window !== 'undefined'
     ? webQuestLoginReturn(window.location.pathname, window.location.search) : undefined);
-
-  useEffect(() => {
-    if (!desktop || !webAuthenticated) return;
-    const routes = { study: '/main', quests: '/quests', stats: '/stats', settings: '/settings' } as const;
-    function navigateShortcut(event: KeyboardEvent) {
-      if (pathname === '/keyboard-shortcuts') return;
-      const action = desktopShortcut(event, ['study', 'quests', 'stats', 'settings']);
-      if (!action || !(action in routes)) return;
-      event.preventDefault();
-      const route = routes[action as keyof typeof routes];
-      if (pathname !== route) router.navigate(route);
-    }
-    window.addEventListener('keydown', navigateShortcut);
-    return () => window.removeEventListener('keydown', navigateShortcut);
-  }, [desktop, pathname, router, webAuthenticated]);
 
   useEffect(() => subscribeToAuthExpired(() => {
     if (publicReadOnly) return;
@@ -157,8 +168,10 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   );
 
   return (
-    <>
-        <Stack screenOptions={{ headerShown: false }}>
+    <AppPreferenceProvider authenticated={webAuthenticated}>
+        {webAuthenticated && !publicReadOnly && <DesktopShortcuts />}
+        <Stack screenOptions={{ headerShown: false }} screenLayout={({ route, children }) =>
+          <PreferenceGate name={route.name}>{children}</PreferenceGate>}>
           <Stack.Protected guard={Platform.OS !== 'web' || webAuthenticated}>
             <Stack.Screen name="index" />
           </Stack.Protected>
@@ -186,7 +199,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
             <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
           </Stack.Protected>
         </Stack>
-      </>
+    </AppPreferenceProvider>
   );
 }
 

@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { borderRadius, spacing, typography } from '../theme';
@@ -9,6 +10,7 @@ type GateScope = 'lexical' | 'word-knowledge';
 export function WebContentDataGate({ children, scope = 'word-knowledge' }: { children: ReactNode; scope?: GateScope }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
+  const english = useAppPreferences().locale === 'en';
   const [attempt, setAttempt] = useState(0);
   const [loadingAttempt, setLoadingAttempt] = useState<number | null>(null);
   const [result, setResult] = useState<{ attempt: number; scope: GateScope; error: string | null } | null>(null);
@@ -32,10 +34,10 @@ export function WebContentDataGate({ children, scope = 'word-knowledge' }: { chi
   const error = currentResult?.error;
   if (!error && loadingAttempt !== attempt) return <View style={styles.container} />;
   const message = error
-    ? `内容准备失败：${error}`
+    ? (english ? `Could not load content. ${error}` : `内容准备失败：${error}`)
     : scope === 'lexical'
-      ? '正在准备任务释义和词组数据…'
-      : '正在准备词典、例句和学习资料…';
+      ? (english ? 'Loading words and phrases…' : '正在准备任务释义和词组数据…')
+      : (english ? 'Loading vocabulary and examples…' : '正在准备词典、例句和学习资料…');
   return <View accessibilityLiveRegion="polite" style={styles.container}>
     <View style={styles.card}>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{message}</Text> : <>
@@ -43,7 +45,7 @@ export function WebContentDataGate({ children, scope = 'word-knowledge' }: { chi
         <Text style={styles.title}>{message}</Text>
       </>}
       {error ? <TouchableOpacity accessibilityRole="button" style={styles.retryButton} onPress={() => setAttempt((value) => value + 1)}>
-        <Text style={styles.retryText}>重试内容加载</Text>
+        <Text style={styles.retryText}>{english ? 'Retry' : '重试内容加载'}</Text>
       </TouchableOpacity> : null}
     </View>
   </View>;

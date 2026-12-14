@@ -1,7 +1,9 @@
 import { Tabs } from 'expo-router';
 import { MAIN_TAB_BACK_BEHAVIOR } from '../../lib/navigation';
+import { useAppPreferences } from '../../lib/app-preferences';
 
 export default function MainTabsLayout() {
+  const { wordStudyEnabled } = useAppPreferences();
   return (
     <Tabs
       backBehavior={MAIN_TAB_BACK_BEHAVIOR}
@@ -13,9 +15,13 @@ export default function MainTabsLayout() {
       }}
       tabBar={() => null}
     >
-      <Tabs.Screen name="main" />
+      <Tabs.Protected guard={wordStudyEnabled}>
+        <Tabs.Screen name="main" />
+      </Tabs.Protected>
       <Tabs.Screen name="quests" />
-      <Tabs.Screen name="stats" />
+      <Tabs.Protected guard={wordStudyEnabled}>
+        <Tabs.Screen name="stats" />
+      </Tabs.Protected>
       <Tabs.Screen name="settings" />
     </Tabs>
   );

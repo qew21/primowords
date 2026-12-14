@@ -1,6 +1,6 @@
 import { ReaderControlIcon } from '../components/ReaderControlIcon';
 import { useEffect, useRef, useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useAppPreferences } from '../lib/app-preferences';
 import { useAppTheme } from '../components/AppThemeProvider';
 import { useSafeBack } from '../hooks/useSafeBack';
 import { desktopActions, desktopBinding, desktopKey, type DesktopAction, updateWebDesktopPreferences, useWebDesktopPreferences, validDesktopBinding } from '../lib/web-desktop';
@@ -9,7 +9,7 @@ const actions = Object.keys(desktopActions) as DesktopAction[];
 const labels = { Space: 'Space', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' } as Record<string, string>;
 
 export default function KeyboardShortcutsScreen() {
-  const { locale } = useLocalSearchParams<{ locale?: string }>();
+  const { locale, wordStudyEnabled } = useAppPreferences();
   const english = locale === 'en';
   const back = useSafeBack(undefined, '/settings');
   const { colors } = useAppTheme();
@@ -41,7 +41,7 @@ export default function KeyboardShortcutsScreen() {
       <p>{english ? 'Select a shortcut and press a new key. Navigation uses Shift and a letter. Changes are saved in this browser.' : '选择一个快捷键后按下新按键。导航快捷键使用 Shift 加字母，设置保存在当前浏览器。'}</p>
       <p>{english ? 'Look up a word in task dialogue: hold Ctrl and hover over the word. Release Ctrl to use the open popup.' : '任务对话查词：按住 Ctrl，将鼠标停在单词上。浮窗打开后可以松开 Ctrl，切换释义和笔记。'}</p>
       <p role="status" style={{ minHeight: 22, color: colors.primary }}>{message}</p>
-      {actions.map(action => <div key={action} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, borderBottom: `1px solid ${colors.border}`, padding: '12px 0' }}>
+      {actions.filter(action => wordStudyEnabled || ['quests', 'settings', 'play'].includes(action)).map(action => <div key={action} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, borderBottom: `1px solid ${colors.border}`, padding: '12px 0' }}>
         <strong style={{ flex: '1 1 170px' }}>{actionLabel(action)}</strong>
         <button type="button" style={{ ...buttonStyle, minWidth: 115, background: recording === action ? colors.primarySoft : colors.surface }} ref={recording === action ? capture : undefined} aria-label={`${english ? 'Change' : '更改'} ${actionLabel(action)}`}
           onClick={() => { setMessage(''); setRecording(action); }}

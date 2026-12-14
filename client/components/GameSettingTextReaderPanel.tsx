@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DisclosureChevron } from './DisclosureChevron';
@@ -80,6 +81,7 @@ export function GameSettingTextReaderPanel({
   const settingText = loaded?.key === contentKey ? loaded.value : null;
   const error = loaded?.key === contentKey ? loaded.error : null;
   const loading = loaded?.key !== contentKey;
+  const english = useAppPreferences().locale === 'en';
   const selectedLanguage = preferredReaderLanguage(language, japaneseEnabled);
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
   const [wordSelection, setWordSelection] = useState<{ key: string; paragraph: GameTextParagraph; fragment: GameTextFragment } | null>(null);
@@ -134,7 +136,8 @@ export function GameSettingTextReaderPanel({
   const bilingualTexts = selectedLanguage === 'BOTH'
     ? canReadBilingually ? [textsByLanguage.get(primaryLanguage), textsByLanguage.get('CHS')].filter((item): item is GameSettingText => Boolean(item)) : []
     : [];
-  const selectedLanguageName = readerLanguageLabel(selectedLanguage, japaneseEnabled);
+  const dualLabel = english ? (japaneseEnabled ? 'JP + ZH' : 'EN + ZH') : (japaneseEnabled ? '日中对照' : '中英对照');
+  const selectedLanguageName = selectedLanguage === 'BOTH' ? dualLabel : readerLanguageLabel(selectedLanguage, japaneseEnabled);
   const currentTitle = selectedText?.title || (selectedLanguage === 'JP' ? settingText?.entry.ja : selectedLanguage === 'CHS' ? settingText?.entry.zh : settingText?.entry.en) || settingText?.entry.en || settingText?.entry.zh || '';
   const alternateTitle = selectedLanguage === 'BOTH' ? undefined : selectedLanguage === 'CHS' ? (japaneseEnabled ? settingText?.entry.ja : settingText?.entry.en) : settingText?.entry.zh;
   const copy = readerCopy[category];
@@ -154,8 +157,8 @@ export function GameSettingTextReaderPanel({
     const text = <ContentSearchText text={displayText} query={highlight} style={styles.bodyText} selectable={!canSelectWords} />;
     const open = () => fragment ? setWordSelection({ key: contentKey, paragraph, fragment }) : openParagraph(paragraph);
     return canSelectWords ? <Pressable
-      accessibilityHint="长按选择英文单词，查看释义或收藏"
-      accessibilityActions={[{ name: 'longpress', label: '选词与收藏' }]}
+      accessibilityHint={english ? 'Long press to look up words or save this passage' : '长按选择英文单词，查看释义或收藏'}
+      accessibilityActions={[{ name: 'longpress', label: english ? 'Look up words or save a passage' : '选词与收藏' }]}
       onAccessibilityAction={({ nativeEvent }) => { if (nativeEvent.actionName === 'longpress') open(); }}
       delayLongPress={350}
       onLongPress={open}
@@ -190,11 +193,11 @@ export function GameSettingTextReaderPanel({
   return <><View style={styles.readerRoot}>
     {header}
     <View style={[styles.bookHeader, styles.stickyBookHeader]}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel={backLabel ?? `返回${copy.label}列表`} onPress={onBack} style={styles.backButton}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={backLabel ?? (english ? 'Back to list' : `返回${copy.label}列表`)} onPress={onBack} style={styles.backButton}>
         <ReaderControlIcon kind="back" size={22} color={colors.foreground} />
       </TouchableOpacity>
       <View style={styles.titleBlock}>
-        <Text style={styles.eyebrow}>{copy.label}正文 · {copy.labelEn}</Text>
+        <Text style={styles.eyebrow}>{english ? copy.labelEn : `${copy.label}正文 · ${copy.labelEn}`}</Text>
         <Text style={styles.title}>{selectedLanguage === 'BOTH' ? (japaneseEnabled ? settingText?.entry.ja : settingText?.entry.en) : currentTitle || settingText?.entry.en || settingText?.entry.zh || `正在读取${copy.label}…`}</Text>
         {alternateTitle && alternateTitle !== currentTitle ? <Text style={styles.subtitle}>{alternateTitle}</Text> : null}
         {settingText?.entry.meta ? <Text style={styles.meta}>{japaneseEnabled && settingText.entry.metaJa ? settingText.entry.metaJa : settingText.entry.meta}</Text> : null}
@@ -202,38 +205,38 @@ export function GameSettingTextReaderPanel({
     </View>
     <ScrollView ref={scrollRef} style={styles.readerScroll} onContentSizeChange={scrollToMatch} showsVerticalScrollIndicator={false}><View key={`${contentKey}:${selectedLanguage}:${loading}`} ref={contentRef} collapsable={false} style={styles.content}>
 
-    {loading ? <View style={styles.message}><ActivityIndicator color={colors.primary} /><Text style={styles.messageText}>{copy.reading}</Text></View> : null}
-    {!loading && error ? <View style={styles.message}><Text style={styles.errorTitle}>正文暂不可用</Text><Text style={styles.messageText}>{error}</Text></View> : null}
+    {loading ? <View style={styles.message}><ActivityIndicator color={colors.primary} /><Text style={styles.messageText}>{english ? 'Loading text…' : copy.reading}</Text></View> : null}
+    {!loading && error ? <View style={styles.message}><Text style={styles.errorTitle}>{english ? 'Text unavailable' : '正文暂不可用'}</Text><Text style={styles.messageText}>{error}</Text></View> : null}
     {!loading && !error && settingText && !settingText.texts.length ? (
       <View style={styles.message}>
-        <Text style={styles.errorTitle}>正文暂未收录</Text>
-        <Text style={styles.messageText}>本地游戏数据只包含{copy.missing}的目录信息，没有可用的正文文件。更新游戏数据资源后可以重试。</Text>
+        <Text style={styles.errorTitle}>{english ? 'Text not included' : '正文暂未收录'}</Text>
+        <Text style={styles.messageText}>{english ? 'Only the catalog entry is available. Update game content and try again.' : `本地游戏数据只包含${copy.missing}的目录信息，没有可用的正文文件。更新游戏数据资源后可以重试。`}</Text>
       </View>
     ) : null}
     {!loading && !error && settingText?.texts.length ? <>
       <View style={styles.readerToolbar}>
-        <Text style={styles.readerLabel}>阅读语言</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={`选择阅读语言，当前${selectedLanguageName}`} onPress={() => setLanguagePickerVisible(true)} style={styles.languageButton}>
+        <Text style={styles.readerLabel}>{english ? 'Reading language' : '阅读语言'}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? `Reading language, ${selectedLanguageName}` : `选择阅读语言，当前${selectedLanguageName}`} onPress={() => setLanguagePickerVisible(true)} style={styles.languageButton}>
           <Text style={styles.languageButtonText}>{selectedLanguageName}</Text>
           <DisclosureChevron color={colors.primaryDark} />
         </TouchableOpacity>
       </View>
-      {visibleTexts.some((item) => item.language === 'EN') || hiddenMatch?.language === 'EN' ? <Text style={styles.wordSelectionHint}>长按英文段落，可选词或收藏片段；长段落可按句选择</Text> : null}
-      {savedTarget?.error ? <View style={styles.searchContext}><Text style={styles.errorTitle}>收藏片段定位未完成</Text><Text style={styles.messageText}>{savedTarget.error}</Text></View> : null}
+      {visibleTexts.some((item) => item.language === 'EN') || hiddenMatch?.language === 'EN' ? <Text style={styles.wordSelectionHint}>{english ? 'Long press a paragraph to look up words or save a passage. For longer paragraphs, choose a sentence.' : '长按英文段落，可选词或收藏片段；长段落可按句选择'}</Text> : null}
+      {savedTarget?.error ? <View style={styles.searchContext}><Text style={styles.errorTitle}>{english ? 'Could not locate the saved passage' : '收藏片段定位未完成'}</Text><Text style={styles.messageText}>{savedTarget.error}</Text></View> : null}
 
       {hiddenMatch ? <View ref={matchRef} collapsable={false} onLayout={scrollToMatch} style={styles.searchContext}>
-        <Text style={styles.readerLabel}>命中位于{hiddenMatch.language === 'CHS' ? '简体中文' : 'English'}正文</Text>
+        <Text style={styles.readerLabel}>{english ? `Match in ${hiddenMatch.language === 'CHS' ? 'Chinese' : 'English'}` : `命中位于${hiddenMatch.language === 'CHS' ? '简体中文' : 'English'}正文`}</Text>
         {hiddenParagraph ? renderParagraph(hiddenParagraph, hiddenMatch.language, contentSearchSnippet(hiddenMatch.content, searchQuery)) : <ContentSearchText text={contentSearchSnippet(hiddenMatch.content, searchQuery)} query={searchQuery} style={styles.bodyText} />}
-        <TouchableOpacity accessibilityRole="button" onPress={() => chooseLanguage(hiddenMatch.language)}><Text style={styles.languageButtonText}>阅读命中语言</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => chooseLanguage(hiddenMatch.language)}><Text style={styles.languageButtonText}>{english ? 'Read matching text' : '阅读命中语言'}</Text></TouchableOpacity>
       </View> : null}
 
       {selectedLanguage === 'BOTH' && !canReadBilingually ? (
-        <View style={styles.message}><Text style={styles.errorTitle}>双语正文未收录完整</Text><Text style={styles.messageText}>{japaneseEnabled ? `${itemNoun}没有同时收录日文和简体中文` : `${itemNoun}没有同时收录英文和简体中文`}，请改选单一语言。</Text></View>
+        <View style={styles.message}><Text style={styles.errorTitle}>{english ? 'Bilingual text unavailable' : '双语正文未收录完整'}</Text><Text style={styles.messageText}>{english ? 'Choose one of the available languages.' : `${itemNoun}没有同时收录${japaneseEnabled ? '日文' : '英文'}和简体中文，请改选单一语言。`}</Text></View>
       ) : null}
       {selectedLanguage !== 'BOTH' && !selectedText ? (
         <View style={styles.message}>
-          <Text style={styles.errorTitle}>{selectedLanguageName}正文未收录</Text>
-          <Text style={styles.messageText}>{itemNoun}没有{selectedLanguageName}正文。请打开阅读语言菜单，选择已收录的语言。</Text>
+          <Text style={styles.errorTitle}>{english ? `${selectedLanguageName} unavailable` : `${selectedLanguageName}正文未收录`}</Text>
+          <Text style={styles.messageText}>{english ? 'Choose another reading language.' : `${itemNoun}没有${selectedLanguageName}正文。请打开阅读语言菜单，选择已收录的语言。`}</Text>
         </View>
       ) : null}
       {selectedText ? renderBody(selectedText) : null}
@@ -246,10 +249,10 @@ export function GameSettingTextReaderPanel({
     </> : null}
 
     <Modal transparent visible={languagePickerVisible} animationType="slide" onRequestClose={() => setLanguagePickerVisible(false)}>
-      <SelectionSheet title="阅读语言" onClose={() => setLanguagePickerVisible(false)}>
+      <SelectionSheet title={english ? 'Reading language' : '阅读语言'} onClose={() => setLanguagePickerVisible(false)}>
         <SelectionOption
-          title={japaneseEnabled ? '日中对照' : '中英对照'}
-          detail={canReadBilingually ? (japaneseEnabled ? '日本語 · 简体中文' : 'English · 简体中文') : `${copy.label}的双语正文未收录完整`}
+          title={dualLabel}
+          detail={canReadBilingually ? (japaneseEnabled ? '日本語 · 简体中文' : 'English · 简体中文') : english ? 'Bilingual text unavailable' : `${copy.label}的双语正文未收录完整`}
           selected={selectedLanguage === 'BOTH'}
           onPress={() => chooseLanguage('BOTH')}
         />
@@ -259,15 +262,15 @@ export function GameSettingTextReaderPanel({
   </View></ScrollView>
   </View>
     <Modal visible={paragraphPicker?.key === contentKey} transparent animationType="slide" onRequestClose={() => setParagraphPicker(null)}>
-      <SelectionSheet title="选择要选词或收藏的句子" onClose={() => setParagraphPicker(null)}>
+      <SelectionSheet title={english ? 'Choose a sentence' : '选择要选词或收藏的句子'} onClose={() => setParagraphPicker(null)}>
         {paragraphPicker?.key === contentKey ? gameTextFragments(paragraphPicker.paragraph.text).map((fragment, index) => <TouchableOpacity key={`${fragment.start}:${fragment.end}`} accessibilityRole="button" onPress={() => {
           setWordSelection({ key: contentKey, paragraph: paragraphPicker.paragraph, fragment });
           setParagraphPicker(null);
-        }} style={styles.fragmentChoice}><Text style={styles.readerLabel}>第 {index + 1} 句</Text><Text style={styles.bodyText}>{fragment.text}</Text></TouchableOpacity>) : null}
+        }} style={styles.fragmentChoice}><Text style={styles.readerLabel}>{english ? `Sentence ${index + 1}` : `第 ${index + 1} 句`}</Text><Text style={styles.bodyText}>{fragment.text}</Text></TouchableOpacity>) : null}
       </SelectionSheet>
     </Modal>
     {wordSelection?.key === contentKey ? <SentenceWordPanel
-      title={`${copy.label}选词`}
+      title={english ? 'Lookup' : `${copy.label}选词`}
       sentence={{ en: wordSelection.fragment.text, zh: '', savedSource: selectionSource }}
       onClose={() => setWordSelection(null)}
     /> : null}

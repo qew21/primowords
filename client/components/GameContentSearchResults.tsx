@@ -1,10 +1,11 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchGameContent } from '../lib/game-content-search-results';
-import { GAME_SETTING_LABELS } from '../lib/game-content-search';
+import { gameSettingLabels, questTypeLabels } from './game-labels';
 import { gameSettingAction } from '../lib/game-settings-navigation';
 import type { GameSettingCategoryCode, GameSettingEntry, GameVoiceSearchMatch, QuestSummary } from '../types/genshin';
 import type { GameContentFilterKey } from '../lib/game-content-search-results.types';
@@ -24,8 +25,6 @@ export type GameContentSearchSession = {
   error: string | null;
   scrollOffset: number;
 };
-const questTypes: Record<string, string> = { AQ: '主线任务', LQ: '传说任务', WQ: '世界任务', EQ: '活动任务', IQ: '委托任务', Unknown: '其他任务' };
-
 type SearchProps = {
   header: React.ReactElement; query: string;
   onOpenQuest: (quest: QuestSummary) => void;
@@ -48,6 +47,8 @@ export function GameContentSearchResults(props: SearchProps) {
 function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVoice, archiveAccess, favoritesAccess, accessThroughVersion, filters, audioOnly, onApplyFilters, sessionRef }: SearchProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
+  const { locale } = useAppPreferences();
+  const english = locale === 'en';
   const insets = useSafeAreaInsets();
   const sessionKey = searchSessionKey({ query, archiveAccess, favoritesAccess, accessThroughVersion, filters, audioOnly, header, onOpenQuest, onOpenSetting, onOpenVoice, onApplyFilters, sessionRef });
   const initialSession = useRef(sessionRef.current?.key === sessionKey ? sessionRef.current : null).current;
@@ -161,10 +162,10 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     keyExtractor={(item) => item.kind === 'voice' ? `voice:${item.value.voiceKind}:${item.value.characterId}:${item.value.lineId}` : `${item.kind}:${item.value.id}`}
     contentContainerStyle={styles.content}
     ListHeaderComponent={<>{header}<View style={styles.heading}>
-      <View style={styles.headingCopy}><Text style={styles.title}>{activeFilterCount ? '筛选结果' : '全部搜索结果'}</Text><Text style={styles.count}>{loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="筛选搜索结果" accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => { Keyboard.dismiss(); setFilterOpen(true); }} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
+      <View style={styles.headingCopy}><Text style={styles.title}>{english ? (activeFilterCount ? 'Filtered results' : 'All results') : activeFilterCount ? '筛选结果' : '全部搜索结果'}</Text><Text style={styles.count}>{english ? (loading ? 'Searching…' : `${counts.quests} quests · ${counts.settings} archive entries`) : loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Filter results' : '筛选搜索结果'} accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => { Keyboard.dismiss(); setFilterOpen(true); }} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
         <Feather name="sliders" size={17} color={activeFilterCount > 0 ? colors.primaryDark : colors.mutedForeground} />
-        <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>筛选</Text>
+        <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>{english ? 'Filter' : '筛选'}</Text>
         {activeFilterCount > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{activeFilterCount}</Text></View> : null}
       </TouchableOpacity>
     </View></>}
@@ -176,18 +177,20 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       const action = setting ? gameSettingAction(setting) : null;
       const title = quest ? quest.title.zh || quest.title.en : setting ? setting.zh : `${voice!.name.zh} · ${voice!.section}`;
       const englishTitle = quest ? quest.title.en : setting ? setting.en : voice!.name.en;
-      const label = quest ? `任务 · ${questTypes[quest.type] ?? quest.type}` : `游戏设定 · ${setting ? GAME_SETTING_LABELS[setting.category] : voice!.voiceKind === 'battle' ? '战斗语音' : '角色语音'}`;
+      const label = quest ? questTypeLabels[quest.type]?.[locale] ?? quest.type
+        : setting ? gameSettingLabels[locale][setting.category]
+        : voice!.voiceKind === 'battle' ? (english ? 'Battle voices' : '战斗语音') : (english ? 'Character voices' : '角色语音');
       return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label}，${title}`} activeOpacity={0.82} onPress={() => quest ? onOpenQuest(quest) : setting ? onOpenSetting(setting) : onOpenVoice(voice!)} style={styles.card}>
         <View style={styles.cardCopy}>
-        <View style={styles.top}><View style={styles.source}><Feather name={quest ? 'flag' : voice || action === 'voice' ? 'volume-2' : 'book-open'} size={13} color={colors.primaryDark} /><Text style={styles.sourceText}>{label}</Text></View>{quest ? <View style={styles.questMeta}>{quest.hasAudio ? <Text style={styles.audioBadge}>♪ 有配音</Text> : null}<Text style={styles.version}>v{quest.version}</Text></View> : setting?.category === 'sceneTexts' ? <Text style={styles.version}>{setting.meta}</Text> : null}</View>
+        <View style={styles.top}><View style={styles.source}><Feather name={quest ? 'flag' : voice || action === 'voice' ? 'volume-2' : 'book-open'} size={13} color={colors.primaryDark} /><Text style={styles.sourceText}>{label}</Text></View>{quest ? <View style={styles.questMeta}>{quest.hasAudio ? <Text style={styles.audioBadge}>{english ? '♪ Voiced' : '♪ 有配音'}</Text> : null}<Text style={styles.version}>v{quest.version}</Text></View> : setting?.category === 'sceneTexts' ? <Text style={styles.version}>{setting.meta}</Text> : null}</View>
         <ContentSearchText text={title} query={query} style={styles.cardTitle} numberOfLines={2} />
         {englishTitle !== title ? <ContentSearchText text={englishTitle} query={query} style={styles.subtitle} numberOfLines={2} /> : null}
-        {match && match.field !== 'title' && (match.en || match.zh) ? <View style={styles.match}><Text style={styles.matchLabel}>{match.field === 'content' || match.field === 'dialogue' ? '正文命中' : '相关内容'}</Text>{match.en ? <ContentSearchText text={match.en} query={query} style={styles.snippet} numberOfLines={3} /> : null}{match.zh ? <ContentSearchText text={match.zh} query={query} style={styles.snippetZh} numberOfLines={3} /> : null}</View> : null}
+        {match && match.field !== 'title' && (match.en || match.zh) ? <View style={styles.match}><Text style={styles.matchLabel}>{match.field === 'content' || match.field === 'dialogue' ? (english ? 'Text match' : '正文命中') : (english ? 'Related' : '相关内容')}</Text>{match.en ? <ContentSearchText text={match.en} query={query} style={styles.snippet} numberOfLines={3} /> : null}{match.zh ? <ContentSearchText text={match.zh} query={query} style={styles.snippetZh} numberOfLines={3} /> : null}</View> : null}
         </View>
       </TouchableOpacity>;
     }}
-    ListEmptyComponent={<View style={styles.empty}>{loading ? <ActivityIndicator color={colors.primary} /> : <Feather name={error ? 'alert-circle' : 'search'} size={28} color={colors.mutedForeground} />}<Text style={styles.emptyText}>{loading ? '正在搜索任务与游戏设定…' : error || (query.trim() ? '没有匹配的内容，试试另一段中文或英文。' : '输入中文或英文，搜索任务、游戏设定和语音。')}</Text>{error ? <TouchableOpacity onPress={() => void load(1)}><Text style={styles.action}>重新搜索</Text></TouchableOpacity> : null}</View>}
-    ListFooterComponent={results.length && error ? <TouchableOpacity style={styles.empty} onPress={() => void load(page + 1)}><Text style={styles.emptyText}>{error}</Text><Text style={styles.action}>重试加载</Text></TouchableOpacity> : loadingMore ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : null}
+    ListEmptyComponent={<View style={styles.empty}>{loading ? <ActivityIndicator color={colors.primary} /> : <Feather name={error ? 'alert-circle' : 'search'} size={28} color={colors.mutedForeground} />}<Text style={styles.emptyText}>{english ? (loading ? 'Searching…' : error || (query.trim() ? 'No matches. Try another search.' : 'Search in English or Chinese.')) : loading ? '正在搜索任务与游戏设定…' : error || (query.trim() ? '没有匹配的内容，试试另一段中文或英文。' : '输入中文或英文，搜索任务、游戏设定和语音。')}</Text>{error ? <TouchableOpacity onPress={() => void load(1)}><Text style={styles.action}>{english ? 'Search again' : '重新搜索'}</Text></TouchableOpacity> : null}</View>}
+    ListFooterComponent={results.length && error ? <TouchableOpacity style={styles.empty} onPress={() => void load(page + 1)}><Text style={styles.emptyText}>{error}</Text><Text style={styles.action}>{english ? 'Retry' : '重试加载'}</Text></TouchableOpacity> : loadingMore ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : null}
     onEndReached={loadMore}
     onEndReachedThreshold={0.35}
   />
@@ -226,23 +229,25 @@ function SearchResultFilterSheet({
 }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
+  const { locale } = useAppPreferences();
+  const english = locale === 'en';
   const [draftFilters, setDraftFilters] = useState<GameContentFilterKey[]>(filters);
   const [draftAudioOnly, setDraftAudioOnly] = useState(audioOnly);
   const questOptions: Array<{ key: GameContentFilterKey; label: string }> = [
-    { key: 'quest:AQ', label: questTypes.AQ },
-    { key: 'quest:LQ', label: questTypes.LQ },
-    { key: 'quest:WQ', label: questTypes.WQ },
-    { key: 'quest:EQ', label: questTypes.EQ },
-    { key: 'quest:IQ', label: questTypes.IQ },
-    { key: 'quest:Unknown', label: questTypes.Unknown },
+    { key: 'quest:AQ', label: questTypeLabels.AQ[locale] },
+    { key: 'quest:LQ', label: questTypeLabels.LQ[locale] },
+    { key: 'quest:WQ', label: questTypeLabels.WQ[locale] },
+    { key: 'quest:EQ', label: questTypeLabels.EQ[locale] },
+    { key: 'quest:IQ', label: questTypeLabels.IQ[locale] },
+    { key: 'quest:Unknown', label: questTypeLabels.Unknown[locale] },
   ];
-  const settingOptions = (Object.entries(GAME_SETTING_LABELS) as Array<[GameSettingCategoryCode, string]>).map(([category, label]) => ({
+  const settingOptions = (Object.entries(gameSettingLabels[locale]) as Array<[GameSettingCategoryCode, string]>).map(([category, label]) => ({
     key: `setting:${category}` as GameContentFilterKey,
     label,
   }));
   const voiceOptions: Array<{ key: GameContentFilterKey; label: string }> = [
-    { key: 'voice:character', label: '角色语音台词' },
-    { key: 'voice:battle', label: '战斗语音台词' },
+    { key: 'voice:character', label: english ? 'Character voices' : '角色语音台词' },
+    { key: 'voice:battle', label: english ? 'Battle voices' : '战斗语音台词' },
   ];
   const toggle = (key: GameContentFilterKey) => setDraftFilters((current) => current.includes(key)
     ? current.filter((item) => item !== key)
@@ -257,28 +262,28 @@ function SearchResultFilterSheet({
   })}</View>;
 
   return <View style={styles.modalBackdrop}>
-    <TouchableOpacity accessibilityLabel="关闭筛选" style={StyleSheet.absoluteFill} onPress={onDismiss} />
+    <TouchableOpacity accessibilityLabel={english ? 'Close filters' : '关闭筛选'} style={StyleSheet.absoluteFill} onPress={onDismiss} />
     <View style={[styles.filterSheet, { paddingBottom: Math.max(insetsBottom, spacing.lg) }]}>
       <View style={styles.sheetHandle} />
       <View style={styles.sheetHeader}>
-        <View style={styles.sheetTitleCopy}><Text style={styles.sheetTitle}>筛选搜索结果</Text><Text style={styles.sheetSubtitle}>默认优先显示有配音的主线与传说任务</Text></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选" onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
+        <View style={styles.sheetTitleCopy}><Text style={styles.sheetTitle}>{english ? 'Filter results' : '筛选搜索结果'}</Text><Text style={styles.sheetSubtitle}>{english ? 'Voiced Archon and Story Quests appear first.' : '默认优先显示有配音的主线与传说任务'}</Text></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close filters' : '关闭筛选'} onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.filterScrollContent}>
-        <Text style={styles.filterSectionTitle}>任务类型</Text>
+        <Text style={styles.filterSectionTitle}>{english ? 'Quest type' : '任务类型'}</Text>
         {renderOptions(questOptions)}
-        <Text style={styles.filterSectionTitle}>游戏设定</Text>
+        <Text style={styles.filterSectionTitle}>{english ? 'Game archive' : '游戏设定'}</Text>
         {renderOptions(settingOptions)}
-        <Text style={styles.filterSectionTitle}>语音内容</Text>
+        <Text style={styles.filterSectionTitle}>{english ? 'Voice lines' : '语音内容'}</Text>
         {renderOptions(voiceOptions)}
         <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: draftAudioOnly }} onPress={() => setDraftAudioOnly((current) => !current)} style={[styles.audioOnlyOption, draftAudioOnly && styles.audioOnlyOptionActive]}>
-          <View style={styles.audioOnlyCopy}><Text style={[styles.audioOnlyTitle, draftAudioOnly && styles.audioOnlyTitleActive]}>任务仅显示有配音内容</Text><Text style={styles.audioOnlySubtitle}>只筛选任务；设定与语音分类不受影响</Text></View>
+          <View style={styles.audioOnlyCopy}><Text style={[styles.audioOnlyTitle, draftAudioOnly && styles.audioOnlyTitleActive]}>{english ? 'Only voiced quests' : '任务仅显示有配音内容'}</Text><Text style={styles.audioOnlySubtitle}>{english ? 'This filter applies to quests only.' : '只筛选任务；设定与语音分类不受影响'}</Text></View>
           <View style={[styles.audioOnlyCheck, draftAudioOnly && styles.audioOnlyCheckActive]}>{draftAudioOnly ? <Text style={styles.audioOnlyCheckText}>✓</Text> : null}</View>
         </TouchableOpacity>
       </ScrollView>
       <View style={styles.filterActions}>
-        <TouchableOpacity accessibilityRole="button" onPress={() => { setDraftFilters([]); setDraftAudioOnly(false); }} style={styles.filterClearButton}><Text style={styles.filterClearText}>清除</Text></TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => onApply(draftFilters, draftAudioOnly)} style={styles.filterApplyButton}><Text style={styles.filterApplyText}>应用筛选</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => { setDraftFilters([]); setDraftAudioOnly(false); }} style={styles.filterClearButton}><Text style={styles.filterClearText}>{english ? 'Clear' : '清除'}</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => onApply(draftFilters, draftAudioOnly)} style={styles.filterApplyButton}><Text style={styles.filterApplyText}>{english ? 'Apply' : '应用筛选'}</Text></TouchableOpacity>
       </View>
     </View>
   </View>;

@@ -21,7 +21,7 @@ import type {
   QuestWordStudyResponse,
 } from '../types/genshin';
 import type { AppLocale, StudyLevel, WordLevel } from '../../shared/preferences';
-import { DEFAULT_WORD_LEVEL, normalizeWordLevels, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
+import { DEFAULT_WORD_LEVEL, isAppLocale, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../shared/preferences';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { normalizeSavedSentenceSource, savedSentenceSourceKey, type SavedSentenceListResponse, type SavedSentenceRef, type SavedSentenceSource } from '../../shared/saved-sentences';
 import type { GameVoiceLanguage } from './voice-preferences';
@@ -50,7 +50,7 @@ import {
   addFavoriteDeadLetters,
   type FavoriteMutation,
 } from './favorite-sync';
-import { readStudyPreferencesCache, writeStudyPreferencesCache, isStudyPreferencesCacheFresh } from './study-preferences-cache';
+import { beginStudyPreferencesCacheUpdate, getStudyPreferencesCacheRevision, readStudyPreferencesCache, writeStudyPreferencesCache, isStudyPreferencesCacheFresh } from './study-preferences-cache';
 import { cachedRequest, patchRequestCache, patchRequestCacheGroup, trimRequestCacheGroup, readRequestCache, writeRequestCache, READ_CACHE_TTL } from './request-cache';
 import { dictionaryFavoriteKey, favoriteWordKey } from './favorite-state';
 import { publicClientConfig } from './public-client-config';
@@ -58,6 +58,8 @@ import { hydrateSavedSentences, persistSavedSentences, savedSentenceState, setSa
 import type { NotificationListResponse, NotificationSummary } from '../types/notifications';
 
 export type StudyPreferences = {
+  hasStudyPreferences?: boolean;
+  wordStudyEnabled?: boolean;
   preferredSourceCode: string;
   selectedDeckId: string | null;
   dailyNewCards: number;
@@ -991,6 +993,7 @@ export async function resetPassword(identifier: string, code: string, password: 
 export function invalidateStudyPreferencesCache() {
   studyPreferencesGeneration += 1;
   studyPreferencesCache = null;
+  studyPreferencesRequest = null;
 }
 
 export async function fetchStudyPreferences(options: { forceRefresh?: boolean } = {}): Promise<StudyPreferences> {
@@ -1006,6 +1009,7 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
   const request = (async () => {
     const authRevision = tokenRevision;
     const generation = studyPreferencesGeneration;
+    const cacheRevision = getStudyPreferencesCacheRevision();
     const user = await getStoredUser();
     if (!options.forceRefresh && user?.id) {
       const cached = await readStudyPreferencesCache(user.id);
@@ -1018,15 +1022,19 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
     const response = await apiFetch('/api/study/preferences');
     const data = await readApiResponse<StudyPreferencesApiResponse>(response);
     if (!response.ok) throw new Error(data.error || 'Failed to load preferences');
+    if (!isAppLocale(data.locale) || !data.capabilities ||
+      ((data.hasStudyPreferences !== undefined || data.wordStudyEnabled !== undefined) &&
+        (typeof data.hasStudyPreferences !== 'boolean' || typeof data.wordStudyEnabled !== 'boolean'))) {
+      throw new Error('账号偏好响应不完整，请检查服务版本并重试。');
+    }
     data.studyLevels = normalizeStudyLevels(data.studyLevels ?? data.wordLevels ?? data.wordLevel);
     data.wordLevels = wordLevelsFromStudyLevels(data.studyLevels);
-    if (!data.wordLevels.length) data.wordLevels = normalizeWordLevels(undefined);
     data.wordLevel = data.wordLevels[data.wordLevels.length - 1] ?? DEFAULT_WORD_LEVEL;
     data.schedulerVersion = data.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy';
     const value = data as StudyPreferences;
     if (authRevision === tokenRevision && generation === studyPreferencesGeneration) {
       studyPreferencesCache = { value, fetchedAt: Date.now(), authRevision };
-      if (user?.id) await writeStudyPreferencesCache(user.id, value);
+      if (user?.id) await writeStudyPreferencesCache(user.id, value, cacheRevision);
     }
     return value;
   })();
@@ -1039,6 +1047,7 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
 }
 
 export async function saveStudyPreferences(preferences: {
+  wordStudyEnabled?: boolean;
   sourceCode?: string;
   selectedDeckId?: string;
   dailyNewCards?: number;
@@ -1074,17 +1083,33 @@ export async function saveStudyPreferences(preferences: {
   if (preferences.memoryNotesEnabled !== undefined && data.memoryNotesEnabled !== preferences.memoryNotesEnabled) {
     throw new Error('The server did not save the private note setting. Update the server before enabling notes.');
   }
+  if (preferences.wordStudyEnabled !== undefined &&
+    (data.wordStudyEnabled !== preferences.wordStudyEnabled || data.hasStudyPreferences !== true)) {
+    throw new Error('服务端未确认背单词设置，请更新服务后重试。 / Update the server and try again.');
+  }
+  if (preferences.locale !== undefined && data.locale !== preferences.locale) {
+    throw new Error('服务端未保存界面语言，请重试。 / Could not save the language. Please retry.');
+  }
+  if (preferences.studyLevels && (!Array.isArray(data.studyLevels) ||
+    preferences.studyLevels.length !== data.studyLevels.length ||
+    preferences.studyLevels.some(level => !data.studyLevels?.includes(level)))) {
+    throw new Error('服务端未保存所选级别，请重试。 / Could not save the selected levels. Please retry.');
+  }
   if (authRevision !== tokenRevision) throw new Error('账号已切换，请重新读取学习设置。');
   const user = await getStoredUser();
   const base = studyPreferencesCache?.value ?? (user?.id ? (await readStudyPreferencesCache(user.id))?.value : null);
   if (authRevision !== tokenRevision) throw new Error('账号已切换，请重新读取学习设置。');
   invalidateStudyPreferencesCache();
   if (base && user?.id) {
+    const revision = beginStudyPreferencesCacheUpdate();
     const levels = normalizeStudyLevels(data.studyLevels ?? preferences.studyLevels ?? base.studyLevels ?? base.wordLevels);
     const wordLevels = wordLevelsFromStudyLevels(levels);
-    const value = { ...base, ...data, studyLevels: levels, wordLevels, wordLevel: wordLevels.at(-1) ?? DEFAULT_WORD_LEVEL } as StudyPreferences;
+    // Older servers return null for fields omitted from a partial update.
+    const confirmed = Object.fromEntries(Object.entries(data).filter(([key, value]) =>
+      value != null || (key === 'selectedDeckId' && preferences.selectedDeckId !== undefined)));
+    const value = { ...base, ...confirmed, studyLevels: levels, wordLevels, wordLevel: wordLevels.at(-1) ?? DEFAULT_WORD_LEVEL } as StudyPreferences;
     studyPreferencesCache = { value, fetchedAt: Date.now(), authRevision: tokenRevision };
-    await writeStudyPreferencesCache(user.id, value);
+    await writeStudyPreferencesCache(user.id, value, revision);
   }
   if (preferences.sourceCode || preferences.studyLevels || preferences.wordLevels || preferences.wordLevel || preferences.selectedDeckId || preferences.dailyNewCards !== undefined || preferences.schedulerVersion || preferences.memoryNotesEnabled !== undefined) await invalidateTodayStudyCache();
   return data;

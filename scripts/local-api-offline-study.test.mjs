@@ -3,10 +3,10 @@ import { Readable } from 'node:stream';
 import test from 'node:test';
 
 const offlineRoute = '/api/mobile/study/offline-bootstrap-lite';
-async function previewInstance(instance) {
+async function previewInstance(instance, levels = { junior: ['abandon', 'ability', 'abstract'] }) {
   const { configureLocalStudyLevels, handleLocalApi } = await import(`./local-api.mjs?test-instance=${instance}`);
-  configureLocalStudyLevels({ junior: ['abandon', 'ability', 'abstract'] });
-  return async (path, body) => {
+  configureLocalStudyLevels(levels);
+  return async (path, body, expectedStatus = 200) => {
     const request = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
     Object.assign(request, { method: body ? 'POST' : 'GET', headers: {} });
     let status;
@@ -16,10 +16,77 @@ async function previewInstance(instance) {
       end(value) { data = JSON.parse(value); },
     };
     await handleLocalApi(request, response, new URL(path, 'http://preview.invalid'));
-    assert.equal(status, 200);
+    assert.equal(status, expectedStatus);
     return data;
   };
 }
+
+for (const studyLevels of [
+  ['cet', 'cet6'],
+  ['genshin_phrase_one'],
+  ['genshin_phrase_two'],
+  ['genshin_phrase_one', 'genshin_phrase_two'],
+  ['cet6', 'genshin_phrase_two'],
+]) {
+  test(`English first login preserves ${studyLevels.join(' + ')} without extra words`, async () => {
+    const request = await previewInstance(studyLevels.join('-'), {
+      cet: ['abandon'], cet6: ['ability'], toefl: ['abstract'],
+    });
+    const route = '/api/study/preferences';
+    assert.equal((await request(route)).hasStudyPreferences, false);
+    const wordLevels = studyLevels.filter(level => !level.startsWith('genshin_phrase_'));
+    const phraseLevels = studyLevels.filter(level => level.startsWith('genshin_phrase_'));
+    const saved = await request(route, { locale: 'en', wordStudyEnabled: true, studyLevels });
+    assert.equal(saved.success, true);
+    const loaded = await request(route);
+    const { snapshot } = await request(offlineRoute);
+    for (const result of [saved, loaded, snapshot.preferences]) {
+      assert.equal(result.hasStudyPreferences, true);
+      assert.equal(result.wordStudyEnabled, true);
+      assert.equal(result.locale, 'en');
+      assert.deepEqual(result.studyLevels, studyLevels);
+    }
+    for (const result of [saved, loaded]) {
+      assert.deepEqual(result.wordLevels, wordLevels);
+      assert.equal(result.wordLevel, wordLevels.at(-1) ?? 'toefl_ielts');
+    }
+    const today = await request('/api/mobile/study/today-lite');
+    assert.deepEqual(today.cards.map(card => card.front), wordLevels.map(level => level === 'cet' ? 'abandon' : 'ability'));
+    for (const result of [today, snapshot]) {
+      assert.deepEqual(result.phraseStudy?.selectedLevels, phraseLevels.length ? phraseLevels : undefined);
+    }
+  });
+}
+
+test('preview onboarding distinguishes untouched defaults from saved preferences', async () => {
+  const request = await previewInstance('first-login');
+  const route = '/api/study/preferences';
+  const initial = await request(route);
+  assert.equal(initial.hasStudyPreferences, false);
+  assert.equal(initial.wordStudyEnabled, true);
+  assert.equal(initial.locale, 'zh');
+  assert.equal((await request(offlineRoute)).snapshot.preferences.hasStudyPreferences, false);
+  for (const bad of [{ wordStudyEnabled: 'false' }, { locale: 'fr' }, { studyLevels: [] }, { studyLevels: ['missing'] }]) {
+    await request(route, bad, 400);
+    assert.deepEqual(await request(route), initial);
+  }
+  const disabled = await request(route, { wordStudyEnabled: false });
+  assert.equal(disabled.hasStudyPreferences, true);
+  assert.deepEqual(disabled.studyLevels, ['cet', 'cet6']);
+  await request(route, { locale: 'en' });
+  const { snapshot } = await request(offlineRoute);
+  assert.equal(snapshot.preferences.wordStudyEnabled, false);
+  assert.equal(snapshot.preferences.hasStudyPreferences, true);
+  assert.equal(snapshot.preferences.locale, 'en');
+  await request(route, { wordStudyEnabled: true, studyLevels: ['senior', 'junior'] });
+  await request(route, { wordStudyEnabled: false });
+  await request(route, { wordStudyEnabled: true });
+  const restored = await request(route);
+  assert.equal(restored.wordStudyEnabled, true);
+  assert.deepEqual(restored.studyLevels, ['junior', 'senior']);
+  assert.equal(restored.locale, 'en');
+  assert.equal((await request('/api/mobile/study/today-lite')).cards.length, 3);
+});
 
 function cursorQuery(snapshot) {
   return new URLSearchParams({

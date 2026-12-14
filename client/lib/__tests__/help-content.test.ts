@@ -15,3 +15,16 @@ test('startup follows the help screen order and wraps after the final item', () 
   expect(nextStartupHelp(last).id).toBe(expected[0]);
   expect(nextStartupHelp('obsolete-help-id').id).toBe(expected[0]);
 });
+
+test('reading-only startup omits flashcard help and still explains how to re-enable it', () => {
+  const seen = new Set<string>();
+  let last: string | null = null;
+  for (let i = 0; i < 32; i++) {
+    last = nextStartupHelp(last, false).id;
+    seen.add(last);
+  }
+  expect(seen).toContain('sentence-sharing');
+  expect(seen).toContain('profile:Word study and app language');
+  expect(seen).not.toContain('again');
+  expect(seen).not.toContain('profile:Rating buttons');
+});

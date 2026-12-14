@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -26,7 +27,9 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
   const [failure, setFailure] = useState<{ word: string; mode: 'definition' | 'notes'; message: string } | null>(null);
   const [preferenceError, setPreferenceError] = useState('');
   const popup = useRef<HTMLDivElement>(null);
-  const mode = preferences.notes ? preferences.preview : 'definition';
+  const { wordStudyEnabled } = useAppPreferences();
+  const showNotes = wordStudyEnabled && preferences.notes;
+  const mode = showNotes ? preferences.preview : 'definition';
   const word = target?.word;
   useEffect(() => {
     let candidate: WordTarget | null = null;
@@ -172,7 +175,7 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
     padding: 14, boxShadow: '0 8px 24px rgba(15,23,42,0.18)', fontSize: 14, lineHeight: 1.5,
   }}>
     <strong>{word}</strong>
-    {preferences.notes ? <div aria-label={english ? 'Word preview tab' : '查词内容'} style={{ display: 'flex', gap: 8, margin: '8px 0' }}>
+    {showNotes ? <div aria-label={english ? 'Word preview tab' : '查词内容'} style={{ display: 'flex', gap: 8, margin: '8px 0' }}>
       {(['definition', 'notes'] as const).map(tab => <button key={tab} type="button" aria-pressed={mode === tab}
         onClick={() => {
           try { updateWebDesktopPreferences({ preview: tab }); setPreferenceError(''); }
@@ -187,6 +190,6 @@ export function DesktopWordPreview({ english }: { english: boolean }) {
       <span>{english ? 'Genshin Impact term' : '原神专有名词'}</span>
       {term.notesZh ? <div>{term.notesZh}</div> : null}
     </div> : null}
-    {preferenceError ? <div role="status">{preferenceError}</div> : null}
+    {showNotes && preferenceError ? <div role="status">{preferenceError}</div> : null}
   </div>, document.body);
 }

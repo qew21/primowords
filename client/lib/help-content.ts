@@ -24,16 +24,25 @@ export const LEARNING_HELP: readonly HelpItem[] = [
   ...STUDY_TIPS.map(({ id, title, text }) => ({ id, zh: { title, text }, en: STUDY_TIPS_EN[id] })),
 ];
 
-const startupItems: readonly HelpItem[] = [
-  ...LEARNING_HELP,
-  ...PROFILE_HELP.flatMap(({ items }) => items.map(({ title, text }) => ({
-    id: `profile:${title.en}`,
-    zh: { title: title.zh, text: text.zh },
-    en: { title: title.en, text: text.en },
-  }))),
-];
+export const readingHelp = LEARNING_HELP.filter(item => ['sentence-sharing', 'copy'].includes(item.id));
+export const readingProfileHelp = PROFILE_HELP.filter(group => !('studyOnly' in group));
 
-export function nextStartupHelp(lastShownId: string | null): HelpItem {
-  const lastIndex = startupItems.findIndex(item => item.id === lastShownId);
-  return startupItems[(lastIndex + 1) % startupItems.length];
+function startupItems(study: boolean): readonly HelpItem[] {
+  return [
+    ...(study ? LEARNING_HELP : readingHelp),
+    ...(study ? PROFILE_HELP : readingProfileHelp).flatMap(({ items }) => items.map(({ title, text }) => ({
+      id: `profile:${title.en}`,
+      zh: { title: title.zh, text: text.zh },
+      en: { title: title.en, text: text.en },
+    }))),
+  ];
+}
+
+const allItems = startupItems(true);
+const readerItems = startupItems(false);
+
+export function nextStartupHelp(lastShownId: string | null, study = true): HelpItem {
+  const items = study ? allItems : readerItems;
+  const lastIndex = items.findIndex(item => item.id === lastShownId);
+  return items[(lastIndex + 1) % items.length];
 }

@@ -35,7 +35,7 @@ import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from '
 import { addKoreanQuestText, prefetchKoreanQuest, useKoreanReaderLocales } from '../../lib/reader-locales';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { publicClientConfig } from '../../lib/public-client-config';
-import { fetchQuestCatalog, fetchQuestDetail, fetchStudyPreferences, getStoredUser, updateQuestWordStudy, type StudyPreferences } from '../../lib/api';
+import { fetchQuestCatalog, fetchQuestDetail, updateQuestWordStudy } from '../../lib/api';
 import { studyDateKey } from '../../../shared/study-day';
 import { CatalogSession } from '../../lib/catalog-session';
 import { useFavorites } from '../../hooks/useFavorites';
@@ -79,13 +79,13 @@ import { GameContentSearchField } from '../../components/GameContentSearchField'
 import { GameContentSearchResults, type GameContentSearchSession } from '../../components/GameContentSearchResults';
 import type { GameContentFilterKey } from '../../lib/game-content-search-results.types';
 import { borderRadius, layoutSpacing, shadows, spacing, surfaceRadius, typography, type ThemePalette } from '../../theme';
-import { DEFAULT_WORD_LEVELS, WORD_LEVEL_LABELS, wordLevelsFromStudyLevels, type AppLocale, type WordLevel } from '../../../shared/preferences';
+import { WORD_LEVEL_LABELS, wordLevelsFromStudyLevels, type AppLocale } from '../../../shared/preferences';
 import { isStandardVocabularyWord } from '../../../shared/standard-vocabulary';
 import { filterQuestVocabulary } from '../../../shared/quest-vocabulary';
 import { isExcludedGenshinQuestId } from '../../../shared/excluded-genshin-quest-ids';
 import { useTabBack } from '../../hooks/useTabBack';
 import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../../lib/quest-audio-availability';
-import { getStudyPreferencesCacheRevision, isStudyPreferencesCacheFresh, readStudyPreferencesCache, subscribeStudyPreferencesCache, writeStudyPreferencesCache } from '../../lib/study-preferences-cache';
+import { useAppPreferences } from '../../lib/app-preferences';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { clearWebQuestLinkParams } from '../../lib/web-quest-link';
 import { readerSentencePresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
@@ -122,6 +122,7 @@ import { saveReadingProgress } from '../../lib/reading-progress';
 import { ReadingProgressIndicator } from '../../components/ReadingProgressIndicator';
 import { useQuestVersions } from '../../hooks/useQuestVersions';
 import { useReadingFilter } from '../../hooks/useReadingFilter';
+import { questTypeLabels } from '../../components/game-labels';
 import { ReadingFilterControl } from '../../components/ReadingFilterControl';
 
 type LanguageMode = ReaderLanguageMode;
@@ -154,16 +155,6 @@ type VersionPlaybackState = {
 };
 let webCatalogSelection: { summary: QuestSummary; itemId?: string } | undefined;
 
-const questTypeNames: Record<string, string> = { AQ: '主线任务', LQ: '传说任务', WQ: '世界任务', EQ: '活动任务', IQ: '委托任务', Unknown: '其他任务' };
-const questTypeLabels: Record<QuestTaskType | 'all', { zh: string; en: string }> = {
-  all: { zh: '全部', en: 'All' },
-  AQ: { zh: '主线任务', en: 'Archon Quests' },
-  LQ: { zh: '传说任务', en: 'Story Quests' },
-  WQ: { zh: '世界任务', en: 'World Quests' },
-  EQ: { zh: '活动任务', en: 'Event Quests' },
-  IQ: { zh: '委托任务', en: 'Commission Quests' },
-  Unknown: { zh: '其他任务', en: 'Other Quests' },
-};
 const PERF_DEBUG = process.env.EXPO_PUBLIC_DEBUG_PERF === '1';
 function perfLog(label: string, startedAt?: number) {
   if (!PERF_DEBUG) return;
@@ -341,7 +332,12 @@ function SearchMatchSnippet({ match }: { match: NonNullable<QuestSummary['search
   const styles = useThemeStyles(createStyles);
 
   const role = match.role ? `${match.role.en || match.role.zh}${match.role.zh ? ` (${match.role.zh})` : ''} · ` : '';
-  const label = {
+  const { locale } = useAppPreferences();
+  const label = locale === 'en' ? {
+    title: 'Title', description: 'Description', parent: 'Series',
+    chapter: 'Chapter', series: 'Series', scene: 'Summary',
+    step: 'Step', role: 'Dialogue', dialogue: 'Dialogue',
+  }[match.field] : {
     title: '命中标题', description: '命中简介', parent: '命中任务线',
     chapter: '命中章节', series: '命中任务线', scene: '命中剧情摘要',
     step: '命中步骤', role: '命中台词', dialogue: '命中台词',
@@ -356,13 +352,14 @@ function SearchMatchSnippet({ match }: { match: NonNullable<QuestSummary['search
 function QuestRoleSummary({ roles }: { roles: NonNullable<QuestSummary['roleSummary']> }) {
   const styles = useThemeStyles(createStyles);
 
+  const english = useAppPreferences().locale === 'en';
   const names = roles.map((role) => {
     if (typeof role === 'string') return role.trim();
-    return (role.zh || role.en).trim();
+    return (english ? role.en || role.zh : role.zh || role.en).trim();
   }).filter(Boolean);
   if (!names.length) return null;
   return <View style={styles.questRolesRow}>
-    <Text style={styles.questRolesLabel}>角色：</Text>
+    <Text style={[styles.questRolesLabel, english && styles.castLabel]}>{english ? 'Cast' : '角色：'}</Text>
     <View style={styles.questRolesFlow}>
       {names.map((name, index) => <Text key={`${name}:${index}`} style={styles.questRoleName}>{name}</Text>)}
     </View>
@@ -429,10 +426,11 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
     const itemId = String(item.id);
     const dialogId = getQuestDialogId(item);
     const isPlaying = Boolean(dialogId && playingAudioId === dialogId);
-    const visibleRole = language === 'none' ? `第 ${index + 1} 句` : roleLabel(item.role, item.fallbackRole, language, voiceLanguage);
+    const english = locale === 'en';
+    const visibleRole = language === 'none' ? english ? `Line ${index + 1}` : `第 ${index + 1} 句` : roleLabel(item.role, item.fallbackRole, language, voiceLanguage);
     if (!visibleRole && !item.text.en && !item.text.zh && !item.text.ja) return null;
     return <Pressable
-      accessibilityHint={language === 'none' ? undefined : '长按台词打开选词、发音和收藏面板'}
+      accessibilityHint={language === 'none' ? undefined : english ? 'Long press for definitions, pronunciation and saved sentences' : '长按台词打开选词、发音和收藏面板'}
       onLongPress={language === 'none' ? undefined : () => handleDialogueLongPress(itemId)}
       style={[
         styles.dialogueRow,
@@ -446,11 +444,11 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
           <View style={styles.roleActions}>
             {language === 'none' && dialogId != null && availableAudioIds.has(dialogId) ? <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}语音文本`}
+              accessibilityLabel={english ? (blindTextRevealed ? 'Hide text' : 'Show text') : blindTextRevealed ? '隐藏本句语音文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}语音文本`}
               accessibilityState={{ expanded: blindTextRevealed }}
               onPress={() => onToggleBlindText(itemId)}
               style={styles.blindRevealButton}
-            ><Text style={styles.blindRevealText}>{blindTextRevealed ? '收起文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}`}</Text></TouchableOpacity> : null}
+            ><Text style={styles.blindRevealText}>{english ? (blindTextRevealed ? 'Hide' : 'Show text') : blindTextRevealed ? '收起文本' : `显示${voiceLanguageOption(voiceLanguage).chineseLabel}`}</Text></TouchableOpacity> : null}
             {(() => {
               const playbackIndex = findPlayableDialoguePosition(playableDialogue, index);
               if (selectedItemId === itemId && playbackIndex >= 0) {
@@ -519,8 +517,13 @@ function QuestsContent() {
   const { colors } = useAppTheme();
 
 
-  const favoriteSnapshot = useFavorites();
-  const routeParams = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; citationLanguage?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const { preferences, wordStudyEnabled, locale } = useAppPreferences();
+  const english = locale === 'en';
+  const favoriteSnapshot = useFavorites(wordStudyEnabled);
+  const params = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; citationLanguage?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  // Old study links may still open the reader after the account opted out.
+  // Preserve playback history navigation even when Study is hidden.
+  const routeParams = wordStudyEnabled ? params : { ...params, returnToStudy: undefined };
   const webQuestRoute = Platform.OS === 'web' && routeParams.questId !== undefined && !routeParams.characterId;
   const catalogSelection = webQuestRoute && !routeParams.openRequestId && !routeParams.returnToStudy && !routeParams.returnToHistory
     && webCatalogSelection && String(webCatalogSelection.summary.id) === routeParams.questId
@@ -676,9 +679,9 @@ function QuestsContent() {
   const [settingsCatalogVisible, setSettingsCatalogVisible] = useState(true);
   const [version, setVersion] = useState<string | null>(null);
   const [versionHydrated, setVersionHydrated] = useState(false);
-  const [archiveAccess, setArchiveAccess] = useState<boolean | null>(null);
-  const [favoritesAccess, setFavoritesAccess] = useState(false);
-  const [questAccessVersion, setQuestAccessVersion] = useState('public');
+  const [archiveAccess, setArchiveAccess] = useState(Platform.OS === 'web' || preferences.capabilities.questArchive);
+  const favoritesAccess = Platform.OS === 'web' || preferences.capabilities.favorites;
+  const questAccessVersion = Platform.OS === 'web' ? 'public' : preferences.capabilities.questAccessVersion;
   const [quests, setQuests] = useState<QuestSummary[]>([]);
   const [catalogFilters, setCatalogFilters] = useState<NonNullable<QuestCatalogResponse['filters']>>({ types: [], series: [] });
   const [filterOpen, setFilterOpen] = useState(false);
@@ -709,7 +712,6 @@ function QuestsContent() {
   const language = citationLanguageRequest && citationLanguageRequest !== dismissedCitationLanguage ? 'en' : readerPreference;
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
-  const [locale, setLocale] = useState<AppLocale>('zh');
   const localeRef = useRef(locale);
   localeRef.current = locale;
   const [readerFontSize, setReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
@@ -722,8 +724,8 @@ function QuestsContent() {
   const [versionOpen, setVersionOpen] = useState(false);
   const [offlineStatus, setOfflineStatus] = useState<QuestOfflineStatus | null>(null);
   const continuedToStudy = useRef(false);
-  const [wordLevels, setWordLevels] = useState<WordLevel[]>([...DEFAULT_WORD_LEVELS]);
-  const [wordLevelsReady, setWordLevelsReady] = useState(false);
+  const wordLevels = useMemo(() => wordLevelsFromStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel),
+    [preferences.studyLevels, preferences.wordLevels, preferences.wordLevel]);
   const [questStudyWordHighlights, setQuestStudyWordHighlights] = useState(false);
   const [questStudyWordHighlightsReady, setQuestStudyWordHighlightsReady] = useState(false);
   const questStudyWordHighlightsRevisionRef = useRef(0);
@@ -733,13 +735,14 @@ function QuestsContent() {
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [pendingWordTarget, setPendingWordTarget] = useState<PendingReaderTarget | null>(null);
   const [wordStudyBase, setWordStudy] = useState<Record<string, QuestWordStudyStatus>>({});
-  const wordStudy = useMemo(() => {
+  const wordStudy = useMemo<Record<string, QuestWordStudyStatus>>(() => {
+    if (!wordStudyEnabled) return {};
     const next = { ...wordStudyBase };
     for (const word of new Set([...Object.keys(next), ...Object.keys(favoriteSnapshot.words)])) {
       next[word] = favoriteValue(favoriteSnapshot, word, next[word] === 'queued') ? 'queued' : next[word] === 'learned' ? 'learned' : null;
     }
     return next;
-  }, [favoriteSnapshot, wordStudyBase]);
+  }, [favoriteSnapshot, wordStudyBase, wordStudyEnabled]);
   const [wordStudyLoading, setWordStudyLoading] = useState<string | null>(null);
   const [wordStudyDetail, setWordStudyDetail] = useState<QuestWordStudyResponse | null>(null);
   const [wordStudyError, setWordStudyError] = useState<string | null>(null);
@@ -1515,11 +1518,8 @@ function QuestsContent() {
   }, [catalogKey, favoritesAccess]);
 
   const loadCatalog = useCallback(async (nextPage: number, append: boolean) => {
-    // The product is mobile-only and task search is local-only. Account
-    // preferences only refine the filters after they arrive; a slow or
-    // unavailable preferences request must never keep SQLite search waiting.
-    // With no saved version hydrated yet, searchLocalQuestCatalog defaults to
-    // the newest installed snapshot and a later preference update reloads it.
+    // The account preference snapshot is shared across tabs. Both native and
+    // Web search the local catalog without requesting preferences per page.
     const catalogStartedAt = Date.now();
     perfLog(`catalog:load:start page=${nextPage} append=${append ? 1 : 0} q=${query.trim() ? 1 : 0}`);
     const currentRequest = ++requestId.current;
@@ -1530,7 +1530,7 @@ function QuestsContent() {
     try {
       const pageSize = 30;
       if (Platform.OS === 'web') {
-        if (!readingFilter.ready) throw new Error(readingFilter.error || '正在读取阅读进度，请稍后重试。');
+        if (!readingFilter.ready) throw new Error(readingFilter.error || (localeRef.current === 'en' ? 'Reading progress is loading. Try again shortly.' : '正在读取阅读进度，请稍后重试。'));
         const edgeCatalog = await searchLocalQuestCatalog({
           query: searchQuery,
           version: requestedVersion,
@@ -1549,7 +1549,7 @@ function QuestsContent() {
           : edgeCatalog.versions[0]?.version;
         if (!searchQuery) {
           if (version && !edgeCatalog.versions.some((item) => item.version === version)) {
-            if (!latestAvailableVersion) throw new Error('任务目录没有可用版本，请检查内容包。');
+            if (!latestAvailableVersion) throw new Error(localeRef.current === 'en' ? 'No quest versions found. Check the local content package.' : '任务目录没有可用版本，请检查内容包。');
             setVersion(latestAvailableVersion);
             return;
           }
@@ -1569,13 +1569,13 @@ function QuestsContent() {
           setPage(1);
           setTotalPages(1);
           setTotal(0);
-          setError('任务目录加载失败，请重新启动应用');
+          setError(localeRef.current === 'en' ? 'Could not load the quest catalog. Restart the app.' : '任务目录加载失败，请重新启动应用');
         }
         return;
       }
       // Native task search stays on bundled SQLite; Web full-text search runs
       // in the static content loader above.
-      if (!readingFilter.ready) throw new Error(readingFilter.error || '正在读取本机阅读进度，请稍后重试。');
+      if (!readingFilter.ready) throw new Error(readingFilter.error || (localeRef.current === 'en' ? 'Local reading progress is loading. Try again shortly.' : '正在读取本机阅读进度，请稍后重试。'));
       const local = await searchLocalQuestCatalog({
         query: searchQuery,
         version: requestedVersion,
@@ -1607,9 +1607,9 @@ function QuestsContent() {
         applyCatalog(local, append);
         return;
       }
-      if (currentRequest === requestId.current) setError('本地任务目录不可用，请重新启动应用');
+      if (currentRequest === requestId.current) setError(localeRef.current === 'en' ? 'Local quest catalog unavailable. Restart the app.' : '本地任务目录不可用，请重新启动应用');
     } catch (caught) {
-      if (currentRequest === requestId.current) setError(caught instanceof Error ? caught.message : '任务目录加载失败');
+      if (currentRequest === requestId.current) setError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the quest catalog.' : '任务目录加载失败'));
     } finally {
       if (currentRequest === requestId.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -1622,16 +1622,16 @@ function QuestsContent() {
     }).catch((caught) => {
       perfLog(`offline-status:failed ${caught instanceof Error ? caught.message : String(caught)}`);
       setOfflineStatus({ supported: Platform.OS !== 'web', complete: false, installedPacks: 0, totalPacks: 0, questCount: 0, compressedBytes: 0 });
-      setError(caught instanceof Error ? caught.message : '任务内容加载失败，请重新启动应用');
+      setError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quests. Restart the app.' : '任务内容加载失败，请重新启动应用'));
     });
   }, []);
 
   useEffect(() => {
-    if (routeParams.continueToStudy !== '1' || continuedToStudy.current || !offlineStatus?.complete) return;
+    if (!wordStudyEnabled || routeParams.continueToStudy !== '1' || continuedToStudy.current || !offlineStatus?.complete) return;
     continuedToStudy.current = true;
     const timer = setTimeout(() => router.replace('/main'), 500);
     return () => clearTimeout(timer);
-  }, [offlineStatus?.complete, routeParams.continueToStudy, router]);
+  }, [offlineStatus?.complete, routeParams.continueToStudy, router, wordStudyEnabled]);
 
   useEffect(() => {
     if (query.trim() || contentMode !== 'quests' || readerPresented || (routeParams.itemId && !handledRouteTarget.current) || !catalogSession.current.needsLoad(catalogKey)) return;
@@ -1703,9 +1703,9 @@ function QuestsContent() {
         return true;
       }
       if (memoryCached) { perfLog(`open:${summary.id}:memory-cache`, startedAt); showDetail(memoryCached); return true; }
-      if (Platform.OS !== 'web') throw new Error('本地任务正文不存在');
+      if (Platform.OS !== 'web') throw new Error(localeRef.current === 'en' ? 'Quest text is missing from local content.' : '本地任务正文不存在');
       const loaded = await readLocalQuestDetail(summary.id);
-      if (!loaded) throw new Error('任务正文不存在，请检查静态内容包并重试。');
+      if (!loaded) throw new Error(localeRef.current === 'en' ? 'Quest text is missing. Check the content package and try again.' : '任务正文不存在，请检查静态内容包并重试。');
       if (currentRequest !== detailRouteRequestIdRef.current) return false;
       detailCache.current.set(summary.id, loaded);
       showDetail(loaded);
@@ -1714,7 +1714,7 @@ function QuestsContent() {
       return true;
     } catch (caught) {
       if (currentRequest === detailRouteRequestIdRef.current) {
-        const message = caught instanceof Error ? caught.message : '任务正文加载失败';
+        const message = caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quest text.' : '任务正文加载失败');
         if (Platform.OS === 'web') setOpenDetailError(message);
         else setError(message);
       }
@@ -1741,7 +1741,7 @@ function QuestsContent() {
     };
     const rootStack = navigation.getParent();
     if (!rootStack) {
-      setOpenDetailError('无法打开任务阅读页，请刷新后重试。');
+      setOpenDetailError(localeRef.current === 'en' ? 'Could not open the quest. Refresh and try again.' : '无法打开任务阅读页，请刷新后重试。');
       return;
     }
     webCatalogSelection = { summary, itemId };
@@ -1794,7 +1794,7 @@ function QuestsContent() {
         : [];
       const allQuests = [...firstPage.quests];
       for (const result of remainingPages) {
-        if (!result) throw new Error('版本主线目录不完整，请重试。');
+        if (!result) throw new Error(localeRef.current === 'en' ? 'This story catalog is incomplete. Try again.' : '版本主线目录不完整，请重试。');
         allQuests.push(...result.quests);
       }
       if (queueRequest !== null && queueRequest !== versionQueueRequestRef.current) return;
@@ -1829,7 +1829,7 @@ function QuestsContent() {
       if (queueRequest !== null && queueRequest !== versionQueueRequestRef.current) return;
       versionAutoplayPendingRef.current = false;
       setVersionPlayback(null);
-      setAudioError(caught instanceof Error ? caught.message : '版本主线播放加载失败');
+      setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load story playback.' : '版本主线播放加载失败'));
     }
   }, [archiveAccess, effectiveQuestAccessVersion, favoritesAccess, locale, offlineStatus?.complete, openVersionQuest, progressAccount, version]);
 
@@ -1968,14 +1968,14 @@ function QuestsContent() {
     const questId = webQuestRoute ? Number(routeParams.questId) : Number.parseInt(routeParams.questId ?? '', 10);
     const itemId = routeParams.itemId;
     if (!Number.isSafeInteger(questId) || questId <= 0 || (webQuestRoute && !/^[0-9]+$/.test(routeParams.questId ?? ''))) {
-      if (webQuestRoute) setWebRouteError('任务链接中的编号无效。');
+      if (webQuestRoute) setWebRouteError(localeRef.current === 'en' ? 'Invalid quest link.' : '任务链接中的编号无效。');
       return;
     }
     if (!webQuestRoute && !itemId) return;
     if (webQuestRoute && versionUrlQuestRef.current === questId && !itemId) return;
     if (isExcludedGenshinQuestId(questId)) {
       if (webQuestRoute) {
-        setWebRouteError('此任务不在当前目录。');
+        setWebRouteError(localeRef.current === 'en' ? 'Quest not found in the current catalog.' : '此任务不在当前目录。');
         return;
       }
       detailRouteRequestIdRef.current += 1;
@@ -2039,24 +2039,22 @@ function QuestsContent() {
         const cached = local
           ?? detailCache.current.get(questId);
         perfLog(`route-open:${questId}:detail-loaded`, startedAt);
-        if (!cached && Platform.OS !== 'web') throw new Error('本地任务正文不存在');
+        if (!cached && Platform.OS !== 'web') throw new Error(localeRef.current === 'en' ? 'Quest text is missing from local content.' : '本地任务正文不存在');
         const loaded = cached ?? (Platform.OS === 'web'
           ? await readLocalQuestDetail(questId)
           : await fetchQuestDetail(questId));
-        if (!loaded) throw new Error('任务正文不存在，请检查静态内容包并重试。');
+        if (!loaded) throw new Error(localeRef.current === 'en' ? 'Quest text is missing. Check the content package and try again.' : '任务正文不存在，请检查静态内容包并重试。');
         if (currentRouteRequest !== detailRouteRequestIdRef.current) return;
         // Keep local reading independent from preference refresh. The server
         // preserves legacy capability fields, but all authenticated accounts
         // can access the complete installed quest catalog.
-        if (archiveAccess !== null) {
-          const expectedLatestVersion = routeParams.questVersion ?? loaded.version;
-          if ((!archiveAccess && loaded.version !== expectedLatestVersion)
-            || (archiveAccess && loaded.version.localeCompare(effectiveQuestAccessVersion ?? loaded.version, undefined, { numeric: true }) > 0)) {
-            const message = `该内容不在当前目录，请查看最新版本 ${expectedLatestVersion}`;
-            if (webQuestRoute) setWebRouteError(message);
-            else setError(message);
-            return;
-          }
+        const expectedLatestVersion = routeParams.questVersion ?? loaded.version;
+        if ((!archiveAccess && loaded.version !== expectedLatestVersion)
+          || (archiveAccess && loaded.version.localeCompare(effectiveQuestAccessVersion ?? loaded.version, undefined, { numeric: true }) > 0)) {
+          const message = localeRef.current === 'en' ? `Quest not found. Check version ${expectedLatestVersion}.` : `该内容不在当前目录，请查看最新版本 ${expectedLatestVersion}`;
+          if (webQuestRoute) setWebRouteError(message);
+          else setError(message);
+          return;
         }
         detailCache.current.set(questId, loaded);
         perfLog(`route-open:${questId}:cache-write:start`, startedAt);
@@ -2107,12 +2105,12 @@ function QuestsContent() {
           setSharedStepIndex(target.index);
           setStepsOpen(true);
         }
-        const missingTarget = itemId && !target ? '已打开任务，但没有找到对应原句' : null;
+        const missingTarget = itemId && !target ? (localeRef.current === 'en' ? 'Quest opened, but the requested line was not found.' : '已打开任务，但没有找到对应原句') : null;
         if (webQuestRoute) setWebRouteError(missingTarget);
         else setError(missingTarget);
       } catch (caught) {
         if (currentRouteRequest === detailRouteRequestIdRef.current) {
-          const message = caught instanceof Error ? caught.message : '任务正文加载失败';
+          const message = caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quest text.' : '任务正文加载失败');
           if (webQuestRoute) setWebRouteError(message);
           else setError(message);
         }
@@ -2126,21 +2124,7 @@ function QuestsContent() {
     perfLog('quests:mounted');
   }, []);
 
-  useFocusEffect(useCallback(() => {
-    let active = true;
-    void getStoredUser().then((storedUser) => storedUser ? readStudyPreferencesCache(storedUser.id) : null).then((cached) => {
-      if (active && cached) {
-        setWordLevels(wordLevelsFromStudyLevels(cached.value.studyLevels ?? cached.value.wordLevels ?? cached.value.wordLevel));
-        setWordLevelsReady(true);
-      }
-    });
-    return () => { active = false; cancelScrollCorrection(); };
-  }, [cancelScrollCorrection]));
-
-  useEffect(() => subscribeStudyPreferencesCache((preferences) => {
-    setWordLevels(wordLevelsFromStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel));
-    setWordLevelsReady(true);
-  }), []);
+  useFocusEffect(useCallback(() => () => cancelScrollCorrection(), [cancelScrollCorrection]));
 
   const applyVoiceLanguage = useCallback((nextVoiceLanguage: VoiceLanguagePreference) => {
     setVoiceLanguage(nextVoiceLanguage);
@@ -2151,6 +2135,11 @@ function QuestsContent() {
 
   useEffect(() => {
     let active = true;
+    if (!wordStudyEnabled) {
+      setQuestStudyWordHighlightsReady(false);
+      setWordsOpen(false);
+      return;
+    }
     const revisionAtRead = questStudyWordHighlightsRevisionRef.current;
     const unsubscribe = subscribeQuestStudyWordHighlights((enabled) => {
       questStudyWordHighlightsRevisionRef.current += 1;
@@ -2168,49 +2157,20 @@ function QuestsContent() {
       Alert.alert(
         localeRef.current === 'zh' ? '剧情词汇标记设置读取失败' : 'Could not read story vocabulary setting',
         localeRef.current === 'zh'
-          ? '本次不显示词汇标记。请到「我的 → 设置 → 显示与阅读」恢复默认设置后重试。'
-          : 'Vocabulary markers are off for this session. Restore the default in My → Settings → Display & Reading, then try again.',
+          ? '本次不显示词汇标记。请在「我的」中找到「剧情中标记可学词」，恢复默认设置后重试。'
+          : 'Vocabulary markers are off for this session. Go to Me and restore the default for “Mark learnable words in quests”.',
       );
     });
     return () => {
       active = false;
       unsubscribe();
     };
-  }, []);
+  }, [wordStudyEnabled]);
 
   useEffect(() => {
     let active = true;
-    const applyPreferences = (preferences: StudyPreferences) => {
-      setWordLevels(wordLevelsFromStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel));
-      setWordLevelsReady(true);
-      setLocale(preferences.locale);
-      setFavoritesAccess(Platform.OS === 'web' ? true : preferences.capabilities.favorites);
-      setArchiveAccess(Platform.OS === 'web' ? true : preferences.capabilities.questArchive);
-      setQuestAccessVersion(Platform.OS === 'web' ? 'public' : preferences.capabilities.questAccessVersion);
-    };
-    // 1) Eager-load the local audio availability index so the reader never waits
-    //    on (or calls) the backend for the default en-US voice.
     void initializeQuestAudioAvailability().catch(() => undefined);
-    // 2) Reuse the shared preference snapshot until its 24-hour expiry.
-    void (async () => {
-      const storedUser = await getStoredUser();
-      const cached = storedUser ? await readStudyPreferencesCache(storedUser.id) : null;
-      if (!active) return;
-      if (cached) {
-        applyPreferences(cached.value);
-        if (isStudyPreferencesCacheFresh(cached.cachedAt)) return;
-      }
-      const cacheRevision = getStudyPreferencesCacheRevision();
-      const preferences = await fetchStudyPreferences();
-      if (!active) return;
-      if (cacheRevision !== getStudyPreferencesCacheRevision()) return;
-      applyPreferences(preferences);
-      if (storedUser) await writeStudyPreferencesCache(storedUser.id, preferences, cacheRevision);
-    })().catch((caught: unknown) => {
-      if (active) setError(caught instanceof Error ? caught.message : '学习设置读取失败，请重试。');
-    });
-    // 3) Local-only reader language preferences are loaded once. A manual
-    //    choice made while storage is being read takes precedence over the read.
+    // A manual language choice takes precedence over the pending storage read.
     const readerLanguageRevisionAtRead = readerLanguageRevisionRef.current;
     void Promise.all([
       getVoiceLanguagePreference(),
@@ -2226,7 +2186,7 @@ function QuestsContent() {
       if (!active) return;
       setReaderLanguageHydrated(true);
       recordAppLog('error', ['[reader-language] 无法读取阅读语言', caught]);
-      Alert.alert('阅读语言读取失败', '请重新选择阅读语言以修复本机的阅读偏好。');
+      Alert.alert((localeRef.current === 'en' ? 'Could not load reading language' : '阅读语言读取失败'), (localeRef.current === 'en' ? 'Select a reading language again to update your local preferences.' : '请重新选择阅读语言以修复本机的阅读偏好。'));
     });
     return () => { active = false; };
   }, [applyVoiceLanguage]);
@@ -2326,7 +2286,7 @@ function QuestsContent() {
     if (detail?.dialogue[anchorIndex]) setPendingWordTarget({ section: 'dialogue', index: anchorIndex });
     void saveReaderLanguagePreference(nextLanguage).catch((caught) => {
       recordAppLog('error', ['[reader-language] 无法保存阅读语言', caught]);
-      Alert.alert('阅读语言未能保存', '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。');
+      Alert.alert((localeRef.current === 'en' ? 'Could not save reading language' : '阅读语言未能保存'), (localeRef.current === 'en' ? 'The reading language changed for this session. Select it again to save it on this device.' : '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。'));
     });
   }, [cancelScrollCorrection, citationLanguageRequest, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
 
@@ -2365,7 +2325,7 @@ function QuestsContent() {
         versionAutoplayPendingRef.current = false;
         pendingRouteAutoplayRef.current = null;
         setVersionPlayback(null);
-        setAudioError(caught instanceof Error ? caught.message : '任务配音索引加载失败，请重新打开任务重试。');
+        setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the voice index. Open the quest again.' : '任务配音索引加载失败，请重新打开任务重试。'));
       }
     });
     return () => { active = false; };
@@ -2407,7 +2367,7 @@ function QuestsContent() {
     } catch (caught) {
       if (requestId === audioRequestIdRef.current) {
         releaseQuestAudioSession();
-        setAudioError(caught instanceof Error ? caught.message : '读取自动播放定时设置失败，请到“我的 → 设置”重试。');
+        setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the sleep timer. Try again from Me.' : '读取自动播放定时设置失败，请到“我的 → 设置”重试。'));
       }
       return;
     }
@@ -2433,9 +2393,9 @@ function QuestsContent() {
       if (usesLocalSpeech) {
         const dialogue = detail?.dialogue[target.index];
         localSpeechText = dialogue?.text[audioTextLanguage]?.trim() ?? null;
-        if (!localSpeechText) throw new Error('当前台词缺少所选语言的文本。');
+        if (!localSpeechText) throw new Error(localeRef.current === 'en' ? 'The selected language is missing for this line.' : '当前台词缺少所选语言的文本。');
       } else if (Platform.OS === 'ios') {
-        if (!detail) throw new Error('当前任务正文不可用，请重新打开任务后重试。');
+        if (!detail) throw new Error(localeRef.current === 'en' ? 'Quest text unavailable. Open the quest again.' : '当前任务正文不可用，请重新打开任务后重试。');
         const player = getIOSQuestQueuePlayer(voicePlayer);
         const lines = await prepareIOSQuestQueue({
           detail, lines: playableDialogue, start: index, language: audioLanguage,
@@ -2500,7 +2460,7 @@ function QuestsContent() {
           id: `quest:${detail.id}`,
           kind: 'quest',
           title: detail.title.zh || detail.title.en,
-          subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${target.index + 1}`,
+          subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${target.index + 1}`,
           playedAt: Date.now(),
           accountId: progressAccount ?? undefined,
           questId: detail.id,
@@ -2686,7 +2646,7 @@ function QuestsContent() {
       });
       void recordPlaybackHistory({
         id: `quest:${quest.id}`, kind: 'quest', title: quest.title.zh || quest.title.en,
-        subtitle: `${quest.version} · ${questTypeNames[quest.type] ?? quest.type} · ${line.index + 1}`,
+        subtitle: `${quest.version} · ${questTypeLabels[quest.type]?.[localeRef.current] ?? quest.type} · ${line.index + 1}`,
         playedAt: Date.now(), accountId: progressAccount ?? undefined,
         questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
       });
@@ -2869,7 +2829,7 @@ function QuestsContent() {
       if (usesLocalSpeech) {
         const dialogue = detail?.dialogue[dialogueIndex];
         const speechText = dialogue?.text[audioTextLanguage];
-        if (!speechText?.trim()) throw new Error('当前台词缺少所选语言的文本。');
+        if (!speechText?.trim()) throw new Error(localeRef.current === 'en' ? 'The selected language is missing for this line.' : '当前台词缺少所选语言的文本。');
         cancelLocalSpeechRef.current = startLocalQuestSpeech(speechText, audioLanguage, playbackRate, {
           onDone: () => {
             if (requestId !== audioRequestIdRef.current) return;
@@ -2901,7 +2861,7 @@ function QuestsContent() {
             id: `quest:${detail.id}`,
             kind: 'quest',
             title: detail.title.zh || detail.title.en,
-            subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
+            subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${dialogueIndex + 1}`,
             playedAt: Date.now(),
             accountId: progressAccount ?? undefined,
             questId: detail.id,
@@ -2929,7 +2889,7 @@ function QuestsContent() {
           id: `quest:${detail.id}`,
           kind: 'quest',
           title: detail.title.zh || detail.title.en,
-          subtitle: `${detail.version} · ${questTypeNames[detail.type] ?? detail.type} · ${dialogueIndex + 1}`,
+          subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${dialogueIndex + 1}`,
           playedAt: Date.now(),
           accountId: progressAccount ?? undefined,
           questId: detail.id,
@@ -2970,14 +2930,14 @@ function QuestsContent() {
     });
   }, [detail, enableReaderPlaybackFollow, followPlaybackTarget, playingAudioId]);
 
-  const selectableWords = useMemo(() => detail ? questSelectableWordSet(detail) : new Set<string>(), [detail]);
-  const levelWords = useMemo(() => detail
+  const selectableWords = useMemo(() => wordStudyEnabled && detail ? questSelectableWordSet(detail) : new Set<string>(), [detail, wordStudyEnabled]);
+  const levelWords = useMemo(() => wordStudyEnabled && detail
     ? filterQuestVocabulary(detail.vocabulary, wordLevels).filter((item) => selectableWords.has(item.word.toLowerCase()))
-    : [], [detail, wordLevels, selectableWords]);
+    : [], [detail, wordLevels, selectableWords, wordStudyEnabled]);
   const studyWordSet = useMemo(() => new Set(levelWords
     .filter((item) => isStandardVocabularyWord(item.word))
     .map((item) => item.word.trim().toLowerCase())), [levelWords]);
-  const activeStudyWordSet = questStudyWordHighlightsReady && questStudyWordHighlights && wordLevelsReady ? studyWordSet : undefined;
+  const activeStudyWordSet = wordStudyEnabled && questStudyWordHighlightsReady && questStudyWordHighlights ? studyWordSet : undefined;
   const visibleWords = useMemo(() => {
     if (!wordsOpen) return levelWords;
     const levelRank: Record<string, number> = { C2: 6, C1: 5, B2: 4, B1: 3, A2: 2, A1: 1 };
@@ -3033,7 +2993,7 @@ function QuestsContent() {
   }, [detail, voicedDialogueIndexes, wordStudy]);
 
   const updateWord = useCallback(async (word: string) => {
-    if (!favoritesAccess || !detail || wordStudyLoading) return;
+    if (!wordStudyEnabled || !favoritesAccess || !detail || wordStudyLoading) return;
     const canonicalWord = canonicalKnowledgeWord(word);
     if (wordStudy[canonicalWord] !== 'queued' && !isStandardVocabularyWord(canonicalWord)) return;
     const target = findQuestWordTarget(detail, word, 'dialogue', voicedDialogueIndexes);
@@ -3061,11 +3021,11 @@ function QuestsContent() {
       setWordStudy((current) => ({ ...current, [canonicalWord]: response.status }));
       setWordStudyDetail((current) => current?.word === canonicalWord ? { ...current, ...response } : response);
     } catch (caught) {
-      setWordStudyError(caught instanceof Error ? caught.message : '词汇状态保存失败');
+      setWordStudyError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not save word status.' : '词汇状态保存失败'));
     } finally {
       setWordStudyLoading(null);
     }
-  }, [detail, favoritesAccess, voicedDialogueIndexes, wordStudy, wordStudyLoading]);
+  }, [detail, favoritesAccess, voicedDialogueIndexes, wordStudy, wordStudyEnabled, wordStudyLoading]);
 
   const openQuestTextWordPanel = useCallback((section: 'dialogue' | 'steps', itemId: string, initialWordOffset?: number) => {
     const items = section === 'dialogue' ? detail?.dialogue : detail?.steps;
@@ -3233,11 +3193,15 @@ function QuestsContent() {
 
   const contentSelector = (
     <View style={styles.filterRow}>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="选择内容目录与任务版本" accessibilityState={{ expanded: versionOpen }} onPress={() => setVersionOpen(true)} style={styles.versionSelect} activeOpacity={0.85}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Choose a category or quest version' : '选择内容目录与任务版本'} accessibilityState={{ expanded: versionOpen }} onPress={() => setVersionOpen(true)} style={styles.versionSelect} activeOpacity={0.85}>
         <View>
-          <Text style={styles.filterLabel}>内容目录</Text>
+          <Text style={styles.filterLabel}>{english ? 'Browse' : '内容目录'}</Text>
           <Text style={styles.versionSelectText}>
-            {query.trim() && !detail ? '全部内容 · 本地搜索' : contentMode === 'settings'
+            {english
+              ? query.trim() && !detail ? 'All content · Local search' : contentMode === 'settings'
+                ? 'Game archive · Latest'
+                : query.trim() ? 'Quests · All versions' : version === null ? 'Quests · Loading…' : `Quests · Version ${version}`
+              : query.trim() && !detail ? '全部内容 · 本地搜索' : contentMode === 'settings'
               ? '游戏设定 · 最新'
               : query.trim() ? '任务 · 全版本搜索' : version === null ? '任务 · 正在读取最新版本…' : `任务 · 版本 ${version}`}
           </Text>
@@ -3255,13 +3219,13 @@ function QuestsContent() {
   const catalogHeader = <View style={styles.catalogHeader}>
     <View style={styles.resultHeader}>
       <View style={styles.resultHeaderTitle}>
-        <Text style={styles.resultTitle}>任务目录</Text>
-        <ReadingFilterControl label={`${total} 个结果`} mode={readingFilter.mode} onChange={readingFilter.setMode} style={styles.resultCount} />
+        <Text style={styles.resultTitle}>{english ? 'Quests' : '任务目录'}</Text>
+        <ReadingFilterControl label={english ? `${total} results` : `${total} 个结果`} mode={readingFilter.mode} onChange={readingFilter.setMode} style={styles.resultCount} />
       </View>
       {!query.trim() && version ? <TouchableOpacity
           accessibilityLabel={versionPlayback?.version === version && versionPlayback.status === 'playing'
-            ? '暂停版本主线配音'
-            : versionHasSavedProgress ? '继续版本主线配音' : '播放版本主线配音'}
+            ? (english ? 'Pause story audio' : '暂停版本主线配音')
+            : versionHasSavedProgress ? (english ? 'Resume story audio' : '继续版本主线配音') : (english ? 'Play story audio' : '播放版本主线配音')}
           onPress={toggleVersionPlayback}
           disabled={versionPlayback?.version === version && versionPlayback.status === 'loading'}
           style={[styles.versionPlayButton, versionPlayback?.version === version && styles.versionPlayButtonActive]}
@@ -3273,8 +3237,8 @@ function QuestsContent() {
                 color={versionPlayback?.version === version ? colors.primaryDark : colors.mutedForeground}
               />}
           <Text style={[styles.versionPlayLabel, versionPlayback?.version === version && styles.versionPlayButtonTextActive]}>{versionPlayback?.version === version && versionPlayback.status === 'playing'
-            ? '暂停主线'
-            : versionHasSavedProgress ? '继续主线' : '播放主线'}</Text>
+            ? (english ? 'Pause' : '暂停主线')
+            : versionHasSavedProgress ? (english ? 'Resume' : '继续主线') : (english ? 'Play story' : '播放主线')}</Text>
       </TouchableOpacity> : null}
     </View>
     {audioError ? <Text style={styles.catalogAudioError}>{audioError}</Text> : null}
@@ -3305,19 +3269,19 @@ function QuestsContent() {
       {webQuestRoute && webRouteError ? <>
         <Text accessibilityRole="alert" style={styles.emptyText}>{webRouteError}</Text>
         <TouchableOpacity accessibilityRole="button" onPress={() => setWebRouteAttempt((attempt) => attempt + 1)} style={styles.readerDockButton}>
-          <Text style={styles.readerDockButtonText}>重试</Text>
+          <Text style={styles.readerDockButtonText}>{english ? 'Retry' : '重试'}</Text>
         </TouchableOpacity>
-      </> : <><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在展开任务档案…</Text></>}
+      </> : <><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>{english ? 'Opening quest…' : '正在展开任务档案…'}</Text></>}
     </View>
   </View> : null;
   if (detail) {
     readerView = <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.detailTopBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
-        <View style={styles.detailTopText}><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{detail.title.zh || detail.title.en}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeNames[detail.type] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></View>
+        <View style={styles.detailTopText}><Text maxFontSizeMultiplier={1.15} style={styles.detailTopTitle} numberOfLines={1}>{localizedValue(detail.title, locale)}</Text><Text maxFontSizeMultiplier={1.15} style={styles.detailTopMeta} numberOfLines={1}>{detail.version} · {questTypeLabels[detail.type]?.[locale] ?? detail.type}{detail.hasAudio ? ' · ♪' : ''}</Text></View>
         {playableDialogue.length && autoPlayIndex === null && !versionPlayback ? <View style={styles.autoPlayControls}>
           <TouchableOpacity
-            accessibilityLabel="Start continuous task voice playback"
+            accessibilityLabel={english ? 'Play quest audio' : '连续播放任务配音'}
             onPress={toggleAutoPlay}
             style={styles.detailPlayButton}
           ><PlaybackIcon
@@ -3330,7 +3294,7 @@ function QuestsContent() {
       <View ref={readerViewportRef} collapsable={false} style={{ flex: 1 }}
         {...(desktop ? { dataSet: { wordPreviewReader: '' } } : {})}>
       <Animated.View style={[styles.readerListSurface, { opacity: readerTargetOpacity }]}>
-      {korean.pending ? <View style={[styles.center, { flex: 1 }]}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>正在读取本地韩文…</Text></View> : <QuestReaderList
+      {korean.pending ? <View style={[styles.center, { flex: 1 }]}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>{english ? 'Loading Korean text…' : '正在读取本地韩文…'}</Text></View> : <QuestReaderList
         ref={readerListRef}
         key={readerGeometry}
         estimatedOffsetsRef={readerUsesEstimatedOffsetsRef}
@@ -3354,7 +3318,7 @@ function QuestsContent() {
         ]}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={<View style={styles.detailHero}>
-          <View style={styles.metaRow}><Text style={styles.versionBadge}>{detail.version}</Text><Text style={styles.typeBadge}>{questTypeNames[detail.type] ?? detail.type}</Text><Text style={styles.questId}>#{detail.id}</Text>{detail.hasAudio ? <Text accessibilityLabel="有配音" style={styles.questAudioGlyph}>♪</Text> : null}</View>
+          <View style={styles.metaRow}><Text style={styles.versionBadge}>{detail.version}</Text><Text style={styles.typeBadge}>{questTypeLabels[detail.type]?.[locale] ?? detail.type}</Text><Text style={styles.questId}>#{detail.id}</Text>{detail.hasAudio ? <Text accessibilityLabel={english ? 'Voiced' : '有配音'} style={styles.questAudioGlyph}>♪</Text> : null}</View>
           <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'both' || taskLanguage === 'none' ? voiceLanguageOption(voiceLanguage).text : taskLanguage} />
           {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text>{korean.error}</Text></TouchableOpacity> : null}
           <LocalizedBlock value={detail.description} mode={taskLanguage} voiceLanguage={voiceLanguage} searchQuery={selectedSearchQuery} primaryStyle={styles.descriptionText} />
@@ -3412,10 +3376,10 @@ function QuestsContent() {
           </View>)}
           {Practice && publicClientConfig.localMode ? <Practice.Entry /> : null}
         </View> : undefined}
-        ListEmptyComponent={<Text style={styles.emptyText}>没有符合筛选条件的台词</Text>}
+        ListEmptyComponent={<Text style={styles.emptyText}>{english ? 'No dialogue matches the filters.' : '没有符合筛选条件的台词'}</Text>}
       />}
       </Animated.View>
-      {readerFailedTarget !== null ? <TouchableOpacity onPress={() => scrollReaderTarget(readerFailedTarget, false, true)}><Text style={styles.emptyText}>台词定位未完成，点击重试</Text></TouchableOpacity> : null}
+      {readerFailedTarget !== null ? <TouchableOpacity onPress={() => scrollReaderTarget(readerFailedTarget, false, true)}><Text style={styles.emptyText}>{english ? 'Could not locate the line. Tap to retry.' : '台词定位未完成，点击重试'}</Text></TouchableOpacity> : null}
       {readerTargetSettling ? <View pointerEvents="none" style={styles.readerSettlingOverlay}>
         <ActivityIndicator color={colors.primary} />
       </View> : null}
@@ -3429,10 +3393,10 @@ function QuestsContent() {
         <PlaybackFollowButton label={locale === 'zh' ? '回到当前播放' : 'Back to playing line'} onPress={returnToPlayingDialogue} />
       </View> : null}
       <View style={styles.readerDock}>
-        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage, Boolean(detail.hasAudio)).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
+        <View style={styles.readerLanguage}>{voiceReaderLanguageOptions(voiceLanguage, Boolean(detail.hasAudio), locale).map(({ mode, label }) => <SegmentedButton key={mode} active={taskLanguage === mode} label={label} onPress={() => chooseLanguage(mode)} />)}</View>
         <View style={styles.readerDockActions}>
-          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>步骤 {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
-          {favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
+          {detail.steps.length > 0 ? <TouchableOpacity onPress={() => { setSharedStepIndex(null); setStepsOpen(true); }} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{english ? 'Step' : '步骤'} {activeStepIndex + 1}/{detail.steps.length}</Text></TouchableOpacity> : null}
+          {wordStudyEnabled && favoritesAccess ? <TouchableOpacity onPress={() => setWordsOpen(true)} style={styles.readerDockButton}><Text style={styles.readerDockButtonText}>{locale === 'zh' ? '词汇' : 'Words'} {visibleWords.length}</Text></TouchableOpacity> : null}
         </View>
       </View>
       {sentenceContext ? <SentenceWordPanel
@@ -3448,12 +3412,12 @@ function QuestsContent() {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '播放速度' : 'Playback speed'}</Text><Text style={styles.sheetSubtitle}>{locale === 'zh' ? '应用于连续播放和逐句播放' : 'Applies to continuous and single-line playback'}</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭播放速度" onPress={() => setSpeedOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close playback speed' : '关闭播放速度'} onPress={() => setSpeedOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             <View style={styles.speedOptions}>
               {QUEST_AUDIO_RATES.map((rate) => <TouchableOpacity
                 key={rate}
-                accessibilityLabel={`Set task voice playback speed to ${rate}x`}
+                accessibilityLabel={english ? `Set task voice playback speed to ${rate}x` : `任务配音速度 ${rate} 倍`}
                 onPress={() => choosePlaybackRate(rate)}
                 style={[styles.speedOption, playbackRate === rate && styles.speedOptionActive]}
               ><Text style={[styles.speedOptionText, playbackRate === rate && styles.speedOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}
@@ -3466,7 +3430,7 @@ function QuestsContent() {
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setStepsOpen(false)} />
           <View style={[styles.stepSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sheetHandle} />
-            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>任务步骤</Text><Text style={styles.sheetSubtitle}>当前第 {(sharedStepIndex ?? activeStepIndex) + 1} 步</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭任务步骤" onPress={() => setStepsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
+            <View style={styles.sheetHeader}><View><Text style={styles.sheetTitle}>{english ? 'Quest steps' : '任务步骤'}</Text><Text style={styles.sheetSubtitle}>{english ? `Step ${(sharedStepIndex ?? activeStepIndex) + 1}` : `当前第 ${(sharedStepIndex ?? activeStepIndex) + 1} 步`}</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close quest steps' : '关闭任务步骤'} onPress={() => setStepsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
             <ScrollView ref={stepSheetScrollRef} style={{ flex: 1 }} contentContainerStyle={styles.stepSheetList}>
               {detail.steps.map((item, index) => {
                 const selected = (sharedStepIndex ?? activeStepIndex) === index;
@@ -3486,14 +3450,14 @@ function QuestsContent() {
           </View>
         </View>
       </Modal>
-      <Modal visible={wordsOpen} transparent animationType="slide" onRequestClose={() => setWordsOpen(false)}>
+      <Modal visible={wordStudyEnabled && wordsOpen} transparent animationType="slide" onRequestClose={() => setWordsOpen(false)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setWordsOpen(false)} />
           <View style={[styles.wordSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
-              <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '词汇清单' : 'Vocabulary'}</Text><Text style={styles.sheetSubtitle}>{wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]).join('、')} · {visibleWords.length} {locale === 'zh' ? '词' : 'words'}</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭任务词汇" onPress={() => setWordsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
+              <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '词汇清单' : 'Vocabulary'}</Text><Text style={styles.sheetSubtitle}>{wordLevels.map((level) => WORD_LEVEL_LABELS[level][locale]).join(english ? ', ' : '、')} · {visibleWords.length} {locale === 'zh' ? '词' : 'words'}</Text></View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close quest vocabulary' : '关闭任务词汇'} onPress={() => setWordsOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
             </View>
             {wordStudyError ? <Text style={styles.wordStudyError}>{wordStudyError}</Text> : null}
             <FlatList
@@ -3527,7 +3491,7 @@ function QuestsContent() {
                     </TouchableOpacity>
                     {isStandardVocabularyWord(item.word) ? <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={isFavorite ? '取消收藏' : '收藏到词库'}
+                      accessibilityLabel={english ? (isFavorite ? 'Remove word' : 'Save word') : isFavorite ? '取消收藏' : '收藏到词库'}
                       accessibilityState={{ selected: isFavorite, disabled: wordStudyLoading === item.word }}
                       disabled={wordStudyLoading === item.word}
                       onHoverIn={() => setHoveredAddWord(item.word)}
@@ -3536,18 +3500,18 @@ function QuestsContent() {
                       style={styles.addWordButton}
                     >
                       <FavoriteIcon selected={isFavorite} loading={wordStudyLoading === item.word} />
-                      {hoveredAddWord === item.word ? <View style={styles.addWordTooltip}><Text style={styles.addWordTooltipText}>{isFavorite ? '取消收藏' : '收藏到词库'}</Text></View> : null}
+                      {hoveredAddWord === item.word ? <View style={styles.addWordTooltip}><Text style={styles.addWordTooltipText}>{english ? (isFavorite ? 'Remove word' : 'Save word') : isFavorite ? '取消收藏' : '收藏到词库'}</Text></View> : null}
                     </Pressable> : null}
                   </View>
                   {selected && wordStudyDetail?.word === item.word && wordStudyDetail.occurrences?.length ? <View style={styles.occurrenceList}>
-                    <Text style={styles.occurrenceTitle}>当前任务中出现 {wordStudyDetail.occurrences.length} 处台词</Text>
+                    <Text style={styles.occurrenceTitle}>{english ? `${wordStudyDetail.occurrences.length} lines in this quest` : `当前任务中出现 ${wordStudyDetail.occurrences.length} 处台词`}</Text>
                     {wordStudyDetail.occurrences.slice(0, 3).map((occurrence) => <Text key={`${occurrence.target.questId}:${occurrence.target.itemId}`} style={styles.occurrenceText} numberOfLines={2}>v{occurrence.target.version} · {occurrence.target.questTitle} — {occurrence.en}</Text>)}
                   </View> : null}
                 </View>;
               }}
               ListEmptyComponent={<Text style={styles.emptyText}>{locale === 'zh' ? '当前级别没有可显示的词汇' : 'No vocabulary matches the current level.'}</Text>}
             />
-            {Object.values(wordStudy).includes('queued') ? <TouchableOpacity onPress={() => { setWordsOpen(false); router.navigate('/main'); }} style={styles.studyNowButton}><Text style={styles.studyNowText}>开始今日学习</Text></TouchableOpacity> : null}
+            {Object.values(wordStudy).includes('queued') ? <TouchableOpacity onPress={() => { setWordsOpen(false); router.navigate('/main'); }} style={styles.studyNowButton}><Text style={styles.studyNowText}>{english ? 'Start studying' : '开始今日学习'}</Text></TouchableOpacity> : null}
           </View>
         </View>
       </Modal>
@@ -3610,7 +3574,7 @@ function QuestsContent() {
       {contentSelector}
       {!showSettings || settingsCatalogVisible ? <View style={styles.searchFilterRow}>
         <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery} />
-        {!showSettings ? <TouchableOpacity accessibilityLabel="筛选任务" onPress={() => setFilterOpen(true)} activeOpacity={0.85} style={[styles.catalogFilterButton, (taskTypeFilter !== 'all' || seriesFilters.length > 0) && styles.catalogFilterButtonActive]}>
+        {!showSettings ? <TouchableOpacity accessibilityLabel={english ? 'Filter quests' : '筛选任务'} onPress={() => setFilterOpen(true)} activeOpacity={0.85} style={[styles.catalogFilterButton, (taskTypeFilter !== 'all' || seriesFilters.length > 0) && styles.catalogFilterButtonActive]}>
           <FilterGlyph active={taskTypeFilter !== 'all' || seriesFilters.length > 0} />
           {taskTypeFilter !== 'all' || seriesFilters.length > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{(taskTypeFilter !== 'all' ? 1 : 0) + seriesFilters.length}</Text></View> : null}
         </TouchableOpacity> : null}
@@ -3627,14 +3591,14 @@ function QuestsContent() {
       contentContainerStyle={[styles.catalogContent, tabletLayout && styles.tabletCatalogContent]}
       ListHeaderComponent={catalogHeader}
       renderItem={({ item }) => <TouchableOpacity onPress={() => openCatalogQuest(item)} activeOpacity={0.86} style={styles.questCard}>
-        <View style={styles.questCardTop}><View style={styles.questBadgeRow}><Text style={styles.questType}>{questTypeLabels[item.type]?.[language === 'en' ? 'en' : 'zh'] ?? item.type}</Text><Text style={styles.questDialogueMeta}>· {item.dialogueCount} 条台词</Text>{(item.partCount || 0) > 1 ? <Text style={styles.questPart}>第 {item.partIndex}/{item.partCount} 部分</Text> : null}</View><View style={styles.questCardRight}><ReadingProgressIndicator kind="quest" id={item.id} editable />{item.hasAudio ? <Text accessibilityLabel="有配音" style={styles.questAudioGlyph}>♪</Text> : null}<Text style={styles.questVersion}>v{item.version}</Text></View></View>
-        <Text style={styles.questTitle}>{formatQuestDisplayText(item.title.zh || item.title.en || `任务 #${item.id}`, item.title.zh ? 'zh' : 'en')}</Text>
-         {questSeriesLabel(item, language, voiceLanguage, Boolean(query.trim())) ? <Text style={styles.questSeries} numberOfLines={1}>{questSeriesLabel(item, language, voiceLanguage, Boolean(query.trim()))}</Text> : null}
-        <Text style={styles.questDescription} numberOfLines={2}>{formatQuestDisplayText(item.description.zh || item.description.en || '暂无任务说明', item.description.zh ? 'zh' : 'en')}</Text>
+        <View style={styles.questCardTop}><View style={styles.questBadgeRow}><Text style={styles.questType}>{questTypeLabels[item.type]?.[locale] ?? item.type}</Text><Text style={styles.questDialogueMeta}>· {item.dialogueCount} {english ? 'lines' : '条台词'}</Text>{(item.partCount || 0) > 1 ? <Text style={styles.questPart}>{english ? `Part ${item.partIndex}/${item.partCount}` : `第 ${item.partIndex}/${item.partCount} 部分`}</Text> : null}</View><View style={styles.questCardRight}><ReadingProgressIndicator kind="quest" id={item.id} editable />{item.hasAudio ? <Text accessibilityLabel={english ? 'Voiced' : '有配音'} style={styles.questAudioGlyph}>♪</Text> : null}<Text style={styles.questVersion}>v{item.version}</Text></View></View>
+        <Text style={styles.questTitle}>{localizedValue(item.title, locale) || `${english ? 'Quest' : '任务'} #${item.id}`}</Text>
+         {questSeriesLabel(item, english ? 'en' : language, voiceLanguage, Boolean(query.trim())) ? <Text style={styles.questSeries} numberOfLines={1}>{questSeriesLabel(item, english ? 'en' : language, voiceLanguage, Boolean(query.trim()))}</Text> : null}
+        <Text style={styles.questDescription} numberOfLines={2}>{localizedValue(item.description, locale) || (english ? 'No description available' : '暂无任务说明')}</Text>
         {item.searchMatch ? <SearchMatchSnippet match={item.searchMatch} /> : null}
         {!!item.roleSummary?.length && <QuestRoleSummary roles={item.roleSummary} />}
       </TouchableOpacity>}
-      ListEmptyComponent={loading ? <View style={styles.emptyState}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>加载任务目录…</Text></View> : <View style={styles.emptyState}><Text style={styles.emptyText}>{error || '没有找到匹配的任务'}</Text></View>}
+      ListEmptyComponent={loading ? <View style={styles.emptyState}><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>{english ? 'Loading quests…' : '加载任务目录…'}</Text></View> : <View style={styles.emptyState}><Text style={styles.emptyText}>{error || (english ? 'No matching quests' : '没有找到匹配的任务')}</Text></View>}
       ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footerLoader} color={colors.primary} /> : null}
       onEndReached={() => { if (!readerView && !loading && !loadingMore && page < totalPages) void loadCatalog(page + 1, true); }}
       onEndReachedThreshold={0.35}
@@ -3713,6 +3677,8 @@ function QuestAudioPlayer({
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
+  const { locale } = useAppPreferences();
+  const english = locale === 'en';
   const queuedQuest = versionPlayback?.quests[versionPlayback.questIndex];
   const title = queuedQuest?.title ?? questTitle;
   const progress = versionPlayback
@@ -3720,10 +3686,10 @@ function QuestAudioPlayer({
     : dialogueCount > 0 ? Math.min(1, (dialogueIndex + 1) / dialogueCount) : 0;
   const lineNumber = dialogueCount ? Math.min(dialogueIndex + 1, dialogueCount) : 0;
   const playbackMeta = versionPlayback
-    ? (language === 'en'
+    ? (english
       ? `Version ${versionPlayback.version} · Quest ${versionPlayback.questIndex + 1}/${versionPlayback.quests.length} · ${lineNumber}/${dialogueCount}`
       : `版本 ${versionPlayback.version} · 任务 ${versionPlayback.questIndex + 1}/${versionPlayback.quests.length} · 配音 ${lineNumber}/${dialogueCount}`)
-    : (language === 'en' ? `Current quest · Line ${lineNumber}/${dialogueCount}` : `当前任务 · 配音 ${lineNumber}/${dialogueCount}`);
+    : (english ? `Current quest · Line ${lineNumber}/${dialogueCount}` : `当前任务 · 配音 ${lineNumber}/${dialogueCount}`);
   return <View style={styles.versionPlayer}>
     <View style={styles.versionPlayerProgressTrack}><View style={[styles.versionPlayerProgress, { width: `${progress * 100}%` }]} /></View>
     <View style={styles.versionPlayerBody}>
@@ -3732,11 +3698,11 @@ function QuestAudioPlayer({
         <Text maxFontSizeMultiplier={1.15} numberOfLines={1} style={styles.versionPlayerMeta}>{playbackMeta}</Text>
       </View>
       <View style={styles.versionPlayerControls}>
-        <TouchableOpacity accessibilityLabel="上一个播放项" disabled={previousDisabled} onPress={onPrevious} style={[styles.versionPlayerSkip, previousDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="previous" size={10} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="播放速度" onPress={onSpeed} style={styles.versionPlayerRate}><Text style={styles.versionPlayerRateText}>{playbackRate}×</Text></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel={isPlaying ? '暂停' : '继续'} disabled={loading} onPress={onToggle} style={styles.versionPlayerToggle}>{loading ? <ActivityIndicator size="small" color="#fff" /> : <PlaybackIcon state={isPlaying ? 'pause' : 'play'} size={13} color="#fff" />}</TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="下一个播放项" disabled={nextDisabled} onPress={onNext} style={[styles.versionPlayerSkip, nextDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="next" size={10} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel="关闭播放器" onPress={onClose} style={styles.versionPlayerClose}><PlaybackIcon state="close" size={12} color={colors.mutedForeground} /></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? 'Previous' : '上一个播放项'} disabled={previousDisabled} onPress={onPrevious} style={[styles.versionPlayerSkip, previousDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="previous" size={10} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? 'Playback speed' : '播放速度'} onPress={onSpeed} style={styles.versionPlayerRate}><Text style={styles.versionPlayerRateText}>{playbackRate}×</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? (isPlaying ? 'Pause' : 'Resume') : isPlaying ? '暂停' : '继续'} disabled={loading} onPress={onToggle} style={styles.versionPlayerToggle}>{loading ? <ActivityIndicator size="small" color="#fff" /> : <PlaybackIcon state={isPlaying ? 'pause' : 'play'} size={13} color="#fff" />}</TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? 'Next' : '下一个播放项'} disabled={nextDisabled} onPress={onNext} style={[styles.versionPlayerSkip, nextDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="next" size={10} color={colors.foreground} /></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? 'Close player' : '关闭播放器'} onPress={onClose} style={styles.versionPlayerClose}><PlaybackIcon state="close" size={12} color={colors.mutedForeground} /></TouchableOpacity>
       </View>
     </View>
   </View>;
@@ -3760,6 +3726,8 @@ function QuestFilterSheet({
   const styles = useThemeStyles(createStyles);
 
   const { colors } = useAppTheme();
+  const { locale } = useAppPreferences();
+  const english = locale === 'en';
   const [draftType, setDraftType] = useState<QuestTaskType | 'all'>(taskType);
   const [draftSeries, setDraftSeries] = useState<string[]>(seriesKeys);
   const visibleSeries = filters.series.filter((item) => draftType === 'all' || item.type === draftType);
@@ -3782,31 +3750,31 @@ function QuestFilterSheet({
     <View style={[styles.filterSheet, { paddingBottom: Math.max(insetsBottom, spacing.lg) }]}>
       <View style={styles.sheetHandle} />
       <View style={styles.sheetHeader}>
-        <View><Text style={styles.sheetTitle}>筛选任务</Text><Text style={styles.sheetSubtitle}>仅影响当前版本</Text></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="关闭筛选任务" onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
+        <View><Text style={styles.sheetTitle}>{english ? 'Filter quests' : '筛选任务'}</Text><Text style={styles.sheetSubtitle}>{english ? 'For this version only' : '仅影响当前版本'}</Text></View>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close filters' : '关闭筛选任务'} onPress={onDismiss} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
       </View>
       <ScrollView showsVerticalScrollIndicator={false}>
-        <Text style={styles.filterSectionTitle}>任务类型</Text>
+        <Text style={styles.filterSectionTitle}>{english ? 'Quest type' : '任务类型'}</Text>
         <View style={styles.filterChipRow}>{typeOptions.map((type) => {
           const count = type === 'all' ? filters.types.reduce((sum, item) => sum + item.count, 0) : filters.types.find((item) => item.type === type)?.count ?? 0;
           const active = draftType === type;
-          return <TouchableOpacity key={type} onPress={() => chooseType(type)} style={[styles.filterChip, active && styles.filterChipActive]}><Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{questTypeLabels[type].zh} · {count}</Text></TouchableOpacity>;
+          return <TouchableOpacity key={type} onPress={() => chooseType(type)} style={[styles.filterChip, active && styles.filterChipActive]}><Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>{questTypeLabels[type][locale]} · {count}</Text></TouchableOpacity>;
         })}</View>
         {visibleSeries.length ? <>
-        <Text style={styles.filterSectionTitle}>所属系列</Text>
+        <Text style={styles.filterSectionTitle}>{english ? 'Series' : '所属系列'}</Text>
         {visibleSeries.map((item) => {
           const active = draftSeries.includes(item.key);
-          const label = [localizedValue(item.chapterNumber, 'zh'), localizedValue(item.title, 'zh')].filter(Boolean).join(' · ') || item.key;
+          const label = [localizedValue(item.chapterNumber, locale), localizedValue(item.title, locale)].filter(Boolean).join(' · ') || item.key;
           return <TouchableOpacity key={item.key} onPress={() => toggleSeries(item.key)} style={[styles.seriesFilterRow, active && styles.seriesFilterRowActive]}>
-            <View style={styles.seriesFilterText}><Text style={[styles.seriesFilterTitle, active && styles.seriesFilterTitleActive]} numberOfLines={2}>{label}</Text><Text style={styles.seriesFilterMeta}>{questTypeLabels[item.type].zh} · {item.count}</Text></View>
+            <View style={styles.seriesFilterText}><Text style={[styles.seriesFilterTitle, active && styles.seriesFilterTitleActive]} numberOfLines={2}>{label}</Text><Text style={styles.seriesFilterMeta}>{questTypeLabels[item.type][locale]} · {item.count}</Text></View>
             <Text style={[styles.seriesFilterCheck, active && styles.seriesFilterCheckActive]}>{active ? '✓' : ''}</Text>
           </TouchableOpacity>;
         })}
-        </> : draftType === 'WQ' ? <Text style={styles.noSeriesText}>世界任务暂无系列分类，应用筛选后将显示全部世界任务</Text> : null}
+        </> : draftType === 'WQ' ? <Text style={styles.noSeriesText}>{english ? 'World quests have no series. All world quests will be shown.' : '世界任务暂无系列分类，应用筛选后将显示全部世界任务'}</Text> : null}
       </ScrollView>
       <View style={styles.filterActions}>
-        <TouchableOpacity onPress={() => { setDraftType('all'); setDraftSeries([]); }} style={styles.filterClearButton}><Text style={styles.filterClearText}>清除</Text></TouchableOpacity>
-        <TouchableOpacity onPress={() => onApply(draftType, draftSeries)} style={styles.filterApplyButton}><Text style={styles.filterApplyText}>应用筛选</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => { setDraftType('all'); setDraftSeries([]); }} style={styles.filterClearButton}><Text style={styles.filterClearText}>{english ? 'Clear' : '清除'}</Text></TouchableOpacity>
+        <TouchableOpacity onPress={() => onApply(draftType, draftSeries)} style={styles.filterApplyButton}><Text style={styles.filterApplyText}>{english ? 'Apply' : '应用筛选'}</Text></TouchableOpacity>
       </View>
     </View>
   </View>;
@@ -3837,17 +3805,18 @@ function ContentDirectorySheet({
 }) {
   const styles = useThemeStyles(createStyles);
 
+  const english = useAppPreferences().locale === 'en';
   const availableVersions = archiveAccess ? versions : versions.slice(0, 1);
-  return <SelectionSheet title="内容目录" onClose={onDismiss}>
-    <SelectionOption title="游戏设定" detail="角色、场景文本、图书与文书等" selected={contentMode === 'settings'} onPress={onSelectSettings} />
-    <Text style={styles.versionSectionLabel}>任务版本</Text>
-    {loading ? <View style={styles.versionStatus}><ActivityIndicator /><Text style={styles.versionStatusText}>正在读取本地任务版本…</Text></View>
-      : error ? <View style={styles.versionStatus}><Text style={styles.versionStatusText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.versionRetry}><Text style={styles.versionRetryText}>重试</Text></TouchableOpacity></View>
+  return <SelectionSheet title={english ? 'Browse' : '内容目录'} onClose={onDismiss}>
+    <SelectionOption title={english ? 'Game archive' : '游戏设定'} detail={english ? 'Characters, scene text, books and documents' : '角色、场景文本、图书与文书等'} selected={contentMode === 'settings'} onPress={onSelectSettings} />
+    <Text style={styles.versionSectionLabel}>{english ? 'Quest versions' : '任务版本'}</Text>
+    {loading ? <View style={styles.versionStatus}><ActivityIndicator /><Text style={styles.versionStatusText}>{english ? 'Loading versions…' : '正在读取本地任务版本…'}</Text></View>
+      : error ? <View style={styles.versionStatus}><Text style={styles.versionStatusText}>{error}</Text><TouchableOpacity accessibilityRole="button" onPress={onRetry} style={styles.versionRetry}><Text style={styles.versionRetryText}>{english ? 'Retry' : '重试'}</Text></TouchableOpacity></View>
       : <View style={styles.versionGrid}>
       {availableVersions.map((item, index) => <SelectionOption
         key={item.version}
-        title={`版本 ${item.version}`}
-        detail={`${index === 0 ? '最新 · ' : ''}${item.questCount} 个任务`}
+        title={english ? `Version ${item.version}` : `版本 ${item.version}`}
+        detail={english ? `${index === 0 ? 'Latest · ' : ''}${item.questCount} quests` : `${index === 0 ? '最新 · ' : ''}${item.questCount} 个任务`}
         selected={contentMode === 'quests' && version === item.version}
         onPress={() => onSelectVersion(item.version)}
         tile
@@ -3900,7 +3869,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   catalogAudioError: { marginHorizontal: spacing.xs, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
   questCard: { padding: spacing.lg, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   questCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  questBadgeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  questBadgeRow: { flex: 1, flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   questType: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.sm, backgroundColor: colors.warningLight, color: colors.warning, fontSize: 10, fontWeight: typography.weights.bold },
   questDialogueMeta: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.semibold },
   questPart: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.sm, overflow: 'hidden', backgroundColor: colors.primarySoft, color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold },
@@ -3917,6 +3886,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   searchMatchChinese: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   questRolesRow: { height: 22, marginTop: spacing.sm, flexDirection: 'row', alignItems: 'flex-start', overflow: 'hidden' },
   questRolesLabel: { flexShrink: 0, color: colors.primaryDark, fontSize: typography.sizes.xs, lineHeight: 20 },
+  castLabel: { marginRight: spacing.sm, fontWeight: typography.weights.semibold },
   questRolesFlow: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.xs, overflow: 'hidden' },
   questRoleName: { flexShrink: 0, color: colors.primaryDark, fontSize: typography.sizes.xs, lineHeight: 20 },
   questFooter: { marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between' },

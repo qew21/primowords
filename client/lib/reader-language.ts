@@ -1,3 +1,4 @@
+import type { AppLocale } from '../../shared/preferences';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from './voice-preferences';
 import { QUEST_READER_LANGUAGE_KEY, type QuestReaderLanguage } from './quest-reader';
@@ -23,11 +24,12 @@ export function subscribeReaderLanguage(listener: (language: ReaderLanguageMode)
 }
 
 
-export function voiceReaderLanguageOptions(voiceLanguage: VoiceLanguagePreference, hasAudio: boolean): Array<{ mode: ReaderLanguageMode; label: string }> {
+export function voiceReaderLanguageOptions(voiceLanguage: VoiceLanguagePreference, hasAudio: boolean, locale: AppLocale = 'zh'): Array<{ mode: ReaderLanguageMode; label: string }> {
+  const english = locale === 'en';
   const { text, short } = voiceLanguageOption(voiceLanguage);
   return [
-    { mode: 'zh', label: '中' }, { mode: text, label: short }, { mode: 'both', label: '双语' },
-    ...(hasAudio ? [{ mode: 'none' as const, label: '盲听' }] : []),
+    { mode: 'zh', label: english ? 'ZH' : '中' }, { mode: text, label: english ? text.toUpperCase() : short }, { mode: 'both', label: english ? 'Both' : '双语' },
+    ...(hasAudio ? [{ mode: 'none' as const, label: english ? 'Audio' : '盲听' }] : []),
   ];
 }
 

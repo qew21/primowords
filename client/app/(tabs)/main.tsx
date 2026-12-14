@@ -58,7 +58,8 @@ import {
   writeTodayStudyCache,
 } from '../../lib/study-cache';
 import { calculateCardProgress, createStudyReviewPayload, loadProgress } from '../../lib/progress';
-import { getTranslation, defaultLocale } from '../../lib/i18n';
+import { useAppPreferences } from '../../lib/app-preferences';
+import { getTranslation, type Locale } from '../../lib/i18n';
 import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { deviceSpeechEnabled, hasWordRecording, useExampleRecording } from '../../lib/recording-availability';
@@ -297,11 +298,11 @@ function toQuestStudyExample(
   };
 }
 
-function formatQuestExampleSourceLabel(target: { questTitle: string; speakerNameZh?: string | null; version: string }) {
+function formatQuestExampleSourceLabel(target: { questTitle: string; speakerNameZh?: string | null; version: string }, en: boolean) {
   const speakerName = target.speakerNameZh?.trim();
   return [
-    `任务：${target.questTitle}`,
-    speakerName ? `角色：${speakerName}` : null,
+    en ? `Quest: ${target.questTitle}` : `任务：${target.questTitle}`,
+    speakerName ? (en ? `Speaker: ${speakerName}` : `角色：${speakerName}`) : null,
     `v${target.version}`,
   ].filter(Boolean).join(' · ');
 }
@@ -341,9 +342,6 @@ function resolveLocalStudyExample(card: StudyQueueCard): SelectedExample | null 
 const SELECTED_DECK_KEY = 'selectedDeckId';
 const AUDIO_PREFETCH_COUNT = 4;
 
-function t(key: string, params?: Record<string, string | number>) {
-  return getTranslation(defaultLocale, key, params);
-}
 
 function cleanField(value: string | undefined | null): string {
   if (!value) return '';
@@ -501,9 +499,9 @@ function DifficultyButton({ difficulty, label, nextReview, onPress, disabled = f
   );
 }
 
-function difficultyLabel(difficulty: Difficulty, mode: DifficultyMode) {
-  if (mode === 'two') return difficulty === 'again' ? '不熟悉' : '熟悉';
-  return t(`study.difficulty.${difficulty}`);
+function difficultyLabel(difficulty: Difficulty, mode: DifficultyMode, locale: Locale) {
+  if (mode === 'two') return locale === 'en' ? (difficulty === 'again' ? 'Unfamiliar' : 'Familiar') : (difficulty === 'again' ? '不熟悉' : '熟悉');
+  return getTranslation(locale, `study.difficulty.${difficulty}`);
 }
 
 function studyWordFontSize(word: string) {
@@ -514,23 +512,23 @@ function studyWordFontSize(word: string) {
   return 23;
 }
 
-function formatReviewPreview(nextReviewMs: number, nowMs = Date.now()) {
+function formatReviewPreview(nextReviewMs: number, en: boolean, nowMs = Date.now()) {
   const nextReview = new Date(nextReviewMs);
   if (Number.isNaN(nextReview.getTime())) return '';
 
   const minutes = Math.max(1, Math.round((nextReviewMs - nowMs) / 60_000));
-  if (minutes < 60) return `${minutes}分钟后`;
+  if (minutes < 60) return en ? `${minutes} min` : `${minutes}分钟后`;
 
   const todayKey = studyDateKey(nowMs);
   const tomorrowKey = studyDateKey(nowMs + 86_400_000);
   const nextKey = studyDateKey(nextReview);
   const beijing = new Date(nextReviewMs + 8 * 3_600_000);
   const clock = `${String(beijing.getUTCHours()).padStart(2, '0')}:${String(beijing.getUTCMinutes()).padStart(2, '0')}`;
-  if (nextKey === todayKey) return `今天 ${clock}`;
-  if (nextKey === tomorrowKey) return `明天 ${clock}`;
+  if (nextKey === todayKey) return en ? `Today ${clock}` : `今天 ${clock}`;
+  if (nextKey === tomorrowKey) return en ? `Tomorrow ${clock}` : `明天 ${clock}`;
 
   const dayCount = Math.round((Date.parse(`${nextKey}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000);
-  if (dayCount > 0 && dayCount <= 7) return `${dayCount}天后`;
+  if (dayCount > 0 && dayCount <= 7) return en ? `${dayCount} d` : `${dayCount}天后`;
   return `${beijing.getUTCMonth() + 1}/${beijing.getUTCDate()}`;
 }
 
@@ -580,7 +578,10 @@ export default function Main() {
 }
 
 function MainContent() {
-  useTabBack(undefined, defaultLocale);
+  const { locale } = useAppPreferences();
+  const en = locale === 'en';
+  const t = (key: string, params?: Record<string, string | number>) => getTranslation(locale, key, params);
+  useTabBack(undefined, locale);
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const focused = useIsFocused();
@@ -832,10 +833,10 @@ function MainContent() {
         ? phraseCatalogModule!.calculatePhraseProgress(phraseId, phraseProgressMap.get(phraseId) ?? currentCard.study.phraseProgress, difficulty, currentQueueItem.phase,
             schedulerVersion, Date.now(), studyDateKey(new Date()))
         : calculateCardProgress(currentCard, difficulty, new Map(progressMap), currentQueueItem.phase, schedulerVersion);
-      result[difficulty] = formatReviewPreview(preview.nextReview);
+      result[difficulty] = formatReviewPreview(preview.nextReview, en);
     }
     return result;
-  }, [currentCard, currentQueueItem, currentRating, phraseCatalogModule, phraseProgressMap, progressMap, todayStudy]);
+  }, [en, currentCard, currentQueueItem, currentRating, phraseCatalogModule, phraseProgressMap, progressMap, todayStudy]);
   const canShowPrevious = studyNavigation.cursor > 0 || (studyNavigation.cursor >= studyNavigation.visits.length && studyNavigation.visits.length > 0);
   const activeStudyQueue = studyQueue.filter(item => !item.deferred);
   const deferredCount = studyQueue.length - activeStudyQueue.length;
@@ -844,9 +845,9 @@ function MainContent() {
   const sessionTotal = answeredCount + activeStudyQueue.length;
   const sessionProgress = sessionTotal > 0 ? Math.min(1, answeredCount / sessionTotal) : 1;
   const queueSummaryRows = [
-    { key: 'new' as const, label: '新学', count: queueCounts.newCount, items: activeStudyQueue.filter((item) => item.phase === 'new'), style: undefined },
-    { key: 'learning' as const, label: '待巩固', count: queueCounts.learningCount, items: activeStudyQueue.filter((item) => item.phase === 'learning' || item.phase === 'relearning'), style: styles.queuePillLearning },
-    { key: 'review' as const, label: '今日复习', count: queueCounts.reviewCount, items: activeStudyQueue.filter((item) => item.phase === 'review'), style: styles.queuePillReview },
+    { key: 'new' as const, label: (en ? 'New' : '新学'), count: queueCounts.newCount, items: activeStudyQueue.filter((item) => item.phase === 'new'), style: undefined },
+    { key: 'learning' as const, label: (en ? 'Learning' : '待巩固'), count: queueCounts.learningCount, items: activeStudyQueue.filter((item) => item.phase === 'learning' || item.phase === 'relearning'), style: styles.queuePillLearning },
+    { key: 'review' as const, label: (en ? 'Review' : '今日复习'), count: queueCounts.reviewCount, items: activeStudyQueue.filter((item) => item.phase === 'review'), style: styles.queuePillReview },
   ];
   const expandedQueueRow = queueSummaryRows.find((row) => row.key === expandedQueue && row.count > 0) ?? null;
   const noMatchesForExampleFilter = filterNonGenshinExamplesRef.current === true
@@ -1545,7 +1546,7 @@ function MainContent() {
 
   useEffect(() => subscribeStudyPreferencesCache((preferences) => {
     const nextEnabled = preferences.memoryNotesEnabled === true;
-    if (!deck || !todayStudy) return;
+    if (preferences.wordStudyEnabled === false || !deck || !todayStudy) return;
     const nextLevels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels ?? preferences.wordLevel);
     const currentLevels = normalizeStudyLevels(todayStudy.studyLevels);
     const levelChanged = JSON.stringify(nextLevels) !== JSON.stringify(currentLevels);
@@ -1908,8 +1909,8 @@ function MainContent() {
   const word = cleanField(cardFields[0] || currentCard?.front || '');
   const isPhraseCard = currentCard?.study.kind === 'phrase';
   const phraseLevelLabel = currentCard?.study.phraseLevel === 'genshin_phrase_one'
-    ? '原神词组一'
-    : currentCard?.study.phraseLevel === 'genshin_phrase_two' ? '原神词组二' : '';
+    ? (en ? 'Genshin phrases I' : '原神词组一')
+    : currentCard?.study.phraseLevel === 'genshin_phrase_two' ? (en ? 'Genshin phrases II' : '原神词组二') : '';
   const wordFrequencyLabel = formatWordFrequencyLabel(lookupWordFrequency(word));
   const phonetic = normalizePhonetic(cleanField(cardFields[1]));
   const defLine = cleanField(cardFields[3]);
@@ -1961,7 +1962,7 @@ function MainContent() {
     ? lookupLocalCharacterVoiceName(exampleCharacterTarget.characterId)
     : null;
   const exampleQuestSourceLabel = exampleQuestTarget
-    ? formatQuestExampleSourceLabel(exampleQuestTarget)
+    ? formatQuestExampleSourceLabel(exampleQuestTarget, en)
     : null;
   const candidateOriginQuestTarget = currentCard?.study?.originQuestTarget;
   const originQuestTarget = isExcludedGenshinQuestId(candidateOriginQuestTarget?.questId)
@@ -1970,8 +1971,8 @@ function MainContent() {
   const phraseOriginTarget = isPhraseCard ? visibleSelectedExample?.questTarget : undefined;
   const originDisplayTarget = isPhraseCard ? phraseOriginTarget : originQuestTarget;
   const originTaskTypeLabel = phraseOriginTarget?.taskType
-    ? ({ AQ: '魔神任务', LQ: '传说任务', WQ: '世界任务', EQ: '活动任务', IQ: '委托任务', Unknown: '原神任务' } as const)[phraseOriginTarget.taskType]
-    : '原神任务';
+    ? (en ? { AQ: 'Archon Quest', LQ: 'Story Quest', WQ: 'World Quest', EQ: 'Event Quest', IQ: 'Commission', Unknown: 'Genshin Quest' } : { AQ: '魔神任务', LQ: '传说任务', WQ: '世界任务', EQ: '活动任务', IQ: '委托任务', Unknown: '原神任务' } as const)[phraseOriginTarget.taskType]
+    : en ? 'Genshin Quest' : '原神任务';
   const originSeriesTitle = phraseOriginTarget?.seriesTitle?.trim();
   const originQuestTitle = originDisplayTarget?.questTitle?.trim();
   const originQuestDisplayTitle = originDisplayTarget
@@ -2214,23 +2215,23 @@ function MainContent() {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView style={styles.content} contentContainerStyle={[styles.contentInner, tabletLayout && styles.contentInnerTablet]} showsVerticalScrollIndicator={false}>
         {loadingDecks && (!deck || !currentCard) && (
-          <View style={styles.centerCard}><ActivityIndicator color={colors.primary} /><Text style={styles.centerText}>正在准备今天的学习内容…</Text></View>
+          <View style={styles.centerCard}><ActivityIndicator color={colors.primary} /><Text style={styles.centerText}>{en ? 'Preparing your study session…' : '正在准备今天的学习内容…'}</Text></View>
         )}
 
         {!loadingDecks && !deck && !error && (
-          <View style={styles.centerCard}><Text style={styles.centerText}>还没有可用词库，请在“我的”中检查学习偏好。</Text></View>
+          <View style={styles.centerCard}><Text style={styles.centerText}>{en ? 'No deck available. Check your study settings in Me.' : '还没有可用词库，请在“我的”中检查学习偏好。'}</Text></View>
         )}
 
         {!!error && <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><PressableButton onPress={() => {
           if (deck) void (sessionDateRef.current !== studyDateKey(new Date()) ? refreshStudyDay() : reloadDeck());
           else setStartupRetryAttempt(attempt => attempt + 1);
-        }} disabled={loadingDecks}>重试</PressableButton></View>}
+        }} disabled={loadingDecks}>{en ? 'Retry' : '重试'}</PressableButton></View>}
 
         {deck && currentCard && (
           <View style={styles.sectionStack} key={cardLayoutRequest} onLayout={onFirstCardLayout}>
             <View style={styles.progressCard}>
               <View style={styles.progressRow}>
-                <Text style={styles.progressText}>已完成 {answeredCount} 次</Text>
+                <Text style={styles.progressText}>{en ? `${answeredCount} completed` : `已完成 ${answeredCount} 次`}</Text>
                 <Text style={styles.progressText}>{Math.round(sessionProgress * 100)}%</Text>
               </View>
               <View style={styles.progressBarTrack}><View style={[styles.progressBarFill, { width: `${sessionProgress * 100}%` }]} /></View>
@@ -2253,7 +2254,7 @@ function MainContent() {
                 })}
               </View>
               {expandedQueueRow ? <View style={styles.queueDetail}>
-                <Text style={styles.queueDetailTitle}>{expandedQueueRow.label} · {expandedQueueRow.count} 个</Text>
+                <Text style={styles.queueDetailTitle}>{expandedQueueRow.label} · {expandedQueueRow.count}{en ? '' : ' 个'}</Text>
                 <ScrollView nestedScrollEnabled style={styles.queueDetailScroll} showsVerticalScrollIndicator={false}>
                   <Text style={styles.queueDetailWords}>{expandedQueueRow.items.map((item) => cleanField(item.card.fields?.[0] || item.card.front)).filter(Boolean).join(' · ')}</Text>
                 </ScrollView>
@@ -2268,25 +2269,25 @@ function MainContent() {
                 </Text> : <View style={styles.originQuestText}>
                   <View style={styles.originQuestMetadataRow}>
                     <Text style={isPhraseCard ? styles.originQuestPhraseLabel : styles.originQuestLabel}>
-                      {isPhraseCard ? originTaskTypeLabel : '来自原神任务'}
+                      {isPhraseCard ? originTaskTypeLabel : (en ? 'From a quest' : '来自原神任务')}
                     </Text>
                     {showOriginSeriesTitle && <Text numberOfLines={1} style={styles.originQuestSeries}>{originSeriesTitle}</Text>}
                   </View>
                   <Text style={styles.originQuestTitle} numberOfLines={1}>{originQuestDisplayTitle}</Text>
                 </View>}
-                <Text style={isPhraseCard ? styles.originQuestPhraseAction : styles.originQuestAction}>返回原文 ›</Text>
+                <Text style={isPhraseCard ? styles.originQuestPhraseAction : styles.originQuestAction}>{en ? 'View passage ›' : '返回原文 ›'}</Text>
               </TouchableOpacity>}
               <View style={styles.wordRow}>
                 <View style={styles.wordTextWrap}>
                   <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={[styles.wordText, { fontSize: studyWordFontSize(word), lineHeight: studyWordFontSize(word) + 7 }]}>{word}</Text>
                   {!!phraseLevelLabel && <Text style={styles.frequencyText}>{phraseLevelLabel}</Text>}
-                  {!isPhraseCard && <View style={styles.pronunciationPill}><Text style={styles.phoneticText}>{phonetic ?? '暂无音标'}</Text></View>}
+                  {!isPhraseCard && <View style={styles.pronunciationPill}><Text style={styles.phoneticText}>{phonetic ?? (en ? 'No IPA' : '暂无音标')}</Text></View>}
                   {!isPhraseCard && !!word && <Text style={styles.frequencyText}>{wordFrequencyLabel}</Text>}
                 </View>
                 <View style={styles.wordActions}>
                   {!currentRating && <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={savingRating ? '正在保存评分' : answerMode === 'after-answer' && !showBack ? '显示答案后可标记为已掌握' : '标记为已掌握'}
+                    accessibilityLabel={savingRating ? (en ? 'Saving rating' : '正在保存评分') : answerMode === 'after-answer' && !showBack ? (en ? 'Reveal the answer to mark as mastered' : '显示答案后可标记为已掌握') : (en ? 'Mark as mastered' : '标记为已掌握')}
                     accessibilityState={{ disabled: savingRating || (answerMode === 'after-answer' && !showBack) }}
                     disabled={savingRating || (answerMode === 'after-answer' && !showBack)}
                     onPress={() => void handleDifficultySelect('easy', true)}
@@ -2296,7 +2297,7 @@ function MainContent() {
                   </TouchableOpacity>}
                   <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={`${currentFavorite ? '取消收藏' : '收藏'} ${word}${!currentFavoriteKnown ? '，正在读取收藏状态' : ''}`}
+                    accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
                     accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
                     disabled={favoriteUpdating || !currentFavoriteKnown}
                     onPress={() => void toggleCurrentFavorite()}
@@ -2308,15 +2309,15 @@ function MainContent() {
                 </View>
               </View>
               {savingRating
-                ? <Text accessibilityLiveRegion="polite" style={styles.actionHint}>正在保存评分…</Text>
+                ? <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Saving…' : '正在保存评分…'}</Text>
                 : !currentRating && answerMode === 'after-answer' && !showBack
-                  ? <Text style={styles.actionHint}>显示答案后可标记熟词</Text>
+                  ? <Text style={styles.actionHint}>{en ? 'Show the answer to mark as mastered' : '显示答案后可标记熟词'}</Text>
                   : null}
               {!!(favoriteError || favoriteSnapshot.syncError) && <Text style={styles.favoriteError}>{favoriteError || favoriteSnapshot.syncError}</Text>}
-              {!!favoriteReadError && <TouchableOpacity accessibilityRole="button" onPress={() => void readStudyFavorites()}><Text style={styles.favoriteError}>{favoriteReadError} · 点击重试</Text></TouchableOpacity>}
+              {!!favoriteReadError && <TouchableOpacity accessibilityRole="button" onPress={() => void readStudyFavorites()}><Text style={styles.favoriteError}>{favoriteReadError}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
               {!isPhraseCard && wordAudioNotice && <Text style={styles.actionHint}>{wordAudioNotice}</Text>}
               {!isPhraseCard && wordAudioError && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{wordAudioError}</Text>}
-              {autoplaySleepEnded && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>自动播放定时结束，已暂停播放。</Text>}
+              {autoplaySleepEnded && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{en ? 'Sleep timer ended. Playback paused.' : '自动播放定时结束，已暂停播放。'}</Text>}
 
               {!showBack ? (
                 <>
@@ -2328,20 +2329,20 @@ function MainContent() {
                           isPlaying={primaryExamplePlaying}
                           loading={isPrimaryAudio && (isExampleAudioLoading || loadingExampleDialogId !== null)}
                           source={primaryExampleUsesSpeech ? 'speech' : 'recording'}
-                          accessibilityLabel={primaryExamplePlaying ? '停止例句音频' : primaryExampleUsesSpeech ? '系统朗读例句' : hasExampleAudio ? '播放例句原声' : '播放例句配音'}
+                          accessibilityLabel={primaryExamplePlaying ? (en ? 'Stop example audio' : '停止例句音频') : primaryExampleUsesSpeech ? (en ? 'Read example aloud' : '系统朗读例句') : hasExampleAudio ? (en ? 'Play original audio' : '播放例句原声') : (en ? 'Play example voice' : '播放例句配音')}
                           onPress={() => { void playExampleAudio(); }}
                         />}
                       </View>
-                      {primaryExampleUsesSpeech && <Text style={styles.actionHint}>原声暂不可用，已改为系统朗读</Text>}
-                      {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem} · 点击重试</Text></TouchableOpacity>}
+                      {primaryExampleUsesSpeech && <Text style={styles.actionHint}>{en ? 'Original audio unavailable. Using device speech.' : '原声暂不可用，已改为系统朗读'}</Text>}
+                      {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
                       {(exampleQuestTarget || exampleCharacterTarget) && (
                         <View style={styles.exampleMetaRow}>
                           {exampleCharacterTarget
-                            ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>角色语音：{exampleCharacterName || '角色名缺失'} ›</Text></TouchableOpacity>
+                            ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{en ? 'Voice line: ' : '角色语音：'}{exampleCharacterName || (en ? 'Unknown character' : '角色名缺失')} ›</Text></TouchableOpacity>
                             : exampleQuestTarget
                               ? visibleSelectedExample?.canOpenQuest
                                 ? <TouchableOpacity onPress={() => openExampleQuest()} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{exampleQuestSourceLabel} ›</Text></TouchableOpacity>
-                                : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel} · 暂不可打开</Text>
+                                : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel}{en ? ' · Unavailable' : ' · 暂不可打开'}</Text>
                               : null}
                         </View>
                       )}
@@ -2361,19 +2362,19 @@ function MainContent() {
                           isPlaying={primaryExamplePlaying}
                           loading={isPrimaryAudio && (isExampleAudioLoading || loadingExampleDialogId !== null)}
                           source={primaryExampleUsesSpeech ? 'speech' : 'recording'}
-                          accessibilityLabel={primaryExamplePlaying ? '停止例句音频' : primaryExampleUsesSpeech ? '系统朗读例句' : hasExampleAudio ? '播放例句原声' : '播放例句配音'}
+                          accessibilityLabel={primaryExamplePlaying ? (en ? 'Stop example audio' : '停止例句音频') : primaryExampleUsesSpeech ? (en ? 'Read example aloud' : '系统朗读例句') : hasExampleAudio ? (en ? 'Play original audio' : '播放例句原声') : (en ? 'Play example voice' : '播放例句配音')}
                           onPress={() => { void playExampleAudio(); }}
                         />}
                       </View>}
-                      {primaryExampleUsesSpeech && <Text style={styles.actionHint}>原声暂不可用，已改为系统朗读</Text>}
-                      {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem} · 点击重试</Text></TouchableOpacity>}
+                      {primaryExampleUsesSpeech && <Text style={styles.actionHint}>{en ? 'Original audio unavailable. Using device speech.' : '原声暂不可用，已改为系统朗读'}</Text>}
+                      {isPrimaryAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={() => { void playExampleAudio(); }}><Text style={styles.actionHint}>{exampleAudioProblem}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
                       {!!exampleZh && <Text style={[styles.exampleZh, styles.primaryExampleTranslation]}>{exampleZh}</Text>}
                       {(exampleQuestTarget || exampleCharacterTarget) && <View style={styles.exampleMetaRow}>
                         {exampleCharacterTarget
-                          ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>角色语音：{exampleCharacterName || '角色名缺失'} ›</Text></TouchableOpacity>
+                          ? <TouchableOpacity onPress={openExampleCharacter} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{en ? 'Voice line: ' : '角色语音：'}{exampleCharacterName || (en ? 'Unknown character' : '角色名缺失')} ›</Text></TouchableOpacity>
                           : visibleSelectedExample?.canOpenQuest
                             ? <TouchableOpacity onPress={() => openExampleQuest()} accessibilityRole="link" activeOpacity={0.72} style={styles.exampleSourceButton}><Text style={styles.exampleQuestLink}>{exampleQuestSourceLabel} ›</Text></TouchableOpacity>
-                            : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel} · 暂不可打开</Text>}
+                            : <Text style={styles.exampleVersionLocked}>{exampleQuestSourceLabel}{en ? ' · Unavailable' : ' · 暂不可打开'}</Text>}
                       </View>}
                     </Pressable>
                   )}
@@ -2388,7 +2389,7 @@ function MainContent() {
                         }}
                         style={styles.moreExamplesButton}
                       >
-                        <Text style={styles.moreExamplesLabel}>{moreExamplesExpanded ? '收起更多例句' : `更多例句（${additionalExamples.length}）`}</Text>
+                        <Text style={styles.moreExamplesLabel}>{moreExamplesExpanded ? (en ? 'Fewer examples' : '收起更多例句') : en ? `More examples (${additionalExamples.length})` : `更多例句（${additionalExamples.length}）`}</Text>
                         <Ionicons name={moreExamplesExpanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primaryDark} />
                       </Pressable>
                       {moreExamplesExpanded && additionalExamples.map((example) => {
@@ -2408,19 +2409,19 @@ function MainContent() {
                                   isPlaying={isCurrentAudio && examplePlaybackActive}
                                   loading={isCurrentAudio && isExampleAudioLoading}
                                   source={isCurrentAudio && exampleUsesSpeech ? 'speech' : 'recording'}
-                                  accessibilityLabel={isCurrentAudio && examplePlaybackActive ? '停止例句音频' : '播放例句音频'}
+                                  accessibilityLabel={isCurrentAudio && examplePlaybackActive ? (en ? 'Stop example audio' : '停止例句音频') : (en ? 'Play example audio' : '播放例句音频')}
                                   onPress={play}
                                 />
                               )}
                             </View>
                             <Text style={[styles.exampleZh, styles.additionalExampleTranslation]}>{example.exampleZh}</Text>
-                            {isCurrentAudio && exampleUsesSpeech && <Text style={styles.actionHint}>已改为系统朗读</Text>}
-                            {isCurrentAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={play}><Text style={styles.actionHint}>{exampleAudioProblem} · 点击重试</Text></TouchableOpacity>}
+                            {isCurrentAudio && exampleUsesSpeech && <Text style={styles.actionHint}>{en ? 'Using device speech' : '已改为系统朗读'}</Text>}
+                            {isCurrentAudio && exampleAudioProblem && <TouchableOpacity accessibilityRole="button" onPress={play}><Text style={styles.actionHint}>{exampleAudioProblem}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
                             {example.canOpenQuest
                               ? <TouchableOpacity onPress={() => openExampleQuest(example)} accessibilityRole="link" style={styles.additionalExampleSource}>
-                                  <Text style={styles.exampleQuestLink}>{formatQuestExampleSourceLabel(quest)} ›</Text>
+                                  <Text style={styles.exampleQuestLink}>{formatQuestExampleSourceLabel(quest, en)} ›</Text>
                                 </TouchableOpacity>
-                              : <Text style={[styles.exampleVersionLocked, styles.additionalExampleSource]}>{formatQuestExampleSourceLabel(quest)} · 暂不可打开</Text>}
+                              : <Text style={[styles.exampleVersionLocked, styles.additionalExampleSource]}>{formatQuestExampleSourceLabel(quest, en)}{en ? ' · Unavailable' : ' · 暂不可打开'}</Text>}
                           </Pressable>
                         );
                       })}
@@ -2428,7 +2429,7 @@ function MainContent() {
                   )}
                   {!!currentCard.study.builtInMnemonics.length && (
                     <View style={[styles.blockCard, styles.mnemonicCard]}>
-                      <Text style={styles.blockLabel}>助记</Text>
+                      <Text style={styles.blockLabel}>{en ? 'Memory aid' : '助记'}</Text>
                       {currentCard.study.builtInMnemonics.map((item, index) => <StudyMnemonic key={`${currentCard.id}-mnemonic-${index}`} note={item} />)}
                     </View>
                   )}
@@ -2456,36 +2457,36 @@ function MainContent() {
 
         {deck && !loadingDecks && !error && !currentCard && activeStudyQueue.length > 0 && (
           <View style={styles.centerCard}>
-            <Text style={styles.completedTitle}>正在继续本轮巩固</Text>
-            <Text style={styles.centerText}>剩余学习条目将按设定的间隔继续出现。</Text>
-            {studyNavigation.visits.length > 0 ? <PressableButton onPress={showPreviousCard} variant="secondary" containerStyle={styles.reviewAction}>返回上一项</PressableButton> : null}
+            <Text style={styles.completedTitle}>{en ? 'Practice continues' : '正在继续本轮巩固'}</Text>
+            <Text style={styles.centerText}>{en ? 'Remaining cards will return at their scheduled intervals.' : '剩余学习条目将按设定的间隔继续出现。'}</Text>
+            {studyNavigation.visits.length > 0 ? <PressableButton onPress={showPreviousCard} variant="secondary" containerStyle={styles.reviewAction}>{en ? 'Previous' : '返回上一项'}</PressableButton> : null}
           </View>
         )}
 
         {deck && !loadingDecks && !error && !currentCard && activeStudyQueue.length === 0 && (
           <View style={styles.centerCard}>
-            <Text style={styles.completedTitle}>{noMatchesForExampleFilter ? '没有符合筛选条件的单词' : deferredCount > 0 ? '本轮学习已结束' : '今日任务已完成'}</Text>
+            <Text style={styles.completedTitle}>{noMatchesForExampleFilter ? (en ? 'No words match your filters' : '没有符合筛选条件的单词') : deferredCount > 0 ? (en ? 'Session complete' : '本轮学习已结束') : (en ? 'All done for today' : '今日任务已完成')}</Text>
             <Text style={styles.centerText}>
               {noMatchesForExampleFilter
-                ? '本轮单词都没有原神任务或角色对话例句。可以调整筛选，或再加载一组新词。'
+                ? (en ? 'None of these words have quest or character examples. Change the filter or load another set.' : '本轮单词都没有原神任务或角色对话例句。可以调整筛选，或再加载一组新词。')
                 : deferredCount > 0
-                  ? `${deferredCount} 个词仍需巩固，已保留原评分，明天继续。`
-                : '休息一下，或者临时增加一组新学内容。'}
+                  ? en ? `${deferredCount} remaining. Your ratings are saved for tomorrow.` : `${deferredCount} 个词仍需巩固，已保留原评分，明天继续。`
+                : (en ? 'Take a break or add more words for today.' : '休息一下，或者临时增加一组新学内容。')}
             </Text>
             {!!extraStudyMessage && <Text style={styles.extraStudyMessage}>{extraStudyMessage}</Text>}
-            {studyNavigation.visits.length > 0 ? <PressableButton onPress={showPreviousCard} variant="secondary" containerStyle={styles.reviewAction}>返回上一项</PressableButton> : null}
+            {studyNavigation.visits.length > 0 ? <PressableButton onPress={showPreviousCard} variant="secondary" containerStyle={styles.reviewAction}>{en ? 'Previous' : '返回上一项'}</PressableButton> : null}
             {studyHistory.length > 0 ? <View style={styles.reviewActions}>
               <PressableButton
                 onPress={() => router.push({ pathname: '/study-review', params: { deckId: deck.id } })}
                 containerStyle={styles.reviewAction}
                 numberOfLines={1}
                 textStyle={{ fontSize: typography.sizes.sm }}
-              >学习后复习（{studyHistory.length}）</PressableButton>
+              >{en ? `Review (${studyHistory.length})` : `学习后复习（${studyHistory.length}）`}</PressableButton>
             </View> : null}
-            {noMatchesForExampleFilter ? <PressableButton onPress={() => router.navigate('/settings')} variant="secondary" containerStyle={styles.reviewAction}>调整例句筛选</PressableButton> : null}
+            {noMatchesForExampleFilter ? <PressableButton onPress={() => router.navigate('/settings')} variant="secondary" containerStyle={styles.reviewAction}>{en ? 'Change example filter' : '调整例句筛选'}</PressableButton> : null}
             <View style={styles.completedActions}>
               <PressableButton onPress={() => void loadExtraCards()} disabled={loadingExtraCards} variant="secondary" containerStyle={styles.completedAction}>
-                {loadingExtraCards ? '正在准备…' : '再学 10 个'}
+                {loadingExtraCards ? (en ? 'Preparing…' : '正在准备…') : (en ? 'Learn 10 more' : '再学 10 个')}
               </PressableButton>
               <PressableButton onPress={() => router.navigate('/stats')} variant="secondary" containerStyle={styles.completedAction}>{t('app.statistics')}</PressableButton>
             </View>
@@ -2496,16 +2497,16 @@ function MainContent() {
       {deck && currentCard && (
         <View style={styles.difficultyDock}>
           {currentRating ? <View style={styles.navigationRow}>
-            <PressableButton onPress={showNextCard} variant="secondary" containerStyle={styles.navigationButton}>下一项 ›</PressableButton>
+            <PressableButton onPress={showNextCard} variant="secondary" containerStyle={styles.navigationButton}>{en ? 'Next ›' : '下一项 ›'}</PressableButton>
           </View> : answerMode === 'after-answer' && showBack ? null : <View style={styles.navigationRow}>
-            <PressableButton onPress={showPreviousCard} disabled={!canShowPrevious || savingRating} variant="secondary" containerStyle={styles.navigationButton}>‹ 上一项</PressableButton>
+            <PressableButton onPress={showPreviousCard} disabled={!canShowPrevious || savingRating} variant="secondary" containerStyle={styles.navigationButton}>{en ? '‹ Previous' : '‹ 上一项'}</PressableButton>
             <PressableButton onPress={() => setShowBack((value) => !value)} disabled={savingRating} variant="secondary" containerStyle={styles.answerToggleButton}>{showBack ? t('study.hideAnswer') : t('study.showAnswer')}</PressableButton>
-            <PressableButton onPress={showNextCard} disabled={savingRating} variant="secondary" containerStyle={styles.navigationButton}>跳过 ›</PressableButton>
+            <PressableButton onPress={showNextCard} disabled={savingRating} variant="secondary" containerStyle={styles.navigationButton}>{en ? 'Skip ›' : '跳过 ›'}</PressableButton>
           </View>}
-          {currentRating ? <Text style={styles.ratingRecorded}>{currentMastered ? '已标记为熟练，不再安排复习。' : `已记录：${difficultyLabel(currentRating, difficultyMode)}。`}你可以继续查看，或手动前往下一词。</Text> : answerMode === 'after-answer' && !showBack ? null : <View style={styles.difficultyGrid}>
+          {currentRating ? <Text style={styles.ratingRecorded}>{currentMastered ? (en ? 'Mastered. No further reviews scheduled.' : '已标记为熟练，不再安排复习。') : en ? `Rated: ${difficultyLabel(currentRating, difficultyMode, locale)}.` : `已记录：${difficultyLabel(currentRating, difficultyMode, locale)}。`}{en ? ' You can keep reading or move to the next word.' : '你可以继续查看，或手动前往下一词。'}</Text> : answerMode === 'after-answer' && !showBack ? null : <View style={styles.difficultyGrid}>
             {difficultyMode === 'two' ? <>
-              <DifficultyButton difficulty="again" label="不熟悉" nextReview={reviewPreview.again} disabled={savingRating} onPress={() => void handleDifficultySelect('again')} />
-              <DifficultyButton difficulty="good" label="熟悉" nextReview={reviewPreview.good} disabled={savingRating} onPress={() => void handleDifficultySelect('good')} />
+              <DifficultyButton difficulty="again" label={en ? 'Unfamiliar' : '不熟悉'} nextReview={reviewPreview.again} disabled={savingRating} onPress={() => void handleDifficultySelect('again')} />
+              <DifficultyButton difficulty="good" label={en ? 'Familiar' : '熟悉'} nextReview={reviewPreview.good} disabled={savingRating} onPress={() => void handleDifficultySelect('good')} />
             </> : <>
               <DifficultyButton difficulty="again" label={t('study.difficulty.again')} nextReview={reviewPreview.again} disabled={savingRating} onPress={() => void handleDifficultySelect('again')} />
               <DifficultyButton difficulty="hard" label={t('study.difficulty.hard')} nextReview={reviewPreview.hard} disabled={savingRating} onPress={() => void handleDifficultySelect('hard')} />

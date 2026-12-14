@@ -1,3 +1,4 @@
+import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
@@ -12,6 +13,7 @@ export function BattleVoiceRoster({ header, onBack, onSelect, japaneseEnabled }:
 }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
+  const english = useAppPreferences().locale === 'en';
   const { catalog: characters, error: loadError } = useBattleVoiceCatalog();
 
   return <FlatList
@@ -22,15 +24,15 @@ export function BattleVoiceRoster({ header, onBack, onSelect, japaneseEnabled }:
       {header}
       <View style={styles.heading}>
         <View style={styles.headingTop}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="返回游戏设定" onPress={onBack} style={styles.backButton}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Back to game archive' : '返回游戏设定'} onPress={onBack} style={styles.backButton}>
             <ReaderControlIcon kind="back" size={22} color={colors.foreground} />
           </TouchableOpacity>
           <View style={styles.headingCopy}>
             <Text style={styles.title}>{japaneseEnabled ? '战斗语音' : 'Battle Voices'}</Text>
-            <Text style={styles.subtitle}>{japaneseEnabled ? '戦闘ボイス' : '战斗语音'}{characters ? ` · ${characters.length} 位角色` : ''}</Text>
+            <Text style={styles.subtitle}>{japaneseEnabled ? '戦闘ボイス' : '战斗语音'}{characters ? ` · ${characters.length} ${english ? 'characters' : '位角色'}` : ''}</Text>
           </View>
         </View>
-        <Text style={styles.description}>选择角色查看战斗中的攻击、技能和受击台词。播放音频需要联网。</Text>
+        <Text style={styles.description}>{english ? 'Choose a character to read battle voice lines. Audio playback requires an internet connection.' : '选择角色查看战斗中的攻击、技能和受击台词。播放音频需要联网。'}</Text>
       </View>
     </>}
     renderItem={({ item }) => (
@@ -41,14 +43,14 @@ export function BattleVoiceRoster({ header, onBack, onSelect, japaneseEnabled }:
           <Text numberOfLines={1} style={styles.secondary}>{japaneseEnabled ? item.name.ja || '日本語名称未収録' : item.name.zh}</Text>
         </View>
         <View style={styles.rowEnd}>
-          <Text style={styles.count}>{item.lines.length} 条</Text>
+          <Text style={styles.count}>{item.lines.length} {english ? 'lines' : '条'}</Text>
         </View>
       </TouchableOpacity>
     )}
     ListEmptyComponent={<View style={styles.empty}>
       {characters || loadError
-        ? <Text style={styles.emptyTitle}>{loadError || '战斗语音文本暂不可用'}</Text>
-        : <ActivityIndicator accessibilityLabel="正在加载战斗语音目录" color={colors.primary} />}
+        ? <Text style={styles.emptyTitle}>{loadError || (english ? 'Battle voices unavailable' : '战斗语音文本暂不可用')}</Text>
+        : <ActivityIndicator accessibilityLabel={english ? 'Loading battle voices' : '正在加载战斗语音目录'} color={colors.primary} />}
     </View>}
     showsVerticalScrollIndicator={false}
     style={{ backgroundColor: colors.background }}
