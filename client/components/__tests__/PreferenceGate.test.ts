@@ -104,10 +104,10 @@ test('language and phrase-only draft survive mode switches and are saved once to
   await press('CET-6');
   await press('Genshin Phrases II');
   await press('Apply');
-  await press('Reading only');
+  await press('Read + Listen');
   expect(view.root.findAllByProps({ accessibilityLabel: 'Study levels' })).toHaveLength(0);
   await press('中文');
-  await press('阅读 + 背单词');
+  await press('阅读 + 精听 + 背单词');
   await press('学习范围');
   expect(selected()).toEqual(['原神词组二']);
   await press('确定');
@@ -133,7 +133,7 @@ test('the picker retries missing counts without resetting the draft or saving', 
 
 test('reading only saves the selected language and default plan without loading the catalog', async () => {
   await mount();
-  await press('专注阅读');
+  await press('阅读 + 精听');
   await press('English');
   expect(view.root.findAllByProps({ accessibilityLabel: 'Study levels' })).toHaveLength(0);
   jest.mocked(readStudyPreferencesCache).mockResolvedValue({ value: { ...configured, wordStudyEnabled: false }, cachedAt: Date.now() });

@@ -631,15 +631,14 @@ export default function SettingsScreen() {
             <OneHandedModeSetting locale={locale} />
             <View style={[styles.settingRow, styles.settingRowLast, styles.preferenceRow]}>
               <View style={styles.dailyCopy}>
-                <Text style={styles.settingTitle}>{zh ? '背单词' : 'Vocabulary practice'}</Text>
-                <Text style={styles.optionCaption}>{zh ? '显示学习和数据页，关闭后保留进度。' : 'Show Study and Stats. Turning this off keeps your progress.'}</Text>
+                <Text style={styles.settingTitle}>{zh ? '单词模式' : 'Vocabulary mode'}</Text>
               </View>
               <View style={styles.segment}>
                 {[false, true].map(enabled => (
                   <TouchableOpacity
                     key={String(enabled)}
                     accessibilityRole="button"
-                    accessibilityLabel={zh ? `${enabled ? '开启' : '关闭'}背单词` : `${enabled ? 'Enable' : 'Disable'} vocabulary practice`}
+                    accessibilityLabel={zh ? `${enabled ? '开启' : '关闭'}单词模式` : `${enabled ? 'Enable' : 'Disable'} vocabulary mode`}
                     aria-selected={wordStudyEnabled === enabled}
                     accessibilityState={{ selected: wordStudyEnabled === enabled, disabled: saving }}
                     disabled={saving}

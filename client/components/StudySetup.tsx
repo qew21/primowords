@@ -51,7 +51,7 @@ export function StudySetup() {
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 500;
-  const stacked = width / fontScale < 345;
+  const stacked = width / fontScale < 476;
   const levelLabel = zh ? '学习范围' : 'Study levels';
   const startLabel = zh ? '开始使用' : 'Get started';
 
@@ -84,9 +84,9 @@ export function StudySetup() {
       <View style={[styles.row, stacked && { flexDirection: 'column' }]}>
         {[true, false].map(enabled => {
           const selected = enabled === study;
-          const label = enabled ? (zh ? '阅读 + 背单词' : 'Read & study') : (zh ? '专注阅读' : 'Reading only');
+          const label = enabled ? (zh ? '阅读 + 精听 + 背单词' : 'Read + Listen + Study') : (zh ? '阅读 + 精听' : 'Read + Listen');
           const detail = enabled ? (zh ? '每天学新词、复习旧词，查看学习数据。' : 'Learn words, review flashcards and track progress.')
-            : (zh ? '隐藏学习和数据页，只保留游戏和我的。' : 'Keep Game and Me. Hide Study and Stats.');
+            : (zh ? '隐藏学习和数据页，有全剧情和四国语音。' : 'All stories and voiceovers in four languages. Study and Stats are hidden.');
           return <Pressable key={String(enabled)} accessibilityRole="radio" accessibilityLabel={label}
             accessibilityHint={detail} aria-checked={selected} accessibilityState={{ checked: selected }} disabled={saving}
             onPress={() => { setStudy(enabled); setError(''); }}
