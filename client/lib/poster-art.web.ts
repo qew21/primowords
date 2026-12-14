@@ -1,5 +1,5 @@
-// The mark follows the book and star of the app icon. All geometry is in
-// poster coordinates, so exporting never needs an external image or font.
+// AI posters draw this artwork directly. Run scripts/generate-poster-art.mjs
+// after changing it to refresh the smaller, cross-platform sentence assets.
 type Brush = CanvasRenderingContext2D;
 
 function fill(c: Brush, paint: string | CanvasGradient, d: string) {
@@ -58,9 +58,15 @@ function grove(c: Brush, x: number, y: number, height: number, ink: string) {
   c.restore();
 }
 
-export function landscape(c: Brush, bottom: number) {
+export function landscape(c: Brush, bottom: number, compact = false) {
   c.save();
-  c.translate(0, bottom - 108);
+  const ratio = compact ? 0.75 : 1;
+  c.translate(0, bottom - 108 * ratio);
+  // Compress the ridgelines only. Keep the sun circular and the sails square.
+  c.save();
+  c.translate(320, 49 * ratio);
+  c.scale(ratio, ratio);
+  c.translate(-320, -49);
   const sun = c.createLinearGradient(0, 17, 0, 74);
   sun.addColorStop(0, '#f5cd84');
   sun.addColorStop(1, '#fff4d7');
@@ -68,6 +74,8 @@ export function landscape(c: Brush, bottom: number) {
   c.beginPath();
   c.arc(320, 49, 25, 0, Math.PI * 2);
   c.fill();
+  c.restore();
+  c.scale(1, ratio);
   fill(c, '#e6ebd9', 'M0 40 L25 46 53 31 80 48 92 46 114 55 164 40 200 54 232 47 269 57 302 43 322 53 336 50 365 64 432 32 480 46 V110 H0Z');
   fill(c, '#cddfcd', 'M0 47 L35 52 54 46 75 52 94 49 145 65 191 53 235 62 265 57 313 70 360 58 405 65 453 40 480 35 V110 H0Z');
   fill(c, '#a5cbb9', 'M0 66 Q53 40 126 69 T267 78 T415 66 L480 60 V110 H0Z');
@@ -78,7 +86,10 @@ export function landscape(c: Brush, bottom: number) {
   for (const [x, y, h] of [[352, 76, 10], [359, 75, 16], [366, 74, 9], [423, 71, 17], [431, 68, 25], [444, 67, 15], [450, 64, 32], [461, 60, 20]]) {
     grove(c, x, y, h, '#478979');
   }
-  mill(c, 395, 70, 1);
+  c.save();
+  c.scale(1, 1 / ratio);
+  mill(c, 395, 70 * ratio, ratio);
+  c.restore();
   fill(c, '#478979', 'M0 108 Q184 112 268 93 C331 80 351 63 410 68 Q445 71 480 47 V110 H0Z');
   fill(c, '#246e61', 'M0 69 Q42 68 130 94 Q200 115 265 102 Q301 97 348 93 Q433 92 480 69 V110 H0Z');
   fill(c, '#185548', 'M0 84 Q91 105 164 108 H0Z M323 108 Q427 102 480 88 V110 H323Z');

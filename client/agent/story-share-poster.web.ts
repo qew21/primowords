@@ -1,10 +1,10 @@
 import siteConfig from '../../shared/public-site-config.json';
 import type { StoryShareContent } from './story-share';
-import { bookMark, landscape, sparkle } from './story-share-art.web';
+import { bookMark, landscape, sparkle } from '../lib/poster-art.web';
+import { posterTheme } from '../lib/poster-theme';
 import { footerHeight, labelHeight, layoutStoryShare, margin, posterWidth, styles, top } from './story-share-layout';
 
-const ink = '#166959';
-const gold = '#bb873e';
+const { ink, gold } = posterTheme;
 const ui = 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif';
 const scale = 3;
 
@@ -25,7 +25,7 @@ export function prepareStoryPoster(content: StoryShareContent) {
     const c = canvas.getContext('2d');
     if (!c) throw new Error('Canvas unavailable');
     c.scale(scale, scale);
-    c.fillStyle = '#fffdf5';
+    c.fillStyle = posterTheme.paper;
     c.fillRect(0, 0, posterWidth, height);
     c.textBaseline = 'middle';
 
@@ -41,7 +41,7 @@ export function prepareStoryPoster(content: StoryShareContent) {
     c.textAlign = 'right';
     c.fillText(category + (pages.length > 1 ? '   ' + (index + 1) + ' / ' + pages.length : ''), posterWidth - margin, 40);
     c.textAlign = 'left';
-    c.fillStyle = '#d9daca';
+    c.fillStyle = posterTheme.hairline;
     c.fillRect(margin, 71, posterWidth / 2 - margin - 12, 1);
     c.fillRect(posterWidth / 2 + 12, 71, posterWidth / 2 - margin - 12, 1);
     sparkle(c, posterWidth / 2, 71.5, 7, gold);

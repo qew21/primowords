@@ -81,7 +81,8 @@ export function AnswerText({ text, sources, english, onSource, style }: AnswerPr
         }) : text}
       </span>
     </Text>
-    {selection ? <SentenceWordPanel sentence={selection} title={english ? 'AI · Word lookup' : 'AI · 选词'}
+    {selection ? <SentenceWordPanel sentence={{ ...selection, aiExcerptLanguage: english ? 'en' : 'zh' }}
+      title={english ? 'AI · Word lookup' : 'AI · 选词'}
       onClose={() => setSelection(null)} /> : null}
   </>;
 }

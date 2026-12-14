@@ -41,6 +41,7 @@ export type SentenceContext = {
   quest?: { questId: number; version: string; questTitle: string; section: 'dialogue' | 'steps'; itemId: string; dialogId?: number | null } | null;
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
+  aiExcerptLanguage?: 'zh' | 'en';
   initialWordOffset?: number;
   follow?: FollowTarget;
 };

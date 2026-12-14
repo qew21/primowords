@@ -1,14 +1,14 @@
 import type { StoryShareContent } from './story-share';
+import { posterTheme } from '../lib/poster-theme';
 
-export const posterWidth = 480;
-export const margin = 32;
+export const { width: posterWidth, margin } = posterTheme;
 export const bodyWidth = posterWidth - margin * 2;
 const sans = 'Arial, "PingFang SC", "Microsoft YaHei", sans-serif';
 const serif = 'Georgia, "Times New Roman", "Songti SC", "Microsoft YaHei", serif';
 
 // Measurements are in logical pixels. Preview and download have the same line breaks.
 export const styles = {
-  prompt: { font: 'bold 25px ' + serif, height: 35, color: '#163e36', inset: 0 },
+  prompt: { font: 'bold 25px ' + serif, height: 35, color: posterTheme.title, inset: 0 },
   learner: { font: '17px ' + sans, height: 26, color: '#50655f', inset: 16 },
   reply: { font: '17px ' + sans, height: 29, color: '#213f39', inset: 0 },
   example: { font: 'bold 20px ' + serif, height: 29, color: '#116759', inset: 0 },

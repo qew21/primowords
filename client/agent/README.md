@@ -50,6 +50,10 @@ Web 使用 Enter 发送，Shift+Enter 换行。提交后清空输入框，等待
 
 可导出的字段见 `story-share.ts`，分页规则见 `story-share-layout.ts`。打开预览时才绘制当前页，下载直接使用这张画布。图片宽度固定为 1440 像素，高度随内容调整，缩放浏览器窗口不改变换行。
 
+长按 AI 回答中的英文词也可分享单句，海报标明「AI 摘句」或「AI excerpt」。它和有出处的原句海报共用书页、星光与风车插画。只有可回到原文的句子带二维码，有原声时才显示喇叭。
+
+配色和版心见 `client/lib/poster-theme.ts`，插画源文件为 `client/lib/poster-art.web.ts`。修改插画后，在仓库根目录运行 `node scripts/generate-poster-art.mjs`，同步更新 `client/assets/poster-*.png`。仅重绘素材时需 Node 22.13+、可被 Node 找到的 `playwright-core` 和 Chromium，可通过 `CHROMIUM_EXECUTABLE_PATH` 指定浏览器。日常构建直接使用随包图片。
+
 ## 浏览器联调
 
 在开源仓库根目录运行下列命令。
