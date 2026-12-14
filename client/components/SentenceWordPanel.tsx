@@ -270,6 +270,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
         : <Text accessibilityRole="alert" style={styles.error}>{english ? 'This line is unavailable in the selected language.' : `本地未收录这句的${display.label}文本。`}</Text>}
       {!!display.translation && <Text selectable style={styles.translation}>{display.translation}</Text>}
     </ScrollView>
+    {sentence.playback && <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />}
   </View>;
   const wordDetail = word ? <View key="definition" testID="sentence-panel-definition" style={styles.wordCard}>
     <View style={styles.wordHeader}>
@@ -312,13 +313,13 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     const disabled = busy || !move;
     const label = english ? (previous ? 'Previous sentence' : 'Next sentence') : previous ? '上一句' : '下一句';
     return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label}
-      accessibilityState={{ disabled }} disabled={disabled} style={[styles.iconButton, disabled && styles.disabled]}
+      accessibilityState={{ disabled }} disabled={disabled} style={[styles.lineButton, disabled && styles.disabled]}
       onPress={() => {
         if (busyRef.current || !move) return;
         pronunciation.stop();
         move();
       }}>
-      <Ionicons name={previous ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.mutedForeground} />
+      <Text style={[styles.lineLabel, disabled && styles.lineDisabled]}>{english ? (previous ? 'Previous' : 'Next') : label}</Text>
     </TouchableOpacity>;
   }
   return <View style={styles.backdrop}>
@@ -356,12 +357,12 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close word lookup' : '关闭选词面板'} onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
           </View>
         </View>
-        {englishSelection ? <Text style={styles.hint}>{english ? 'Tap a word to look it up, or select adjacent words for a phrase.' : oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
-        {navigation || sentence.playback ? <View style={navigation ? styles.lineControls : styles.actions}>
-          {navigation && lineButton('previous')}
-          {sentence.playback ? <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />
-            : <Text style={styles.hint}>{english ? 'No audio' : '暂无语音'}</Text>}
-          {navigation && lineButton('next')}
+        {englishSelection || navigation ? <View style={styles.lookupRow}>
+          {englishSelection && <Text style={[styles.hint, styles.lookupHint]}>{english ? 'Tap a word to look it up, or select adjacent words for a phrase.' : oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text>}
+          {navigation && <View style={styles.lineControls}>
+            {lineButton('previous')}
+            {lineButton('next')}
+          </View>}
         </View> : null}
         <View style={styles.content} onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
           {!englishSelection ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel={english ? 'Loading one-handed mode' : '正在读取单手模式设置'} /></View>
@@ -393,16 +394,21 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   hint: { fontSize: 13, color: colors.mutedForeground },
   content: { flex: 1, minHeight: 0, gap: spacing.md },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
-  sentenceArea: { flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  sentenceArea: { flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
-  sentenceTextScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
+  sentenceTextScroll: { flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch' },
   sentenceTextContent: { gap: spacing.sm },
   punctuation: { color: colors.foreground, fontWeight: '400' },
   word: { textDecorationLine: 'underline', textDecorationColor: colors.border },
   selected: { backgroundColor: colors.primarySoft, color: colors.foreground },
   current: { color: colors.foreground, fontWeight: '700' },
   translation: { fontSize: 15, lineHeight: 23, color: colors.mutedForeground },
-  lineControls: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  lookupRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  lookupHint: { flex: 1, lineHeight: 19 },
+  lineControls: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  lineButton: { minHeight: 36, minWidth: 44, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center' },
+  lineLabel: { fontSize: 14, fontWeight: '500', color: colors.primary },
+  lineDisabled: { color: colors.mutedForeground },
   actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   wordCard: { flex: 1, minHeight: 0, borderRadius: surfaceRadius.card, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
