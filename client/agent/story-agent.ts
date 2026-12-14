@@ -77,7 +77,7 @@ async function answerStoryQuestion(session: StorySession, sources: Map<string, S
   ];
   const final = await askWithValidation(finalMessages, { response_format: { type: 'json_object' } }, '剧情回答', output => {
     if (readToolCalls(output.tool_calls).length) throw new ModelOutputError('剧情回答', '检索已结束，请输出最终 JSON 回答。');
-    return checkedReply(output.content, sources, plot, range, exercise, quickPractice, language);
+    return checkedReply(output.content, sources, plot, range, exercise, quickPractice, language, session.input.question);
   });
   usage.finalAnswerFromCache = Boolean(final.output.cacheHit);
   return final.value;

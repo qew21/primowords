@@ -87,7 +87,7 @@ export function createStoryEvidence(sources: Map<string, StorySource>, allowed: 
   }
 
   function passage(quest: QuestDetail, index: number | null, radius = 2, taskField?: StoryTaskField, keywords: string[] = [],
-    expandSteps = false, following = radius) {
+    expandSteps = false, following = radius, indexes?: number[]) {
     const series = seriesTitle(quest);
     if (index === null) {
       const task = register(quest, undefined, taskField, keywords);
@@ -98,7 +98,7 @@ export function createStoryEvidence(sources: Map<string, StorySource>, allowed: 
     }
     const selected = quest.dialogue[index];
     if (!selected) throw new Error('本机任务已更新，找不到所选对白，请重新选择。');
-    const lines = quest.dialogue.slice(Math.max(0, index - radius), index + following + 1)
+    const lines = (indexes ? indexes.map(i => quest.dialogue[i]) : quest.dialogue.slice(Math.max(0, index - radius), index + following + 1))
       .filter(line => line.talkId === selected.talkId);
     if (historicalExpansionRequired) {
       const excerpt = registerExcerpt(quest, lines, keywords);

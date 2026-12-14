@@ -1,6 +1,7 @@
 import { formatQuestDisplayText } from '../lib/quest-text-format';
 import type { QuestDetail } from '../types/genshin';
 import type { StorySearchPage } from './story-agent';
+import { causeScore, groupLabel, memberContext, type StoryFocus } from './story-focus';
 import { findQuestSearchMatchIndex, matchesQuestSearchText } from '../lib/quest-search';
 
 export const MAX_STORY_TERMS = 8;
@@ -24,7 +25,7 @@ export function literalStoryKeywords(question: string) {
   const englishAfter = question.match(/\bwhat (?:ever )?happened to ([\p{L}][\p{L}\p{N}' -]{1,40})[?!.]?$/iu);
   const identity = question.match(/^\s*(?:请问|原神里|原神中)?\s*([\p{Script=Han}·A-Za-z ]{2,22}?)(?:是谁|是什么(?:角色|人物|怪物)?)[？?。\s]*$/u);
   return {
-    terms: storyKeywords([...literals, after?.[1] ?? '', englishAfter?.[1] ?? '', identity?.[1] ?? '']),
+    terms: storyKeywords([...literals, after?.[1] ?? '', englishAfter?.[1] ?? '', identity?.[1]?.replace(/分别$/u, '') ?? '']),
     recent: !!(after || englishAfter),
   };
 }
@@ -102,7 +103,7 @@ export function storyEvidenceText(value: string | undefined, keywords: string[],
   return merged.map(({ start, end }) => `${start ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`).join('\n');
 }
 
-type Match = { quest: QuestDetail; line: number | null; field: 'dialogue' | 'speaker' | 'task'; keywords: string[]; rank: number; taskField?: StoryTaskField };
+type Match = { quest: QuestDetail; line: number | null; field: 'dialogue' | 'speaker' | 'task'; keywords: string[]; rank: number; taskField?: StoryTaskField; indexes?: number[] };
 
 export type StoryCandidatePage = { keyword: string; group?: string; page: StorySearchPage; offset: number };
 export type RankedStoryCandidate = {
@@ -123,34 +124,37 @@ export function rankStoryCandidates(pages: StoryCandidatePage[], versions: strin
   const versionOrder = new Map(versions.map((version, index) => [version, index]));
   const totals = new Map<string, number>();
   for (const { keyword, page } of pages) totals.set(keyword, Math.max(totals.get(keyword) ?? 0, page.totalHits));
-  const candidates = new Map<number, { version: string; terms: Set<string>; titleMatches: number; score: number }>();
-  for (const { keyword, page } of pages) {
+  type Group = { specificity: number; titleMatch: boolean };
+  const candidates = new Map<number, { version: string; terms: Set<string>; groups: Map<string, Group> }>();
+  for (const { keyword, page, group = keyword } of pages) {
     const total = totals.get(keyword) ?? page.totalHits;
     const specificity = total > 0 ? 1 / Math.log2(total + 2) : 0;
     for (const hit of page.hits) {
       let candidate = candidates.get(hit.questId);
       if (!candidate) {
-        candidate = { version: hit.version, terms: new Set(), titleMatches: 0, score: 0 };
+        candidate = { version: hit.version, terms: new Set(), groups: new Map() };
         candidates.set(hit.questId, candidate);
       } else if (candidate.version !== hit.version) {
         throw new Error(`本地索引为任务 #${hit.questId} 返回了冲突版本。`);
       }
       if (candidate.terms.has(keyword)) continue;
       candidate.terms.add(keyword);
-      candidate.score += 1 + specificity * 2 + (hit.titleMatch ? 0.75 : 0);
-      if (hit.titleMatch) candidate.titleMatches += 1;
+      const prior = candidate.groups.get(group);
+      candidate.groups.set(group, {
+        specificity: Math.max(specificity, prior?.specificity ?? 0),
+        titleMatch: hit.titleMatch || Boolean(prior?.titleMatch),
+      });
     }
   }
-  return [...candidates.entries()].map(([questId, candidate]) => ({
-    questId,
-    version: candidate.version,
-    matchedKeywords: [...candidate.terms],
-    titleMatches: candidate.titleMatches,
-    score: candidate.score + Math.max(0, candidate.terms.size - 1) * 1.25,
-  })).sort((left, right) => {
+  return [...candidates.entries()].map(([questId, candidate]) => {
+    const groups = [...candidate.groups.values()];
+    const titleMatches = groups.filter(group => group.titleMatch).length;
+    const score = groups.reduce((sum, group) => sum + 1 + group.specificity * 2, 0)
+      + titleMatches * 0.75 + Math.max(0, groups.length - 1) * 1.25;
+    return { questId, version: candidate.version, matchedKeywords: [...candidate.terms], titleMatches, score };
+  }).sort((left, right) => {
     const versionGap = (versionOrder.get(left.version) ?? versions.length) - (versionOrder.get(right.version) ?? versions.length);
     const relevanceGap = right.score - left.score
-      || right.matchedKeywords.length - left.matchedKeywords.length
       || right.titleMatches - left.titleMatches;
     return recent ? versionGap || relevanceGap || left.questId - right.questId
       : relevanceGap || versionGap || left.questId - right.questId;
@@ -203,8 +207,14 @@ export function selectStoryCandidates(
   };
 }
 
-export function rankStoryPassages(rows: Array<{ quest: QuestDetail; keywords: string[] }>, keywords: string[], versions: string[], recent: boolean): Match[] {
+export function rankStoryPassages(rows: Array<{ quest: QuestDetail; keywords: string[] }>, keywords: string[], versions: string[], recent: boolean,
+  { focus, groups = new Map(), totals = new Map() }: { focus?: StoryFocus; groups?: Map<string, string>; totals?: Map<string, number> } = {}): Match[] {
   const versionOrder = new Map(versions.map((version, index) => [version, index]));
+  const coverage = (terms: string[]) => new Set(terms.map(term => groups.get(term) ?? term)).size;
+  const specificity = (terms: string[]) => Math.max(0, ...terms.map(term => {
+    const total = totals.get(term);
+    return total ? 18 / Math.log2(total + 2) : 0;
+  }));
   const matches = (fields: (string | undefined)[], terms: string[]) =>
     terms.filter(term => fields.some(field => field && matchesQuestSearchText(field, term)));
   const candidates = rows.map(({ quest, keywords: terms }) => {
@@ -213,33 +223,50 @@ export function rankStoryPassages(rows: Array<{ quest: QuestDetail; keywords: st
     for (const taskField of storyTaskFields(quest)) {
       const taskTerms = matches([taskField.en, taskField.zh, taskField.ja], allTerms);
       if (taskTerms.length) entries.push({ quest, line: null, field: 'task', taskField,
-        keywords: taskTerms, rank: 26 + Math.min(8, taskTerms.length * 2) });
+        keywords: taskTerms, rank: 26 + Math.min(8, coverage(taskTerms) * 2) });
     }
     quest.dialogue.forEach((line, index) => {
       const text = matches([line.text.en, line.text.zh, line.text.ja], allTerms);
       const speaker = matches([line.role.en, line.role.zh, line.role.ja, line.fallbackRole], allTerms);
       const matched = storyKeywords([...text, ...speaker]);
       if (!matched.length) return;
+      const members = focus === 'members' && text.length ? memberContext(quest.dialogue, index) : undefined;
+      const strength = members ? members.score + (text.some(term => groupLabel(term)) ? 22 : 0)
+        : focus === 'cause' && text.length ? causeScore(quest.dialogue, index) : 0;
       entries.push({
         quest, line: index, field: text.length ? 'dialogue' : 'speaker', keywords: matched,
-        rank: (text.length ? 32 : 19) + Math.min(8, matched.length * 2),
+        rank: (text.length ? 32 : 19) + Math.min(8, coverage(matched) * 2)
+          + strength + (focus ? specificity(text) : 0),
+        indexes: members?.indexes,
       });
     });
     // Prefer windows with several explicit mentions, then give other tasks a turn
     // before taking a second passage from the same task.
-    const direct = new Set(entries.flatMap(entry => entry.field === 'dialogue' && entry.line !== null ? [entry.line] : []));
+    const direct = new Map(entries.flatMap(entry => entry.line === null ? [] : [[entry.line, entry] as const]));
+    const radius = focus === 'cause' ? 3 : 2;
     for (const entry of entries) {
       if (entry.line === null) continue;
-      for (let offset = -2; offset <= 2; offset += 1) {
-        if (offset && direct.has(entry.line + offset)
-          && quest.dialogue[entry.line + offset].talkId === quest.dialogue[entry.line].talkId) entry.rank += 1;
+      const nearby = [...entry.keywords];
+      for (let offset = -radius; offset <= radius; offset += 1) {
+        const next = direct.get(entry.line + offset);
+        if (!offset || !next || quest.dialogue[entry.line + offset].talkId !== quest.dialogue[entry.line].talkId) continue;
+        if (next.field === 'dialogue') entry.rank += focus ? 0.25 : 1;
+        if (focus === 'cause') nearby.push(...next.keywords);
+      }
+      if (focus === 'cause') {
+        // A consequence near an unrelated generic word isn't enough. Reward
+        // an exchange containing several distinct parts of the question.
+        entry.rank += Math.min(3, coverage(nearby) - 1) * 7;
+        const entities = nearby.filter(term => groups.has(term));
+        entry.rank += Math.min(2, coverage(entities)) * 4;
+        if (entry.field === 'speaker' && coverage(nearby) > 1) entry.rank += 10;
       }
     }
     entries.sort((a, b) => b.rank - a.rank || (recent ? (b.line ?? -1) - (a.line ?? -1) : 0));
     const first = entries[0];
     if (!first) return [];
     const second = entries.find(candidate => candidate !== first && (candidate.line === null || first.line === null
-      || Math.abs(candidate.line - first.line) > 4));
+      || (Math.abs(candidate.line - first.line) > 4 && (!focus || quest.dialogue[candidate.line].dialogId !== quest.dialogue[first.line].dialogId))));
     return second ? [first, second] : [first];
   }).filter(group => group.length);
   candidates.sort(([a], [b]) => {
@@ -248,6 +275,10 @@ export function rankStoryPassages(rows: Array<{ quest: QuestDetail; keywords: st
   });
   const [top, ...others] = candidates;
   if (!top) return [];
+  if (focus === 'cause') {
+    // A second scene in the same quest can supply the missing reason or identity.
+    return candidates.flatMap(group => group).sort((a, b) => b.rank - a.rank).slice(0, 6);
+  }
   return recent
     ? [...top, ...others.map(group => group[0]), ...others.flatMap(group => group.slice(1))].slice(0, 6)
     : [...candidates.map(group => group[0]), ...candidates.flatMap(group => group.slice(1))].slice(0, 6);

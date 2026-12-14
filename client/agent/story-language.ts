@@ -19,6 +19,7 @@ export const STORY_ENGLISH_PLAN = [
   'For standalone English examples and practice, set keywords to [] unless the user wants examples from the game.',
   'Prefer official English game titles, names and phrases. Keep names supplied by the user and use up to five short search terms. Set recent for questions about outcomes or what happened next.',
   'When the user names a character or event, omit generic search terms such as character, story, quest and history unless part of a title.',
+  'For rosters, categories or disputed group names set "focus":"members". Keep the short group label and owner, using the corrected term on follow-ups. For reasons or motives set "focus":"cause" and include the action or event.',
   'Set usePrevious for genuine references to an earlier turn. Conversation history provides context and must not be used as evidence.',
   'For a request only to identify, translate or explain a line supporting the previous cited answer, use usePrevious=true, keywords=[] and research=false. The app reopens the cited passages. Search normally for new facts, comparisons or examples.',
   'Set recommendStory for open-ended requests to pick a quest, and research when the question may need additional evidence or comparison. Set practiceEnglish for explicit learning, correction or practice requests.',
@@ -32,11 +33,13 @@ const ENGLISH_EVIDENCE = [
   'namedTasks labels the named quest and its direct neighbors. Prefer the named quest and use its neighbors to verify what happened before and after.',
   'Use relevant researchResults and omit incidental keyword matches. A reading recommendation needs a quest title and a brief spoiler-light reason.',
   'Address each part of the question. If the evidence identifies a person only by a relationship and does not give their name, say so explicitly.',
+  'For lists, verify the label and merge names, titles and aliases across excerpts. Distinguish being listed from consenting. Never fill a quota or infer membership from proximity. Lines may be nonconsecutive. For causes, explain purpose, conditions and consequences. Partial results do not prove absence. Never invent screenshots or attachments.',
   'Distinguish a speaker’s own duties from work they offer or assign to someone else. If only a reference to a task list is present, do not infer its contents.',
 ].join('\n');
 
 export const STORY_ENGLISH_RESEARCH = [
   ENGLISH_EVIDENCE,
+  'Check missing roles or new clues, not names already established. If a tool finds nothing new, change terms, expand the relevant passage, or SKIP.',
   'Use the available tool to check the original evidence. Search with short official English names or phrases, and use new keywords. If research is optional and the evidence is sufficient, return SKIP.',
 ].join('\n');
 

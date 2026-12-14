@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:agent": "jest --config jest.agent.config.cjs --runInBand",
     "eval:agent": "node ../scripts/agent-eval/run.mjs",
-    "test:agent-eval": "node --test ../scripts/agent-eval/runner.test.mjs"
+    "test:agent-eval": "node --test ../scripts/agent-eval/runner.test.mjs ../scripts/browser-story-search.test.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

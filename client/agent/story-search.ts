@@ -1,5 +1,6 @@
 import type { QuestDetail } from '../types/genshin';
 import type { StoryEvidence } from './story-evidence';
+import { groupLabel, relatedGroupLabel, type StoryFocus } from './story-focus';
 import type { StorySession } from './story-model';
 import { rankStoryCandidates, rankStoryPassages, selectStoryCandidates, storyKeywords } from './story-retrieval';
 import { checkActive, type StoryAgentDependencies, type StorySearchPage } from './story-turn';
@@ -39,8 +40,9 @@ export async function openStoryScope({ input, dependencies, english }: StorySess
   return { allowed, current, loadQuest, range };
 }
 
-async function readCandidatePages(pending: string[], allowed: string[], recent: boolean, dependencies: StoryAgentDependencies) {
-  const pages: Array<{ keyword: string; page: StorySearchPage; offset: number }> = [];
+async function readCandidatePages(pending: string[], allowed: string[], recent: boolean, dependencies: StoryAgentDependencies,
+  groups: Map<string, string>) {
+  const pages: Array<{ keyword: string; group?: string; page: StorySearchPage; offset: number }> = [];
   const pageState = new Map<string, { totalHits: number; returned: number }>();
   for (let pageIndex = 0; pageIndex < STORY_SEARCH_MAX_PAGES; pageIndex += 1) {
     const offset = pageIndex * STORY_SEARCH_PAGE_SIZE;
@@ -60,7 +62,7 @@ async function readCandidatePages(pending: string[], allowed: string[], recent: 
       if (page.hits.length !== Math.min(STORY_SEARCH_PAGE_SIZE, Math.max(0, page.totalHits - offset))) {
         throw new Error(`本地剧情检索分页数量不一致（${keyword}，offset=${offset}，total=${page.totalHits}，returned=${page.hits.length}），请检查本地内容索引。`);
       }
-      return { keyword, page, offset };
+      return { keyword, page, offset, group: groups.get(keyword) };
     }));
     pages.push(...batch);
     for (const { keyword, page, offset: pageOffset } of batch) {
@@ -86,17 +88,21 @@ async function readCandidatePages(pending: string[], allowed: string[], recent: 
 }
 
 export function createStorySearch(session: StorySession, local: OpenStoryScope, evidence: StoryEvidence,
-  { recent, historicalExpansionRequired }: { recent: boolean; historicalExpansionRequired: boolean }) {
+  { recent, historicalExpansionRequired, focus, aliasGroups = [] }: {
+    recent: boolean; historicalExpansionRequired: boolean; focus?: StoryFocus; aliasGroups?: string[][];
+  }) {
   const { input: { scope, anchor, signal }, dependencies, recordTool } = session;
   const { allowed, current, loadQuest, range } = local;
   const { passage } = evidence;
   const searched = new Set<string>();
+  const groups = new Map(aliasGroups.flatMap(aliases => aliases.map(term => [term, aliases[0]] as const)));
 
   async function search(keywords: string[], count: number, expandLeadingHistory = false) {
     const pending = storyKeywords(keywords).filter(term => !searched.has(term));
     if (!pending.length) return { status: 'already_searched', keywords, passages: [] };
     checkActive(signal);
     let candidates;
+    const inspected = new Set<number>();
     try {
       if (scope.kind === 'attached') {
         candidates = {
@@ -105,7 +111,21 @@ export function createStorySearch(session: StorySession, local: OpenStoryScope, 
           queryDiagnostics: pending.map(keyword => ({ keyword, totalHits: 1, returned: 1, truncated: false })),
         };
       } else {
-        candidates = await readCandidatePages(pending, allowed, recent, dependencies);
+        candidates = await readCandidatePages(pending, allowed, recent, dependencies, groups);
+        const labels = candidates.queryDiagnostics.filter(row => groupLabel(row.keyword));
+        if (focus === 'members' && !searched.size && labels.length && labels.every(row => !row.totalHits)) {
+          const sample = candidates.rankedCandidates.slice(0, 12);
+          sample.forEach(row => inspected.add(row.questId));
+          const related = relatedGroupLabel(pending, await Promise.all(sample.map(row => loadQuest(row.questId))));
+          if (related && !pending.includes(related)) {
+            checkActive(signal);
+            const extra = await readCandidatePages([related], allowed, recent, dependencies, groups);
+            candidates.pages.push(...extra.pages);
+            candidates.queryDiagnostics.push(...extra.queryDiagnostics);
+            candidates.rankedCandidates = rankStoryCandidates(candidates.pages, allowed, recent);
+            pending.unshift(related);
+          }
+        }
       }
     } catch (error) {
       recordTool({ name: 'search_dialogue', status: 'error', input: JSON.stringify({ keywords: pending, range, recent }),
@@ -115,29 +135,41 @@ export function createStorySearch(session: StorySession, local: OpenStoryScope, 
     checkActive(signal);
     for (const term of pending) searched.add(term);
     const { pages, rankedCandidates, queryDiagnostics } = candidates;
-    const selection = selectStoryCandidates(pages, rankedCandidates, STORY_DETAIL_CANDIDATE_LIMIT);
-    const selected = selection.candidates;
+    // If the group itself has enough hits, an owner/region name should not
+    // trigger dozens more detail loads. Keep those names for in-task matching.
+    const targeted = focus === 'members' ? pages.filter(page => groupLabel(page.keyword)) : [];
+    const direct = new Set(targeted.flatMap(page => page.page.hits.map(hit => hit.questId)));
+    const selection = direct.size >= count
+      ? selectStoryCandidates(targeted, rankedCandidates.filter(row => direct.has(row.questId)), STORY_DETAIL_CANDIDATE_LIMIT)
+      : selectStoryCandidates(pages, rankedCandidates, STORY_DETAIL_CANDIDATE_LIMIT);
+    const selected = selection.candidates.filter(({ questId }) => {
+      if (inspected.size === STORY_DETAIL_CANDIDATE_LIMIT && !inspected.has(questId)) return false;
+      inspected.add(questId);
+      return true;
+    });
     const quests = await Promise.all(selected.map(candidate => loadQuest(candidate.questId)));
     const rows = quests.map(quest => ({ quest, keywords: pending }));
-    const rankedPassages = rankStoryPassages(rows, pending, allowed, recent);
+    const totals = new Map(queryDiagnostics.map(query => [query.keyword, query.totalHits]));
+    const rankedPassages = rankStoryPassages(rows, pending, allowed, recent, { focus, groups, totals });
     const shortlist = rankedPassages.slice(0, count);
     // Let the leading dialogue establish who was involved without widening every history hit.
     const leadingDialogue = expandLeadingHistory ? shortlist.find(match => match.line !== null) : undefined;
-    const radius = historicalExpansionRequired ? 3 : 2;
+    const radius = historicalExpansionRequired || focus === 'cause' ? 3 : 2;
     const passages = shortlist.map(match => ({
       field: match.field, keywords: match.keywords,
       ...passage(match.quest, match.line, radius, match.taskField, pending, false,
-        match === leadingDialogue ? HISTORICAL_FOLLOWING_LINES : radius),
+        match === leadingDialogue ? HISTORICAL_FOLLOWING_LINES : radius, match.indexes),
     }));
     const recall = {
       totalCandidates: rankedCandidates.length,
-      loadedTasks: quests.length,
+      loadedTasks: inspected.size,
       rankedPassages: rankedPassages.length,
       selectedTasks: selected.slice(0, 8).map(candidate => ({
         questId: candidate.questId, version: candidate.version, matchedKeywords: candidate.matchedKeywords,
       })),
       candidateSelection: {
         detailLimit: STORY_DETAIL_CANDIDATE_LIMIT,
+        ...(inspected.size > selected.length ? { inspectedQuestIds: [...inspected] } : {}),
         reservedLanes: selection.reservedLanes,
         selectedQuestIds: selected.map(candidate => candidate.questId),
       },

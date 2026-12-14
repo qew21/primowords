@@ -11,6 +11,29 @@ import { checkActive, type Message, type StorySource, type StoryToolTrace } from
 
 class StoryToolInputError extends Error {}
 
+type Passage = ReturnType<ReturnType<typeof createStoryEvidence>['passage']>;
+type CompactPassage = Pick<StorySource, 'title' | 'version' | 'questId'> & {
+  matched: string; lines: Array<Pick<StorySource, 'id' | 'itemId' | 'speaker'> & { en?: string; zh?: string }>;
+};
+
+// Only the model receives this view. The local source registry and diagnostic
+// trace retain both languages, exact item IDs and all navigation metadata.
+function evidenceView(english: boolean) {
+  const seen = new Map<string, string>();
+  const textOf = (line: StorySource) => (english ? line.en || line.zh : line.zh || line.en);
+  return (passages: Passage[]) => passages.flatMap<Passage | CompactPassage>(passage => {
+    if (!passage.lines) return [passage];
+    const lines = passage.lines.filter(line => seen.get(line.id) !== textOf(line));
+    if (!lines.length) return [];
+    const { title, version, questId } = lines[0];
+    return [{ title, version, questId, matched: passage.matched, lines: lines.map(line => {
+      seen.set(line.id, textOf(line));
+      const text = (english && line.en) || !line.zh ? { en: line.en } : { zh: line.zh };
+      return { id: line.id, itemId: line.itemId, speaker: line.speaker, ...text };
+    }) }];
+  });
+}
+
 export async function collectStoryEvidence(session: StorySession, local: OpenStoryScope, planning: StoryPlan, sources: Map<string, StorySource>) {
   const { input: { question, scope, anchor, onStep, preference }, recordTool, english } = session;
   const { allowed, current, loadQuest, range } = local;
@@ -33,7 +56,7 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
   }
   // A quoted phrase in a follow-up can be a request about the previous line.
   // Skip a global search only when every literal already occurs in the reread evidence.
-  const priorCoversLiterals = priorPassages.length > 0 && !plan.keywords.length && !recent
+  const priorCoversLiterals = priorPassages.length > 0 && !planning.focus && !plan.keywords.length && !recent
     && !historicalExpansionRequired && !plan.research && literal.terms.every(term =>
       Array.from(sources.values()).some(source => matchesQuestSearchText(source.en, term) || matchesQuestSearchText(source.zh, term)));
   const attached = anchor && current ? passage(current, current.dialogue.findIndex(line => String(line.id) === anchor.itemId)) : null;
@@ -75,21 +98,28 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
     return null;
   }
 
-  const initialEvidence = initial && { status: initial.status, passages: initial.passages,
+  const project = planning.focus ? evidenceView(english) : (passages: Passage[]) => passages;
+  const initialEvidence = initial && { status: initial.status, passages: project(initial.passages),
+    ...('recall' in initial && initial.recall && planning.focus ? {
+      searched: initial.keywords,
+      noHits: initial.recall.queries.filter(row => !row.totalHits).map(row => row.keyword),
+      partial: initial.recall.truncated || initial.recall.totalCandidates > initial.passages.length
+        || initial.recall.rankedPassages > initial.passages.length,
+    } : {}),
     ...('matchedInterestTitles' in initial ? { matchedInterestTitles: initial.matchedInterestTitles } : {}) };
-  const answerContext = { question, range, plan: planTrace, attached, priorPassages, initial: initialEvidence, namedTasks,
+  const answerContext = { question, range, plan: planTrace, attached, priorPassages: project(priorPassages), initial: initialEvidence, namedTasks,
     savedMemory, translationExercise: exercise, quickPractice: quickPractice || undefined,
     previousQuestions: plan.usePrevious ? previousTopics.map(topic => topic.question) : undefined,
     conversationHistory: plan.usePrevious ? conversationHistory : undefined, preference: preference || undefined };
   const researchOptional = !recommendation && (crossQuest || (plan.research && !named.length && (plot || Boolean(attached))));
-  return { answerContext, researchOptional, historicalExpansionRequired, lookup, evidence, loadQuest, terms };
+  return { answerContext, researchOptional, historicalExpansionRequired, lookup, evidence, loadQuest, terms, project };
 }
 
 type ResearchContext = NonNullable<Awaited<ReturnType<typeof collectStoryEvidence>>>;
 
 // Keep the function-calling conversation separate from the final, JSON-only answer.
 export async function runStoryResearch(session: StorySession, context: ResearchContext) {
-  const { input: { onStep, signal }, english, askWithValidation, recordTool, tools } = session;
+  const { input: { onStep, signal }, english, askWithValidation, recordTool } = session;
   const { answerContext, researchOptional, historicalExpansionRequired, lookup, evidence, loadQuest, terms } = context;
   const { search, searched } = lookup;
   const { sources, referencedPassage } = evidence;
@@ -129,39 +159,45 @@ export async function runStoryResearch(session: StorySession, context: ResearchC
     const calls = result.value;
     if (!calls.length) break;
     messages = [...result.requestMessages, { role: 'assistant', content: null, tool_calls: calls }];
+    let foundEvidence = false;
     for (const call of calls) {
       checkActive(signal);
       const { name, arguments: input } = call.function;
       onStep?.(name);
       let trace: StoryToolTrace;
+      let modelResult;
       try {
         let args;
         try { args = readJson(input, '工具参数'); }
         catch { throw new StoryToolInputError('工具参数需要是有效的 JSON。'); }
         let result;
-        let modelResult;
         if (name === 'read_dialogue_context') {
           const source = typeof args.sourceId === 'string' && sources.get(args.sourceId);
           if (!source) throw new StoryToolInputError('请选择本轮已返回的出处 ID。');
           const quest = await loadQuest(source.questId);
           result = referencedPassage(quest, source, terms, true);
+          modelResult = result;
+          foundEvidence = true;
         } else if (name === 'search_dialogue' && Array.isArray(args.queries) && args.queries.length && args.queries.length <= 3
           && args.queries.every(query => typeof query === 'string' && query.length <= 48)) {
           result = await search(args.queries, 3);
-          modelResult = { status: result.status, keywords: result.keywords, passages: result.passages };
+          const passages = context.project(result.passages);
+          const status = passages.length || result.status !== 'matches' ? result.status : 'no_new_evidence';
+          modelResult = { status, keywords: result.keywords, passages };
+          if (passages.length) foundEvidence = true;
           if (historicalExpansionRequired && result.status !== 'already_searched') historicalExpansionComplete = true;
         } else throw new StoryToolInputError('使用可用工具，并提供一至三个简短检索词或有效出处 ID。');
         trace = { name, status: 'ok', input, output: JSON.stringify(result) };
-        researchResults.push({ name, status: 'ok', result: modelResult ?? result });
+        researchResults.push({ name, status: 'ok', result: modelResult });
       } catch (error) {
         if (!(error instanceof StoryToolInputError)) throw error;
         trace = { name, status: 'error', input, output: JSON.stringify({ error: error.message }) };
       }
       recordTool(trace);
       if (trace.status === 'error') researchResults.push({ name, status: 'error', result: JSON.parse(trace.output) });
-      messages.push({ role: 'tool', content: trace.output, tool_call_id: call.id });
+      messages.push({ role: 'tool', content: modelResult ? JSON.stringify(modelResult) : trace.output, tool_call_id: call.id });
     }
-    if (historicalExpansionComplete || tools.at(-1)?.status === 'ok') break;
+    if (foundEvidence || (historicalExpansionComplete && answerContext.initial?.passages.length)) break;
   }
   return researchResults;
 }

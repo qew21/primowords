@@ -61,6 +61,10 @@ async function fixture(runtime, item) {
 function availableSources(value) {
   if (!value || typeof value !== 'object') return [];
   if (value.questId && /^d\d+$/.test(value.id)) return [value];
+  // Compact dialogue passages carry task metadata once, above their lines.
+  if (value.questId && value.matched && Array.isArray(value.lines)) {
+    return value.lines.map(line => ({ questId: value.questId, version: value.version, section: 'dialogue', ...line }));
+  }
   return Object.values(value).flatMap(availableSources);
 }
 

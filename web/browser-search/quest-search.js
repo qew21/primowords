@@ -105,11 +105,40 @@ function validateReadingFilter(readingFilter) {
   return { mode: readingFilter.mode, ids: new Set(readingFilter.ids) };
 }
 
+// Agent queries only need identifiers for ranking. Keep catalog order inside
+// each version, even when the catalog interleaves quests from different versions.
+function searchStoryCandidates(options, query, catalog, searchIndex) {
+  const { versions, offset, limit } = options ?? {};
+  if (!query || !Array.isArray(versions) || !versions.length
+    || versions.some(v => typeof v !== 'string' || !v || v === 'all' || v.length > 32)
+    || new Set(versions).size !== versions.length || !Number.isSafeInteger(offset) || offset < 0
+    || !Number.isSafeInteger(limit) || limit < 1 || offset + limit > 100) {
+    throw new Error('剧情候选搜索范围或分页无效。');
+  }
+  const byVersion = new Map(versions.map(version => [version, []]));
+  let totalHits = 0;
+  for (const quest of catalog.quests) {
+    const bucket = byVersion.get(quest.version);
+    if (!bucket || !searchIndex.get(quest.id).includes(query)) continue;
+    totalHits++;
+    if (bucket.length < offset + limit) bucket.push(quest);
+  }
+  const hits = [...byVersion.values()].flat().slice(offset, offset + limit).map(({ id, version, title }) => ({
+    questId: id,
+    version,
+    titleMatch: [title.en, title.zh].some(value => normalizeSearch(value).includes(query)),
+  }));
+  return { storyCandidates: { hits, totalHits } };
+}
+
 export async function searchQuestCatalog({ request, payload, catalog, searchIndex, audioQuestIds, loadDetail, combined }) {
   if (typeof payload.query !== 'string' || Array.from(payload.query).length > 100) {
     throw new Error('搜索词最多支持 100 个字符。');
   }
   const query = normalizeSearch(payload.query);
+  if (payload.storyCandidates !== undefined) {
+    return searchStoryCandidates(payload.storyCandidates, query, catalog, searchIndex);
+  }
   if (typeof payload.version !== 'undefined' && (typeof payload.version !== 'string' || payload.version.length > 32)) {
     throw new Error('任务版本筛选无效。');
   }

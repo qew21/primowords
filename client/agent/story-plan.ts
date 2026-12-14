@@ -1,4 +1,5 @@
 import { STORY_ENGLISH_PLAN } from './story-language';
+import { focusStoryQuestion, memberTerms } from './story-focus';
 import { isStoryRecommendation, selectStoryMemory, storyInterestTopic, storyPracticeRequest, storyTranslationExercise } from './story-memory';
 import type { StorySession } from './story-model';
 import { ModelOutputError, parsePlan } from './story-output';
@@ -72,15 +73,21 @@ export async function planStoryTurn(session: StorySession, local: OpenStoryScope
   const plot = recommendation ? interest.length > 0 : named.length > 0 || plan.intent === 'story' || literal.recent || historicalExpansionRequired;
   const seeds = storyKeywords(recommendation ? interest.map(storyInterestTopic) : !plot && !current && plan.intent === 'language'
     ? [] : [...literal.terms, ...plan.keywords]);
+  const canFocus = plan.intent === 'story' && !learning && !named.length && !recommendation && !recent && !historicalExpansionRequired;
+  const requested = canFocus ? focusStoryQuestion(question, plan.focus) : undefined;
+  const labels = canFocus && requested !== 'cause' ? memberTerms(question, seeds, requested === 'members') : [];
+  const focus = requested ?? (labels.length ? 'members' : undefined);
   const aliases = await Promise.all(seeds.slice(0, 5).map((term) => dependencies.lookupTerm(term)));
   checkActive(signal);
-  const terms = storyKeywords([...seeds, ...aliases.flatMap(term => term ? [term.zh, term.en] : [])]);
+  const aliasGroups = aliases.flatMap((term, i) => term ? [storyKeywords([term.zh, term.en, seeds[i]])] : []);
+  const terms = storyKeywords([...labels, ...seeds, ...aliasGroups.flat()]);
   const planTrace = { intent: plan.intent, keywords: terms, recent, usePrevious: plan.usePrevious,
+    focus,
     aliases: [...new Set(aliases.flatMap(term => term ? [term.zh + ' / ' + term.en] : []))] };
   recordTool({ name: 'plan_search', status: 'ok', input: JSON.stringify({ question }), output: JSON.stringify(planTrace) });
 
   return {
-    plan, planTrace, terms, seeds, literal, recent, plot, historicalExpansionRequired, recommendation, crossQuest, named,
+    plan, planTrace, terms, seeds, focus, aliasGroups, literal, recent, plot, historicalExpansionRequired, recommendation, crossQuest, named,
     scopedSummaries, history, previousTopics, conversationHistory, savedMemory, practiceRequest, exercise, quickPractice,
   };
 }

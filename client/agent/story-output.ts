@@ -1,10 +1,11 @@
 import { storyReplyLanguage, type StoryLanguage } from './story-language';
+import type { StoryFocus } from './story-focus';
 import type { storyTranslationExercise } from './story-memory';
 import { storyKeywords } from './story-retrieval';
 import type { StorySource, ToolCall } from './story-turn';
 
 type SearchPlan = { intent: 'story' | 'language' | 'general'; keywords: string[]; recent: boolean; usePrevious: boolean;
-  practiceEnglish?: boolean; recommendStory?: boolean; research?: boolean };
+  practiceEnglish?: boolean; recommendStory?: boolean; research?: boolean; focus?: StoryFocus };
 
 export class ModelOutputError extends Error {
   constructor(readonly stage: string, message: string) { super(message); }
@@ -71,6 +72,7 @@ export function parsePlan(content: unknown): SearchPlan {
     throw new ModelOutputError('关键词分析', 'JSON 中的关键词或选项不符合检索计划格式。');
   }
   return { intent: value.intent, keywords: storyKeywords(value.keywords), recent: value.recent, usePrevious: value.usePrevious,
+    focus: value.focus === 'members' || value.focus === 'cause' ? value.focus : undefined,
     practiceEnglish: value.practiceEnglish === true, recommendStory: value.recommendStory === true, research: value.research === true };
 }
 
@@ -128,8 +130,34 @@ function resolveCitation(value: unknown, sources: ReadonlyMap<string, StorySourc
   return null;
 }
 
+// Ask the model to repair obvious slips in narrative prose. Do not rewrite a
+// citation, an intentional language example or a character's quoted dialogue.
+function checkStoryProse(reply: string, question: string, language: StoryLanguage, citations: StorySource[]) {
+  const prose = reply.replace(/《[^》]*》|「[^」]*」|『[^』]*』|“[^”]*”|"[^"]*"/gu, ' ');
+  const media = /截图|截屏|图片|附件|\b(?:screenshots?|images?|attachments?)\b/iu;
+  const mediaClaim = /(?:截图|截屏|图片|附件)[中里上]?(?:的(?:原文|对白|文字|内容))?(?:显示|表明|写着|说的|提到|可以?看[到出])|\b(?:screenshot|image|attachment)\s+(?:shows|states|says|reads|confirms)\b/iu;
+  const claimsToSeeMedia = prose.split(/[，。？！,.!?\n]/u).some(clause =>
+    mediaClaim.test(clause) && !/(?:如果|假如|无法|没有|未提供|看不到|\bif\b|cannot|can't)/iu.test(clause));
+  if (claimsToSeeMedia && !media.test(question)
+    && !citations.some(source => media.test(source.zh) || media.test(source.en) || media.test(source.title))) {
+    throw new ModelOutputError('剧情回答', language === 'en'
+      ? 'Only text was provided. Attribute claims to the cited text, not to screenshots or attachments.'
+      : '本轮只提供了文本资料。请说明引用的原文，不要声称截图或附件显示了什么。');
+  }
+
+  // Isolated English interrogatives inside Chinese clauses are suspicious in
+  // a monolingual story answer. Leave names, acronyms and English lines alone.
+  const languageTask = /英[文语]|中英|双语|翻译|语法|词义|单词|词汇|问句|疑问词|怎么说|例句|跟练|练习/u;
+  if (language !== 'zh' || /[a-z]/iu.test(question) || languageTask.test(question) || languageTask.test(prose)) return;
+  const slip = prose.match(/\p{Script=Han}(?:是|叫|由|从|向|给|在|到|为|用)\s*(who|whom|whose|what|which|where|when|why|how)(?=[，。？！；、,;!?\n]|$)/iu);
+  if (slip && !/^[A-Z]+$/u.test(slip[1])
+    && !citations.some(source => source.speaker === slip[1] || source.title === slip[1] || source.zh.includes(slip[1]))) {
+    throw new ModelOutputError('剧情回答', '中文叙述中出现了孤立的英文疑问词。请用自然中文表达，保留原文引语、专名和出处。');
+  }
+}
+
 export function checkedReply(content: unknown, sources: ReadonlyMap<string, StorySource>, plot: boolean, range: string,
-  exercise: ReturnType<typeof storyTranslationExercise>, quickPractice: boolean, language: StoryLanguage) {
+  exercise: ReturnType<typeof storyTranslationExercise>, quickPractice: boolean, language: StoryLanguage, question?: string) {
   const value = readJson(content, '剧情回答');
   if ((value.status !== 'answered' && value.status !== 'insufficient') || typeof value.reply !== 'string'
     || !value.reply.trim() || value.reply.length > 4000) {
@@ -168,6 +196,9 @@ export function checkedReply(content: unknown, sources: ReadonlyMap<string, Stor
   }
   if (language === 'en' && storyReplyLanguage(value.reply.replace(marker, '')) === 'zh' && /\p{Script=Han}/u.test(value.reply)) {
     throw new ModelOutputError('剧情回答', 'Reply in English, using the English quest evidence where available.');
+  }
+  if (plot && question && !exercise && !quickPractice) {
+    checkStoryProse(value.reply.replace(marker, ''), question, language, verifiedCitations);
   }
   let reply = value.reply.trim().replace(marker, (_, id: string) => '[' + (inline.indexOf(id) + 1) + ']');
   if (exercise) {

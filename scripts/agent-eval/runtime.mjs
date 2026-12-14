@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { posix } from 'node:path';
+import { basename, join, posix, resolve } from 'node:path';
 import { loadReadingQuestionBank } from '../../web/prepare-reading-questions.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -20,14 +20,33 @@ export async function createRuntime() {
   assert.equal(catalog.latestSnapshot, '≤1.4.0');
   assert.equal(catalog.quests.length, 446);
   const bank = await loadReadingQuestionBank(catalog, revision);
+  const questions = 'reading-questions/' + bank.revision + '/';
+  return loadRuntime(revision, catalog, bank.revision, asset, name =>
+    name.startsWith(questions) ? bank.files.get(name.slice(questions.length)) : entries[prefix + name]);
+}
+
+// Optional, explicitly supplied local release. Does not replace the pinned ZIP
+// or assume that this release includes a compatible reading-question bank.
+export function createRetrievalRuntime(directory, packagedWorker) {
+  const dir = resolve(directory);
+  const revision = basename(dir);
+  assert.match(revision, /^[a-f0-9]{20}$/, 'Expected the version directory under edge-search-data');
+  const read = name => readFileSync(join(dir, name));
+  const catalog = JSON.parse(read('catalog.json'));
+  const asset = file => file === 'browser-search/quest-search.js' && !packagedWorker
+    ? readFileSync(new URL('web/' + file, root), 'utf8') : read(file).toString('utf8');
+  return loadRuntime(revision, catalog, undefined, asset, read);
+}
+
+function loadRuntime(revision, catalog, questionRevision, asset, read) {
   const origin = 'https://fixture.invalid';
+  const prefix = 'edge-search-data/' + revision + '/';
   async function fetchAsset(path) {
     const url = new URL(path, origin);
     const location = '/local-content/' + prefix;
     assert.ok(url.origin === origin && url.pathname.startsWith(location), 'Only bundled data can be read');
     const name = url.pathname.slice(location.length);
-    const questions = 'reading-questions/' + bank.revision + '/';
-    const entry = name.startsWith(questions) ? bank.files.get(name.slice(questions.length)) : entries[prefix + name];
+    const entry = read(name);
     assert.ok(entry, 'Missing bundled asset ' + name);
     return new Response(entry);
   }
@@ -64,13 +83,13 @@ export async function createRuntime() {
       return load(posix.join(posix.dirname(file), name));
     };
     const evaluate = new Function('exports', 'require', 'process', 'fetch', 'assetURL', outputText);
-    evaluate(exports, resolve, { env: { EXPO_PUBLIC_READING_QUESTION_REVISION: bank.revision } },
+    evaluate(exports, resolve, { env: { EXPO_PUBLIC_READING_QUESTION_REVISION: questionRevision } },
       fetchAsset, origin + '/local-content/' + prefix + file);
     return exports;
   }
 
   return {
-    revision, questionRevision: bank.revision, through: catalog.latestSnapshot,
+    revision, questionRevision, through: catalog.latestSnapshot,
     ...load('client/agent/story-agent'),
     ...load('client/agent/story-model-cost'),
     ...load('client/agent/model-services'),
