@@ -19,7 +19,7 @@ jest.mock('../WebContentDataGate', () => ({ WebContentDataGate: 'WebContentDataG
 jest.mock('../WordKnowledge', () => ({ WordKnowledge: 'WordKnowledge' }));
 jest.mock('../FavoriteIcon', () => ({ FavoriteIcon: 'FavoriteIcon' }));
 jest.mock('../DialoguePlaybackButton', () => ({ DialoguePlaybackButton: 'DialoguePlaybackButton' }));
-jest.mock('../SavedVoiceAudioButton', () => ({}));
+jest.mock('../SavedVoiceAudioButton', () => ({ SavedVoiceAudioButton: 'SavedVoiceAudioButton' }));
 jest.mock('../SentencePosterPreview', () => ({}));
 jest.mock('../../lib/shared-sentence', () => ({}));
 jest.mock('../../lib/export-sentence-poster', () => ({}));
@@ -54,6 +54,8 @@ test('reading preserves definitions, pronunciation and saved sentences while wor
   expect(lookupWordKnowledge).not.toHaveBeenCalled();
   expect(buttons('Play pronunciation of hello')).toHaveLength(1);
   expect(buttons('Save hello')).toHaveLength(0);
+  expect(buttons('Previous sentence')).toHaveLength(0);
+  expect(buttons('Next sentence')).toHaveLength(0);
   await act(async () => buttons('Save sentence')[0].props.onPress());
   expect(updateSavedSentence).toHaveBeenCalledWith('add', source);
   expect(updateQuestWordStudy).not.toHaveBeenCalled();
@@ -64,5 +66,36 @@ test('reading preserves definitions, pronunciation and saved sentences while wor
   await act(async () => { view.update(panel(false)); });
   expect(buttons('Save world')).toHaveLength(0);
   expect(buttons('Save 2 selected words')).toHaveLength(0);
+  await act(async () => { view.unmount(); });
+});
+
+test('reader navigation updates the audio and clears the word without closing the panel', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const next = jest.fn(), previous = jest.fn(), close = jest.fn();
+  const panel = (id: number) => createElement(AppPreferenceContext.Provider, {
+    value: { wordStudyEnabled: false, locale: 'en' } as AppPreferences,
+  }, createElement(SentenceWordPanel, {
+    sentence: {
+      en: 'hello world', zh: '', initialWordOffset: id === 1 ? 0 : undefined,
+      quest: { questId: 9, version: '1', questTitle: 'Quest', section: 'dialogue', itemId: String(id), dialogId: id },
+      playback: { dialogue: { id, language: 'en-US' } },
+    },
+    navigation: id === 1 ? { next } : { previous }, onClose: close,
+  }));
+  let view!: ReactTestRenderer;
+  await act(async () => { view = create(panel(1)); });
+  const button = (accessibilityLabel: string) => view.root.findByProps({ accessibilityLabel });
+  expect(button('Previous sentence').props.disabled).toBe(true);
+  expect(button('Next sentence').props.disabled).toBe(false);
+  await act(async () => button('Next sentence').props.onPress());
+  expect(next).toHaveBeenCalledTimes(1);
+  await act(async () => { view.update(panel(2)); });
+  expect(button('Next sentence').props.disabled).toBe(true);
+  expect(button('Previous sentence').props.disabled).toBe(false);
+  expect(view.root.findAllByProps({ definition: 'greeting' })).toHaveLength(0);
+  expect(view.root.findByProps({ locale: 'en' }).props.dialogue.id).toBe(2);
+  await act(async () => button('Previous sentence').props.onPress());
+  expect(previous).toHaveBeenCalledTimes(1);
+  expect(close).not.toHaveBeenCalled();
   await act(async () => { view.unmount(); });
 });
