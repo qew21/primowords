@@ -310,17 +310,15 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     const previous = direction === 'previous';
     const move = navigation?.[direction];
     const disabled = busy || !move;
-    const label = english ? (previous ? 'Previous' : 'Next') : previous ? '上一句' : '下一句';
-    return <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? label + ' sentence' : label}
-      accessibilityState={{ disabled }} disabled={disabled} style={[styles.lineButton, disabled && styles.disabled]}
+    const label = english ? (previous ? 'Previous sentence' : 'Next sentence') : previous ? '上一句' : '下一句';
+    return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label}
+      accessibilityState={{ disabled }} disabled={disabled} style={[styles.iconButton, disabled && styles.disabled]}
       onPress={() => {
         if (busyRef.current || !move) return;
         pronunciation.stop();
         move();
       }}>
-      {previous && <Ionicons name="chevron-back" size={18} color={colors.primary} />}
-      <Text style={styles.lineLabel}>{label}</Text>
-      {!previous && <Ionicons name="chevron-forward" size={18} color={colors.primary} />}
+      <Ionicons name={previous ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.mutedForeground} />
     </TouchableOpacity>;
   }
   return <View style={styles.backdrop}>
@@ -404,9 +402,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   selected: { backgroundColor: colors.primarySoft, color: colors.foreground },
   current: { color: colors.foreground, fontWeight: '700' },
   translation: { fontSize: 15, lineHeight: 23, color: colors.mutedForeground },
-  lineControls: { width: '100%', maxWidth: 440, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  lineButton: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.primarySoft },
-  lineLabel: { fontSize: 14, fontWeight: '600', color: colors.primary, flexShrink: 1 },
+  lineControls: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   wordCard: { flex: 1, minHeight: 0, borderRadius: surfaceRadius.card, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
