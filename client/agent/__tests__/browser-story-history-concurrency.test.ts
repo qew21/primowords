@@ -16,6 +16,7 @@ jest.mock('../../lib/web-sqlite', () => {
 });
 
 import {
+  readStoryScopePreference, saveStoryScopePreference,
   appendStoryTurn, assertStoryThreadCurrent, listStoryThreadPage, readStoryPreference, readStoryThread,
   removeStoryThread, saveStoryPreference, StoryHistoryConflictError, StoryPreferenceConflictError,
   readStoryContext, resolveStoryThread, clearStoryDiagnostics, readStoryDiagnostics, readStoryDiagnosticStats,
@@ -36,6 +37,26 @@ function save(account: string, request: string, expected: number | null, payload
 
 afterEach(() => { jest.restoreAllMocks(); });
 afterAll(() => database.close());
+
+test('following latest survives reload and a stale tab cannot overwrite the new range', async () => {
+  const account = 'follow-latest';
+  const updatedAt = await save(account, 'first', null);
+  const fixed = { through: '7.2.0', acknowledgedLatest: '7.3.0' };
+  const auto = { through: '7.3.0', acknowledgedLatest: '7.3.0', followLatest: true as const };
+  const scope = { kind: 'version' as const, through: auto.through, followLatest: true as const };
+  const current = { id: 'thread', updatedAt, scope, anchor: null };
+  await saveStoryScopePreference(account, auto, current);
+  await expect(saveStoryScopePreference(account, fixed, current)).rejects.toThrow(StoryHistoryConflictError);
+  expect(await readStoryScopePreference(account)).toEqual(auto);
+  expect(await readStoryScopePreference('other-account')).toBeNull();
+  const record = await readStoryThread(account, 'thread');
+  expect(record.scope).toEqual(scope);
+  await saveStoryScopePreference(account, fixed, {
+    ...current, updatedAt: record.updatedAt, scope: { kind: 'version', through: fixed.through },
+  });
+  expect(await readStoryScopePreference(account)).toEqual(fixed);
+  expect((await readStoryThread(account, 'thread')).scope).toEqual({ kind: 'version', through: '7.2.0' });
+});
 
 test('a deleted conversation cannot be resent or resurrected by a late answer from another tab', async () => {
   await assertStoryThreadCurrent('deleted', 'thread', null);

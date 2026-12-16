@@ -255,6 +255,7 @@ export async function readStoryThread(
     const scope: StoryScope = JSON.parse(thread.scope);
     const anchor: StoryAnchor | null = thread.anchor === null ? null : JSON.parse(thread.anchor);
     if ((scope?.kind !== 'attached' && (scope?.kind !== 'version' || !scope.through))
+      || (scope.kind === 'version' && scope.followLatest !== undefined && scope.followLatest !== true)
       || (anchor && (!Number.isSafeInteger(anchor.questId) || !anchor.itemId))) {
       throw new Error('对话的剧情范围无法读取，原记录已保留。');
     }
@@ -338,6 +339,10 @@ export async function saveStoryPreference(account: string, preference: string, e
   });
 }
 
+// This non-version token is confined to the preference row. Threads and turns
+// always store the concrete version used for retrieval.
+const FOLLOW_LATEST = '@latest';
+
 export async function readStoryScopePreference(account: string): Promise<StoryScopePreference | null> {
   return serialize(async () => {
     const row = await (await storyDatabase()).getFirstAsync<{ through: string; acknowledgedLatest: string }>(
@@ -347,19 +352,41 @@ export async function readStoryScopePreference(account: string): Promise<StorySc
     if (typeof row.through !== 'string' || !row.through || typeof row.acknowledgedLatest !== 'string' || !row.acknowledgedLatest) {
       throw new Error('已保存的剧情范围格式无效，原记录已保留。');
     }
+    if (row.through === FOLLOW_LATEST) {
+      return { through: row.acknowledgedLatest, acknowledgedLatest: row.acknowledgedLatest, followLatest: true };
+    }
     return { through: row.through, acknowledgedLatest: row.acknowledgedLatest };
   });
 }
 
-export async function saveStoryScopePreference(account: string, preference: StoryScopePreference) {
+export async function saveStoryScopePreference(
+  account: string, preference: StoryScopePreference,
+  current?: { id: string; updatedAt: number; scope: StoryScope; anchor: StoryAnchor | null },
+) {
   return serialize(async () => {
     const through = preference.through.trim();
     const acknowledgedLatest = preference.acknowledgedLatest.trim();
     if (!through || !acknowledgedLatest) throw new Error('剧情范围版本无效，未保存。');
-    await (await storyDatabase()).runAsync(
-      'INSERT INTO story_scope_preferences(account, through_version, acknowledged_latest_version) VALUES (?, ?, ?) ON CONFLICT(account) DO UPDATE SET through_version = excluded.through_version, acknowledged_latest_version = excluded.acknowledged_latest_version',
-      account, through, acknowledgedLatest,
-    );
+    if (through === FOLLOW_LATEST) throw new Error('请指定真实的剧情版本。');
+    const db = await storyDatabase();
+    let updatedAt: number | null = null;
+    await withPlatformTransactionAsync(db, async txn => {
+      if (current) {
+        checkRevision(current.updatedAt);
+        updatedAt = Math.max(Date.now(), current.updatedAt + 1);
+        const write = await txn.runAsync(
+          'UPDATE story_threads SET updated_at = ?, scope = ?, anchor = ? WHERE account = ? AND id = ? AND updated_at = ?',
+          updatedAt, JSON.stringify(current.scope), current.anchor ? JSON.stringify(current.anchor) : null,
+          account, current.id, current.updatedAt,
+        );
+        if (write.changes !== 1) throw new StoryHistoryConflictError();
+      }
+      await txn.runAsync(
+        'INSERT INTO story_scope_preferences(account, through_version, acknowledged_latest_version) VALUES (?, ?, ?) ON CONFLICT(account) DO UPDATE SET through_version = excluded.through_version, acknowledged_latest_version = excluded.acknowledged_latest_version',
+        account, preference.followLatest ? FOLLOW_LATEST : through, acknowledgedLatest,
+      );
+    });
+    return updatedAt;
   });
 }
 

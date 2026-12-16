@@ -8,7 +8,7 @@ import { formatStoryModelCost, type StoryModelCost } from './story-model-cost';
 export type { ReadingPracticeContext } from './reading-tutor';
 
 export type StoryAnchor = { questId: number; itemId: string; origin: 'listen' | 'read' | 'dialogue' };
-export type StoryScope = { kind: 'attached' } | { kind: 'version'; through: string };
+export type StoryScope = { kind: 'attached' } | { kind: 'version'; through: string; followLatest?: true };
 export const MAX_DIALOGUE_AI_QUESTION = 1000;
 
 export type StorySearchHit = { questId: number; version: string; titleMatch: boolean };

@@ -17,7 +17,7 @@ import { BrowserStoryMemoryPanel } from './BrowserStoryMemoryPanel.web';
 import { practiceLabel } from './reading-conversations';
 import { storyReplyLanguage } from './story-language';
 import type { StoryMemoryCommand } from './story-memory';
-import { pendingStoryScopeUpdate } from './story-scope';
+import { pendingStoryScopeUpdate, storyScopeLabel } from './story-scope';
 import { storyCitationText } from './story-retrieval';
 import { StoryHistoryPanel } from './StoryHistoryPanel.web';
 import { StoryActivity, type StoryTrace } from './StoryActivity.web';
@@ -100,7 +100,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const [preferenceDraft, setPreferenceDraft] = useState('');
   const [editingPreference, setEditingPreference] = useState(false);
   const [memoryCommand, setMemoryCommand] = useState<StoryMemoryCommand | null>(null);
-  const scopeLabel = scope.kind === 'version' ? `截至 ${scope.through}` : anchor ? '仅所选任务' : '尚未选择剧情范围';
+  const scopeLabel = storyScopeLabel(scope, !!anchor);
 
   function openSource(source: StorySource, english: boolean) {
     router.push({ pathname: '/quests', params: {
@@ -188,7 +188,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           <Ionicons name="arrow-up" size={14} color={colors.primaryDark} />
         </Pressable> : null}
         {practice && turns.length ? action('再练一次', () => startNew(practice), false, busy || !!unsaved) : null}
-        {!demoMode ? action(`剧情范围 · ${scopeLabel}`, () => showPanel('scope'), false, busy || !access || !!unsaved) : null}
+        {!demoMode ? action(scopeLabel, () => showPanel('scope'), false, busy || !access || !!unsaved) : null}
         {action('偏好', () => openPreferences(), false, busy || !access)}
       </View>
     </View>
@@ -235,7 +235,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         <View style={[styles.sheet, trace && styles.detailsSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
           <View style={styles.sheetHeader}>
             <Text style={styles.title}>{trace ? traceTitle : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
-            {action(panel === 'scope-update' ? '以后再说' : traceEnglish ? 'Close' : '关闭', () => {
+            {action(panel === 'scope-update' ? '本次不更新' : traceEnglish ? 'Close' : '关闭', () => {
               if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
               else { setPanel(null); setTrace(null); }
             }, false, changing)}
@@ -261,16 +261,22 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
             /> : null}
             {panel === 'history' ? <StoryHistoryPanel session={session} /> : null}
             {panel === 'scope' ? <>
-              <Text style={styles.hint}>选择已确认的剧情版本，或使用一条最近听读记录。更晚的版本不会进入检索。</Text>
+              <Pressable accessibilityRole="button" accessibilityState={{ selected: scope.kind === 'version' && !!scope.followLatest }}
+                style={styles.choice} disabled={changing} onPress={() => void selectScope(null)}>
+                <Text style={styles.body}>{scope.kind === 'version' && scope.followLatest ? '✓ ' : ''}始终跟随最新版本</Text>
+                <Text style={styles.hint}>当前对话和新对话会自动包含新剧情，可能涉及剧透。</Text>
+              </Pressable>
+              <Text style={styles.hint}>只想查已看过的剧情？请选择任务或固定版本。</Text>
               {recent.map(item => <View key={item.anchor.origin} style={styles.card}><Text style={styles.hint}>{originLabel[item.anchor.origin]} · {item.title}</Text>
                 {action('仅查这一个任务', () => selectAnchor(item), false, changing)}</View>)}
-              {versions.map(version => <Pressable key={version} accessibilityRole="button" style={styles.choice} disabled={changing} onPress={() => void selectScope(version)}><Text style={styles.body}>{scope.kind === 'version' && scope.through === version ? '✓ ' : ''}已看到 {version}</Text></Pressable>)}
+              {versions.map(version => <Pressable key={version} accessibilityRole="button" style={styles.choice} disabled={changing} onPress={() => void selectScope(version)}><Text style={styles.body}>{scope.kind === 'version' && !scope.followLatest && scope.through === version ? '✓ ' : ''}已看到 {version}</Text></Pressable>)}
             </> : null}
             {panel === 'scope-update' ? (() => {
               const update = pendingStoryScopeUpdate(versions, scopePreference);
               return update ? <>
                 <Text style={styles.body}>新增了剧情版本 {update.latest}。你的默认检索范围目前截至 {update.through}。</Text>
-                <Text style={styles.hint}>选择后会记住到下一次剧情版本更新。已有对话仍保留各自原来的范围。</Text>
+                <Text style={styles.hint}>跟随最新版本会同时更新当前对话和新对话，可能涉及剧透。仅更新默认范围时，已有对话保持不变。</Text>
+                {action('始终跟随最新版本', () => void selectScope(null), false, changing)}
                 {action(`保持当前范围 · 截至 ${update.through}`, () => void acknowledgeScopeUpdate(false), false, changing)}
                 {action(`更新默认范围 · ${update.latest}`, () => void acknowledgeScopeUpdate(true), true, changing)}
               </> : <Text style={styles.hint}>剧情范围已更新。</Text>;

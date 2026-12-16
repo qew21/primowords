@@ -142,3 +142,20 @@ test('only memory validation errors expose their messages in the editor', () => 
   expect(memoryErrorMessage(new StoryMemoryValidationError('已有相同的记忆。'))).toBe('已有相同的记忆。');
   expect(memoryErrorMessage(new Error('sqlite3_open_v2: private diagnostic'))).toBe('请稍后重试。');
 });
+
+test('saves the current thread and account together, preserving a concrete retrieval version', async () => {
+  const preference = { through: '7.3.0', acknowledgedLatest: '7.3.0', followLatest: true as const };
+  const scope = { kind: 'version' as const, through: '7.3.0', followLatest: true as const };
+  const current = { id: 'thread', updatedAt: 100, scope, anchor: null };
+  const revision = await saveStoryScopePreference('user', preference, current);
+  expect(revision).toBeGreaterThan(100);
+  expect(database.runAsync).toHaveBeenNthCalledWith(1, expect.stringContaining('UPDATE story_threads'),
+    revision, JSON.stringify(scope), null, 'user', 'thread', 100);
+  expect(database.runAsync).toHaveBeenNthCalledWith(2, expect.stringContaining('INSERT INTO story_scope_preferences'),
+    'user', '@latest', '7.3.0');
+  database.getFirstAsync.mockResolvedValueOnce({ through: '@latest', acknowledgedLatest: '7.3.0' });
+  await expect(readStoryScopePreference('user')).resolves.toEqual(preference);
+  database.runAsync.mockClear().mockResolvedValueOnce({ changes: 0 });
+  await expect(saveStoryScopePreference('user', preference, current)).rejects.toThrow();
+  expect(database.runAsync).toHaveBeenCalledTimes(1);
+});

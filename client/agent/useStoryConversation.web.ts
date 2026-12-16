@@ -10,7 +10,7 @@ import type { StoryAccess, StoryAnchor, StoryScope, StoryTurn } from './story-ag
 import { conversationParams, newThreadId, practiceTarget } from './reading-conversations';
 import { readPracticeContext } from './reading-question-bank.web';
 import type { ReadingPracticeContext } from './reading-tutor';
-import { latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
+import { defaultStoryScope, resolveStoryScope, latestStoryVersion, makeStoryScopePreference, pendingStoryScopeUpdate, sortStoryVersionsNewestFirst, type StoryScopePreference } from './story-scope';
 import { readAccountQuestPlaybackHistory } from './browser-story-playback.web';
 import { readStoryScopePreference, readStoryThread, resolveStoryThread, saveStoryScopePreference } from './browser-story-history.web';
 import { reportStoryUiError } from './story-chat-helpers.web';
@@ -87,6 +87,7 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
       const target = practiceTarget(practiceQuest, practiceQuestion);
       const existingId = await resolveStoryThread(account, target, conversation);
       const existing = existingId ? await readStoryThread(account, existingId) : null;
+      if (existing) existing.scope = resolveStoryScope(existing.scope, allowed);
       let exercise = existing?.turns[0]?.practice;
       if (target) {
         const quest = await readLocalQuestDetail(target.questId);
@@ -99,8 +100,12 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
       }
       const selected = existing ? await describeAnchor(existing.anchor, allowed) : null;
       let selectedPreference = demoMode ? null : savedScopePreference;
+      if (selectedPreference?.followLatest) {
+        selectedPreference = { ...makeStoryScopePreference(allowed[0], allowed[0]), followLatest: true };
+      }
       if (!demoMode && !selectedPreference && existing?.scope.kind === 'version' && allowed.includes(existing.scope.through)) {
-        selectedPreference = makeStoryScopePreference(existing.scope.through, existing.scope.through);
+        selectedPreference = { ...makeStoryScopePreference(existing.scope.through, existing.scope.through),
+          followLatest: existing.scope.followLatest };
         await saveStoryScopePreference(account, selectedPreference);
       }
       const latest = latestStoryVersion(allowed);
@@ -130,7 +135,7 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
         setScope({ kind: 'version', through: allowed[0] });
       } else if (selectedPreference?.through) {
         if (allowed.includes(selectedPreference.through)) {
-          setScope({ kind: 'version', through: selectedPreference.through });
+          setScope(defaultStoryScope(selectedPreference, allowed));
         } else {
           setError(`已记住的剧情范围 ${selectedPreference.through} 当前不可用，请手动选择一个可用版本。`);
         }
@@ -203,7 +208,7 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
     if (demoMode && versions.length === 1) {
       setScope({ kind: 'version', through: versions[0] });
     } else if (!demoMode && scopePreference) {
-      if (versions.includes(scopePreference.through)) setScope({ kind: 'version', through: scopePreference.through });
+      if (versions.includes(scopePreference.through)) setScope(defaultStoryScope(scopePreference, versions));
       else {
         setScope(ATTACHED);
         nextError = `已记住的剧情范围 ${scopePreference.through} 当前不可用，请手动选择一个可用版本。`;
@@ -221,6 +226,7 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
     setPanelError('');
     try {
       const record = await readStoryThread(account, id);
+      record.scope = resolveStoryScope(record.scope, versions);
       const selected = await describeAnchor(record.anchor, versions);
       const unavailableScope = record.scope.kind === 'version' && !versions.includes(record.scope.through);
       setThread(id);
@@ -277,17 +283,25 @@ export function useStoryConversation(account: string, reading: ReturnType<typeof
     } finally { setChanging(false); }
   }
 
-  async function selectScope(version: string) {
+  async function selectScope(version: string | null) {
     const latest = latestStoryVersion(versions);
     if (!latest) { setPanelError('没有可用的剧情版本，请检查本地内容。'); return; }
     setChanging(true);
     setPanelError('');
-    const next = makeStoryScopePreference(version, latest);
+    const through = version ?? latest;
+    const next: StoryScopePreference = {
+      ...makeStoryScopePreference(through, latest), ...(version === null && { followLatest: true }),
+    };
+    const nextScope = defaultStoryScope(next, versions);
+    const nextAnchor = anchor && versions.indexOf(anchor.version) < versions.indexOf(through) ? null : anchor;
     try {
-      await saveStoryScopePreference(account, next);
+      const revision = await saveStoryScopePreference(account, next, threadUpdatedAt === null ? undefined : {
+        id: thread, updatedAt: threadUpdatedAt, scope: nextScope, anchor: nextAnchor?.anchor ?? null,
+      });
+      setThreadUpdatedAt(revision);
       setScopePreference(next);
-      if (anchor && versions.indexOf(anchor.version) < versions.indexOf(version)) setAnchor(null);
-      setScope({ kind: 'version', through: version });
+      setAnchor(nextAnchor);
+      setScope(nextScope);
       setPanel(null);
       setError('');
     } catch (error) {
