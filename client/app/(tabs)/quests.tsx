@@ -3300,7 +3300,7 @@ function QuestsContent() {
           (tabletLayout || desktop) && styles.tabletReaderContent,
           desktopReaderWidth !== null && { maxWidth: desktopReaderWidth },
         ]}
-        showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator={Platform.OS === 'web'}
         ListHeaderComponent={<View style={styles.detailHero}>
           <View style={styles.metaRow}><Text style={styles.versionBadge}>{detail.version}</Text><Text style={styles.typeBadge}>{questTypeLabels[detail.type]?.[locale] ?? detail.type}</Text><Text style={styles.questId}>#{detail.id}</Text>{detail.hasAudio ? <Text accessibilityLabel={english ? 'Voiced' : '有配音'} style={styles.questAudioGlyph}>♪</Text> : null}</View>
           <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'both' || taskLanguage === 'none' ? voiceLanguageOption(voiceLanguage).text : taskLanguage} />
