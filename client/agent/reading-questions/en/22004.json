@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 22004,
+  "title": "Fishing Jiangxue",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jiangxue ask the Traveler to deal with the monsters nearby?",
+        "zh": "江雪为什么请旅行者处理附近的怪物？"
+      },
+      "expectedAnswer": {
+        "en": "The monsters disturb the fish, preventing him from catching a large fish for his chef friend.",
+        "zh": "怪物会惊扰鱼群，让他没法为喜欢做菜的朋友钓一条大鱼。"
+      },
+      "evidenceDialogIds": [
+        "2200401-220040104",
+        "2200401-220040105",
+        "2200401-220040106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jiangxue say about his own Vision?",
+        "zh": "江雪怎么描述自己的神之眼？"
+      },
+      "expectedAnswer": {
+        "en": "He once had a Vision, but no longer bothers using it.",
+        "zh": "他以前有神之眼，但现在已经不再使用。"
+      },
+      "evidenceDialogIds": [
+        "2200401-220040110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Jiangxue describe himself when Paimon asks who he is?",
+        "zh": "派蒙问江雪是谁时，他如何介绍自己？"
+      },
+      "expectedAnswer": {
+        "en": "He says he is just a fisherman.",
+        "zh": "他说自己只是个渔夫。"
+      },
+      "evidenceDialogIds": [
+        "2200403-220040301",
+        "2200403-220040302",
+        "2200403-220040303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Which three puzzling facts does Jiangxue cite to show that appearances do not always add up?",
+        "zh": "江雪举出哪三件令人费解的事，来说明表象未必合乎常理？"
+      },
+      "expectedAnswer": {
+        "en": "The inn's chef used to be a sword fighter, the boss is from Mondstadt but is unknown there, and the Traveler can use elemental power without a Vision.",
+        "zh": "客栈厨师过去是剑客，老板来自蒙德却不为当地人所知，而旅行者没有神之眼也能使用元素力量。"
+      },
+      "evidenceDialogIds": [
+        "2200403-220040306",
+        "2200403-220040307",
+        "2200403-220040308"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What conclusion does Jiangxue draw from these unusual examples?",
+        "zh": "江雪从这些不寻常的例子中得出什么结论？"
+      },
+      "expectedAnswer": {
+        "en": "Some things may seem inconsistent or hard to explain, but that alone is not a reason to fear them.",
+        "zh": "有些事情看起来矛盾或难以解释，但这本身并不是害怕它们的理由。"
+      },
+      "evidenceDialogIds": [
+        "2200403-220040304",
+        "2200403-220040305",
+        "2200403-220040309"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the fishing request connect Jiangxue's practical goal with his friendship?",
+        "zh": "钓鱼的请求如何把江雪的实际目标与友情联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to catch a large fish specifically to make his cooking-loving friend happy, so removing the monsters supports both his fishing and his wish to bring the friend a gift.",
+        "zh": "他想钓一条大鱼送给喜欢做菜的朋友，因此清除怪物既能帮助他钓鱼，也能让他为朋友准备礼物。"
+      },
+      "evidenceDialogIds": [
+        "2200401-220040104",
+        "2200401-220040106"
+      ]
+    }
+  ]
+}

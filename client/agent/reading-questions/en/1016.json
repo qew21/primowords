@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 1016,
+  "title": "Zhongli's Treat",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 52,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhongli order for the Traveler at Third-Round Knockout?",
+        "zh": "钟离在三碗不过港为旅行者点了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He orders wine-fermented sweet rice balls.",
+        "zh": "他点了酒酿圆子。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160101",
+        "101601-10160103",
+        "101601-10160104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who arrives as an emissary of the Liyue Qixing?",
+        "zh": "谁以璃月七星使者的身份前来？"
+      },
+      "expectedAnswer": {
+        "en": "Ganyu arrives as Ningguang's special emissary and secretary of the Qixing.",
+        "zh": "凝光的特别使者、七星秘书甘雨前来传话。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160207",
+        "101601-10160210",
+        "101601-10160211",
+        "101601-10160214"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Ningguang invite the Traveler to meet her?",
+        "zh": "凝光邀请旅行者去哪里见她？"
+      },
+      "expectedAnswer": {
+        "en": "She invites the Traveler to the Jade Chamber, her palace in the sky.",
+        "zh": "她邀请旅行者去位于天空中的宫殿群玉阁。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160217",
+        "101601-10160218"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Jade Chamber show Ningguang's influence over Liyue?",
+        "zh": "群玉阁如何体现凝光对璃月的影响力？"
+      },
+      "expectedAnswer": {
+        "en": "It is portrayed as a palace above the clouds with an all-seeing view of Liyue, suggesting Ningguang can oversee and shape what happens across the harbor.",
+        "zh": "群玉阁被描绘成云端之上的宫殿，能俯瞰整个璃月，暗示凝光可以观察并影响港口各处发生的事。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160110",
+        "101601-10160111",
+        "101601-10160112",
+        "101601-10160113"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ganyu apologize for not showing the Traveler full courtesy?",
+        "zh": "甘雨为什么为自己没能向旅行者充分表达礼数而道歉？"
+      },
+      "expectedAnswer": {
+        "en": "She is acting under official duty as the Qixing's emissary, so she prioritizes delivering Ningguang's formal invitation over a more personal welcome.",
+        "zh": "她正以七星使者的身份履行公务，因此优先传达凝光的正式邀请，而没有先以私人身份热情欢迎旅行者。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160210",
+        "101601-10160211",
+        "101601-10160214",
+        "101601-10160216",
+        "101601-10160217"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Ningguang's invitation important to the Traveler's investigation?",
+        "zh": "凝光的邀请为什么对旅行者调查此事很重要？"
+      },
+      "expectedAnswer": {
+        "en": "It gives the Traveler direct access to the Qixing leader who may know why the Exuvia was hidden, and Ningguang says they can untangle the case together.",
+        "zh": "旅行者因此能直接见到七星之首，询问她为何隐藏仙祖法蜕；凝光还表示两人可以一起查清此案。"
+      },
+      "evidenceDialogIds": [
+        "101601-10160203",
+        "101601-10160204",
+        "101601-10160214",
+        "101601-10160217",
+        "101601-10160218",
+        "101601-10160220",
+        "101601-10160221",
+        "101601-10160222",
+        "101601-10160223",
+        "101610-10161002"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20703,
+  "title": "Leaves on the Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What subject is the writer researching for a new book?",
+        "zh": "这位作家正在为新书研究什么主题？"
+      },
+      "expectedAnswer": {
+        "en": "He is researching Mondstadt's history with a focus on Anemo.",
+        "zh": "他在研究蒙德历史，重点关注风元素。"
+      },
+      "evidenceDialogIds": [
+        "2070301-207030103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What Anemo-imbued material does the writer ask the Traveler to collect?",
+        "zh": "作家请旅行者收集什么蕴含风元素的材料？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for leaves from the tree that contain Anemo.",
+        "zh": "他想要那棵树上蕴含风元素的树叶。"
+      },
+      "evidenceDialogIds": [
+        "2070301-207030113",
+        "2070305-207030504"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two features make this location useful for the writer's research?",
+        "zh": "这里的哪两处特征让它适合这项研究？"
+      },
+      "expectedAnswer": {
+        "en": "It has an Anemo Statue of The Seven and a tree linked to the legend of the hero Vennessa.",
+        "zh": "这里有代表风元素的七天神像，还有与英雄温妮莎传说相关的树。"
+      },
+      "evidenceDialogIds": [
+        "2070301-207030104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does lacking a Vision shape the writer's research and outlook?",
+        "zh": "没有神之眼如何影响作家的研究方式和看法？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot use elemental power to gather evidence, relies heavily on secondhand sources, and feels people without Visions are outsiders, yet he remains determined to continue his scholarship.",
+        "zh": "他无法使用元素力量收集材料，大量依赖二手资料，也觉得没有神之眼的人像是局外人，但仍决心继续做学术研究。"
+      },
+      "evidenceDialogIds": [
+        "2070301-207030105",
+        "2070301-207030108",
+        "2070301-207030110",
+        "2070301-207030111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler especially useful to the writer's investigation?",
+        "zh": "为什么旅行者特别适合协助作家开展调查？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler has adventuring experience and stamina and can control the elements without a Vision, allowing them to reach and collect material the writer cannot gather himself.",
+        "zh": "旅行者有冒险经验和体力，也能在没有神之眼的情况下操控元素，因此能到达现场并收集作家自己无法取得的材料。"
+      },
+      "evidenceDialogIds": [
+        "2070301-207030112",
+        "2070301-207030114",
+        "2070304-207030402",
+        "2070304-207030403"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What could prevent the collected leaves from remaining useful as research samples?",
+        "zh": "什么问题可能导致收集到的树叶无法长期作为研究样本？"
+      },
+      "expectedAnswer": {
+        "en": "The writer has no way to preserve them, so the Anemo within the leaves may dissipate quickly.",
+        "zh": "作家没有保存树叶的方法，其中的风元素可能很快消散。"
+      },
+      "evidenceDialogIds": [
+        "2070305-207030506",
+        "2070305-207030507"
+      ]
+    }
+  ]
+}

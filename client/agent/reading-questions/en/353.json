@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 353,
+  "title": "Unexpected Power",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What power does the Traveler gain after touching the Statue of The Seven?",
+        "zh": "旅行者触碰七天神像后获得了什么力量？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler gains the power of Anemo.",
+        "zh": "旅行者获得了风元素的力量。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532802"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Paimon think ordinary people cannot gain power so easily?",
+        "zh": "派蒙认为普通人为什么无法这么轻易地获得力量？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks it is because the Traveler is not from this world.",
+        "zh": "她认为这是因为旅行者并非来自这个世界。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532803",
+        "35328-3532805"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two leads does Paimon suggest pursuing in Mondstadt?",
+        "zh": "派蒙建议旅行者在蒙德追寻哪两条线索？"
+      },
+      "expectedAnswer": {
+        "en": "The Anemo Archon may offer clues about the new power, and local bards may have news of the Traveler's sibling.",
+        "zh": "风神或许能解释新获得的力量，当地的吟游诗人则可能知道旅行者血亲的消息。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532809",
+        "35328-3532810",
+        "35328-3532811"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon connect the Traveler's new power to the search for their sibling?",
+        "zh": "派蒙如何把旅行者的新力量与寻找血亲联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Because the power came from the Anemo god, Paimon expects Mondstadt may hold clues, while its bards may know about the sibling.",
+        "zh": "这股力量来自风神，因此派蒙认为蒙德或许藏有相关线索，而当地诗人可能知道血亲的消息。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532809",
+        "35328-3532810",
+        "35328-3532811"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does this scene imply about the Traveler's relationship to Teyvat's elemental powers?",
+        "zh": "这段经历暗示旅行者与提瓦特的元素力量有何特殊关系？"
+      },
+      "expectedAnswer": {
+        "en": "Unlike people of Teyvat, the outsider gains Anemo simply by touching the statue, suggesting an unusual connection to the world's elements.",
+        "zh": "旅行者作为异乡人，只触碰神像便获得风元素力量，显示其与这个世界的元素有着不同寻常的联系。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532802",
+        "35328-3532803",
+        "35328-3532805"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Paimon treat the elements' response as encouraging even though it gives no direct clue?",
+        "zh": "元素力量没有直接提供线索，派蒙为什么仍觉得这是个好兆头？"
+      },
+      "expectedAnswer": {
+        "en": "She sees it as a hopeful sign and uses it to reinforce moving onward toward Mondstadt.",
+        "zh": "她把元素的回应看作希望的迹象，并借此鼓励两人继续前往蒙德。"
+      },
+      "evidenceDialogIds": [
+        "35328-3532812",
+        "35328-3532813"
+      ]
+    }
+  ]
+}

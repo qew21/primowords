@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 1022,
+  "title": "Solitary Fragrance",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 167,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Zhongli insist on gathering wild Glaze Lilies?",
+        "zh": "钟离为什么坚持采摘野生琉璃百合？"
+      },
+      "expectedAnswer": {
+        "en": "Wild Glaze Lilies have the strongest fragrance, which is needed for the traditional Rite of Parting incense.",
+        "zh": "野生琉璃百合的香气最浓，是制作传统送仙香所必需的。"
+      },
+      "evidenceDialogIds": [
+        "102203-10220331",
+        "102203-10220335"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ganyu reveal about her ancestry and work?",
+        "zh": "甘雨透露了自己的身世和工作经历是什么？"
+      },
+      "expectedAnswer": {
+        "en": "She is part human and part Qilin, fought for Liyue in the Archon War, and later became a Qixing secretary.",
+        "zh": "她一半是人、一半是麒麟，曾在魔神战争中为璃月作战，后来成为七星秘书。"
+      },
+      "evidenceDialogIds": [
+        "102206-10220645",
+        "102206-10220646"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What danger does Felix report in Liyue Harbor?",
+        "zh": "菲利克斯报告了璃月港什么危险局势？"
+      },
+      "expectedAnswer": {
+        "en": "The adepti and Qixing are at an impasse, while the Millelith are restricting the Fatui and tensions are rising.",
+        "zh": "仙人与七星僵持不下，千岩军又在限制愚人众，局势正变得紧张。"
+      },
+      "evidenceDialogIds": [
+        "102208-10220804",
+        "102208-10220806",
+        "102208-10220814"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ganyu avoid the gardens at Yujing Terrace?",
+        "zh": "甘雨为什么避开玉京台的花园？"
+      },
+      "expectedAnswer": {
+        "en": "Rex Lapis passed away there, and the gardens make her grief difficult to bear while she is still processing his death.",
+        "zh": "岩王帝君在那里离世；她仍在承受失去祂的悲痛，因此难以面对那些花园。"
+      },
+      "evidenceDialogIds": [
+        "102206-10220630",
+        "102206-10220631",
+        "102206-10220633"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ganyu reconcile her mortal and adeptal perspectives on Rex Lapis's death?",
+        "zh": "甘雨如何调和自己作为凡人和仙人后裔对岩王帝君之死的看法？"
+      },
+      "expectedAnswer": {
+        "en": "As a mortal she could not imagine Liyue without him, but as an adeptus she accepts that his passing ends Liyue's old contract with the gods and adepti.",
+        "zh": "作为凡人，她无法想象没有岩王帝君的璃月；作为仙人后裔，她则接受祂离世意味着璃月与神明、仙人的旧契约结束。"
+      },
+      "evidenceDialogIds": [
+        "102206-10220642",
+        "102206-10220643"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli tell the Traveler to find the fuse before the conflict explodes?",
+        "zh": "钟离为什么让旅行者在冲突爆发前找出“引信”？"
+      },
+      "expectedAnswer": {
+        "en": "He wants the Traveler to identify the person who could ignite the growing Qixing-adepti crisis; they conclude Childe may be seeking an opportunity to destabilize the city.",
+        "zh": "他希望旅行者找出可能点燃七星与仙人日益紧张关系的人；他们由此推断达达利亚或许在寻找让城市动荡的机会。"
+      },
+      "evidenceDialogIds": [
+        "102208-10220825",
+        "102208-10220832",
+        "102208-10220833"
+      ]
+    }
+  ]
+}

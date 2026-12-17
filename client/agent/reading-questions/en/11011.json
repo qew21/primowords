@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 11011,
+  "title": "Teucer's Terrific Tour",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 320,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What custom kite does Teucer ask Granny Shan to make?",
+        "zh": "托克请尚婆婆为他制作什么样的风筝？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for a kite shaped like Mr. Cyclops, using a drawing he carries with him.",
+        "zh": "他拿出随身携带的图画，请她做一只独眼小宝形状的风筝。"
+      },
+      "evidenceDialogIds": [
+        "1101101-110110106",
+        "1101101-110110110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Paimon explain Liyue Harbor’s role in trade to Teucer?",
+        "zh": "派蒙如何向托克解释璃月港在贸易中的作用？"
+      },
+      "expectedAnswer": {
+        "en": "She compares the harbor to a huge mouth that takes in ships and their cargo from other nations and grows full of Mora.",
+        "zh": "她把港口比作一张巨大的嘴，吞进其他国家的船只和货物，最后变得装满摩拉。"
+      },
+      "evidenceDialogIds": [
+        "1101102-110110205",
+        "1101102-110110210",
+        "1101102-110110212"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Chef Mao agree to make a special meal for Teucer?",
+        "zh": "卯师傅为什么同意为托克做一道特别的饭？"
+      },
+      "expectedAnswer": {
+        "en": "He takes professional pride in satisfying customers and refuses to believe he cannot cook something the child will enjoy.",
+        "zh": "他以满足顾客为职业自豪，不相信自己做不出孩子喜欢的菜。"
+      },
+      "evidenceDialogIds": [
+        "1101103-110110307",
+        "1101103-110110312",
+        "1101103-110110313"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Childe collect the debt without revealing his Fatui role to Teucer?",
+        "zh": "达达利亚如何在不向托克暴露愚人众身份的情况下收回欠款？"
+      },
+      "expectedAnswer": {
+        "en": "He disguises the debt demand as a toy sale, repeating the price and date until the Hoarders connect it to their unpaid Snezhnayan bank loan and agree to repay him.",
+        "zh": "他把催债伪装成卖玩具，一再强调金额和日期，直到盗宝团意识到这是他们拖欠的至冬银行贷款，答应还钱。"
+      },
+      "evidenceDialogIds": [
+        "1101104-110110416",
+        "1101104-110110421",
+        "1101107-110110709",
+        "1101107-110110710",
+        "1101107-110110718"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Childe teach Teucer about the reason for learning to fight?",
+        "zh": "达达利亚教托克，学习战斗是为了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says fighting is not about looking cool and asks Teucer to name his reason; when Teucer says he wants to protect Tonia, Childe approves and promises to train him.",
+        "zh": "他说战斗不是为了耍帅，并让托克自己说出理由；托克表示想保护托妮娅后，达达利亚认可了他并答应训练他。"
+      },
+      "evidenceDialogIds": [
+        "1101106-110110627",
+        "1101106-110110628",
+        "1101106-110110629",
+        "1101106-110110632",
+        "1101106-110110634"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Childe reshape his Fatui duties into a toy-seller story for Teucer?",
+        "zh": "达达利亚如何把愚人众职责改编成托克能接受的玩具商故事？"
+      },
+      "expectedAnswer": {
+        "en": "He presents debt collection as a toy sale and recasts recruiting and training Fatui soldiers as managing and teaching new toy sellers, allowing Teucer to interpret his dangerous work as ordinary business.",
+        "zh": "他把收债说成卖玩具，又把招募和训练愚人众士兵说成管理、培训新的玩具销售员，让托克把危险工作理解成普通生意。"
+      },
+      "evidenceDialogIds": [
+        "1101104-110110407",
+        "1101104-110110411",
+        "1101105-110110505",
+        "1101105-110110516",
+        "1101105-110110517",
+        "1101107-110110731",
+        "1101107-110110735"
+      ]
+    }
+  ]
+}

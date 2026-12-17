@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 71650,
+  "title": "Ministry Missions",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ms. Yu's role in the Ministry of Civil Affairs?",
+        "zh": "玉京台的于小姐在总务司担任什么职务？"
+      },
+      "expectedAnswer": {
+        "en": "She is a resource manager.",
+        "zh": "她是资源管理人员。"
+      },
+      "evidenceDialogIds": [
+        "7165001-716500104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which kinds of resources does the Ministry manage?",
+        "zh": "总务司管理哪几类资源？"
+      },
+      "expectedAnswer": {
+        "en": "It manages material goods, information, and human resources.",
+        "zh": "总务司管理物资、信息和人力资源。"
+      },
+      "evidenceDialogIds": [
+        "7165001-716500105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What determines which Ministry tasks the Traveler can take?",
+        "zh": "什么决定旅行者可以接哪些总务司任务？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler's reputation determines the available work.",
+        "zh": "旅行者的声望决定可接的工作。"
+      },
+      "evidenceDialogIds": [
+        "7165002-716500203"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Ministry combine resources to address city problems?",
+        "zh": "总务司如何结合不同资源处理城市问题？"
+      },
+      "expectedAnswer": {
+        "en": "It exchanges material resources for manpower and information, then uses all three together to solve issues.",
+        "zh": "它以物资换取人力和信息，再综合运用三种资源解决问题。"
+      },
+      "evidenceDialogIds": [
+        "7165001-716500105",
+        "7165001-716500107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can completing routine tasks lead to more important work?",
+        "zh": "完成日常任务如何带来更重要的工作？"
+      },
+      "expectedAnswer": {
+        "en": "Successful tasks build reputation and trust, which allow the Traveler to take on more important assignments and earn better rewards.",
+        "zh": "成功完成任务能建立声望和信任，使旅行者接到更重要、报酬更好的差事。"
+      },
+      "evidenceDialogIds": [
+        "7165002-716500202",
+        "7165002-716500203",
+        "7165002-716500204",
+        "7165002-716500205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ms. Yu advise a new worker to take as many tasks as possible?",
+        "zh": "于小姐为什么建议新成员尽量多接任务？"
+      },
+      "expectedAnswer": {
+        "en": "A newcomer begins with routine work, and completing more assignments is a way to earn the trust needed for important tasks and better rewards.",
+        "zh": "新人一开始只能做日常工作，多完成差事才能赢得信任，进而获得重要任务和更好报酬。"
+      },
+      "evidenceDialogIds": [
+        "7165002-716500204",
+        "7165002-716500205"
+      ]
+    }
+  ]
+}

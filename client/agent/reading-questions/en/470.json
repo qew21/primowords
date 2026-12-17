@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 470,
+  "title": "Scent on the Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which dish does Paimon smell coming from Good Hunter?",
+        "zh": "派蒙闻到猎鹿人餐馆飘来什么菜的香味？"
+      },
+      "expectedAnswer": {
+        "en": "She smells Fisherman's Toast.",
+        "zh": "她闻到了渔人吐司的香味。"
+      },
+      "evidenceDialogIds": [
+        "47001-4700102",
+        "47001-4700103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What toppings does Paimon describe on the toast?",
+        "zh": "派蒙描述吐司上有什么配料？"
+      },
+      "expectedAnswer": {
+        "en": "It has a generous serving of onion slices lightly caramelized by toasting.",
+        "zh": "上面放了很多洋葱片，经过烘烤后略微焦糖化。"
+      },
+      "evidenceDialogIds": [
+        "47001-4700104",
+        "47001-4700105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Paimon say the Traveler can try making Fisherman's Toast?",
+        "zh": "派蒙为什么说旅行者也可以试着做渔人吐司？"
+      },
+      "expectedAnswer": {
+        "en": "It is a classic Mondstadt recipe that anyone can cook if they have the ingredients.",
+        "zh": "这是蒙德的经典菜肴，只要有食材，任何人都能做。"
+      },
+      "evidenceDialogIds": [
+        "47002-4700203",
+        "47002-4700204"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon's description of the toast build interest in ordering it?",
+        "zh": "派蒙如何通过描述渔人吐司让人更想点这道菜？"
+      },
+      "expectedAnswer": {
+        "en": "She describes the soft bread and sweet, lightly caramelized onions in vivid sensory detail, then presents ordering a generous serving as an urgent decision.",
+        "zh": "她生动描述了松软面包和香甜微焦洋葱的口感，接着把点一份大份吐司说成刻不容缓的决定。"
+      },
+      "evidenceDialogIds": [
+        "47001-4700104",
+        "47001-4700105",
+        "47001-4700106",
+        "47001-4700107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What turns Paimon's meal into a challenge for the Traveler?",
+        "zh": "派蒙如何把自己的用餐变成对旅行者的挑战？"
+      },
+      "expectedAnswer": {
+        "en": "After praising Good Hunter's toast, Paimon asks whether the Traveler can cook better and volunteers to taste the result.",
+        "zh": "她夸完猎鹿人的吐司后，问旅行者能不能做得更好，并主动提出品尝成果。"
+      },
+      "evidenceDialogIds": [
+        "47002-4700201",
+        "47002-4700202",
+        "47002-4700205",
+        "47002-4700206"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon balance praising Good Hunter with encouraging the Traveler to cook?",
+        "zh": "派蒙如何一边称赞猎鹿人的料理，一边鼓励旅行者下厨？"
+      },
+      "expectedAnswer": {
+        "en": "She calls the restaurant's version the best but points out that the recipe is accessible, then invites the Traveler to try it and promises to taste it.",
+        "zh": "她称餐馆的版本最好吃，但也指出这道菜很容易学，于是邀请旅行者尝试并答应帮忙品尝。"
+      },
+      "evidenceDialogIds": [
+        "47002-4700202",
+        "47002-4700203",
+        "47002-4700204",
+        "47002-4700206"
+      ]
+    }
+  ]
+}

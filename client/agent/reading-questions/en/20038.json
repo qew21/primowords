@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 20038,
+  "title": "Grateful to the Gods",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Jilliana do at a Statue of The Seven each week?",
+        "zh": "吉莉安娜每周会在七天神像旁做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She prayed there and wiped dust from the statue.",
+        "zh": "她会在那里祈祷，并擦去神像上的灰尘。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jilliana rarely go out now?",
+        "zh": "有了莉莉之后，吉莉安娜为什么很少出门？"
+      },
+      "expectedAnswer": {
+        "en": "She has had little chance to go out since having Lily.",
+        "zh": "有了莉莉以后，她很少有机会出门。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Jilliana ask the Traveler to clean?",
+        "zh": "吉莉安娜请旅行者清洁什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Traveler to wipe dust from the Statues of The Seven.",
+        "zh": "她请旅行者擦拭七天神像上的灰尘。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Jilliana view cleaning the statues as a way to give something back?",
+        "zh": "吉莉安娜为什么把清洁神像看作回报神明的方式？"
+      },
+      "expectedAnswer": {
+        "en": "She credits the archons for her blessings, so cleaning their statues was her way to show gratitude.",
+        "zh": "她认为自己的福气来自神明，因此擦拭神像是表达感激的方式。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380103",
+        "2003801-200380104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can the Traveler clean the statues more easily than Jilliana can?",
+        "zh": "为什么旅行者比吉莉安娜更容易清洁神像？"
+      },
+      "expectedAnswer": {
+        "en": "The statues hold archon power, so their dust cannot be removed normally; the Traveler can use elemental abilities, while cleaning one takes Jilliana a whole day.",
+        "zh": "神像带有神力，普通方式无法清掉灰尘；旅行者能使用元素能力，而吉莉安娜清理一座神像就要花整整一天。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380115",
+        "2003801-200380116",
+        "2003801-200380117",
+        "2003801-200380118"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jilliana say people should not rely on the archons for everything?",
+        "zh": "吉莉安娜为什么说人们不该事事依赖神明？"
+      },
+      "expectedAnswer": {
+        "en": "She believes people should also work together to help and reduce the burdens on the archons.",
+        "zh": "她认为人们也应该互相帮助、共同承担责任，减轻神明的负担。"
+      },
+      "evidenceDialogIds": [
+        "2003801-200380112",
+        "2003801-200380113",
+        "2003801-200380114"
+      ]
+    }
+  ]
+}

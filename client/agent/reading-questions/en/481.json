@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 481,
+  "title": "Glide With the Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 33,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the Traveler need a gliding license in Mondstadt?",
+        "zh": "旅行者为什么需要在蒙德取得飞行执照？"
+      },
+      "expectedAnswer": {
+        "en": "Local rules require a license to glide, and the Traveler has been gliding around the city without one.",
+        "zh": "当地规定滑翔必须持有执照，而旅行者此前一直在城里无证滑翔。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810105",
+        "48101-4810106",
+        "48101-4810107",
+        "48101-4810108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can the Traveler earn the license?",
+        "zh": "旅行者怎样才能取得飞行执照？"
+      },
+      "expectedAnswer": {
+        "en": "They must pass an official gliding exam overseen by Amber before the Knights issue a license.",
+        "zh": "旅行者必须通过安柏监考的正式飞行考试，骑士团之后才会颁发执照。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810112",
+        "48101-4810113",
+        "48101-4810114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is one rule in the gliding manual?",
+        "zh": "飞行手册中的一条规定是什么？"
+      },
+      "expectedAnswer": {
+        "en": "Only one person may use a wind glider, riders must stay under the weight limit, or they may not launch using an Anemo Slime.",
+        "zh": "例如：一副风之翼只能供一人使用；乘坐者不得超过重量限制；或者不能借助风史莱姆起飞。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810123",
+        "48101-4810124"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber balance her friendship with the Traveler and her duty as examiner?",
+        "zh": "安柏如何兼顾与旅行者的友谊和监考职责？"
+      },
+      "expectedAnswer": {
+        "en": "She encourages the Traveler and recognizes their past flying skill, but refuses to waive the exam or the rules because she is acting officially for the Knights.",
+        "zh": "她鼓励旅行者，也认可他们以往的飞行能力，但身为正式监考者，她不会免除考试或放宽规则。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810114",
+        "48101-4810115",
+        "48101-4810117",
+        "48101-4810118",
+        "48101-4810121",
+        "48101-4810122"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must the Traveler take the gliding exam after flying during Stormterror's attack?",
+        "zh": "旅行者曾在风魔龙袭击时飞行，为什么仍须参加飞行考试？"
+      },
+      "expectedAnswer": {
+        "en": "That impressive flight shows ability but does not replace the formal license process or the need to follow Mondstadt's gliding rules.",
+        "zh": "那次出色的飞行证明了能力，却不能代替正式的执照流程，也不能免除遵守蒙德飞行规则的要求。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810121",
+        "48101-4810122",
+        "48101-4810112",
+        "48101-4810113"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the quest present gliding as both romantic and regulated?",
+        "zh": "这项任务如何同时展现滑翔的浪漫与规章约束？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler sees the manual as a fairytale that reflects Mondstadt's romance of flight, while Amber explains that gliding still requires a license and strict safety rules.",
+        "zh": "旅行者把手册看作体现蒙德飞行浪漫的童话，而安柏则说明滑翔仍需要执照并遵守严格的安全规则。"
+      },
+      "evidenceDialogIds": [
+        "48101-4810122",
+        "48101-4810123",
+        "48101-4810124",
+        "48101-4810601",
+        "48101-4810602",
+        "48101-4810603"
+      ]
+    }
+  ]
+}

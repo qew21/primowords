@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "questId": 41147,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 14,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Tingfang order from Yanxiao?",
+        "zh": "婷芳向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Black-Back Perch Stew.",
+        "zh": "她点了水煮黑背鲈。"
+      },
+      "evidenceDialogIds": [
+        "4114703-411470302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Tingfang ask for the dish to be delivered?",
+        "zh": "婷芳请把这道菜送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted it delivered to a place in Sal Terrae.",
+        "zh": "她想送到地中之盐的一处地点。"
+      },
+      "evidenceDialogIds": [
+        "4114703-411470303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What should the Traveler avoid to keep the soup from spilling?",
+        "zh": "为避免汤洒出来，旅行者应该避免什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should avoid running or entering dangerous situations.",
+        "zh": "旅行者应避免奔跑或进入危险状况。"
+      },
+      "evidenceDialogIds": [
+        "4114701-411470103"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How could a dangerous delivery attempt affect both the meal and its acceptance?",
+        "zh": "危险的送餐过程可能如何影响食物和顾客是否收货？"
+      },
+      "expectedAnswer": {
+        "en": "A risky trip could make the Traveler spill the soup, and Yanxiao says the customer would then refuse it.",
+        "zh": "路途危险可能让旅行者洒出汤；言笑说若发生这种情况，顾客就会拒收。"
+      },
+      "evidenceDialogIds": [
+        "4114701-411470103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence does Yanxiao give for calling the customer particular?",
+        "zh": "言笑用什么依据说明顾客很挑剔？"
+      },
+      "expectedAnswer": {
+        "en": "He says the customer would refuse the meal if the soup spilled, showing that the dish must arrive intact.",
+        "zh": "他说如果汤洒了，顾客就会拒收，说明这道菜必须完好无损地送达。"
+      },
+      "evidenceDialogIds": [
+        "4114701-411470103",
+        "4114701-411470104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the progression from complaint to brief thanks and praise reveal about Tingfang?",
+        "zh": "从抱怨到简短道谢和称赞的变化，说明婷芳有什么特点？"
+      },
+      "expectedAnswer": {
+        "en": "She had grown impatient while waiting, but after receiving the food she responds briefly and compliments the chef.",
+        "zh": "她等得不耐烦了，但收到食物后回应简短，还称赞了厨师。"
+      },
+      "evidenceDialogIds": [
+        "4114702-411470201",
+        "4114706-411470602",
+        "4114706-411470604"
+      ]
+    }
+  ]
+}

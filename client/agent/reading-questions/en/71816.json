@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 71816,
+  "title": "Lantern of the Wayfarer",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 47,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Huangshan ask the Traveler to escort?",
+        "zh": "黄杉请旅行者护送什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to escort a Transport Balloon carrying Xiao Lantern materials.",
+        "zh": "他请旅行者护送一艘装载霄灯材料的运输热气球。"
+      },
+      "evidenceDialogIds": [
+        "7181602-718160201",
+        "7181602-718160202"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is the merchant receiving the cargo, and where is he from?",
+        "zh": "收货商人是谁？他来自哪里？"
+      },
+      "expectedAnswer": {
+        "en": "The merchant is Francis, who is from Fontaine.",
+        "zh": "收货人是来自枫丹的弗朗西斯。"
+      },
+      "evidenceDialogIds": [
+        "7181601-718160110",
+        "7181601-718160111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What wish does Huangshan write on the Xiao Lantern?",
+        "zh": "黄杉在霄灯上写下什么愿望？"
+      },
+      "expectedAnswer": {
+        "en": "He writes, “May everything go well.”",
+        "zh": "他写道：“愿一切顺利。”"
+      },
+      "evidenceDialogIds": [
+        "7181607-718160701",
+        "7181607-718160702"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What risks must the Traveler protect the cargo from during the escort?",
+        "zh": "护送途中，旅行者必须防范哪些货物风险？"
+      },
+      "expectedAnswer": {
+        "en": "The fragile lantern materials must not be damaged or burned, and monsters or Treasure Hoarders may attack along the route.",
+        "zh": "易碎的霄灯材料不能受损或被烧毁，路上还可能遭遇怪物或盗宝团袭击。"
+      },
+      "evidenceDialogIds": [
+        "7181602-718160202",
+        "7181602-718160203",
+        "7181602-718160204",
+        "7181602-718160205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has Huangshan never released a Xiao Lantern himself?",
+        "zh": "黄杉为什么从未亲自放过霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "He works outside the city year-round and says traveling guards rarely have time to make or release one.",
+        "zh": "他全年都在城外工作，并说巡逻的守卫很少有时间制作或放飞霄灯。"
+      },
+      "evidenceDialogIds": [
+        "7181605-718160506",
+        "7181605-718160509",
+        "7181605-718160511",
+        "7181605-718160512"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast does Huangshan reveal between promoting the festival and his own experience of it?",
+        "zh": "黄杉的话如何体现他宣传节日和亲身体验之间的反差？"
+      },
+      "expectedAnswer": {
+        "en": "He encourages visitors to enjoy Lantern Rite and release Xiao Lanterns, even though his guard work keeps him from celebrating it himself.",
+        "zh": "他鼓励访客享受海灯节、放飞霄灯，自己的守卫工作却让他无法亲自庆祝。"
+      },
+      "evidenceDialogIds": [
+        "7181605-718160506",
+        "7181605-718160507",
+        "7181605-718160509",
+        "7181605-718160511",
+        "7181605-718160513"
+      ]
+    }
+  ]
+}

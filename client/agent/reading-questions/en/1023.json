@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 1023,
+  "title": "Heart of Glaze",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 93,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the Rite of Parting help Childe find the hidden Exuvia?",
+        "zh": "送仙典仪如何帮助达达利亚找到隐藏的仙祖法蜕？"
+      },
+      "expectedAnswer": {
+        "en": "The ceremony gave him the information he needed to locate the secret site.",
+        "zh": "仪式给了他定位秘密地点所需的信息。"
+      },
+      "evidenceDialogIds": [
+        "102302-10230206",
+        "102302-10230207"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the Traveler and Paimon discover when they reach the Exuvia?",
+        "zh": "旅行者和派蒙抵达仙祖法蜕处时发现了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Millelith guards have been knocked unconscious, and the site is unguarded.",
+        "zh": "守卫仙祖法蜕的千岩军被打昏，现场也无人看守。"
+      },
+      "evidenceDialogIds": [
+        "102303-10230312",
+        "102303-10230313",
+        "102303-10230315"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Childe plan to break the Geo Archon's stone spears?",
+        "zh": "达达利亚计划如何击破岩神的岩枪？"
+      },
+      "expectedAnswer": {
+        "en": "He will combine many copied Sigils of Permission with the power granted to him as a Harbinger.",
+        "zh": "他打算把大量复制的百无禁忌箓与身为愚人众执行官获得的力量结合起来。"
+      },
+      "evidenceDialogIds": [
+        "102305-10230536",
+        "102305-10230540",
+        "102305-10230541"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe welcome a fight even while pursuing the Gnosis?",
+        "zh": "达达利亚追求神之心时为什么仍期待战斗？"
+      },
+      "expectedAnswer": {
+        "en": "He sees battling a strong opponent as the greatest pleasure of being a Harbinger, unlike Signora, who prioritizes completing her mission and weighing consequences.",
+        "zh": "他认为与强者交手是成为执行官最令人愉快的事；这与优先完成任务、衡量后果的女士不同。"
+      },
+      "evidenceDialogIds": [
+        "102302-10230222",
+        "102302-10230224",
+        "102302-10230225",
+        "102302-10230226",
+        "102302-10230228"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Childe's reaction suggest about the Traveler's growing power?",
+        "zh": "达达利亚的反应暗示旅行者的力量发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler performs far beyond Signora's earlier assessment, and Childe recognizes that their power is increasing while leaving the Traveler's explanation private.",
+        "zh": "旅行者的表现远超女士先前的判断；达达利亚看出他们的力量正在增强，但没有追问其解释。"
+      },
+      "evidenceDialogIds": [
+        "102305-10230507",
+        "102305-10230508",
+        "102305-10230509",
+        "102305-10230510",
+        "102305-10230511"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe choose to awaken Osial despite disliking the plan?",
+        "zh": "达达利亚为什么选择唤醒奥赛尔，尽管他并不喜欢这个计划？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes Osial's attack will force Rex Lapis to reveal himself, and the Traveler's involvement makes the dangerous plan more intriguing to him.",
+        "zh": "他希望奥赛尔的袭击能逼岩王帝君现身；而旅行者介入也让这项危险计划更令他感兴趣。"
+      },
+      "evidenceDialogIds": [
+        "102305-10230525",
+        "102305-10230529",
+        "102305-10230532",
+        "102305-10230533",
+        "102305-10230544",
+        "102305-10230545"
+      ]
+    }
+  ]
+}

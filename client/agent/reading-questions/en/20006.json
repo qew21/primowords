@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20006,
+  "title": "Food Delivery",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Orlean order from Good Hunter?",
+        "zh": "奥尔良在猎鹿人点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered a Sticky Honey Roast.",
+        "zh": "她点了一份蜜酱胡萝卜煎肉。"
+      },
+      "evidenceDialogIds": [
+        "2000601-200060104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Sara ask the Traveler to deliver the order?",
+        "zh": "莎拉请旅行者把订单送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "Sara asked the Traveler to deliver it to Orlean in Springvale.",
+        "zh": "莎拉请旅行者把餐点送给清泉镇的奥尔良。"
+      },
+      "evidenceDialogIds": [
+        "2000601-200060104",
+        "2000601-200060105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Sara not want to make the delivery herself?",
+        "zh": "莎拉为什么不愿亲自去送餐？"
+      },
+      "expectedAnswer": {
+        "en": "Springvale had many slimes, and Sara did not dare make the journey.",
+        "zh": "清泉镇有许多史莱姆，莎拉不敢走这段路。"
+      },
+      "evidenceDialogIds": [
+        "2000601-200060104",
+        "2000601-200060105"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did low blood sugar affect Orlean when dealing with slimes?",
+        "zh": "低血糖如何影响奥尔良对付史莱姆？"
+      },
+      "expectedAnswer": {
+        "en": "She says she would have fought them if her blood sugar had not been low, and later says she could have fought on a full stomach.",
+        "zh": "她说如果不是低血糖，本来会和史莱姆战斗；之后又说吃饱的话自己也能打。"
+      },
+      "evidenceDialogIds": [
+        "2000602-200060202",
+        "2000602-200060204"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Sara respond when the Traveler said he was hungry?",
+        "zh": "旅行者说自己饿了时，莎拉怎么回应？"
+      },
+      "expectedAnswer": {
+        "en": "She promised a hearty meal on the return and later offered food from the Good Hunter special menu.",
+        "zh": "她承诺旅行者回来后会有丰盛的一餐，后来还提供猎鹿人特别菜单上的食物。"
+      },
+      "evidenceDialogIds": [
+        "2000601-200060103",
+        "2000601-200060107",
+        "2000601-200060108",
+        "2000601-200060110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What reward did the Traveler receive, and how was payment handled?",
+        "zh": "旅行者得到了什么报酬，付款是如何处理的？"
+      },
+      "expectedAnswer": {
+        "en": "Orlean gave the delivery fee to take back to Sara, who checked it and rewarded the Traveler with a freshly baked crab, ham, and vegetable dish.",
+        "zh": "奥尔良把送餐费交给旅行者带回给莎拉；莎拉清点后，用一份新鲜出炉的蟹黄火腿焗时蔬奖励旅行者。"
+      },
+      "evidenceDialogIds": [
+        "2000602-200060205",
+        "2000604-200060402",
+        "2000604-200060404",
+        "2000604-200060405"
+      ]
+    }
+  ]
+}

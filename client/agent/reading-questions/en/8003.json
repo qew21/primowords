@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "questId": 8003,
+  "title": "A Soul Set Apart",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 142,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Traveler identify where the first Field Tiller ended up?",
+        "zh": "旅行者如何判断第一台耕地机最后去了哪里？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler remembers seeing an abandoned Ruin Guard atop the tower at Stormterror's Lair.",
+        "zh": "旅行者记得曾在风龙废墟高塔顶端见过一台废弃的遗迹守卫。"
+      },
+      "evidenceDialogIds": [
+        "800301-80030119",
+        "800301-80030123",
+        "800301-80030125"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Traveler's sibling tell them about Dainsleif and the Abyss?",
+        "zh": "旅行者的血亲对戴因斯雷布和深渊教团说了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The sibling calls Dainsleif an enemy and tells the Traveler not to stop either him or the Abyss Order.",
+        "zh": "血亲称戴因斯雷布是敌人，并让旅行者不要阻止他，也不要阻止深渊教团。"
+      },
+      "evidenceDialogIds": [
+        "800302-80030218",
+        "800302-80030219",
+        "800302-80030224"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Dainsleif choose to guard the Field Tiller's eye himself?",
+        "zh": "戴因斯雷布为什么选择亲自守护耕地机的眼睛？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the Abyss Order would find it wherever they hid it and does not trust the Church of Favonius to protect it.",
+        "zh": "他认为无论把眼睛藏在哪里，深渊教团都会找到；而且他不信任西风教会能保护好它。"
+      },
+      "evidenceDialogIds": [
+        "800303-80030322",
+        "800303-80030324",
+        "800303-80030325"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the stories of Boreas and the Church explain the old fireball attacks on Mondstadt?",
+        "zh": "北风狼和教会的故事如何解释蒙德过去遭遇的火球袭击？"
+      },
+      "expectedAnswer": {
+        "en": "The first Field Tiller fled after Boreas damaged it, reached Old Mondstadt, and later fired missiles that people mistook for the Tyrant's supernatural curse until the machine broke down.",
+        "zh": "第一台耕地机被北风狼损坏后逃走，到了旧蒙德，后来发射导弹；人们误以为那是暴君的超自然诅咒，直到机器故障才停止。"
+      },
+      "evidenceDialogIds": [
+        "800301-80030110",
+        "800301-80030112",
+        "800301-80030113",
+        "800301-80030115",
+        "800301-80030116",
+        "800301-80030117",
+        "800301-80030118"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the sibling's appearance change the Traveler's understanding of the search?",
+        "zh": "血亲现身后，旅行者对寻找之旅的理解发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "The sibling is now aligned with the Abyss Order, opposes Dainsleif, and says the Traveler must finish their journey to learn the world's true nature, giving the Traveler new questions and another objective.",
+        "zh": "血亲如今与深渊教团站在一起、反对戴因斯雷布，并说旅行者必须完成旅程才能了解世界的真相；这让旅行者有了新的疑问和目标。"
+      },
+      "evidenceDialogIds": [
+        "800302-80030218",
+        "800302-80030219",
+        "800302-80030224",
+        "800302-80030225",
+        "800302-80030226",
+        "800302-80030234",
+        "800302-80030235",
+        "800302-80030238",
+        "800306-80030607",
+        "800306-80030608",
+        "800306-80030622"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Dainsleif insist on keeping the eye and destroying the Defiled Statue?",
+        "zh": "戴因斯雷布为什么坚持保留眼睛并摧毁污秽之像？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to keep the eye from the Abyss, distrusts the Church with the artifact, and believes destroying the statue is necessary to prevent further consequences.",
+        "zh": "他想阻止深渊教团得到眼睛，不信任教会能保管这件遗物，并认为摧毁神像是避免后续灾祸所必需的。"
+      },
+      "evidenceDialogIds": [
+        "800303-80030324",
+        "800303-80030325",
+        "800303-80030327",
+        "800303-80030330",
+        "800303-80030334"
+      ]
+    }
+  ]
+}

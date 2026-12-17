@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "questId": 20012,
+  "title": "Blocked?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What had Myrana hoped to escape from during her outing?",
+        "zh": "米拉娜外出时想暂时摆脱什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted a break from the hectic life she had back home.",
+        "zh": "她想从家里忙乱的生活中抽身休息一下。"
+      },
+      "evidenceDialogIds": [
+        "2001202-200120202"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Myrana ask the Traveler to do?",
+        "zh": "米拉娜请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asked the Traveler to sort out the roadblock.",
+        "zh": "她请旅行者处理路上的障碍。"
+      },
+      "evidenceDialogIds": [
+        "2001202-200120203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of people does Myrana hope her children will become?",
+        "zh": "米拉娜希望自己的孩子长大后成为什么样的人？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes they grow up to be kind.",
+        "zh": "她希望孩子们长大后善良。"
+      },
+      "evidenceDialogIds": [
+        "2001202-200120206"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Myrana explain why a solitary stroll feels valuable to her?",
+        "zh": "米拉娜如何解释独自散步为什么对她很珍贵？"
+      },
+      "expectedAnswer": {
+        "en": "She says that living with someone makes time alone a luxury, so she wants to make the most of it.",
+        "zh": "她说和别人一起生活时，独处是一种奢侈，所以想好好享受这段时间。"
+      },
+      "evidenceDialogIds": [
+        "2001203-200120303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Myrana ask the Traveler not to tell anyone about her trouble?",
+        "zh": "米拉娜为什么请旅行者不要把她遇到的麻烦告诉别人？"
+      },
+      "expectedAnswer": {
+        "en": "She expects her husband to scold her if he learns she got into trouble.",
+        "zh": "她担心丈夫知道她惹上麻烦后会责备她。"
+      },
+      "evidenceDialogIds": [
+        "2001203-200120302"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What priority does Myrana express when she discusses cooking at home?",
+        "zh": "聊到在家做饭时，米拉娜表达了什么生活优先考虑？"
+      },
+      "expectedAnswer": {
+        "en": "She values saving money, since she says cooking for herself is cheaper than eating at Good Hunter and that people need to scrimp and save.",
+        "zh": "她看重省钱，认为自己做饭比去猎鹿人吃饭便宜，人应该精打细算。"
+      },
+      "evidenceDialogIds": [
+        "2001203-200120304"
+      ]
+    }
+  ]
+}

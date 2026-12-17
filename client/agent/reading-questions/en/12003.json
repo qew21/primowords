@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 12003,
+  "title": "Justice Is Its Own Reward",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 110,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the Feiyun Commerce Guild buy up in Liyue Harbor?",
+        "zh": "飞云商会买下了璃月港什么货物？"
+      },
+      "expectedAnswer": {
+        "en": "It bought up all the Cor Lapis available in Liyue Harbor.",
+        "zh": "它买下了璃月港能买到的所有石珀。"
+      },
+      "evidenceDialogIds": [
+        "1200304-120030413",
+        "1200304-120030420"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why was Gentry Maocai desperate to obtain Cor Lapis?",
+        "zh": "茂才公为什么急着得到石珀？"
+      },
+      "expectedAnswer": {
+        "en": "He needed the mineral to fulfill his contract with the Fatui and remain in their good standing.",
+        "zh": "他需要石珀履行与愚人众的契约，维持双方的合作关系。"
+      },
+      "evidenceDialogIds": [
+        "1200304-120030414",
+        "1200304-120030421"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What price did Xingqiu demand for the Cor Lapis?",
+        "zh": "行秋要求茂才公为石珀支付多少价钱？"
+      },
+      "expectedAnswer": {
+        "en": "He asked Maocai to pay three times the market rate.",
+        "zh": "他要求茂才公按市场价的三倍付款。"
+      },
+      "evidenceDialogIds": [
+        "1200308-120030818",
+        "1200308-120030819"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Xingqiu turn Maocai’s attempt to pressure Chang into leverage against Maocai?",
+        "zh": "行秋如何把茂才公胁迫常九爷的行为转化为对付茂才公的筹码？"
+      },
+      "expectedAnswer": {
+        "en": "By buying up the harbor’s Cor Lapis, Xingqiu left Maocai unable to fulfill his Fatui contract, then made Maocai accept a steep price to get the supply he needed.",
+        "zh": "行秋买下港口的石珀，使茂才公无法履行愚人众契约，随后迫使他接受高价才能取得所需货源。"
+      },
+      "evidenceDialogIds": [
+        "1200304-120030413",
+        "1200304-120030414",
+        "1200308-120030818",
+        "1200308-120030822"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did the Fatui agent abandon Maocai during the confrontation?",
+        "zh": "对峙时，愚人众成员为什么抛弃茂才公？"
+      },
+      "expectedAnswer": {
+        "en": "The agent considered the relationship strictly commercial and refused to risk greater losses or let Maocai misuse Fatui forces for his personal dispute.",
+        "zh": "对方认为双方只是商业关系，不愿承担更大损失，也不让茂才公为私人纠纷滥用愚人众势力。"
+      },
+      "evidenceDialogIds": [
+        "1200308-120030801",
+        "1200308-120030803",
+        "1200308-120030805"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Xingqiu’s and Chang’s accounts of the outcome reveal Xingqiu’s role in the rescue?",
+        "zh": "行秋和常九爷对结果的叙述如何体现行秋在解救中的作用？"
+      },
+      "expectedAnswer": {
+        "en": "Xingqiu credits the Traveler and Paimon with saving the day, while Chang assumes they arranged the return of his books; both overlook that Xingqiu secretly planned the supply squeeze and helped engineer the resolution.",
+        "zh": "行秋把功劳归给旅行者和派蒙，常九爷则以为是他们安排归还藏书；两人都没注意到，行秋暗中策划了收紧供货并推动局势解决。"
+      },
+      "evidenceDialogIds": [
+        "1200304-120030408",
+        "1200308-120030841",
+        "1200308-120030842",
+        "1200309-120030901",
+        "1200309-120030904"
+      ]
+    }
+  ]
+}

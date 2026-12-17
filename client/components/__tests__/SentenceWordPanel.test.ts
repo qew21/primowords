@@ -5,6 +5,9 @@ import { updateQuestWordStudy, updateSavedSentence } from '../../lib/api';
 import { lookupWordKnowledge } from '../../lib/word-knowledge';
 import { SentenceWordPanel } from '../SentenceWordPanel';
 
+jest.mock('../../extensions/speech', () => ({
+  useFollowPanel: (_line: string, _target: unknown, close: () => void) => ({ back: close, open: jest.fn() }),
+}));
 jest.mock('react-native', () => ({
   StyleSheet: { create: (styles: unknown) => styles }, Platform: { OS: 'web' },
   Modal: 'Modal', Text: 'Text', Pressable: 'Pressable', View: 'View', ScrollView: 'ScrollView',
@@ -54,6 +57,7 @@ test('reading preserves definitions, pronunciation and saved sentences while wor
   expect(lookupWordKnowledge).not.toHaveBeenCalled();
   expect(buttons('Play pronunciation of hello')).toHaveLength(1);
   expect(buttons('Save hello')).toHaveLength(0);
+  expect(view.root.findByProps({ children: 'Speaking score' })).toBeDefined();
   expect(buttons('Previous sentence')).toHaveLength(0);
   expect(buttons('Next sentence')).toHaveLength(0);
   await act(async () => buttons('Save sentence')[0].props.onPress());
@@ -61,11 +65,14 @@ test('reading preserves definitions, pronunciation and saved sentences while wor
   expect(updateQuestWordStudy).not.toHaveBeenCalled();
   await act(async () => { view.update(panel(true)); });
   expect(buttons('Save hello')).toHaveLength(1);
+  expect(view.root.findByProps({ children: 'Speaking score' })).toBeDefined();
   await act(async () => view.root.findByProps({ children: 'world' }).props.onPress());
   expect(buttons('Save 2 selected words')).toHaveLength(1);
+  expect(view.root.findByProps({ children: 'Speaking score' })).toBeDefined();
   await act(async () => { view.update(panel(false)); });
   expect(buttons('Save world')).toHaveLength(0);
   expect(buttons('Save 2 selected words')).toHaveLength(0);
+  expect(view.root.findByProps({ children: 'Speaking score' })).toBeDefined();
   await act(async () => { view.unmount(); });
 });
 

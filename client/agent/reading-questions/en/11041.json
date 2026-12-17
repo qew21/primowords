@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 11041,
+  "title": "The Genius Researcher and the Seed of Another World",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 61,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What unusual subject is Albedo painting in the mountains?",
+        "zh": "阿贝多在山里画什么特别的对象？"
+      },
+      "expectedAnswer": {
+        "en": "He is painting a distinctive hilichurl whose build, coat, and unusual force make it an interesting specimen.",
+        "zh": "他在画一只外形独特的丘丘人；它的体格、毛色和异常力量令阿贝多感兴趣。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410601",
+        "1104106-110410610",
+        "1104106-110410611"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo conclude about the Traveler’s origin?",
+        "zh": "阿贝多对旅行者的来历得出了什么结论？"
+      },
+      "expectedAnswer": {
+        "en": "He concludes that the Traveler came from another world.",
+        "zh": "他认定旅行者来自另一个世界。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410621",
+        "1104106-110410622",
+        "1104106-110410623"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What problem has Albedo encountered with the seed?",
+        "zh": "阿贝多在研究种子时遇到了什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "The seed comes from another world, and his method for awakening life has not made it grow or bloom.",
+        "zh": "种子来自另一个世界，而他唤醒生命的方法没能让它生长或开花。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410632",
+        "1104106-110410637",
+        "1104106-110410639"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What clues does Albedo use to infer that the Traveler is from another world?",
+        "zh": "阿贝多依据哪些线索推断旅行者来自另一个世界？"
+      },
+      "expectedAnswer": {
+        "en": "He combines reports of the Traveler’s role in Stormterror’s attack, unusual elemental control, and other mysterious traits, concluding that another-world origin is the only explanation.",
+        "zh": "他综合了旅行者参与风魔龙事件、能以特殊方式操控元素，以及其他神秘特征等线索，认为异世界来历是唯一合理解释。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410621",
+        "1104106-110410622",
+        "1104106-110410623"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo think studying the Traveler could help the seed sprout?",
+        "zh": "阿贝多为什么觉得研究旅行者可能帮助种子发芽？"
+      },
+      "expectedAnswer": {
+        "en": "Both the seed and the Traveler come from beyond the known world, and Albedo believes observing the Traveler may help him understand forms of life that ordinary alchemy cannot explain.",
+        "zh": "种子和旅行者都来自已知世界之外；阿贝多相信观察旅行者能帮助自己理解普通炼金术无法解释的生命形式。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410639",
+        "1104106-110410641",
+        "1104106-110410642"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Albedo address the Traveler’s concerns before asking for help?",
+        "zh": "请求旅行者帮忙前，阿贝多如何回应他们的担忧？"
+      },
+      "expectedAnswer": {
+        "en": "He admits the research may be dangerous, promises to protect the Traveler as much as possible, and offers Mora, knowledge, and an answer to the Traveler’s question in return.",
+        "zh": "他承认研究可能有危险，承诺尽可能保护旅行者，并提出用摩拉、知识和解答旅行者的问题作为回报。"
+      },
+      "evidenceDialogIds": [
+        "1104106-110410645",
+        "1104106-110410646",
+        "1104106-110410647",
+        "1104106-110410648"
+      ]
+    }
+  ]
+}

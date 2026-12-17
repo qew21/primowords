@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 2,
+  "questId": 1011,
+  "title": "Moonfinger",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 170,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What grade of Noctilucous Jade does Zhongli require for the rite?",
+        "zh": "钟离要求用于仪式的夜泊石达到什么等级？"
+      },
+      "expectedAnswer": {
+        "en": "He requires Noctilucous Jade of at least radiant grade.",
+        "zh": "他要求至少达到辉光级的夜泊石。"
+      },
+      "evidenceDialogIds": [
+        "101101-10110103",
+        "101101-10110104",
+        "101101-10110105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What sign tells the group that Noctilucous Jade is high quality?",
+        "zh": "什么现象能说明夜泊石品质较高？"
+      },
+      "expectedAnswer": {
+        "en": "Under high heat, higher-quality jade shines brighter and bluer because it has stronger Pyro affinity.",
+        "zh": "高温下，品质越高的夜泊石就越明亮、越偏蓝，因为它的火元素亲和力更强。"
+      },
+      "evidenceDialogIds": [
+        "101101-10110141",
+        "101101-10110144",
+        "101101-10110145",
+        "101101-10110146"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Zhongli want to reinforce the thin jade samples with Hydro while heating them?",
+        "zh": "加热时，钟离为什么要用水元素反应加固较薄的夜泊石样品？"
+      },
+      "expectedAnswer": {
+        "en": "The Hydro reaction will strengthen the samples from within so they do not disintegrate immediately under the heat.",
+        "zh": "水元素反应会从内部增强样品，让它们不至于在高温下立即碎裂。"
+      },
+      "evidenceDialogIds": [
+        "101101-10110171",
+        "101101-10110172",
+        "101101-10110173",
+        "101101-10110174"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhongli's \"pointer and moon\" saying guide the jade test?",
+        "zh": "钟离所说的“指月之指”如何指导夜泊石测试？"
+      },
+      "expectedAnswer": {
+        "en": "The visible pattern and surface are only clues, while brightness under heat reveals the jade's essential quality, like looking past a finger to the moon it points toward.",
+        "zh": "可见的纹路与表面只是线索；加热后的亮度才显出夜泊石的本质，就像透过手指看它所指的月亮。"
+      },
+      "evidenceDialogIds": [
+        "101101-10110141",
+        "101101-10110142",
+        "101101-10110143",
+        "101101-10110144",
+        "101101-10110145",
+        "101101-10110146"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the group choose a sturdy hilichurl pot instead of testing the jade in a public kitchen?",
+        "zh": "为什么一行人选择用结实的丘丘人锅，而不在公共厨房测试夜泊石？"
+      },
+      "expectedAnswer": {
+        "en": "The Pyro and Hydro reactions could become dangerous, so Zhongli rejects a busy restaurant and Paimon suggests a sturdy pot away from other people.",
+        "zh": "火元素和水元素反应可能很危险，因此钟离拒绝在繁忙的餐馆测试；派蒙便建议在远离人群处用结实的锅。"
+      },
+      "evidenceDialogIds": [
+        "101101-10110174",
+        "101101-10110177",
+        "101101-10110178",
+        "101101-10110179",
+        "101101-10110180",
+        "101101-10110181",
+        "101101-10110182"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Shitou's discount and Zhongli's forgotten Mora reveal about their priorities?",
+        "zh": "石头打折以及钟离忘带摩拉，分别体现了他们看重什么？"
+      },
+      "expectedAnswer": {
+        "en": "Shitou values Rex Lapis's protection enough to discount the jade as a tribute, while Zhongli respects the rite and its materials but repeatedly forgets to bring money.",
+        "zh": "石头重视岩王帝君的庇佑，愿意把折扣当作供奉；钟离尊重仪式和材料，却总是忘记带钱。"
+      },
+      "evidenceDialogIds": [
+        "10110731-10110734",
+        "10110731-10110735",
+        "10110731-10110736",
+        "10110731-10110739",
+        "10110731-10110741",
+        "10110731-10110747",
+        "10110731-10110748",
+        "10110731-10110749",
+        "10110731-10110751",
+        "10110731-10110754",
+        "10110731-10110755",
+        "10110731-10110758"
+      ]
+    }
+  ]
+}

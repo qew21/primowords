@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 70141,
+  "title": "In the Mountains",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 120,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What makes the strange ice on Dragonspine unusual?",
+        "zh": "龙脊雪山的奇怪冰层有什么异常之处？"
+      },
+      "expectedAnswer": {
+        "en": "It is extremely hard to break and does not melt when exposed to fire.",
+        "zh": "它极难击碎，即使遇火也不会融化。"
+      },
+      "evidenceDialogIds": [
+        "7014101-701410103",
+        "7014101-701410104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How has the strange ice affected expedition teams?",
+        "zh": "奇怪冰层对探险队造成了什么影响？"
+      },
+      "expectedAnswer": {
+        "en": "Ice barricades block roads and have forced several teams to turn back.",
+        "zh": "冰墙挡住道路，迫使好几支队伍折返。"
+      },
+      "evidenceDialogIds": [
+        "7014101-701410105",
+        "7014101-701410106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Iris suggest looking for the blue plants?",
+        "zh": "艾瑞丝建议去哪里寻找蓝色植物？"
+      },
+      "expectedAnswer": {
+        "en": "She names the Snow-Covered Path, the Entombed City Outskirts, and Starglow Cavern.",
+        "zh": "她提到了覆雪之路、雪葬之都近郊和星荧洞窟。"
+      },
+      "evidenceDialogIds": [
+        "7014102-701410202"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the blue plants help the Traveler investigate the frozen shards?",
+        "zh": "蓝色植物如何帮助旅行者调查冻结的碎片？"
+      },
+      "expectedAnswer": {
+        "en": "Because the plants grow near the strange ice, following their trail may lead to ice containing shards.",
+        "zh": "这些植物生长在奇怪冰层附近，循着它们可能找到含有碎片的冰。"
+      },
+      "evidenceDialogIds": [
+        "7014109-701410902",
+        "7014109-701410903",
+        "7014109-701410904"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler discover a way through the ice barricades?",
+        "zh": "旅行者如何找到穿过冰墙的方法？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler finds strange crystals nearby and learns they can be used to melt through the otherwise fireproof ice.",
+        "zh": "旅行者在附近发现奇异的深赤之石，并得知它能融化原本连火都烧不化的冰。"
+      },
+      "evidenceDialogIds": [
+        "7014113-701411305",
+        "7014113-701411309",
+        "7014113-701411310",
+        "7014113-701411311"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Iris distinguish her observations from a proven link between Dragonspine's mysteries?",
+        "zh": "艾瑞丝如何区分亲眼观察到的现象与尚未证实的联系？"
+      },
+      "expectedAnswer": {
+        "en": "She reports the strange air current, ice, and nearby plants as observations, treats the plants' link to the shards as a possibility, and says the relationship is not yet known.",
+        "zh": "她把奇怪气流、冰和附近植物作为观察结果；植物与碎片的关联则只是可能性，她承认关系尚未确定。"
+      },
+      "evidenceDialogIds": [
+        "7014104-701410405",
+        "7014104-701410409",
+        "7014104-701410410",
+        "7014104-701410413",
+        "7014104-701410414"
+      ]
+    }
+  ]
+}

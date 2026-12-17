@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 1024,
+  "title": "Turning Point",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 31,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do the Qixing and adepti agree to work together?",
+        "zh": "七星和仙人为什么同意联手？"
+      },
+      "expectedAnswer": {
+        "en": "They set aside their dispute because Osial poses an immediate danger to Liyue.",
+        "zh": "因为奥赛尔对璃月构成立即威胁，他们暂时搁置争端，先共同应对危机。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240205",
+        "102402-10240206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who says they originally built the Guizhong Ballista?",
+        "zh": "谁说最初亲手建造了归终机？"
+      },
+      "expectedAnswer": {
+        "en": "Cloud Retainer says they crafted the ballista with their own hands.",
+        "zh": "留云借风真君说他们亲手造出了这台机关。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240218",
+        "102402-10240220"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do the defenders plan to use the Guizhong Ballista?",
+        "zh": "守护者们计划如何使用归终机？"
+      },
+      "expectedAnswer": {
+        "en": "They will upgrade it into a powerful war engine and have the adepti help operate it against the god.",
+        "zh": "他们要把它升级成强大的战争兵器，再由仙人协助操作，用来对付魔神。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240220",
+        "102402-10240222",
+        "102402-10240223"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Osial's presence affect ordinary defenders?",
+        "zh": "奥赛尔现身后，普通守军受到什么影响？"
+      },
+      "expectedAnswer": {
+        "en": "Even new Millelith recruits tremble and struggle to stand at attention, showing that the ancient god's presence overwhelms ordinary people.",
+        "zh": "即使新加入的千岩军也会发抖、难以站直，说明这位古代魔神的威压令普通人难以承受。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240209",
+        "102402-10240210"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the ballista's history help bridge the Qixing and adepti?",
+        "zh": "归终机的历史如何帮助七星和仙人合作？"
+      },
+      "expectedAnswer": {
+        "en": "The Qixing had studied the mechanism, and Cloud Retainer's firsthand knowledge lets the two groups combine mortal research with adeptal skill to improve it.",
+        "zh": "七星研究过机关，而留云借风真君的亲身知识让两方能把凡人的研究与仙人的技术结合起来改进它。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240218",
+        "102402-10240219",
+        "102402-10240220",
+        "102402-10240222"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What political change does the shared defense represent?",
+        "zh": "共同防守体现了怎样的政治变化？"
+      },
+      "expectedAnswer": {
+        "en": "The Qixing and adepti temporarily put aside their distrust and coordinate their strengths against a common threat to Liyue.",
+        "zh": "七星和仙人暂时放下彼此的不信任，联合各自力量来应对璃月面临的共同威胁。"
+      },
+      "evidenceDialogIds": [
+        "102402-10240205",
+        "102402-10240206",
+        "102402-10240214",
+        "102402-10240222",
+        "102402-10240223"
+      ]
+    }
+  ]
+}

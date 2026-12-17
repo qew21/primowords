@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 469,
+  "title": "The Blessings of The Seven",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are Anemoculi, according to Paimon?",
+        "zh": "派蒙说风神瞳是什么？"
+      },
+      "expectedAnswer": {
+        "en": "They are wind-related elemental objects that can be offered to a Statue of The Seven, though Paimon says they never had a physical form originally.",
+        "zh": "她说那是与风有关、可以供奉给七天神像的元素物品，不过她又提到风神瞳原本并没有实体形态。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090206",
+        "30902-3090207",
+        "30902-3090210"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does a Mondstadt fairy tale claim happened to the statues' eye gems?",
+        "zh": "蒙德童话说燕子从雕像的什么地方叼走了宝石？"
+      },
+      "expectedAnswer": {
+        "en": "It says swallows took the gems from the statues' eyes.",
+        "zh": "童话说燕子叼走了雕像眼中的宝石。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090208",
+        "30902-3090209"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Paimon suggest testing what happens when the Traveler offers an Anemoculus?",
+        "zh": "派蒙建议去哪里试试供奉风神瞳会发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests visiting the nearest Statue of The Seven at Windrise.",
+        "zh": "她建议去风起地最近的七天神像试试。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090214",
+        "30902-3090215",
+        "30902-3090216"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Paimon distinguish the fairy tale about eye gems from what she says about Anemoculi?",
+        "zh": "派蒙如何区分童话中宝石的故事与她对风神瞳的说法？"
+      },
+      "expectedAnswer": {
+        "en": "The tale says swallows took physical gems from the statues, but Paimon says Anemoculi never had a physical form in the first place.",
+        "zh": "童话说燕子叼走了雕像里的实体宝石，但派蒙说风神瞳起初并没有实体形态。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090208",
+        "30902-3090209",
+        "30902-3090210"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler's planned offering different from a typical Anemoculus offering?",
+        "zh": "旅行者计划的供奉方式为什么不同于一般的风神瞳供奉？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon says people with Visions offer Anemoculi for blessings, while the Traveler has no Vision and does not follow the world's usual rules, so the result is uncertain.",
+        "zh": "派蒙说有神之眼的人会用风神瞳祈求祝福；旅行者没有神之眼，也不遵循这个世界的常规，因此结果难以预料。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090212",
+        "30902-3090213",
+        "30902-3090214"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What motivates Paimon to test the offering with the Traveler instead of assuming the result?",
+        "zh": "为什么派蒙想和旅行者一起尝试供奉，而不是先猜结果？"
+      },
+      "expectedAnswer": {
+        "en": "Because the Traveler lacks a Vision and does not follow the world's usual rules, Paimon is curious about what the gods will do and wants to find out directly.",
+        "zh": "旅行者没有神之眼，也不遵循这个世界的常规，所以派蒙好奇神明会如何回应，想亲自弄清楚。"
+      },
+      "evidenceDialogIds": [
+        "30902-3090213",
+        "30902-3090214",
+        "30902-3090216"
+      ]
+    }
+  ]
+}

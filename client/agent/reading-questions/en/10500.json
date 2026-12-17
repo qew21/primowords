@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 10500,
+  "title": "Astrology and the 50-Year Pact",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 177,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What agreement is Mona’s master asking her to fulfill?",
+        "zh": "莫娜的师父要她履行什么约定？"
+      },
+      "expectedAnswer": {
+        "en": "She must retrieve a box in Mondstadt that her master agreed to exchange with a friend fifty years earlier.",
+        "zh": "她必须去蒙德取回一个盒子；五十年前，师父答应把盒子交给一位朋友交换。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000108",
+        "1050001-105000109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mona hope to prove by challenging the box’s guardian?",
+        "zh": "莫娜希望通过挑战守盒者证明什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to demonstrate that she has surpassed her master and to establish astrology’s power and status.",
+        "zh": "她想证明自己已经超越师父，也要确立占星术的力量与地位。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000111",
+        "1050001-105000112",
+        "1050001-105000114",
+        "1050001-105000116"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mona promise to do for the Traveler if they help her?",
+        "zh": "如果旅行者愿意帮忙，莫娜答应为他们做什么？"
+      },
+      "expectedAnswer": {
+        "en": "After meeting the successor, she hopes to read the Traveler’s fate more accurately, including questions about gods and kin.",
+        "zh": "见到继承者后，她希望更准确地解读旅行者的命运，包括有关神明和血亲的问题。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000129",
+        "1050001-105000130",
+        "1050001-105000131"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mona use the Traveler to gain an edge in the contest?",
+        "zh": "莫娜如何借旅行者在比试中取得优势？"
+      },
+      "expectedAnswer": {
+        "en": "She presents the Traveler as her disciple and as Mondstadt’s celebrated hero, reasoning that arriving with someone of equal status will give her an advantage over her rival’s successor.",
+        "zh": "她把旅行者说成自己的弟子和蒙德的知名英雄，认为带着地位相当的人现身能让自己胜过对手的继承者。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000117",
+        "1050001-105000118",
+        "1050001-105000123",
+        "1050001-105000125",
+        "1050001-105000128"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast does Mona’s explanation reveal between her stated purpose and personal ambition?",
+        "zh": "莫娜的解释揭示了她宣称的目标与个人野心之间什么反差？"
+      },
+      "expectedAnswer": {
+        "en": "She insists that the contest will prove astrology’s importance, but she also plainly wants to defeat her master’s rival and show herself superior.",
+        "zh": "她坚持说比试是为了证明占星术的重要性，却也坦率地想击败师父的对手并证明自己更优秀。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000112",
+        "1050001-105000113",
+        "1050001-105000114",
+        "1050001-105000116"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler’s role more symbolic than technical in Mona’s plan?",
+        "zh": "为什么旅行者在莫娜的计划中更多是象征性角色，而非实际的占星助手？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler does not need to know astrology or become a real student; their heroic status and the appearance of a teacher-disciple relationship are what Mona expects to strengthen her standing.",
+        "zh": "旅行者不必懂占星术或成为真正的学生；莫娜看重的是他们作为英雄的名声，以及师徒同行的表象。"
+      },
+      "evidenceDialogIds": [
+        "1050001-105000120",
+        "1050001-105000123",
+        "1050001-105000125",
+        "1050001-105000128"
+      ]
+    }
+  ]
+}

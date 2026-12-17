@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 11012,
+  "title": "Defender of Childhood Dreams",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 145,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the Institute of Toy Research actually used for?",
+        "zh": "玩具研究所实际上是用来做什么的？"
+      },
+      "expectedAnswer": {
+        "en": "It is one of Dottore’s Fatui research facilities, where he studies Ruin Guards in converted ruins.",
+        "zh": "那是博士的一处愚人众研究设施，设在改造过的遗迹里，用来研究遗迹守卫。"
+      },
+      "evidenceDialogIds": [
+        "1101201-110120103",
+        "1101201-110120105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Childe still physically weakened when he meets the Traveler in the ruin?",
+        "zh": "在遗迹中遇到旅行者时，达达利亚为什么身体仍很虚弱？"
+      },
+      "expectedAnswer": {
+        "en": "Using his Foul Legacy Transformation at the Golden House worsened injuries from that battle, and he has not fully recovered.",
+        "zh": "他在黄金屋使用魔王武装后，战斗留下的伤势加重，至今尚未完全恢复。"
+      },
+      "evidenceDialogIds": [
+        "1101202-110120201",
+        "1101202-110120202",
+        "1101202-110120208"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What gift does Childe ask the Traveler to give Teucer?",
+        "zh": "达达利亚请旅行者送给托克什么礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Traveler a custom-made Mr. Cyclops action figure for Teucer.",
+        "zh": "他让旅行者把一个特别定制的独眼小宝手办送给托克。"
+      },
+      "evidenceDialogIds": [
+        "1101202-110120219",
+        "1101202-110120220",
+        "1101202-110120221"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Childe turn a dangerous Ruin Guard facility into the experience Teucer dreamed of?",
+        "zh": "达达利亚如何把危险的遗迹守卫设施变成托克梦想中的体验？"
+      },
+      "expectedAnswer": {
+        "en": "He uses his Foul Legacy power to defeat the Ruin Guards and lets Teucer imagine the room as Mr. Cyclops’s world, so the boy experiences the danger as a toy adventure.",
+        "zh": "他用魔王武装击败遗迹守卫，还让托克把房间想象成独眼小宝的世界，于是托克把危险经历当成了玩具冒险。"
+      },
+      "evidenceDialogIds": [
+        "1101207-110120701",
+        "1101207-110120704",
+        "1101207-110120705",
+        "1101208-110120803",
+        "1101208-110120804"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What physical cost does Childe’s effort to protect Teucer’s experience impose on him?",
+        "zh": "达达利亚为保护托克的体验付出了什么身体代价？"
+      },
+      "expectedAnswer": {
+        "en": "He uses a transformation that already strained his injured body, worsens his condition, and needs medical care afterward while hiding how weak he feels from Teucer.",
+        "zh": "他使用了本就会加重伤势的变身，身体状况因此恶化；事后还需要治疗，却在托克面前掩饰自己的虚弱。"
+      },
+      "evidenceDialogIds": [
+        "1101202-110120201",
+        "1101202-110120217",
+        "1101202-110120218",
+        "1101207-110120705",
+        "1101211-110121103"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe let the Traveler say goodbye to Teucer for him?",
+        "zh": "为什么达达利亚让旅行者代替自己向托克道别？"
+      },
+      "expectedAnswer": {
+        "en": "He does not want Teucer’s last memory of him in Liyue to be a haggard, weakened version of his brother, even though he regrets not seeing him off himself.",
+        "zh": "他不想让托克对璃月哥哥的最后印象，是一个憔悴虚弱的样子，尽管他也为没能亲自送别而遗憾。"
+      },
+      "evidenceDialogIds": [
+        "1101211-110121103",
+        "1101211-110121104",
+        "1101211-110121105",
+        "1101211-110121107"
+      ]
+    }
+  ]
+}

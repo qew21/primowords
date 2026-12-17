@@ -1,6 +1,7 @@
 module.exports = {
   rootDir: '..',
-  testMatch: ['<rootDir>/client/**/*.test.ts'],
+  roots: ['<rootDir>/client'],
+  testMatch: ['**/*.test.ts'],
   testEnvironment: 'node',
   // The private host may have its own React installation above this checkout.
   // Components and the Web test renderer must share the same dispatcher.

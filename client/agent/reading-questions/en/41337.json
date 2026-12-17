@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 41337,
+  "title": "Yesteryear's Lanterns and the Guhua of Today",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 94,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which material is Sun Yu still missing for the Xiao Lantern?",
+        "zh": "孙宇制作霄灯还缺少什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "He is missing a Qingxin because the ones they picked earlier have dried out and become brittle.",
+        "zh": "他还缺一朵清心，因为之前采的花已经干枯变脆。"
+      },
+      "evidenceDialogIds": [
+        "4133702-413370216",
+        "4133702-413370217"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is the lantern's release location special to Sun Yu?",
+        "zh": "放灯地点为什么对孙宇有特别意义？"
+      },
+      "expectedAnswer": {
+        "en": "A senior once took him there every Lantern Rite to release a lantern, keeping a Guhua Clan tradition.",
+        "zh": "每年海灯节，一位前辈都会带他去那里放灯，这延续了古华派的传统。"
+      },
+      "evidenceDialogIds": [
+        "4133704-413370415",
+        "4133704-413370417"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Guhua disciples traditionally release their lanterns?",
+        "zh": "古华派弟子过去通常如何放灯？"
+      },
+      "expectedAnswer": {
+        "en": "They made their lanterns, then followed an older disciple to the release spot, where lanterns from around the mountain joined in the sky.",
+        "zh": "他们先制作霄灯，再跟着年长弟子前往放灯处，看整座山周围的霄灯汇聚在空中。"
+      },
+      "evidenceDialogIds": [
+        "4133706-413370608",
+        "4133706-413370609"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Zhiruo's stories make the lantern site a symbol of Guhua's shared past?",
+        "zh": "志若的故事如何让放灯地点成为古华派共同往昔的象征？"
+      },
+      "expectedAnswer": {
+        "en": "The old release ritual and her memories of laughing with fellow disciples connect the site to a close-knit clan tradition that no longer gathers there.",
+        "zh": "过去的放灯仪式和她与同门欢笑的回忆，让那里承载着亲密的门派传统；如今门派已不再聚在那里。"
+      },
+      "evidenceDialogIds": [
+        "4133706-413370608",
+        "4133706-413370609",
+        "4133707-413370701",
+        "4133707-413370704",
+        "4133707-413370705"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Zhiruo's doubts about her life contrast with Sun Yu's goal?",
+        "zh": "志若对人生的怀疑与孙宇的目标有何反差？"
+      },
+      "expectedAnswer": {
+        "en": "She feels she may only have made it through life and envies his courage, while he is actively trying to revive the Guhua Clan.",
+        "zh": "她觉得自己只是勉强走过人生，并羡慕他的勇气；孙宇则正积极尝试重振古华派。"
+      },
+      "evidenceDialogIds": [
+        "4133709-413370901",
+        "4133709-413370904",
+        "4133709-413370905",
+        "4133709-413370906"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Little Que'er's questions about Zhiruo suggest about her feelings toward Sun Yu?",
+        "zh": "雀儿追问志若的事，透露了她对孙宇怎样的感情？"
+      },
+      "expectedAnswer": {
+        "en": "Her questions about whether Zhiruo was attractive or close to Sun Yu, followed by asking about her own relationship with him, suggest jealousy or romantic interest.",
+        "zh": "她先问志若是否漂亮、是否和孙宇亲近，随后又追问自己与孙宇的关系，显出她可能在吃醋或对他有好感。"
+      },
+      "evidenceDialogIds": [
+        "4133710-413371007",
+        "4133710-413371008",
+        "4133710-413371013",
+        "4133710-413371016",
+        "4133710-413371017"
+      ]
+    }
+  ]
+}

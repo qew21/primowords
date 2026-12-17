@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "questId": 10100,
+  "title": "Troublesome Work",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 262,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What misunderstanding delays Sara's return of the borrowed book?",
+        "zh": "什么误会耽误了莎拉归还借来的书？"
+      },
+      "expectedAnswer": {
+        "en": "She mistakes Lisa's request for the book The Boar Princess as an order for Boar Brisket from the restaurant menu.",
+        "zh": "她把丽莎索要《野猪公主》这本书的请求，误听成餐馆菜单上的一份炖野猪肉。"
+      },
+      "evidenceDialogIds": [
+        "1010007-101000704",
+        "1010007-101000705",
+        "1010007-101000707",
+        "1010007-101000708"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Donna say happened to The Pale Princess and the Six Pygmies?",
+        "zh": "多娜说《白公主与六侏儒》怎么不见了？"
+      },
+      "expectedAnswer": {
+        "en": "She says she lost it after leaving it on her bedside table and suspects someone stole it.",
+        "zh": "她说自己把书放在床头柜上就出门了，怀疑有人偷走了。"
+      },
+      "evidenceDialogIds": [
+        "1010067-101006704",
+        "1010067-101006709",
+        "1010067-101006711",
+        "1010067-101006712",
+        "1010067-101006713"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Lisa track down missing library books?",
+        "zh": "丽莎如何追查遗失的图书？"
+      },
+      "expectedAnswer": {
+        "en": "She places a unique elemental marker on every book so its traces can be followed.",
+        "zh": "她在每本书上都留下独特的元素标记，以便追踪其痕迹。"
+      },
+      "evidenceDialogIds": [
+        "1010067-101006723",
+        "1010067-101006724"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the traces tell Lisa about Donna's missing book and the thief?",
+        "zh": "元素痕迹告诉丽莎关于多娜的书和窃贼什么信息？"
+      },
+      "expectedAnswer": {
+        "en": "The traces show the book was taken outside the city, clearing Donna of blame; because it is not a restricted or especially valuable book, the thief's fixation seems unusual.",
+        "zh": "痕迹显示书被带出了城，证明多娜没有说谎；而这又不是禁书或特别贵重的书，所以窃贼如此执着显得反常。"
+      },
+      "evidenceDialogIds": [
+        "1010009-101000901",
+        "1010009-101000903",
+        "1010009-101000904",
+        "1010009-101000906"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lisa turn her overdue-book errand into a social outing?",
+        "zh": "丽莎如何把催还逾期图书变成一次社交活动？"
+      },
+      "expectedAnswer": {
+        "en": "She puts official business aside to browse for souvenirs and share a meal and flowers with the Traveler before returning to the books.",
+        "zh": "她暂时放下公务，陪旅行者逛纪念品、吃饭和赏花，然后才回去处理书的事。"
+      },
+      "evidenceDialogIds": [
+        "1010003-101000310",
+        "1010003-101000311",
+        "1010004-101000405",
+        "1010007-101000711",
+        "1010008-101000801",
+        "1010008-101000802",
+        "1010008-101000805"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast does Lisa show between her relaxed attitude and her work as a librarian?",
+        "zh": "丽莎随性轻松的态度与她作为图书管理员的工作之间有什么反差？"
+      },
+      "expectedAnswer": {
+        "en": "She jokes about avoiding work and stretches out the outing, yet carefully marks every book and promises that none will be lost for good.",
+        "zh": "她开玩笑说想偷懒，还把外出时间拖长；但她会仔细给每本书做标记，并保证书最终不会遗失。"
+      },
+      "evidenceDialogIds": [
+        "1010001-101000024",
+        "1010001-101000029",
+        "1010070-101000701",
+        "1010067-101006723",
+        "1010067-101006724"
+      ]
+    }
+  ]
+}

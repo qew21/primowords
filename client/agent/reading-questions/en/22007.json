@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 22007,
+  "title": "The Lost Relic",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 23,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the scholar lose the relic?",
+        "zh": "学者为什么会把遗物弄丢？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters attacked while the scholar was investigating a ruin, so they panicked and ran, dropping the relic where they found it.",
+        "zh": "学者调查遗迹时遭到怪物袭击，慌忙逃跑，把遗物掉在了发现它的地方。"
+      },
+      "evidenceDialogIds": [
+        "2200701-220070103",
+        "2200701-220070104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the scholar say the relic should be protected during the search?",
+        "zh": "学者说寻找期间应该如何保护遗物？"
+      },
+      "expectedAnswer": {
+        "en": "It should be placed in a box padded with clothes to protect it.",
+        "zh": "应把它放进用衣物垫好的箱子里保护。"
+      },
+      "evidenceDialogIds": [
+        "2200701-220070107",
+        "2200702-220070203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Bao'er say about the relic eventually brought to her?",
+        "zh": "最后带给宝儿的遗物，她怎么评价？"
+      },
+      "expectedAnswer": {
+        "en": "She says it does not look like the one she lost, but it seems valuable and should be kept safe with her.",
+        "zh": "她说它看起来不像自己丢的那件，但似乎很值钱，应该交给她保管。"
+      },
+      "evidenceDialogIds": [
+        "2200704-220070403",
+        "2200704-220070404",
+        "2200704-220070405"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What choices remain after the Traveler and scholar search everywhere without finding the relic?",
+        "zh": "旅行者和学者找遍四周仍未找到遗物时，还可以怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "They can keep searching or return to ask Bao'er what she knows.",
+        "zh": "他们可以继续寻找，也可以回去问宝儿是否知道更多情况。"
+      },
+      "evidenceDialogIds": [
+        "2200703-220070301",
+        "2200703-220070302"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the scholar's need for help differ between the search and the fight?",
+        "zh": "寻找遗物和应对战斗时，学者对帮助的需求有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "The scholar can search alongside the Traveler, but says they are useless in a fight against the monsters, which is why the Traveler's protection matters.",
+        "zh": "学者可以和旅行者一起寻找，但表示自己不会对付怪物，因此旅行者的保护很重要。"
+      },
+      "evidenceDialogIds": [
+        "2200701-220070103",
+        "2200701-220070107",
+        "2200702-220070205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Bao'er's response to a different valuable relic suggest about her priorities?",
+        "zh": "宝儿面对另一件值钱遗物时的反应，透露出她重视什么？"
+      },
+      "expectedAnswer": {
+        "en": "Although she admits it is not the relic she supposedly lost, she quickly accepts it because it looks valuable and claims she will put it to good use, suggesting that its worth matters to her.",
+        "zh": "她承认这不是自己声称丢失的遗物，却因它看似值钱而很快收下，并说会让它发挥作用，显得她很看重其价值。"
+      },
+      "evidenceDialogIds": [
+        "2200704-220070403",
+        "2200704-220070404",
+        "2200704-220070405"
+      ]
+    }
+  ]
+}

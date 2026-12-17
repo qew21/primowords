@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 11112,
+  "title": "Friendships, Wishes, and Regrets",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 105,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Big G's visit to Liyue Harbor cause Luocheng's nightmares?",
+        "zh": "大G去璃月港后如何让罗诚开始做噩梦？"
+      },
+      "expectedAnswer": {
+        "en": "Big G followed Luocheng back from Wuwang Hill, and Luocheng sensed his presence without seeing him.",
+        "zh": "大G从无妄坡一路跟着罗诚回来；罗诚看不见它，却感知到了它的存在。"
+      },
+      "evidenceDialogIds": [
+        "1111201-111120112",
+        "1111201-111120113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kept Big G from finding his friends after reaching Liyue Harbor?",
+        "zh": "大G到了璃月港后，为什么没能找到朋友？"
+      },
+      "expectedAnswer": {
+        "en": "He got lost because of his poor sense of direction, was too afraid of heights to fly, and hid from the living.",
+        "zh": "他方向感差而迷路，又怕高不敢飞，还害怕活人，所以一直躲着。"
+      },
+      "evidenceDialogIds": [
+        "1111201-111120118",
+        "1111201-111120124",
+        "1111201-111120128"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the friends arrange a farewell that respected Big G's wishes?",
+        "zh": "朋友们如何安排一场尊重大G心愿的告别？"
+      },
+      "expectedAnswer": {
+        "en": "Hu Tao and Meng escorted Big G while the Traveler collected keepsakes from his friends, since Big G did not want to frighten them by appearing in person.",
+        "zh": "胡桃和孟先生陪大G前往仪式地点，旅行者则向朋友们收集纪念物；大G不想亲自现身吓到他们。"
+      },
+      "evidenceDialogIds": [
+        "1111201-111120132",
+        "1111201-111120134",
+        "1111201-111120136"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hu Tao's decision balance Big G's wish to stay unseen with his friends' farewell?",
+        "zh": "胡桃如何兼顾大G不现身的心愿与让朋友参与告别？"
+      },
+      "expectedAnswer": {
+        "en": "It respects Big G's wish not to scare the living and Hu Tao's concern that ordinary people could become superstitious, while still letting his friends contribute keepsakes to the ceremony.",
+        "zh": "这既尊重大G不愿吓到活人的心愿，也照顾了胡桃对普通人变得迷信的担忧；同时，朋友仍能把纪念物放进仪式。"
+      },
+      "evidenceDialogIds": [
+        "1111201-111120133",
+        "1111201-111120136",
+        "1111201-111120137",
+        "1111201-111120138"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the friends' keepsakes and lantern symbolize?",
+        "zh": "朋友们的纪念物和灯笼象征着什么？"
+      },
+      "expectedAnswer": {
+        "en": "Little Wu chooses Big G's favorite childhood dish, Mumu gives a toy box tied to their poor childhood, and Congzi says the items matter for their memories and promise rather than their Mora value; the lantern carries all five names and renews that bond each year.",
+        "zh": "小吴带来大G童年最喜欢的食物，木木送上与贫困童年有关的玩具箱，从子说这些物品承载回忆和约定而非摩拉价值；灯笼写上五人的名字，让这份情谊每年延续。"
+      },
+      "evidenceDialogIds": [
+        "1111202-111120214",
+        "1111204-111120410",
+        "1111204-111120413",
+        "1111205-111120505",
+        "1111208-111120803",
+        "1111223-111122303",
+        "1111223-111122304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the friends want Big G to know, and what do they leave up to him?",
+        "zh": "朋友们希望大G知道什么，又把什么留给他自己决定？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should say that the friends are doing well and that the things they once spoke of have come to pass; by asking not to press Big G about it, they let him choose how to face the past.",
+        "zh": "旅行者要告诉他朋友们都过得很好，曾经谈到的愿望如今也已实现；朋友们请旅行者别追问细节，让大G自行决定如何面对过去。"
+      },
+      "evidenceDialogIds": [
+        "1111208-111120805",
+        "1111208-111120806",
+        "1111208-111120807",
+        "1111208-111120808",
+        "1111208-111120809"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 20028,
+  "title": "Big Pudgy Problem!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Morrow say prevented a successful hunt?",
+        "zh": "莫罗说什么导致他没能成功打猎？"
+      },
+      "expectedAnswer": {
+        "en": "Slimes had been giving him trouble, and he caught nothing.",
+        "zh": "史莱姆一直给他添麻烦，他什么也没抓到。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280102",
+        "2002801-200280103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Morrow ask the Traveler to check?",
+        "zh": "莫罗请旅行者检查什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asked the Traveler to check the road ahead for slimes.",
+        "zh": "他请旅行者检查前方道路上有没有史莱姆。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who did Morrow plan to report the findings to?",
+        "zh": "莫罗打算把调查结果报告给谁？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to report them to Draff.",
+        "zh": "他打算报告给德拉夫。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How had the slime problem affected Morrow as a hunter?",
+        "zh": "史莱姆问题如何影响了莫罗作为猎人的表现？"
+      },
+      "expectedAnswer": {
+        "en": "The slimes had defeated him again, leaving him with nothing to show for the hunt.",
+        "zh": "史莱姆又一次打败了他，让他这次狩猎一无所获。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280102",
+        "2002801-200280103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Morrow say about Draff that reveals his expectations for the report?",
+        "zh": "莫罗谈到德拉夫时说了什么，体现了他对报告的担忧？"
+      },
+      "expectedAnswer": {
+        "en": "He intends to report the problem but worries Draff may be too drunk to pay attention.",
+        "zh": "他打算汇报问题，却担心德拉夫可能醉得听不进去。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280110",
+        "2002801-200280111"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Morrow describe the slime search as a favor for all of Springvale?",
+        "zh": "莫罗为什么把搜寻史莱姆说成是帮整个清泉镇的忙？"
+      },
+      "expectedAnswer": {
+        "en": "He suspects slimes are appearing more often near town, so checking the road could help protect the wider community.",
+        "zh": "他怀疑史莱姆最近在镇子附近出现得更频繁，因此检查道路能帮助保护整个社区。"
+      },
+      "evidenceDialogIds": [
+        "2002801-200280106",
+        "2002801-200280107",
+        "2002801-200280112"
+      ]
+    }
+  ]
+}

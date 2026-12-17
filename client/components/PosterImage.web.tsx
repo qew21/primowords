@@ -9,6 +9,7 @@ export function PosterImage({ source, label, onLoad, onError }: {
   onError: () => void;
 }) {
   const src = typeof source === 'string' ? source : Asset.fromModule(source).uri;
+  // eslint-disable-next-line @next/next/no-img-element -- Expo Web exports the original local PNG via html2canvas.
   return <img src={src} alt={label ?? ''} style={{ display: 'block', width: '100%', height: '100%' }}
     onLoad={onLoad} onError={onError} />;
 }

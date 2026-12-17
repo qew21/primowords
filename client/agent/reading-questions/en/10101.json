@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 10101,
+  "title": "Lost Book",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 87,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book does Lisa recover from the Abyss Order?",
+        "zh": "丽莎从深渊教团那里找回了哪本书？"
+      },
+      "expectedAnswer": {
+        "en": "She recovers The Pale Princess and the Six Pygmies.",
+        "zh": "她找回了《白公主与六侏儒》。"
+      },
+      "evidenceDialogIds": [
+        "1010108-101010801",
+        "1010108-101010802"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Lisa guide the Traveler to the missing book?",
+        "zh": "丽莎如何引导旅行者找到遗失的书？"
+      },
+      "expectedAnswer": {
+        "en": "Lisa explains that Elemental Sight can detect magic and tells the Traveler to follow its flow to find the book.",
+        "zh": "丽莎解释说元素视野可以发现魔法，并让旅行者沿着魔力流动的方向寻找书。"
+      },
+      "evidenceDialogIds": [
+        "1010120-101012002",
+        "1010120-101012003"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What special status does Lisa give the Traveler for the book?",
+        "zh": "丽莎把旅行者登记成这本书的什么人？"
+      },
+      "expectedAnswer": {
+        "en": "She registers the Traveler as its custodian rather than borrower, with no due date.",
+        "zh": "她把旅行者登记为保管人，而不是借阅者，因此没有归还期限。"
+      },
+      "evidenceDialogIds": [
+        "1010108-101010811",
+        "1010108-101010812",
+        "1010108-101010815",
+        "1010108-101010816"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Lisa suspect the Abyss Order rather than hilichurls or ordinary adventurers?",
+        "zh": "为什么丽莎怀疑是深渊教团，而不是丘丘人或普通冒险家偷了书？"
+      },
+      "expectedAnswer": {
+        "en": "The seal at the ruins bears an Abyss Mage's magic, the Order can slip into hidden places, and neither hilichurls nor typical adventurers fit the way the book was taken.",
+        "zh": "遗迹的封印上留有深渊法师的魔法痕迹，深渊教团能潜入隐秘之地；丘丘人和普通冒险家的行为都不符合这本书被带走的方式。"
+      },
+      "evidenceDialogIds": [
+        "1010107-101010703",
+        "1010107-101010705",
+        "1010107-101010706",
+        "1010107-101010711",
+        "1010107-101010712",
+        "1010107-101010713"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes the Abyss Order's interest in the book mysterious?",
+        "zh": "深渊教团对这本书感兴趣，为什么令人费解？"
+      },
+      "expectedAnswer": {
+        "en": "It is an ordinary storybook with no unusual elemental properties, yet the Abyss Mage says it contains a secret and refuses to return it.",
+        "zh": "这只是一本普通故事书，没有特别的元素性质；但深渊法师声称里面藏有秘密，还拒绝归还。"
+      },
+      "evidenceDialogIds": [
+        "1010108-101010802",
+        "1010108-101010806",
+        "1010108-101010807",
+        "1010108-101010808",
+        "1010112-101011206",
+        "1010112-101011211",
+        "1010112-101011212"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lisa combine her librarian duties with her magical abilities?",
+        "zh": "丽莎如何结合图书管理员职责与魔法能力处理此事？"
+      },
+      "expectedAnswer": {
+        "en": "She first demands the overdue book back as a matter of respect for others' work, then uses concentrated elemental power when the Abyss Mage refuses to cooperate.",
+        "zh": "她先要求对方归还逾期图书，以示尊重他人的劳动；深渊法师拒不配合后，她才集中元素力量应对。"
+      },
+      "evidenceDialogIds": [
+        "1010112-101011202",
+        "1010112-101011203",
+        "1010112-101011204",
+        "1010112-101011208",
+        "1010112-101011209",
+        "1010112-101011211",
+        "1010112-101011213"
+      ]
+    }
+  ]
+}

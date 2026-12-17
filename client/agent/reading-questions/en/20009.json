@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 20009,
+  "title": "Language Exchange",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 44,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What language had Ella been researching?",
+        "zh": "艾拉一直在研究什么语言？"
+      },
+      "expectedAnswer": {
+        "en": "She had been researching Hilichurlian.",
+        "zh": "她一直在研究丘丘语。"
+      },
+      "evidenceDialogIds": [
+        "2000901-200090103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of practice did Ella want beyond reading books?",
+        "zh": "除了读书，艾拉还想怎样练习？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted actual speaking practice with a hilichurl.",
+        "zh": "她想和一只丘丘人实际对话练习。"
+      },
+      "evidenceDialogIds": [
+        "2000901-200090103",
+        "2000901-200090105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Ella ask the Traveler not to wake the other hilichurls?",
+        "zh": "艾拉为什么请旅行者不要吵醒其他丘丘人？"
+      },
+      "expectedAnswer": {
+        "en": "They might think the pair were attacking the camp and refuse to talk.",
+        "zh": "它们可能会以为两人来袭击营地，从而拒绝交谈。"
+      },
+      "evidenceDialogIds": [
+        "2000902-200090203",
+        "2000902-200090204",
+        "2000902-200090205"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Ella reject the idea of dragging a hilichurl out for practice?",
+        "zh": "艾拉为什么不接受把丘丘人拖出来练习的主意？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted a polite conversation, and treating the hilichurl roughly would make it seem like an attack and prevent communication.",
+        "zh": "她想礼貌地交谈；粗暴对待丘丘人会让对方以为遭到袭击，无法沟通。"
+      },
+      "evidenceDialogIds": [
+        "2000909-200090901",
+        "2000909-200090902",
+        "2000909-200090903",
+        "2000902-200090204",
+        "2000902-200090205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What did Ella conclude after the first conversation ended with a weapon being drawn?",
+        "zh": "第一次对话以拔出武器告终后，艾拉得出了什么结论？"
+      },
+      "expectedAnswer": {
+        "en": "She thought her pronunciation might have been wrong and decided to study and research more before trying again.",
+        "zh": "她认为自己可能发音不准，决定先继续学习和研究，再尝试交流。"
+      },
+      "evidenceDialogIds": [
+        "2000903-200090306",
+        "2000903-200090307",
+        "2000904-200090401",
+        "2000904-200090402",
+        "2000904-200090403"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the successful exchange support Ella and her dream?",
+        "zh": "这次成功交流如何支持艾拉和她的梦想？"
+      },
+      "expectedAnswer": {
+        "en": "The hilichurl seemed happy, Ella felt her language had improved, and she hoped that continued communication could help them become friends.",
+        "zh": "丘丘人看起来很高兴，艾拉觉得自己的语言水平提高了；她希望继续交流能让双方成为朋友。"
+      },
+      "evidenceDialogIds": [
+        "2000906-200090607",
+        "2000906-200090608",
+        "2000907-200090701",
+        "2000907-200090702"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20058,
+  "title": "Nora, Run!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 58,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Nora want to climb?",
+        "zh": "诺拉想爬到哪里去？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted to climb to the high part of the Anemo Archon statue.",
+        "zh": "她想爬到风神像的高处。"
+      },
+      "evidenceDialogIds": [
+        "2005801-200580103",
+        "2005801-200580104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Nora want to send to her father?",
+        "zh": "诺拉想用蒲公英籽给父亲送什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted to send him a secret using Dandelion Seeds.",
+        "zh": "她想用种子送一条秘密信息。"
+      },
+      "evidenceDialogIds": [
+        "2005802-200580206",
+        "2005802-200580203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Grace forbid Nora from climbing the statue?",
+        "zh": "格蕾丝为什么不让诺拉爬神像？"
+      },
+      "expectedAnswer": {
+        "en": "Grace considered the climb dangerous and said her father would not approve.",
+        "zh": "她觉得攀爬很危险，也说诺拉的父亲不会同意。"
+      },
+      "evidenceDialogIds": [
+        "2005801-200580114",
+        "2005801-200580115"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the story about Glory shape the plan Nora made to message her father?",
+        "zh": "格洛瑞娅的故事如何影响诺拉计划给父亲传信？"
+      },
+      "expectedAnswer": {
+        "en": "Nora heard that Glory sent Dandelion Seeds into the wind and received a letter from Godwin, so she believes seeds from a higher place could carry her own message faster.",
+        "zh": "诺拉听说格洛瑞娅把蒲公英籽放进风里，后来收到戈德温的信；因此她相信从高处放飞种子能更快传递自己的消息。"
+      },
+      "evidenceDialogIds": [
+        "2005802-200580203",
+        "2005802-200580204",
+        "2005802-200580205",
+        "2005802-200580206"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What circumstances led Grace to care for Nora?",
+        "zh": "什么情况让格蕾丝开始照顾诺拉？"
+      },
+      "expectedAnswer": {
+        "en": "Her mother is away, Patton had drinking-related problems that made him unable to care for Nora, and the Church placed her with Grace while he reflects.",
+        "zh": "诺拉的母亲不在身边，父亲帕顿有酗酒问题、无法照顾她；教会于是暂时把她交给格蕾丝照看，让帕顿反省。"
+      },
+      "evidenceDialogIds": [
+        "2005809-200580903",
+        "2005809-200580908",
+        "2005809-200580909",
+        "2005809-200580910"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Grace worry that Nora may eventually question the explanation that her father is busy?",
+        "zh": "格蕾丝为什么担心诺拉长大后会质疑“爸爸很忙”这个解释？"
+      },
+      "expectedAnswer": {
+        "en": "As Nora grows up, she may no longer accept that explanation, and dandelion messages have limited reach.",
+        "zh": "诺拉长大后可能不再相信这个说法，而且蒲公英传信的范围也有限。"
+      },
+      "evidenceDialogIds": [
+        "2005809-200580911",
+        "2005809-200580912"
+      ]
+    }
+  ]
+}

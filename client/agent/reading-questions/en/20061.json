@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20061,
+  "title": "Pigeons Go AWOL",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 47,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What job did Draff give the pigeons?",
+        "zh": "德拉夫给鸽子安排了什么工作？"
+      },
+      "expectedAnswer": {
+        "en": "They were trained to carry and deliver messages.",
+        "zh": "他训练鸽子运送和传递信件。"
+      },
+      "evidenceDialogIds": [
+        "2006101-200610104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What problems made the pigeons unreliable?",
+        "zh": "什么问题让鸽子不太可靠？"
+      },
+      "expectedAnswer": {
+        "en": "They lost messages, failed to deliver them, or sat around instead of flying.",
+        "zh": "它们会弄丢信件、没能送达，或只顾待着不飞。"
+      },
+      "evidenceDialogIds": [
+        "2006101-200610105",
+        "2006101-200610106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Draff ask the Traveler to do when a pigeon was slacking off?",
+        "zh": "鸽子偷懒时，德拉夫请旅行者怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "He asked the Traveler to hurry the pigeon along by chasing it away.",
+        "zh": "他请旅行者把鸽子赶走，催它飞快一点。"
+      },
+      "evidenceDialogIds": [
+        "2006101-200610108",
+        "2006101-200610111"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Draff think the pigeons would not hold a grudge if chased?",
+        "zh": "德拉夫为什么认为被赶走后鸽子不会记仇？"
+      },
+      "expectedAnswer": {
+        "en": "He jokes that pigeons have short memories, so they would quickly forget being chased.",
+        "zh": "他开玩笑说鸽子记性很差，很快就会忘记自己被赶过。"
+      },
+      "evidenceDialogIds": [
+        "2006101-200610109",
+        "2006101-200610110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Draff decide the old letter should still reach Sister Grace?",
+        "zh": "为什么德拉夫认为那封旧信仍应该送到格蕾丝修女手里？"
+      },
+      "expectedAnswer": {
+        "en": "Although the letter described events from years ago, Draff believes some things should not be kept in the dark forever.",
+        "zh": "虽然信里写的是几年前的事，德拉夫认为有些事情不该永远被藏起来。"
+      },
+      "evidenceDialogIds": [
+        "2006110-200611004",
+        "2006110-200611005",
+        "2006110-200611006",
+        "2006110-200611007"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What consequence did Draff impose after the Traveler harmed the carrier pigeons?",
+        "zh": "旅行者伤到信鸽后，德拉夫要求他们承担什么后果？"
+      },
+      "expectedAnswer": {
+        "en": "He made the Traveler replace the pigeons and act as a new carrier for his messages.",
+        "zh": "他要求旅行者赔偿鸽子，并亲自替他传递新消息。"
+      },
+      "evidenceDialogIds": [
+        "2006105-200610502",
+        "2006105-200610507",
+        "2006105-200610508"
+      ]
+    }
+  ]
+}

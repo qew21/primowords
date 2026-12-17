@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20513,
+  "title": "Miracle Medicine",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 31,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How has Anna's condition changed by this point?",
+        "zh": "到这个阶段，安娜的病情有什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "She is looking better by the day.",
+        "zh": "她一天比一天好转。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130102",
+        "2051301-205130104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What new ingredient does the prescription require?",
+        "zh": "处方要求寻找什么新的材料？"
+      },
+      "expectedAnswer": {
+        "en": "A Wind-Caressed Aster.",
+        "zh": "一朵受风元素吹拂的风车菊。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130104",
+        "2051301-205130105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the caregiver rely on the Traveler to find an Anemo Slime?",
+        "zh": "照顾安娜的人为什么要依靠旅行者寻找风史莱姆？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot fight Anemo Slimes because they can fly.",
+        "zh": "他无法对付会飞的风史莱姆。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130108",
+        "2051301-205130110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Anna's improvement shape the caregiver's confidence in the next medicine?",
+        "zh": "安娜的好转如何影响照顾者对下一剂药的信心？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the unusual medicine will cure her, but admits that her recent improvement may be raising his hopes.",
+        "zh": "他相信这剂奇特的药能治好她，但也承认她近期的好转可能让自己产生了更高期待。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130104",
+        "2051303-205130303",
+        "2051303-205130304",
+        "2051303-205130305"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jack's experience help the Traveler search for the rare ingredient?",
+        "zh": "杰克的经验如何帮助旅行者寻找这种少见的材料？"
+      },
+      "expectedAnswer": {
+        "en": "Because Windwheel Asters and Anemo Slimes rarely appear together, Jack's past sightings give the Traveler a rough location to search.",
+        "zh": "风车菊和风史莱姆很少同时出现，杰克过去的目击经历为旅行者提供了大致搜索地点。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130107",
+        "2051301-205130108",
+        "2051301-205130109"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the caregiver's willingness to bring back an Anemo Slime reveal about his priorities?",
+        "zh": "照顾者愿意带回风史莱姆，这体现了他把什么放在首位？"
+      },
+      "expectedAnswer": {
+        "en": "He is willing to face his fear of the slimes if that is what it takes to help Anna.",
+        "zh": "只要能帮助安娜，他愿意克服对史莱姆的恐惧。"
+      },
+      "evidenceDialogIds": [
+        "2051301-205130115",
+        "2051301-205130116",
+        "2051301-205130119"
+      ]
+    }
+  ]
+}

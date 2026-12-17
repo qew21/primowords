@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 41113,
+  "title": "What the Skies Conceal, the Water Reveals",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 130,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What recurring dream do the meteorite victims report?",
+        "zh": "陨石受害者反复做什么梦？"
+      },
+      "expectedAnswer": {
+        "en": "They dream of a very high, snowy mountain.",
+        "zh": "他们梦见一座非常高、积雪覆盖的山。"
+      },
+      "evidenceDialogIds": [
+        "4111301-411130106",
+        "4111307-411130705",
+        "4111315-411131106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What name does Mona read during her divination?",
+        "zh": "莫娜占卜读出了什么名字？"
+      },
+      "expectedAnswer": {
+        "en": "She reads the name Leonard.",
+        "zh": "她读出“莱纳德”这个名字。"
+      },
+      "evidenceDialogIds": [
+        "4111307-411130710",
+        "4111307-411130711"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What are the sleepers driven to do in their dreams?",
+        "zh": "睡梦中的人被驱使着做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They feel compelled to climb the mountain toward its summit.",
+        "zh": "他们觉得自己必须爬上那座山，前往山顶。"
+      },
+      "evidenceDialogIds": [
+        "4111307-411130705",
+        "4111315-411131110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Mona ask whether every victim had the same dream and where they were in it?",
+        "zh": "莫娜为什么问每个受害者是否做了相同的梦，又梦到山上的哪里？"
+      },
+      "expectedAnswer": {
+        "en": "Those details could help identify whose constellation is connected to the meteorites and move the investigation closer to the truth.",
+        "zh": "这些细节可能帮助她判断陨石与谁的命之座有关，让调查更接近真相。"
+      },
+      "evidenceDialogIds": [
+        "4111301-411130105",
+        "4111301-411130106",
+        "4111301-411130108",
+        "4111301-411130109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Gao's account suggest about his control over his actions in the dream?",
+        "zh": "高的讲述暗示他在梦中对自己的行为有多少控制？"
+      },
+      "expectedAnswer": {
+        "en": "He felt as if someone else had put the urge to climb the mountain into his mind and was controlling him.",
+        "zh": "他觉得像是有人把登山的冲动放进了自己的脑海，并控制着自己。"
+      },
+      "evidenceDialogIds": [
+        "4111315-411131110",
+        "4111315-411131112",
+        "4111315-411131114"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Mona think the largest meteorite's energy could attract further danger?",
+        "zh": "为什么莫娜认为最大陨石的能量可能会引来新的危险？"
+      },
+      "expectedAnswer": {
+        "en": "It contains an unprecedented amount of elemental energy, which could draw other life forms as well as anyone interested in the meteorites.",
+        "zh": "它含有前所未见的大量元素能量，除了人之外，也可能吸引其他生命前来。"
+      },
+      "evidenceDialogIds": [
+        "4111309-411130902",
+        "4111309-411130904",
+        "4111309-411130905"
+      ]
+    }
+  ]
+}

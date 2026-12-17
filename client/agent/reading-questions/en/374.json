@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "questId": 374,
+  "title": "Venti's Plan",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 65,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Venti want to borrow the Holy Lyre der Himmel?",
+        "zh": "温迪为什么想借用天空之琴？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the lyre can help him restore Dvalin's gentle nature and stop the crisis from worsening.",
+        "zh": "他认为天空之琴能帮助恢复特瓦林温和的本性，并阻止危机进一步恶化。"
+      },
+      "evidenceDialogIds": [
+        "37402-3740207",
+        "37402-3740208",
+        "37407-3740701",
+        "37407-3740702",
+        "37407-3740703"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Gotelinde reject Venti's request for the lyre?",
+        "zh": "歌特琳德为什么拒绝温迪借琴？"
+      },
+      "expectedAnswer": {
+        "en": "She tells him to see the Knights and believes the dragon betrayed the winds, so it should not be helped.",
+        "zh": "她让他去找骑士团，并认为巨龙背叛了风之守护者，不值得帮助。"
+      },
+      "evidenceDialogIds": [
+        "37402-3740208",
+        "37402-3740209",
+        "37402-3740211",
+        "37402-3740212",
+        "37402-3740213"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which signed documents are required to borrow the Holy Lyre?",
+        "zh": "借用天空之琴需要哪些签字文件？"
+      },
+      "expectedAnswer": {
+        "en": "Documents from the Grand Master, Seneschal, and Community Representative are required.",
+        "zh": "需要大团长、司库和民众代表签署的文件。"
+      },
+      "evidenceDialogIds": [
+        "37404-3740415",
+        "37404-3740416",
+        "37404-3740417",
+        "37404-3740422"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti's claim to be Barbatos test Gotelinde's beliefs?",
+        "zh": "温迪声称自己是巴巴托斯，如何试探了歌特琳德的信念？"
+      },
+      "expectedAnswer": {
+        "en": "He stages a dramatic revelation to provoke reverence, but her indifference shows she does not accept his claim; he instead learns she has not denied the lyre is kept in the Cathedral.",
+        "zh": "他刻意戏剧化地揭示身份，想引发敬畏；但歌特琳德毫不在意，显示她并不接受这一说法。温迪反而得知她并未否认天空之琴保存在大教堂。"
+      },
+      "evidenceDialogIds": [
+        "37402-3740218",
+        "37402-3740219",
+        "37402-3740220",
+        "37402-3740221",
+        "37402-3740222",
+        "37403-3740301",
+        "37403-3740302",
+        "37403-3740303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do Venti's and the Traveler's attempts to obtain the lyre fail for different reasons?",
+        "zh": "温迪和旅行者尝试借琴时，为什么分别碰壁？"
+      },
+      "expectedAnswer": {
+        "en": "Gotelinde dismisses Venti as a suspicious bard, while she recognizes the Traveler as a Knight but refuses without the required signed documents.",
+        "zh": "歌特琳德觉得温迪只是个可疑的吟游诗人；她认出旅行者是骑士，却因缺少规定的签字文件而拒绝借琴。"
+      },
+      "evidenceDialogIds": [
+        "37402-3740208",
+        "37402-3740209",
+        "37404-3740413",
+        "37404-3740414",
+        "37404-3740415",
+        "37404-3740416",
+        "37404-3740417",
+        "37404-3740418",
+        "37404-3740419",
+        "37404-3740422"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the refusal push the group toward a riskier plan?",
+        "zh": "遭到拒绝后，一行人为什么转向更冒险的计划？"
+      },
+      "expectedAnswer": {
+        "en": "The formal requests fail and the Traveler lacks the paperwork, so Paimon concludes they will have to wait until nightfall and sneak into the Cathedral.",
+        "zh": "正式申请都失败了，而旅行者又没有所需文件，于是派蒙得出结论：他们只能等到夜里偷偷潜入大教堂。"
+      },
+      "evidenceDialogIds": [
+        "37404-3740415",
+        "37404-3740416",
+        "37404-3740418",
+        "37404-3740419",
+        "37404-3740422",
+        "37503-3750203"
+      ]
+    }
+  ]
+}

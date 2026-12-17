@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 355,
+  "title": "Forest Rendezvous",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Paimon say the unfamiliar stone should be put away?",
+        "zh": "派蒙为什么说应该把那块陌生的石头收起来？"
+      },
+      "expectedAnswer": {
+        "en": "She cannot identify it and believes it is dangerous.",
+        "zh": "她无法辨认那是什么，觉得它可能有危险。"
+      },
+      "evidenceDialogIds": [
+        "35506-3550601",
+        "35506-3550602"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Paimon avoid being blown away by the dragon's wind?",
+        "zh": "派蒙怎样避免被巨龙的风吹走？"
+      },
+      "expectedAnswer": {
+        "en": "She grabs the Traveler's hair and holds on.",
+        "zh": "她抓住旅行者的头发，紧紧拉住。"
+      },
+      "evidenceDialogIds": [
+        "35507-3550701",
+        "35507-3550702"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the travelers spot on the rock after the dragon leaves?",
+        "zh": "巨龙离开后，旅行者一行在岩石上发现了什么？"
+      },
+      "expectedAnswer": {
+        "en": "They see a shiny red object and decide to inspect it.",
+        "zh": "他们看到一件闪亮的红色物品，决定去查看。"
+      },
+      "evidenceDialogIds": [
+        "35507-3550711",
+        "35507-3550712",
+        "35507-3550713"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What evidence makes the travelers suspect the dragon encounter involved someone else?",
+        "zh": "哪些迹象让旅行者一行怀疑那次巨龙相遇还牵涉到另一个人？"
+      },
+      "expectedAnswer": {
+        "en": "They saw a strange figure speaking with the dragon, and Paimon thinks the figure was connected to the encounter.",
+        "zh": "他们看到一个奇怪的人在和巨龙交谈，派蒙认为那人可能与这次相遇有关。"
+      },
+      "evidenceDialogIds": [
+        "35507-3550704",
+        "35507-3550706"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the Traveler and Paimon differ in their response to encountering a dragon?",
+        "zh": "旅行者和派蒙遇到巨龙时的反应有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is shocked that dragons exist and asks whether talking to them is normal; Paimon also considers it unusual but focuses on how dangerous the encounter felt.",
+        "zh": "旅行者惊讶于巨龙真的存在，并询问和巨龙交谈是否寻常；派蒙也觉得这不寻常，但更在意那次遭遇有多危险。"
+      },
+      "evidenceDialogIds": [
+        "35507-3550705",
+        "35507-3550707",
+        "35507-3550708",
+        "35507-3550709",
+        "35507-3550710"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the discovery of the red object change the pair's response to danger?",
+        "zh": "发现红色物品后，两人面对危险的反应发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "After escaping the dragon, they shift from reacting fearfully to investigating a new clue when Paimon spots the object.",
+        "zh": "他们逃离巨龙后，从惊慌应对转为调查派蒙发现的新线索。"
+      },
+      "evidenceDialogIds": [
+        "35507-3550705",
+        "35507-3550711",
+        "35507-3550712",
+        "35507-3550713"
+      ]
+    }
+  ]
+}

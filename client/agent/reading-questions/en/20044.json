@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 20044,
+  "title": "Ellin, the Wannabe Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 23,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin practicing for?",
+        "zh": "艾琳正在为哪件事练习？"
+      },
+      "expectedAnswer": {
+        "en": "She is practicing for the Knights of Favonius tryouts.",
+        "zh": "她在为西风骑士团的选拔做准备。"
+      },
+      "evidenceDialogIds": [
+        "2004401-200440103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin trying to break in one fell swoop?",
+        "zh": "艾琳想一口气打破什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to break all the wooden dummies at once.",
+        "zh": "她想一次打破所有木制假人。"
+      },
+      "evidenceDialogIds": [
+        "2004401-200440106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Whose power does Ellin compare herself to?",
+        "zh": "艾琳把自己的力量和谁相比？"
+      },
+      "expectedAnswer": {
+        "en": "She compares herself to Jean.",
+        "zh": "她把自己和琴相比。"
+      },
+      "evidenceDialogIds": [
+        "2004401-200440104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ellin want to focus on technique rather than raw power?",
+        "zh": "艾琳为什么想专注于技巧，而不是蛮力？"
+      },
+      "expectedAnswer": {
+        "en": "She feels she is not as powerful as Jean, so she hopes technique can help her succeed at the tryouts.",
+        "zh": "她觉得自己没有琴那么强，希望技巧能帮她通过选拔。"
+      },
+      "evidenceDialogIds": [
+        "2004401-200440104",
+        "2004401-200440105",
+        "2004401-200440106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What criticism does Ellin make of adventurers who try to break the wooden dummies?",
+        "zh": "艾琳如何批评那些想打破木制假人的冒险家？"
+      },
+      "expectedAnswer": {
+        "en": "She says they overestimate their strength by reinforcing the wood too heavily, then struggle with a simple target.",
+        "zh": "她说他们把木头加固得过头，以为自己力量很大，结果连简单目标都难以应付。"
+      },
+      "evidenceDialogIds": [
+        "2004402-200440203",
+        "2004402-200440204",
+        "2004402-200440205"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ellin react to the new idea, and what does her response show?",
+        "zh": "艾琳如何回应新想法，这说明了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She is willing to consider a new approach, thanks the Traveler, and plans to try it herself.",
+        "zh": "她愿意考虑新方法，感谢旅行者，并打算亲自尝试。"
+      },
+      "evidenceDialogIds": [
+        "2004403-200440301",
+        "2004403-200440302",
+        "2004403-200440303"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 22303,
+  "title": "Wine, with a Taste of Freedom",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 21,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are the tavern's regular customers starting to leave?",
+        "zh": "酒馆的老顾客为什么开始离开？"
+      },
+      "expectedAnswer": {
+        "en": "They are getting bored with the same drinks at the small tavern.",
+        "zh": "这家小酒馆的酒饮选择有限，老顾客对一成不变的饮品感到厌倦。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030106",
+        "2230301-223030108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredient does the tavern owner ask the Traveler to fetch from Mondstadt?",
+        "zh": "酒馆老板请旅行者从蒙德带回什么原料？"
+      },
+      "expectedAnswer": {
+        "en": "Dandelions, which he hopes to use in a new wine.",
+        "zh": "蒲公英，他想用来尝试酿造新酒。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030109",
+        "2230301-223030111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the owner plan to make his version different from Mondstadt's wine?",
+        "zh": "老板打算如何让自己的酒不同于蒙德的葡萄酒？"
+      },
+      "expectedAnswer": {
+        "en": "He plans to add a Liyue touch to the brewing process rather than copy the exact recipe.",
+        "zh": "他打算在酿造过程中加入璃月特色，而不是照搬原配方。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030116",
+        "2230301-223030117",
+        "2230303-223030301"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How can the tavern's long history be both helpful and harmful to its business?",
+        "zh": "酒馆历史悠久，为什么对生意既有帮助又有坏处？"
+      },
+      "expectedAnswer": {
+        "en": "Its reputation attracts customers, but offering the same drinks for too long makes regulars bored, especially at a small tavern with little variety.",
+        "zh": "悠久历史带来的声誉能吸引顾客，但长期只卖相同饮品会让老客厌倦，尤其小酒馆选择不多。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030104",
+        "2230301-223030105",
+        "2230301-223030106",
+        "2230301-223030107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the owner interested in Dandelion Wine but unwilling to copy it exactly?",
+        "zh": "老板为什么对蒲公英酒感兴趣，却不想完全照搬它？"
+      },
+      "expectedAnswer": {
+        "en": "It is popular in Mondstadt and might attract customers, but copying the same recipe would not give the Liyue tavern a distinctive offering, so he wants to adapt the method.",
+        "zh": "蒲公英酒在蒙德很受欢迎，或许能吸引顾客；但照搬配方无法让璃月酒馆形成特色，因此他想改造酿法。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030109",
+        "2230301-223030115",
+        "2230301-223030116",
+        "2230301-223030117"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the owner respond to uncertainty about whether dandelions can be used in wine?",
+        "zh": "老板如何应对蒲公英能否用于酿酒这件事上的不确定性？"
+      },
+      "expectedAnswer": {
+        "en": "He admits he is unsure whether it will work, but chooses to experiment, expects several attempts, and is willing to request more dandelions if he runs out.",
+        "zh": "他承认自己不确定能否成功，但仍决定尝试，预料要试很多次，若原料用完也愿意再请人采集。"
+      },
+      "evidenceDialogIds": [
+        "2230301-223030110",
+        "2230303-223030301",
+        "2230303-223030303"
+      ]
+    }
+  ]
+}

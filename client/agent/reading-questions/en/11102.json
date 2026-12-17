@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 11102,
+  "title": "The Purging of Evil",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 64,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xiao say caused the changes in the unusually agitated monsters?",
+        "zh": "魈说这些异常躁动的魔物为什么发生了变化？"
+      },
+      "expectedAnswer": {
+        "en": "He says the mutations came from his accumulated karma while purging beings tainted by the demonic.",
+        "zh": "他说自己清除被邪祟污染的存在时积累的业障导致了变异。"
+      },
+      "evidenceDialogIds": [
+        "1110202-111020202",
+        "1110202-111020205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ritual does Xiao use to cleanse the cavern?",
+        "zh": "魈用什么仪式净化洞窟？"
+      },
+      "expectedAnswer": {
+        "en": "He uses the ritual called the Bane of All Evil to relieve the cavern of its karma.",
+        "zh": "他施展“靖妖傩舞”来清除洞窟中的业障。"
+      },
+      "evidenceDialogIds": [
+        "1110204-111020402"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Xiao want to take the Sigil of Permission from Starsnatcher?",
+        "zh": "魈为什么想从星天演手中拿走百无禁忌箓？"
+      },
+      "expectedAnswer": {
+        "en": "Starsnatcher only exorcises demons without destroying them, allowing them to gather and potentially grow beyond Xiao’s control.",
+        "zh": "星天演只驱逐魔物，却不消灭它们；魔物因此聚集起来，可能变得连魈都无法控制。"
+      },
+      "evidenceDialogIds": [
+        "1110206-111020611",
+        "1110206-111020612",
+        "1110206-111020613"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the incomplete use of the Sigil turn Starsnatcher’s deception into a wider danger?",
+        "zh": "星天演不完整地使用百无禁忌箓，如何把骗局变成更大的危险？"
+      },
+      "expectedAnswer": {
+        "en": "The Sigil can drive demons away without eliminating them, so they congregate instead of disappearing and can create a growing threat even Xiao may not be able to control.",
+        "zh": "百无禁忌箓能驱赶却不能消灭魔物，所以它们不是消失，而是聚集起来并逐渐形成连魈也可能无法控制的威胁。"
+      },
+      "evidenceDialogIds": [
+        "1110206-111020611",
+        "1110206-111020612",
+        "1110206-111020613"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiao choose to confront Starsnatcher through Dream Trawler instead of killing him?",
+        "zh": "魈为什么选择用“梦之捕手”对付星天演，而不是杀死他？"
+      },
+      "expectedAnswer": {
+        "en": "Xiao says he only slays demons, not mortals, and hopes to make Starsnatcher stop his harmful behavior; Dream Trawler can summon a spirit to frighten him into changing.",
+        "zh": "魈说自己只诛杀妖魔，不杀凡人；他希望星天演停止害人，而“梦之捕手”可以召来灵体吓阻他、促使他改过。"
+      },
+      "evidenceDialogIds": [
+        "1110206-111020618",
+        "1110206-111020621",
+        "1110206-111020622",
+        "1110206-111020623",
+        "1110206-111020626"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiao contrast the old people of Liyue with those who now seek help from adepti?",
+        "zh": "魈如何对比古代璃月人与如今求助仙人的人？"
+      },
+      "expectedAnswer": {
+        "en": "He says Liyue’s ancestors asked the adepti for strength to defend their home, whereas people now may prefer personal wishes, but he remains committed to Rex Lapis’s original decree.",
+        "zh": "他说先民向仙人求力量是为了守护家园，如今的人或许更在意个人愿望；但他仍遵循岩王帝君最初的敕令。"
+      },
+      "evidenceDialogIds": [
+        "1110206-111020606",
+        "1110206-111020607",
+        "1110206-111020608",
+        "1110206-111020609"
+      ]
+    }
+  ]
+}

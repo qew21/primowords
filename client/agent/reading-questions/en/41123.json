@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 41123,
+  "title": "Contingencies",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 68,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Huffman ask the Traveler to chase Treasure Hoarders away from Mondstadt?",
+        "zh": "霍夫曼为什么请旅行者把盗宝团赶离蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "Meteorites have made the wilderness more dangerous and the Knights are already overwhelmed, so Huffman fears the Treasure Hoarders will exploit the crisis.",
+        "zh": "陨石让荒野更加危险，骑士团又已经人手紧张，因此霍夫曼担心盗宝团会趁乱行动。"
+      },
+      "evidenceDialogIds": [
+        "4112301-411230104",
+        "4112301-411230105",
+        "4112301-411230106",
+        "4112301-411230108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Huffman concerned about the area around Springvale?",
+        "zh": "霍夫曼为什么担心清泉镇附近？"
+      },
+      "expectedAnswer": {
+        "en": "A meteorite landed nearby, and aggressive monsters could reach the town, while the difficult terrain makes it hard for the Knights to patrol.",
+        "zh": "附近落下一颗陨石，凶猛的魔物可能会逼近村镇；而复杂地形也让骑士团难以巡逻。"
+      },
+      "evidenceDialogIds": [
+        "4112303-411230307",
+        "4112303-411230308",
+        "4112303-411230309",
+        "4112303-411230310",
+        "4112303-411230311"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Timid Morrow say he did when the monsters approached Springvale?",
+        "zh": "胆小的莫罗说魔物靠近清泉镇时，他做了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He ran away from the monsters near town and planned to warn the other residents after resting.",
+        "zh": "他从镇边的魔物那里逃跑，打算休息后再通知其他村民。"
+      },
+      "evidenceDialogIds": [
+        "4112304-411230404",
+        "4112304-411230405",
+        "4112304-411230406",
+        "4112304-411230409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do meteorites, monsters, and Treasure Hoarders combine to strain the Knights?",
+        "zh": "陨石、魔物和盗宝团如何共同加重骑士团的负担？"
+      },
+      "expectedAnswer": {
+        "en": "The falling meteorites create new emergencies and make monsters more aggressive, while Treasure Hoarders may exploit the disorder; the Knights are already handling city problems and cannot spare enough people for every threat.",
+        "zh": "陨石引发新紧急事件并让魔物更凶，盗宝团可能又会趁乱行动；骑士团已经在处理城里的问题，无法抽出足够人手应付每种威胁。"
+      },
+      "evidenceDialogIds": [
+        "4112301-411230104",
+        "4112301-411230105",
+        "4112301-411230106",
+        "4112301-411230108",
+        "4112303-411230307",
+        "4112303-411230308",
+        "4112303-411230316",
+        "4112303-411230317"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How should the Knights interpret Morrow's report after the Traveler clears the monsters?",
+        "zh": "旅行者清理魔物后，骑士团该如何看待莫罗的报告？"
+      },
+      "expectedAnswer": {
+        "en": "Morrow can report the Traveler's claim but does not verify it himself because he is too afraid to check, so the Knights should confirm the area before treating his report as firsthand proof.",
+        "zh": "莫罗可以转述旅行者的说法，但他自己害怕去确认，因此这不是亲眼证实的情报；骑士团应先确认现场，再把报告当作第一手证据。"
+      },
+      "evidenceDialogIds": [
+        "4112308-411230804",
+        "4112308-411230805",
+        "4112308-411230806",
+        "4112308-411230807"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Mondstadt be relatively safe while Springvale remains at risk?",
+        "zh": "蒙德城相对安全，为什么清泉镇仍有危险？"
+      },
+      "expectedAnswer": {
+        "en": "The city's defenses are strong and no meteorite has struck inside its walls, but one landed beside Springvale, where difficult terrain makes it harder to control aggressive monsters.",
+        "zh": "城内防御坚固，也没有陨石落在城墙内；但陨石落在清泉镇旁边，复杂地形让控制凶猛魔物更困难。"
+      },
+      "evidenceDialogIds": [
+        "4112303-411230309",
+        "4112303-411230310",
+        "4112303-411230311",
+        "4112351-411235101"
+      ]
+    }
+  ]
+}

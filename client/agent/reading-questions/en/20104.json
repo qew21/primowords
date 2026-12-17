@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20104,
+  "title": "Cleanup At Dawn II",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 38,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why had Connor stored the haystacks around the Winery?",
+        "zh": "康纳为什么把这些干草堆放在酒庄周围？"
+      },
+      "expectedAnswer": {
+        "en": "He needed them for something.",
+        "zh": "他之后需要用到它们。"
+      },
+      "evidenceDialogIds": [
+        "2010401-201040104",
+        "2010401-201040105",
+        "2010401-201040106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What had the wind blown into the hay?",
+        "zh": "风把什么吹进了干草里？"
+      },
+      "expectedAnswer": {
+        "en": "Leaves had blown in among the hay.",
+        "zh": "树叶被吹进了干草堆里。"
+      },
+      "evidenceDialogIds": [
+        "2010401-201040107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How were the workers trying to remove leaves from the hay?",
+        "zh": "工人们原本怎样清理干草里的树叶？"
+      },
+      "expectedAnswer": {
+        "en": "They were picking the leaves out one by one, which took a long time.",
+        "zh": "他们一片片把树叶挑出来，过程非常耗时。"
+      },
+      "evidenceDialogIds": [
+        "2010401-201040108",
+        "2010401-201040113"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did the slow cleanup make the workers fear Adelinde's reaction?",
+        "zh": "缓慢的清理进度为什么让工人担心爱德琳的反应？"
+      },
+      "expectedAnswer": {
+        "en": "They had not removed all the leaves and believed Adelinde would be angry if they kept working at that pace.",
+        "zh": "他们还没清理完所有树叶，并担心照这样的速度做下去会惹爱德琳生气。"
+      },
+      "evidenceDialogIds": [
+        "2010401-201040108",
+        "2010401-201040109"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What risk did the Traveler's quicker cleanup attempt create?",
+        "zh": "旅行者尝试更快清理时造成了什么风险？"
+      },
+      "expectedAnswer": {
+        "en": "The attempt burned down a haystack that Connor needed, making the situation worse instead of simply removing the leaves.",
+        "zh": "清理过程中干草堆被烧毁，而康纳还需要它，结果问题反而更严重。"
+      },
+      "evidenceDialogIds": [
+        "2010401-201040106",
+        "2010403-201040301",
+        "2010403-201040302"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the workers respond when the cleanup accident happens?",
+        "zh": "清理事故发生后，工人们如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "They tell the Traveler to leave and accept responsibility, saying it was their fault for involving someone who did not know the cleaning work.",
+        "zh": "他们让旅行者离开并承担责任，认为不该找不熟悉清洁工作的人来帮忙。"
+      },
+      "evidenceDialogIds": [
+        "2010403-201040307",
+        "2010403-201040308",
+        "2010403-201040309",
+        "2010403-201040310"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 8001,
+  "title": "A Herald Without Adherents",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 174,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why was Dainsleif already near the ruins?",
+        "zh": "戴因斯雷布为什么已经在遗迹附近？"
+      },
+      "expectedAnswer": {
+        "en": "He had been tracking the Abyss Herald and was surprised to find the Traveler there too.",
+        "zh": "他一直在追踪深渊使徒，也没想到会在那里遇到旅行者。"
+      },
+      "evidenceDialogIds": [
+        "800101-80010104",
+        "800101-80010105",
+        "800101-80010106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ancient nation do the Abyss Order and Ruin Guards share as their origin?",
+        "zh": "深渊教团和遗迹守卫都源自哪个古国？"
+      },
+      "expectedAnswer": {
+        "en": "Both trace back to Khaenri'ah, which was destroyed 500 years ago.",
+        "zh": "两者都与坎瑞亚有关；这个古国在五百年前覆灭。"
+      },
+      "evidenceDialogIds": [
+        "800103-80010308",
+        "800103-80010309",
+        "800103-80010311"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the Traveler remember about their sibling and Khaenri'ah?",
+        "zh": "旅行者回忆起了血亲和坎瑞亚的什么事？"
+      },
+      "expectedAnswer": {
+        "en": "The sibling woke first, told the Traveler that Khaenri'ah's destruction plunged the world into chaos, and wanted them to leave Teyvat.",
+        "zh": "血亲先醒来，并告诉旅行者坎瑞亚覆灭令世界陷入混乱，还希望旅行者离开提瓦特。"
+      },
+      "evidenceDialogIds": [
+        "800103-80010327",
+        "800103-80010329",
+        "800103-80010331"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Abyss Order's plan for Osial go beyond its attack on Dvalin?",
+        "zh": "深渊教团针对奥赛尔的计划如何超出攻击特瓦林的范围？"
+      },
+      "expectedAnswer": {
+        "en": "It plans not only to corrupt Osial but to transform the god with Field Tiller technology, using the Defiled Statue and the first Field Tiller's eye to create a mechanized god.",
+        "zh": "它不只想侵蚀奥赛尔，还计划利用耕地机技术改造这位魔神，并借助污秽之像和第一台耕地机的眼睛造出机械魔神。"
+      },
+      "evidenceDialogIds": [
+        "800104-80010424",
+        "800104-80010425",
+        "800104-80010427",
+        "800104-80010428",
+        "800104-80010429",
+        "800104-80010434",
+        "800104-80010435",
+        "800104-80010436",
+        "800104-80010437"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What timeline does Dainsleif infer from the Traveler's memories?",
+        "zh": "戴因斯雷布从旅行者的记忆中推断出怎样的时间线？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler first awoke during Khaenri'ah's fall 500 years ago, while the sibling had awakened earlier and learned more about Teyvat.",
+        "zh": "旅行者在五百年前坎瑞亚覆灭时才醒来，而血亲更早醒来，也比旅行者更了解提瓦特。"
+      },
+      "evidenceDialogIds": [
+        "800103-80010327",
+        "800103-80010328",
+        "800103-80010329",
+        "800103-80010333",
+        "800103-80010334",
+        "800103-80010335"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Dainsleif avoid pressing the Traveler for more memories?",
+        "zh": "戴因斯雷布为什么不继续追问旅行者的其他记忆？"
+      },
+      "expectedAnswer": {
+        "en": "He respects the Traveler's privacy because they did not pry into his own secrets, while still offering to listen if they choose to share.",
+        "zh": "旅行者没有追问他的秘密，因此他也尊重旅行者的隐私；但如果旅行者愿意分享，他仍愿意倾听。"
+      },
+      "evidenceDialogIds": [
+        "800103-80010321",
+        "800103-80010322"
+      ]
+    }
+  ]
+}

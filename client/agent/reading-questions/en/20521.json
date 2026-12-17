@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 20521,
+  "title": "Eat It While It's Hot",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 25,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Harris ask the Traveler to deliver to Iris?",
+        "zh": "哈里斯请旅行者给艾丽丝送去什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to deliver freshly made Cream Stew.",
+        "zh": "他请旅行者送去刚做好的奶油炖菜。"
+      },
+      "evidenceDialogIds": [
+        "2052101-205210107",
+        "2052101-205210113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Harris unwilling to make the trip himself?",
+        "zh": "哈里斯为什么不愿意亲自送餐？"
+      },
+      "expectedAnswer": {
+        "en": "He does not dare make the snowy mountain trip himself.",
+        "zh": "他不敢亲自走这段积雪的山路。"
+      },
+      "evidenceDialogIds": [
+        "2052101-205210107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Iris plan to do after observing conditions at the camp?",
+        "zh": "艾丽丝在营地观察情况后打算做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She plans to return to camp, draft an action plan, and decide what to do next.",
+        "zh": "她打算回营地拟定行动计划，再决定下一步。"
+      },
+      "evidenceDialogIds": [
+        "2052103-205210308"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Harris stress that the stew must reach Iris quickly?",
+        "zh": "哈里斯为什么强调必须尽快把炖菜送到艾丽丝手中？"
+      },
+      "expectedAnswer": {
+        "en": "The stew is fresh and piping hot, but the cold mountain conditions will make it go cold quickly and less worth eating.",
+        "zh": "炖菜刚做好还很烫，但山上的寒冷会让它很快变凉，变得不那么可口。"
+      },
+      "evidenceDialogIds": [
+        "2052101-205210113"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Iris balance her desire to advance with the risks of the expedition?",
+        "zh": "艾丽丝如何平衡继续深入的愿望与远征的风险？"
+      },
+      "expectedAnswer": {
+        "en": "She treats the current camp as a stopover, waits for a safe opportunity, observes conditions, and only then plans whether to move farther uphill.",
+        "zh": "她把当前营地当作中途停留点，等待安全时机、观察环境，然后再计划是否继续上山。"
+      },
+      "evidenceDialogIds": [
+        "2052103-205210306",
+        "2052103-205210308"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Iris's reaction to basic stew reveal about her attitude toward hardship?",
+        "zh": "艾丽丝对简单炖菜的反应，体现了她如何看待艰苦条件？"
+      },
+      "expectedAnswer": {
+        "en": "She appreciates good food but accepts that an adventurer must sometimes endure basic meals, and she avoids taking unnecessary risks for comfort.",
+        "zh": "她喜欢美味的食物，但也接受冒险家有时必须将就，并不会为了舒适而冒不必要的风险。"
+      },
+      "evidenceDialogIds": [
+        "2052103-205210301",
+        "2052103-205210304",
+        "2052103-205210308"
+      ]
+    }
+  ]
+}

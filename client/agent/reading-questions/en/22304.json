@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 22304,
+  "title": "Sailor's Treasure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 56,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Zhang Shun leave The Crux?",
+        "zh": "张顺为什么离开南十字船队？"
+      },
+      "expectedAnswer": {
+        "en": "An old injury could flare up and put the rest of the crew at risk, so he chose to leave.",
+        "zh": "旧伤可能随时复发并危及船员，所以他选择离开。"
+      },
+      "evidenceDialogIds": [
+        "2230401-223040103",
+        "2230401-223040110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Zhang Shun hand over to Bolai for cash?",
+        "zh": "张顺把什么交给博来换取现金？"
+      },
+      "expectedAnswer": {
+        "en": "He pawned several Treasure Maps he had acquired with his old crew.",
+        "zh": "他把以前和船员一起获得的几张藏宝图交给博来典当。"
+      },
+      "evidenceDialogIds": [
+        "2230401-223040104",
+        "2230401-223040112",
+        "2230401-223040114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhang Shun ask the Traveler to do with the Treasure Maps?",
+        "zh": "张顺请旅行者如何处理藏宝图？"
+      },
+      "expectedAnswer": {
+        "en": "Retrieve the maps from Bolai, find the treasure, and bring it back to Bolai.",
+        "zh": "从博来处取回藏宝图，找到宝藏后再带回给博来。"
+      },
+      "evidenceDialogIds": [
+        "2230401-223040120"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhang Shun's injury change his role in the treasure hunt?",
+        "zh": "张顺的伤势如何改变他在寻宝中的角色？"
+      },
+      "expectedAnswer": {
+        "en": "It limits his mobility so much that he cannot travel the world to search, so he provides the maps and asks the Traveler to do the fieldwork while he remains entitled to a share.",
+        "zh": "伤势严重限制了他的行动，让他无法四处寻宝；于是他提供地图、请旅行者外出寻找，同时仍保留分得一份的约定。"
+      },
+      "evidenceDialogIds": [
+        "2230401-223040110",
+        "2230401-223040113",
+        "2230401-223040114",
+        "2230401-223040120",
+        "2230401-223040121"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why had Bolai not searched for the treasure himself before the Traveler arrived?",
+        "zh": "旅行者来之前，博来为什么没有亲自去找宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "He could not interpret the maps, and the people he consulted wanted an extra fee to search, so he never pursued it; he later offers to mark the location for 100 Mora.",
+        "zh": "他看不懂地图，而请来帮忙的人要求额外付费寻宝，因此他一直没行动；后来他提出收取 100 摩拉标出地点。"
+      },
+      "evidenceDialogIds": [
+        "2230408-223040801",
+        "2230408-223040802",
+        "2230408-223040803",
+        "2230408-223040805"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the agreed split account for Zhang Shun, Bolai, and the Traveler's different contributions?",
+        "zh": "约定的分成如何体现张顺、博来和旅行者各自不同的贡献？"
+      },
+      "expectedAnswer": {
+        "en": "Zhang Shun supplies the maps, Bolai has stored them, and the Traveler does the search, so the treasure is to be divided three ways, with Bolai holding Zhang Shun's share for him.",
+        "zh": "张顺提供藏宝图，博来替他保管，旅行者负责寻找，因此宝藏三方平分，博来会替张顺保管他的那份。"
+      },
+      "evidenceDialogIds": [
+        "2230401-223040119",
+        "2230402-223040206",
+        "2230402-223040207",
+        "2230403-223040303",
+        "2230406-223040605"
+      ]
+    }
+  ]
+}

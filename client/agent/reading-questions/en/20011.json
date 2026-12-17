@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "questId": 20011,
+  "title": "Blocked?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who was waiting for Anthony at home?",
+        "zh": "安东尼回家时，谁在等他？"
+      },
+      "expectedAnswer": {
+        "en": "Anna was waiting for him at home.",
+        "zh": "安娜在家等他。"
+      },
+      "evidenceDialogIds": [
+        "2001102-200110209"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What had Anthony gathered for Anna?",
+        "zh": "安东尼为安娜采了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He had gathered medicinal herbs.",
+        "zh": "他采了一些药草。"
+      },
+      "evidenceDialogIds": [
+        "2001102-200110204"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What prevented Anthony from getting through after he was attacked?",
+        "zh": "安东尼遭到袭击后，什么东西挡住了他的去路？"
+      },
+      "expectedAnswer": {
+        "en": "A roadblock was blocking the way.",
+        "zh": "路上有一道障碍，阻止他继续前行。"
+      },
+      "evidenceDialogIds": [
+        "2001102-200110202"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did recurring illness and limited money affect the care Anthony could provide for Anna?",
+        "zh": "安娜反复生病、家里又缺钱，这如何影响安东尼照顾她？"
+      },
+      "expectedAnswer": {
+        "en": "Because her illness continued and money was scarce, Anthony gathered medicinal herbs himself to make tea for her cough.",
+        "zh": "安娜的病一直没好，家里钱也不宽裕，于是安东尼自己采药为她煮治咳嗽的茶。"
+      },
+      "evidenceDialogIds": [
+        "2001103-200110302",
+        "2001103-200110304"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did help from the Traveler support both Anthony and Anna?",
+        "zh": "旅行者如何同时帮助安东尼和安娜？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler cleared the roadblock so Anthony could continue home with herbs he used to make tea for her cough.",
+        "zh": "旅行者清除了路障，让安东尼能带着药草回家，为安娜煮止咳茶。"
+      },
+      "evidenceDialogIds": [
+        "2001102-200110205",
+        "2001103-200110301",
+        "2001103-200110304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Anthony emphasize that the herbs remained in good condition?",
+        "zh": "安东尼为什么特别强调药草还完好无损？"
+      },
+      "expectedAnswer": {
+        "en": "Despite being attacked and blocked, he still had the herbs needed to make tea that helped her cough.",
+        "zh": "虽然他遭到袭击又被拦住，药草仍然完好，能用来煮出缓解安娜咳嗽的茶。"
+      },
+      "evidenceDialogIds": [
+        "2001102-200110204",
+        "2001103-200110304"
+      ]
+    }
+  ]
+}

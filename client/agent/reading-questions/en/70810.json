@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 70810,
+  "title": "Equivalent Exchange",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 135,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Viktor trust the Traveler to help him in Mondstadt?",
+        "zh": "维克多为什么愿意相信旅行者并请其在蒙德帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "He feels the city is turning against the Fatui and believes an outsider like the Traveler is someone he can trust.",
+        "zh": "他觉得这座城正在排斥愚人众，因此认为旅行者这样的局外人值得信任。"
+      },
+      "evidenceDialogIds": [
+        "7081002-708100123",
+        "7081002-708100124",
+        "7081002-708100125"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Sara recommend making a fresh Satisfying Salad for Viktor?",
+        "zh": "莎拉为什么建议给维克多做一份新鲜的满足沙拉？"
+      },
+      "expectedAnswer": {
+        "en": "Many prepared dishes spoil quickly, and a salad can be processed to travel better while catering to different tastes.",
+        "zh": "许多做好的菜容易变质，而沙拉便于加工、适合运输，也能迎合不同口味。"
+      },
+      "evidenceDialogIds": [
+        "7081003-708100203",
+        "7081003-708100207",
+        "7081003-708100213",
+        "7081003-708100214"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must the Traveler correctly identify to earn Flora's bookmark?",
+        "zh": "旅行者必须正确回答什么，才能得到芙萝拉的书签？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler must say that a Dandelion is a flower.",
+        "zh": "旅行者必须说蒲公英是一种花。"
+      },
+      "evidenceDialogIds": [
+        "7081008-708100405",
+        "7081008-708100406",
+        "7081009-708100502"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Sara, Flora, and Charles adapt Mondstadt specialties for Viktor?",
+        "zh": "莎拉、芙萝拉和查尔斯如何为维克多准备适合携带的蒙德特产？"
+      },
+      "expectedAnswer": {
+        "en": "Sara makes a durable salad, Flora offers a bookmark made from a dried Windwheel Aster, and Charles bottles a drink so it keeps its flavor.",
+        "zh": "莎拉做了耐放的沙拉；芙萝拉提供用干燥风车菊制成的书签；查尔斯则把饮料装瓶，让风味得以保存。"
+      },
+      "evidenceDialogIds": [
+        "7081003-708100203",
+        "7081003-708100214",
+        "7081008-708100403",
+        "7081009-708100503",
+        "7081022-708101102",
+        "7081022-708101103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is Viktor unsure whether he can leave Mondstadt?",
+        "zh": "维克多为什么不确定自己能不能离开蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "His superiors sent him to work for Signora, but she left without assigning him work and he has received no instructions about returning home.",
+        "zh": "上司派他为女士工作，但女士离开时没有给他安排任务，他也没收到返乡指示。"
+      },
+      "evidenceDialogIds": [
+        "7081017-708101507",
+        "7081017-708101508",
+        "7081017-708101509",
+        "7081018-708101609"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How cautiously does Viktor present what he knows about the Harbingers?",
+        "zh": "维克多如何谨慎地描述自己对愚人众执行官的了解？"
+      },
+      "expectedAnswer": {
+        "en": "He says they are far above his rank and that he mostly hears rumors, which he advises the Traveler to take with a grain of salt.",
+        "zh": "他说执行官的地位远高于自己，自己大多只听到传闻，并提醒旅行者不要全盘当真。"
+      },
+      "evidenceDialogIds": [
+        "7081019-708101707",
+        "7081019-708101708",
+        "7081019-708101709"
+      ]
+    }
+  ]
+}

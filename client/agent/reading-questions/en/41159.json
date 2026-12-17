@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41159,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did the customer order from Yanxiao?",
+        "zh": "顾客向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Almond Tofu.",
+        "zh": "她点了杏仁豆腐。"
+      },
+      "evidenceDialogIds": [
+        "4115903-411590302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where was Lingguan heading before the delivery?",
+        "zh": "送餐前凌光正要去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She was heading to Mingyun Village.",
+        "zh": "她正要去明蕴镇。"
+      },
+      "evidenceDialogIds": [
+        "4115903-411590302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What can happen if the Almond Tofu is shaken?",
+        "zh": "杏仁豆腐摇晃后可能会怎样？"
+      },
+      "expectedAnswer": {
+        "en": "It can fall apart.",
+        "zh": "它可能会散开。"
+      },
+      "evidenceDialogIds": [
+        "4115901-411590102"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Yanxiao warn against running, climbing, or flying carelessly?",
+        "zh": "言笑为什么提醒旅行者不要随意奔跑、攀爬或飞行？"
+      },
+      "expectedAnswer": {
+        "en": "Those actions could shake the Almond Tofu and make it fall apart.",
+        "zh": "这些动作会让杏仁豆腐晃动，可能使它散开。"
+      },
+      "evidenceDialogIds": [
+        "4115901-411590102",
+        "4115901-411590103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is a distant delivery especially challenging for this particular dish?",
+        "zh": "对这道菜而言，送到较远的地方为何尤其困难？"
+      },
+      "expectedAnswer": {
+        "en": "The customer is surprised that Wangshu Inn delivers so far out, and the Almond Tofu could fall apart if it is shaken during the trip.",
+        "zh": "顾客惊讶于望舒客栈能送到这么远的地方，而杏仁豆腐在途中晃动就可能散开。"
+      },
+      "evidenceDialogIds": [
+        "4115906-411590602",
+        "4115901-411590102"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the word “again” suggest about the trip to Mingyun Village?",
+        "zh": "“又”这个字暗示凌光和明蕴镇有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "It suggests that Lingguan has been to Mingyun Village before and plans to return there.",
+        "zh": "这暗示凌光以前去过明蕴镇，而且打算再次前往。"
+      },
+      "evidenceDialogIds": [
+        "4115903-411590302"
+      ]
+    }
+  ]
+}

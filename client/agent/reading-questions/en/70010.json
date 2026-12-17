@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70010,
+  "title": "Adventurers in Windblume",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 91,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Iris ask the Traveler to photograph Dragonspine?",
+        "zh": "艾瑞丝为什么请旅行者拍摄龙脊雪山？"
+      },
+      "expectedAnswer": {
+        "en": "Cyrus wants scenic photos to accompany the ores, topographical charts, and monster reports Iris gathered for a Windblume recruitment drive.",
+        "zh": "塞琉斯想用风花节招募活动的风景照，配合艾瑞丝收集的矿石、地形图和怪物报告。"
+      },
+      "evidenceDialogIds": [
+        "7001001-700100108",
+        "7001001-700100113",
+        "7001001-700100114"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What materials has Iris already collected for Cyrus?",
+        "zh": "艾瑞丝已经为塞琉斯收集了哪些材料？"
+      },
+      "expectedAnswer": {
+        "en": "She has collected ores, topographical charts, and monster reports.",
+        "zh": "她收集了矿石、地形图和怪物报告。"
+      },
+      "evidenceDialogIds": [
+        "7001001-700100113"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Cyrus choose the Dragonspine photos as recruitment material?",
+        "zh": "塞琉斯为什么选用龙脊雪山的照片作为招募材料？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks their beautiful, safe-looking scenery will catch young people's attention.",
+        "zh": "他认为美丽、看似安全的风景能吸引年轻人的注意。"
+      },
+      "evidenceDialogIds": [
+        "7001003-700100310",
+        "7001003-700100314",
+        "7001003-700100319"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Cyrus think scenic, low-risk adventures may attract modern recruits?",
+        "zh": "塞琉斯为什么认为风景优美、风险较低的冒险能吸引新成员？"
+      },
+      "expectedAnswer": {
+        "en": "He believes young people want distinctive ways to show their charm but may avoid dangerous work, so an appealing Dragonspine outing could draw their interest.",
+        "zh": "他认为年轻人想用特别的方式展现魅力，却可能回避危险工作；吸引人的雪山行程或许能引起他们兴趣。"
+      },
+      "evidenceDialogIds": [
+        "7001003-700100313",
+        "7001003-700100314",
+        "7001003-700100315",
+        "7001003-700100316",
+        "7001003-700100319"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do José and Helen respond differently to the Dragonspine photos?",
+        "zh": "何塞和海伦看到龙脊雪山照片后有何不同反应？"
+      },
+      "expectedAnswer": {
+        "en": "José sees a sightseeing trip that could inspire his songs, while Helen is drawn to the high-altitude view and imagines her voice carrying farther.",
+        "zh": "何塞把它看作能为歌曲带来灵感的观光旅行；海伦则被高海拔景色吸引，想象自己的歌声能传得更远。"
+      },
+      "evidenceDialogIds": [
+        "7001004-700100407",
+        "7001004-700100408",
+        "7001005-700100507",
+        "7001005-700100508"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What concern does Cyrus have about the recruits this campaign may attract?",
+        "zh": "塞琉斯担心这次招募活动可能吸引来什么样的人？"
+      },
+      "expectedAnswer": {
+        "en": "The scenic marketing may generate interest or extra commissions, but Cyrus is unsure whether people attracted by sightseeing will become reliable adventurers.",
+        "zh": "风景宣传可能带来兴趣或额外委托，但他不确定被观光吸引来的人能否成为可靠的冒险家。"
+      },
+      "evidenceDialogIds": [
+        "7001003-700100316",
+        "7001003-700100317",
+        "7001006-700100607"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 71018,
+  "title": "A Lone Ship In Guyun",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 209,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are the Crux crew members unable to leave the ship?",
+        "zh": "为什么南十字船队的成员不能离船？"
+      },
+      "expectedAnswer": {
+        "en": "Beidou anchored the ship while she was away on business, and the crew must stay aboard until she gives orders.",
+        "zh": "北斗因公务把船锚泊在那里，船员必须留船等候她的命令。"
+      },
+      "evidenceDialogIds": [
+        "7101801-710180113",
+        "7101801-710180114",
+        "7101830-710183005"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Juza ask the Traveler to bring the crew?",
+        "zh": "久利请旅行者给船员带什么食物？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for Fowl or Raw Meat because the crew has eaten dried meat and plenty of fish at sea.",
+        "zh": "船员在海上吃腻了鱼和鱼干，所以他想要禽肉或生肉。"
+      },
+      "evidenceDialogIds": [
+        "7101820-710182004",
+        "7101820-710182005",
+        "7101820-710182006",
+        "7101820-710182010"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Little Yue ask for three Starconches?",
+        "zh": "小悦为什么请旅行者找三枚星螺？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to make a small gift for Changchang so she will not be angry that he cannot visit her.",
+        "zh": "他想做一份小礼物送给常常，免得她因为自己不能去看她而生气。"
+      },
+      "evidenceDialogIds": [
+        "7101830-710183009",
+        "7101830-710183013"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the ship's extended stay at Guyun disrupt the crew's daily life?",
+        "zh": "船只长时间停在孤云阁如何打乱船员的日常生活？"
+      },
+      "expectedAnswer": {
+        "en": "They cannot go ashore to restock food or run errands, leaving them short on fresh provisions and delaying planned shopping and visits.",
+        "zh": "他们无法上岸补充食物或办事，导致新鲜补给不足，也耽误原定采购和探访。"
+      },
+      "evidenceDialogIds": [
+        "7101820-710182004",
+        "7101820-710182006",
+        "7101830-710183005",
+        "7101840-710184004",
+        "7101840-710184010"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Little Yue try to preserve his friendship with Changchang while the ship is stuck?",
+        "zh": "船被困住时，小悦如何努力维持与常常的友谊？"
+      },
+      "expectedAnswer": {
+        "en": "He makes her a Starconch toy and sends it through the Traveler, though he still cannot visit her himself.",
+        "zh": "他做了一件星螺玩具，请旅行者转交；但他仍无法亲自去看她。"
+      },
+      "evidenceDialogIds": [
+        "7101830-710183009",
+        "7101830-710183013",
+        "7101832-710183201",
+        "7101832-710183204",
+        "7101833-710183302",
+        "7101833-710183304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler useful to the crew while Beidou is away?",
+        "zh": "北斗不在时，旅行者为什么能帮上船员的忙？"
+      },
+      "expectedAnswer": {
+        "en": "The crew cannot leave the ship, but the Traveler can travel between it and the city to obtain food, deliver letters, and carry Little Yue's gift.",
+        "zh": "船员不能离船，而旅行者能往返船只和城市，带回食物、送信并转交小悦的礼物。"
+      },
+      "evidenceDialogIds": [
+        "7101801-710180113",
+        "7101801-710180115",
+        "7101820-710182006",
+        "7101830-710183008",
+        "7101840-710184004",
+        "7101840-710184006"
+      ]
+    }
+  ]
+}

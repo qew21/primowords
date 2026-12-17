@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 70656,
+  "title": "Peculiar Wonderland",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When does Plauen say this Domain appears?",
+        "zh": "据普劳恩说，这处秘境什么时候会出现？"
+      },
+      "expectedAnswer": {
+        "en": "According to the Guild's records, it appears only at specific times.",
+        "zh": "根据冒险家协会的记录，它只会在特定时间出现。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How has the Domain been changed for Windblume?",
+        "zh": "风花节期间，这处秘境有什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "Its interior has been modified into a unique festival challenge.",
+        "zh": "秘境内部被改造成独特的节日挑战。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must visitors do to receive the Domain's reward?",
+        "zh": "访客要做什么才能获得秘境奖励？"
+      },
+      "expectedAnswer": {
+        "en": "They must reach the end of the Domain.",
+        "zh": "他们必须抵达秘境终点。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the event address the risk to inexperienced visitors?",
+        "zh": "活动如何照顾缺乏经验的访客可能遇到的风险？"
+      },
+      "expectedAnswer": {
+        "en": "Seasoned adventurers accompany visitors who lack adventuring experience.",
+        "zh": "经验丰富的冒险家会陪同缺乏经验的访客。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560107",
+        "7065601-706560108"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Plauen make the Domain accessible to different kinds of visitors?",
+        "zh": "普劳恩如何让不同类型的访客都能参加秘境？"
+      },
+      "expectedAnswer": {
+        "en": "Inexperienced visitors can receive an experienced escort, while veterans can explore alone or bring friends.",
+        "zh": "新手可以请有经验的冒险家陪同；老手则可以独自探索或带朋友一起。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560108",
+        "7065601-706560109",
+        "7065601-706560110"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the Domain's limited opening times and festival changes make it a special event?",
+        "zh": "秘境有限的开放时间和节日改造如何让它成为特别活动？"
+      },
+      "expectedAnswer": {
+        "en": "The Domain already appears only at certain times, and during Windblume the Guild transforms it into a temporary challenge for visitors to complete for a reward.",
+        "zh": "秘境本来就只在特定时间出现，风花节期间协会又把它改成限时挑战，供访客完成并赢取奖励。"
+      },
+      "evidenceDialogIds": [
+        "7065601-706560105",
+        "7065601-706560106",
+        "7065601-706560110"
+      ]
+    }
+  ]
+}

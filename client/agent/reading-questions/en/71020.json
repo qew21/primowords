@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 71020,
+  "title": "Pressing Deadlines",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 77,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What reports is Nervous An struggling to complete?",
+        "zh": "紧张的安正在努力完成哪些报告？"
+      },
+      "expectedAnswer": {
+        "en": "He must record harbor ships, imported goods, crew information, and customs details.",
+        "zh": "他必须记录港口船只、进口货物、船员资料和海关详情。"
+      },
+      "evidenceDialogIds": [
+        "7102010-710201003",
+        "7102010-710201004",
+        "7102010-710201005"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What assignment is Jiangzhou trying to finish?",
+        "zh": "江舟正试图完成什么工作？"
+      },
+      "expectedAnswer": {
+        "en": "He is writing the plans for the Lantern Rite.",
+        "zh": "他正在撰写海灯节的策划方案。"
+      },
+      "evidenceDialogIds": [
+        "7102040-710204002",
+        "7102040-710204003",
+        "7102040-710204004"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jiangzhou hesitate to submit his current plan?",
+        "zh": "江舟为什么犹豫着不提交目前的方案？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks the important festival deserves a perfect plan and worries that his draft still needs improvement.",
+        "zh": "他认为重要的节日理应有完美方案，担心草稿仍需改进。"
+      },
+      "evidenceDialogIds": [
+        "7102040-710204004",
+        "7102040-710204005",
+        "7102042-710204202",
+        "7102043-710204302"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Nervous An's and Jiangzhou's reasons for delay differ?",
+        "zh": "紧张的安和江舟拖延工作的理由有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "An feels overwhelmed by many equally important reports, while Jiangzhou keeps revising because he wants a perfect plan.",
+        "zh": "安被许多同样重要的报告压得喘不过气；江舟则为了追求完美不断修改方案。"
+      },
+      "evidenceDialogIds": [
+        "7102010-710201005",
+        "7102010-710201006",
+        "7102021-710202101",
+        "7102021-710202102",
+        "7102040-710204004",
+        "7102043-710204302"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why doesn't simply hiring help solve Nervous An's immediate problem?",
+        "zh": "为什么单纯招人帮忙无法解决紧张的安眼前的问题？"
+      },
+      "expectedAnswer": {
+        "en": "Finding and training someone would take time, while An must still remember and complete a large volume of reports now.",
+        "zh": "寻找并培训新人都需要时间，但安现在仍得记住并完成大量报告。"
+      },
+      "evidenceDialogIds": [
+        "7102010-710201006",
+        "7102011-710201101",
+        "7102011-710201102",
+        "7102012-710201202"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does last year's successful Lantern Rite plan increase Jiangzhou's pressure?",
+        "zh": "去年的海灯节方案大获成功，为什么反而加重了江舟的压力？"
+      },
+      "expectedAnswer": {
+        "en": "Although residents liked last year's plan, Jiangzhou fears that a revised copy will disappoint them, so he keeps trying to create something entirely special.",
+        "zh": "居民喜欢去年的方案，但江舟担心修改版会让他们失望，于是不断尝试做出全新而特别的内容。"
+      },
+      "evidenceDialogIds": [
+        "7102047-710204701",
+        "7102047-710204702",
+        "7102051-710205101",
+        "7102051-710205102"
+      ]
+    }
+  ]
+}

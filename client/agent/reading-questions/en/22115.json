@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 22115,
+  "title": "For Old Time's Sake",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Chang the Ninth go to Wuwang Hill?",
+        "zh": "第九代想去无妄坡做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He said he went there to research his novel and find inspiration in the quiet.",
+        "zh": "他说自己去那里为小说做研究，并在安静的环境中寻找灵感。"
+      },
+      "evidenceDialogIds": [
+        "2211507-221150703"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Granny Ruoxin ask the Traveler to look for Chang?",
+        "zh": "若心奶奶为什么请旅行者去找第九代？"
+      },
+      "expectedAnswer": {
+        "en": "He has been gone since the previous night, and she is too old and frail to search for him herself.",
+        "zh": "他从前一晚起就没回来，而她年纪大、身体虚弱，无法亲自寻找。"
+      },
+      "evidenceDialogIds": [
+        "2211501-221150106",
+        "2211501-221150107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Chang do with the early drafts the Traveler finds?",
+        "zh": "旅行者找到第九代早期的草稿后，他说自己怎么处理这些稿子？"
+      },
+      "expectedAnswer": {
+        "en": "He disliked the drafts, scrapped them, and threw them into the river.",
+        "zh": "他不满意这些草稿，把它们废弃并扔进了河里。"
+      },
+      "evidenceDialogIds": [
+        "2211505-221150503",
+        "2211505-221150504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Chang hope his novel will help him reconnect with the girl from his childhood?",
+        "zh": "第九代希望小说如何帮助他重新联系儿时的女孩？"
+      },
+      "expectedAnswer": {
+        "en": "He plans to finish a story he began for her, make a name for himself by selling it widely, and prove to her family that he has changed so he might see her again.",
+        "zh": "他打算完成当年为她写的故事、靠作品广为流传而成名，并向她的家人证明自己已改变，希望借此再见到她。"
+      },
+      "evidenceDialogIds": [
+        "2211505-221150506",
+        "2211505-221150507",
+        "2211505-221150510",
+        "2211505-221150511",
+        "2211505-221150512"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ruoxin suggest Chang has neglected while worrying about how others see him?",
+        "zh": "若心奶奶认为第九代忙着在意别人怎么看自己，忽略了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She says he has not taken a long, hard look at himself and has spent years insisting he is grown up without really maturing.",
+        "zh": "她认为他从未认真审视自己，多年来总说自己长大了却并没有真正成熟。"
+      },
+      "evidenceDialogIds": [
+        "2211506-221150604",
+        "2211506-221150607"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Chang's claim that he went to Wuwang Hill for research seem incomplete to the villagers?",
+        "zh": "为什么村民认为第九代去无妄坡做研究的说法并不完整？"
+      },
+      "expectedAnswer": {
+        "en": "He says the quiet helps his novel, but his intense effort to finish a story for the girl he knew as a child suggests a personal reason behind the trip as well.",
+        "zh": "他说那里安静，适合写小说；但他极力想完成写给儿时女孩的故事，也暗示这趟行程还另有私人原因。"
+      },
+      "evidenceDialogIds": [
+        "2211507-221150703",
+        "2211507-221150704",
+        "2211505-221150506",
+        "2211505-221150512"
+      ]
+    }
+  ]
+}

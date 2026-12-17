@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configureLocalStudyLevels, handleLocalApi } from './local-api.mjs';
 import { getWebEnvironment, loadWebEnvironment } from './web-environment.mjs';
+import { verifyExportedReadingQuestions } from '../web/prepare-reading-questions.mjs';
 
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const webRoot = path.join(workspaceRoot, 'web');
@@ -68,6 +69,7 @@ if (webEnvironment.localMode) {
       || catalog.quests.some((quest) => !isAtOrBefore14(quest.version))) {
       throw new Error('Local content must contain only a matching task catalog through version 1.4.0.');
     }
+    await verifyExportedReadingQuestions(contentRoot, catalog, manifest.revision, process.env.EXPO_PUBLIC_READING_QUESTION_REVISION);
     configureLocalStudyLevels(wordLevels);
   } catch (error) {
     throw new Error(

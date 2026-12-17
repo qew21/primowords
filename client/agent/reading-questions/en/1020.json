@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 1020,
+  "title": "The Floating Palace",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 114,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who explains how the Traveler can reach the Jade Chamber?",
+        "zh": "谁告诉旅行者如何前往群玉阁？"
+      },
+      "expectedAnswer": {
+        "en": "Keqing says to return to Liyue Harbor and find a guide at Yuehai Pavilion.",
+        "zh": "刻晴让旅行者回到璃月港，在月海亭寻找引路人。"
+      },
+      "evidenceDialogIds": [
+        "102006-10200651",
+        "102006-10200652"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Paimon wrongly suspect Ningguang has planned?",
+        "zh": "派蒙错误地怀疑凝光设下了什么圈套？"
+      },
+      "expectedAnswer": {
+        "en": "She suspects Ningguang invited them as a trap and arranged a Millelith ambush to arrest them.",
+        "zh": "她怀疑凝光邀请他们是为了设局，还安排千岩军埋伏抓人。"
+      },
+      "evidenceDialogIds": [
+        "102004-10200407",
+        "102004-10200408"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Keqing come to the Guizhong Ballista?",
+        "zh": "刻晴为什么来到归终机这里？"
+      },
+      "expectedAnswer": {
+        "en": "She came to investigate how a long-broken adeptal mechanism had been repaired in one night.",
+        "zh": "她来调查这台损坏已久的仙家机关为何能在一夜之间修好。"
+      },
+      "evidenceDialogIds": [
+        "102006-10200613",
+        "102006-10200617"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Keqing correct Paimon's interpretation of the Millelith's presence?",
+        "zh": "刻晴如何纠正派蒙对千岩军出现的解读？"
+      },
+      "expectedAnswer": {
+        "en": "She explains that they are guarding the scene because of the repaired ballista, not preparing to arrest the visitors.",
+        "zh": "她解释说千岩军是在守卫归终机，因为机关被修好了；他们不是来准备逮捕访客的。"
+      },
+      "evidenceDialogIds": [
+        "102006-10200613",
+        "102006-10200614"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Keqing's view of the adepti challenge Liyue's traditional order?",
+        "zh": "刻晴对仙人的看法如何挑战璃月的传统秩序？"
+      },
+      "expectedAnswer": {
+        "en": "She believes the adepti underestimate mortals and that Liyue must face a future beyond relying on their protection.",
+        "zh": "她认为仙人低估了凡人，璃月必须面对一个不再依赖仙人庇护的未来。"
+      },
+      "evidenceDialogIds": [
+        "102006-10200627",
+        "102006-10200628",
+        "102006-10200640"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Paimon's gift idea and ballista plan show her comic impulsiveness?",
+        "zh": "派蒙关于礼物和归终机的建议，如何体现她冲动又好笑的一面？"
+      },
+      "expectedAnswer": {
+        "en": "She eagerly invents a rich person's snack gift without a recipe, then proposes firing the Traveler toward the Jade Chamber before considering safety.",
+        "zh": "她兴致勃勃地提议送富人喜欢的零食，却没想好做法；随后又提议把旅行者发射到群玉阁，完全没考虑安全问题。"
+      },
+      "evidenceDialogIds": [
+        "102006-10200658",
+        "102006-10200659",
+        "102006-10200660",
+        "102006-10200661",
+        "102007-10200710",
+        "102007-10200711",
+        "102007-10200713",
+        "102007-10200715"
+      ]
+    }
+  ]
+}

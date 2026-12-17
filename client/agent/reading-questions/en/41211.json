@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 41211,
+  "title": "Archon's Rival",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 70,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happens to the sword as the Traveler uses it in battle?",
+        "zh": "旅行者在战斗中使用这把剑时，它会发生什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "It grows stronger with use.",
+        "zh": "它会随着使用而变得更强。"
+      },
+      "evidenceDialogIds": [
+        "4121101-412110106",
+        "4121101-412110108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Albedo think the Fatui are looking for the sword?",
+        "zh": "阿贝多为什么认为愚人众在寻找这把剑？"
+      },
+      "expectedAnswer": {
+        "en": "The Fatui collect objects related to the Archons, and Durin's power was comparable to an Archon's.",
+        "zh": "愚人众会收集与尘世七执政有关的物品，而杜林的力量曾可与执政相提并论。"
+      },
+      "evidenceDialogIds": [
+        "4121102-412110208",
+        "4121102-412110215",
+        "4121102-412110217",
+        "4121102-412110218"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Albedo think the Treasure Hoarders camp on the mountain?",
+        "zh": "阿贝多认为盗宝团为什么在山上扎营？"
+      },
+      "expectedAnswer": {
+        "en": "He says they can conveniently rob adventurers who come there.",
+        "zh": "他说他们可以趁机抢劫前来的冒险家。"
+      },
+      "evidenceDialogIds": [
+        "4121104-412110401",
+        "4121104-412110405"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "According to Albedo's hypothesis, how are the sword, the monsters, and Durin connected?",
+        "zh": "按照阿贝多的假设，这把剑、怪物和杜林之间有什么联系？"
+      },
+      "expectedAnswer": {
+        "en": "The sword absorbs energy from defeated enemies and resonates with Durin's remains, while Durin's lingering power may also influence the monsters on the mountain.",
+        "zh": "这把剑会吸收被击败敌人的能量，并与杜林的残骸产生共鸣；杜林残留的力量也可能影响山上的怪物。"
+      },
+      "evidenceDialogIds": [
+        "4121103-412110305",
+        "4121103-412110307",
+        "4121103-412110309",
+        "4121103-412110310",
+        "4121103-412110311"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What unusual effect do the mountain's ley lines have on nearby monsters?",
+        "zh": "山上的地脉对附近怪物产生了什么异常影响？"
+      },
+      "expectedAnswer": {
+        "en": "Their unusual flow attracts the monsters and leaves them much stronger than others of the same kind.",
+        "zh": "异常的地脉流动吸引了怪物，也让它们比同类更强。"
+      },
+      "evidenceDialogIds": [
+        "4121102-412110221",
+        "4121102-412110222",
+        "4121102-412110223"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo say he needs more data before drawing conclusions about the monsters?",
+        "zh": "阿贝多为什么说还需要更多资料才能判断怪物的情况？"
+      },
+      "expectedAnswer": {
+        "en": "He has only a hypothesis that the monsters resonate with Durin's remains and believes further observations are needed to understand where their power comes from.",
+        "zh": "他目前只有怪物与杜林残骸共鸣的假设，认为还需要进一步观察，才能弄清它们力量的来源。"
+      },
+      "evidenceDialogIds": [
+        "4121103-412110305",
+        "4121103-412110307",
+        "4121103-412110309",
+        "4121103-412110312"
+      ]
+    }
+  ]
+}

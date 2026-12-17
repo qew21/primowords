@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 18000,
+  "title": "Bough Keeper: Dainsleif",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 274,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Dainsleif require before the Traveler can commission him?",
+        "zh": "旅行者要委托戴因斯雷布之前，他要求什么条件？"
+      },
+      "expectedAnswer": {
+        "en": "He requires a one-time payment of 500 Mora and answers to three questions.",
+        "zh": "他要求一次性支付五百摩拉，并回答三个问题。"
+      },
+      "evidenceDialogIds": [
+        "1800005-180000526",
+        "1800005-180000527"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of commissions will Dainsleif accept?",
+        "zh": "戴因斯雷布愿意接受哪类委托？"
+      },
+      "expectedAnswer": {
+        "en": "He only accepts commissions related to the Abyss Order.",
+        "zh": "他只接受与深渊教团有关的委托。"
+      },
+      "evidenceDialogIds": [
+        "1800038-180003803",
+        "1800038-180003804"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which Abyss Order enemy is Dainsleif tracking in Mondstadt?",
+        "zh": "戴因斯雷布正在蒙德追踪深渊教团的哪种敌人？"
+      },
+      "expectedAnswer": {
+        "en": "He is tracking an Abyss Herald, a powerful being that commands Abyss Mages.",
+        "zh": "他在追踪深渊使徒；那是一种能指挥深渊法师的强大存在。"
+      },
+      "evidenceDialogIds": [
+        "1800038-180003808",
+        "1800038-180003810"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Dainsleif's three questions reveal about the way he judges the Traveler?",
+        "zh": "戴因斯雷布的三个问题如何体现他判断旅行者的方式？"
+      },
+      "expectedAnswer": {
+        "en": "They ask who ended Mondstadt's crisis, who should protect Liyue without its deity, and whom the gods value more; Dainsleif says the answers are not right or wrong but reveal the Traveler's attitudes toward the world.",
+        "zh": "他询问谁平息了蒙德危机、璃月失去神明后应由谁守护，以及神明更看重谁；他说答案没有对错，却能反映旅行者对世界的态度。"
+      },
+      "evidenceDialogIds": [
+        "1800005-180000535",
+        "1800005-180000536",
+        "1800005-180000539",
+        "1800005-180000548",
+        "1800005-180000556"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Dainsleif tell the Traveler not to rush after sensing their sibling?",
+        "zh": "戴因斯雷布感知到旅行者的血亲后，为什么劝旅行者不要急着追赶？"
+      },
+      "expectedAnswer": {
+        "en": "He warns that anxiety can undermine rational thought and reminds the Traveler that the journey has only begun; the dandelion gives some reassurance that the sibling is still in this world.",
+        "zh": "他提醒焦虑会损害理性思考，也告诉旅行者旅程才刚开始；蒲公英则让旅行者稍微安心，知道血亲仍在这个世界。"
+      },
+      "evidenceDialogIds": [
+        "1800024-180002408",
+        "1800024-180002413",
+        "1800024-180002414",
+        "1800024-180002415"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How are the Traveler's and Dainsleif's journeys different yet connected?",
+        "zh": "旅行者和戴因斯雷布的旅程有何不同，又有什么共同点？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is searching for a sibling, while Dainsleif is opposing the Abyss and finishing unfinished business; both are traveling with a goal they have not yet completed.",
+        "zh": "旅行者在寻找血亲，戴因斯雷布则在对抗深渊、处理未竟之事；两人都带着尚未完成的目标旅行。"
+      },
+      "evidenceDialogIds": [
+        "1800038-180003805",
+        "1800021-180002115"
+      ]
+    }
+  ]
+}

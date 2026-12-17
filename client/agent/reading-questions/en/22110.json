@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 22110,
+  "title": "Where Is the Unseen Razor?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dangerous opponent does the Branch Master ask the Traveler to defeat?",
+        "zh": "分会长请旅行者击败什么危险的敌人？"
+      },
+      "expectedAnswer": {
+        "en": "A Ruin Hunter.",
+        "zh": "遗迹猎者。"
+      },
+      "evidenceDialogIds": [
+        "2211001-221100106",
+        "2211001-221100113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What personal trait does the Branch Master say her brother shared with the Traveler?",
+        "zh": "分会长说她哥哥和旅行者有什么共同特质？"
+      },
+      "expectedAnswer": {
+        "en": "They are both self-assured.",
+        "zh": "他们都很自信。"
+      },
+      "evidenceDialogIds": [
+        "2211001-221100107",
+        "2211001-221100109"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When should the Traveler search for sword-related items?",
+        "zh": "旅行者应该什么时候寻找与剑有关的物品？"
+      },
+      "expectedAnswer": {
+        "en": "After defeating the Ruin Hunter, the Traveler should check the area for sword-related items.",
+        "zh": "击败遗迹猎者后，旅行者应在附近寻找剑相关的物品。"
+      },
+      "evidenceDialogIds": [
+        "2211001-221100110",
+        "2211001-221100114"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has the Branch Master started taking dangerous commissions that do not involve swords?",
+        "zh": "为什么分会长开始接与剑无关的危险委托？"
+      },
+      "expectedAnswer": {
+        "en": "She exhausted the sword-related commissions without finding a lead, then reasoned that whatever separated her brother from the sword must have happened under dangerous circumstances, so other dangerous assignments might reveal clues.",
+        "zh": "她已经做完所有与剑有关的委托却毫无线索，随后推测哥哥与剑分离必定发生在危险情境中，因此其他危险任务也可能带来线索。"
+      },
+      "evidenceDialogIds": [
+        "2211003-221100308",
+        "2211003-221100312",
+        "2211003-221100313",
+        "2211003-221100314"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Branch Master manage the risk of searching while the Traveler fights the Ruin Hunter?",
+        "zh": "旅行者对付遗迹猎者时，分会长如何安排寻剑以控制风险？"
+      },
+      "expectedAnswer": {
+        "en": "She tells the Traveler to focus on defeating the dangerous Ruin Hunter first, then look around for sword-related items, while promising payment even if nothing is found.",
+        "zh": "她让旅行者先专心击败危险的遗迹猎者，再查看剑相关物品，并保证即使一无所获也会付报酬。"
+      },
+      "evidenceDialogIds": [
+        "2211001-221100110",
+        "2211001-221100111",
+        "2211001-221100112",
+        "2211001-221100114",
+        "2211001-221100115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What long-term plan does the Branch Master describe for finding the Unseen Razor?",
+        "zh": "分会长描述了怎样的长期寻剑计划？"
+      },
+      "expectedAnswer": {
+        "en": "She will keep widening the search area, continue accepting commissions that may provide leads, and hire the Traveler again when needed.",
+        "zh": "她会继续扩大搜索范围，接下可能带来线索的委托，并在需要时再次雇用旅行者。"
+      },
+      "evidenceDialogIds": [
+        "2211003-221100310",
+        "2211003-221100311",
+        "2211003-221100315",
+        "2211003-221100316"
+      ]
+    }
+  ]
+}

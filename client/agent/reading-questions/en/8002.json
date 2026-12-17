@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 8002,
+  "title": "Dishonorable Trial",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 171,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What missing object did Barbara say the Church once searched for?",
+        "zh": "芭芭拉说教会过去寻找过什么失踪物品？"
+      },
+      "expectedAnswer": {
+        "en": "A Statue of The Seven disappeared without a trace, and the Church called the incident the Lost Statue of The Seven.",
+        "zh": "一尊七天神像曾无故消失，教会把这件事称为“失踪的七天神像”。"
+      },
+      "evidenceDialogIds": [
+        "800201-80020108",
+        "800201-80020109",
+        "800201-80020110",
+        "800201-80020111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Dainsleif refuse to meet Boreas?",
+        "zh": "戴因斯雷布为什么拒绝去见北风狼？"
+      },
+      "expectedAnswer": {
+        "en": "He disapproves of Boreas choosing to serve The Seven and does not want to interact with a god.",
+        "zh": "他不赞成北风狼选择侍奉七神，也不愿与神明打交道。"
+      },
+      "evidenceDialogIds": [
+        "800202-80020209",
+        "800202-80020210",
+        "800202-80020215"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Abyss Herald offer Boreas?",
+        "zh": "深渊使徒向北风狼提出了什么条件？"
+      },
+      "expectedAnswer": {
+        "en": "It promises to restore Boreas's former divine powers if he serves the Abyss Order, but Boreas rejects the offer as a lie.",
+        "zh": "它承诺若北风狼侍奉深渊教团，就能恢复过去的神力；北风狼认为这是谎言并拒绝了。"
+      },
+      "evidenceDialogIds": [
+        "800203-80020304",
+        "800203-80020305"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Abyss Order exploit Boreas's customs to attack him?",
+        "zh": "深渊教团如何利用北风狼的习俗来攻击它？"
+      },
+      "expectedAnswer": {
+        "en": "It lures him into a trial under false pretenses, then uses the encounter to try to corrupt his mind while he follows his usual challenge rules.",
+        "zh": "它以虚假的试炼为诱饵，再趁北风狼遵循平日的挑战规则时试图侵蚀其心智。"
+      },
+      "evidenceDialogIds": [
+        "800207-80020712",
+        "800207-80020713",
+        "800207-80020714",
+        "800207-80020715"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Dainsleif's warning reflect both his distrust of gods and his fear of repeating the past?",
+        "zh": "戴因斯雷布的警告如何同时体现他对神明的不信任和对重蹈覆辙的担忧？"
+      },
+      "expectedAnswer": {
+        "en": "He says to stay cautious around gods without trying to overthrow or hunt them, explaining that he does not want to repeat his forebears' failures after Khaenri'ah was destroyed by the gods.",
+        "zh": "他劝人谨慎对待神明，却不要试图推翻或猎杀他们；他解释说，坎瑞亚被神明毁灭后，他不想重复先祖的失败。"
+      },
+      "evidenceDialogIds": [
+        "800202-80020216",
+        "800202-80020217",
+        "800202-80020218",
+        "800202-80020222",
+        "800202-80020225"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What links Boreas's account of the Field Tiller to the Church's story about Old Mondstadt?",
+        "zh": "北风狼关于耕地机的回忆，如何与教会记录的旧蒙德故事联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "The Church records describe fireballs falling near Old Mondstadt, while Boreas remembers the Field Tiller shooting fireballs there before he damaged it, suggesting it caused the old phenomenon.",
+        "zh": "教会记载旧蒙德附近曾有火球坠落；北风狼则记得自己曾破坏一台耕地机，而它此前在那里发射火球，因此那台机器可能就是传说的来源。"
+      },
+      "evidenceDialogIds": [
+        "800201-80020118",
+        "800201-80020121",
+        "800201-80020122",
+        "800207-80020723",
+        "800207-80020726",
+        "800207-80020730",
+        "800207-80020731"
+      ]
+    }
+  ]
+}

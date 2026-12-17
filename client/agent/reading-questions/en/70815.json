@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 70815,
+  "title": "Will of Stone",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 76,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Little Liu leave Qingce Village for Liyue Harbor?",
+        "zh": "小六为什么离开轻策庄前往璃月港？"
+      },
+      "expectedAnswer": {
+        "en": "Her father cancels his visit for a last-minute assignment, so she decides to go find him herself.",
+        "zh": "父亲临时接到差事，取消了探望安排，所以她决定自己去找他。"
+      },
+      "evidenceDialogIds": [
+        "7081505-708150504",
+        "7081505-708150506",
+        "7081505-708150507"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kinds of presents has Jiayi sent Little Liu?",
+        "zh": "嘉义送过小六哪些礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He has sent her dolls, kites, and pinwheels.",
+        "zh": "他送过玩偶、风筝和风车。"
+      },
+      "evidenceDialogIds": [
+        "7081508-708150806",
+        "7081509-708150901"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Little Liu wish she had a Vision?",
+        "zh": "小六为什么希望自己有神之眼？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks it would let her make money, travel to Liyue, and help her father come home more often.",
+        "zh": "她觉得神之眼能让自己赚钱、去璃月港旅行，也能帮助父亲更常回家。"
+      },
+      "evidenceDialogIds": [
+        "7081508-708150810",
+        "7081508-708150812",
+        "7081508-708150813",
+        "7081508-708150814"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Little Liu both cherish and resist her father's presents?",
+        "zh": "小六为什么既珍惜又抗拒父亲送的礼物？"
+      },
+      "expectedAnswer": {
+        "en": "She loves them because they came from her father, but worries that continuing to enjoy children's toys means she will never grow up.",
+        "zh": "她喜欢礼物，因为那是父亲送的；但她担心继续玩儿童玩具就永远长不大。"
+      },
+      "evidenceDialogIds": [
+        "7081508-708150806",
+        "7081508-708150808",
+        "7081508-708150809",
+        "7081508-708150810"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jiayi's work create tension between his responsibilities and his family?",
+        "zh": "嘉义的工作如何造成职责和家庭之间的矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "His assignments repeatedly cancel his leave and keep him in Liyue, while Little Liu rarely sees him and hopes to earn enough to bring him home.",
+        "zh": "差事屡次取消他的假期、让他留在璃月；小六很少见到他，还希望能赚够钱把他接回家。"
+      },
+      "evidenceDialogIds": [
+        "7081504-708150402",
+        "7081504-708150403",
+        "7081504-708150404",
+        "7081506-708150602",
+        "7081508-708150813"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why do the exchanged gifts fail to give Little Liu what she wants most?",
+        "zh": "互赠礼物为什么仍无法满足小六最想要的东西？"
+      },
+      "expectedAnswer": {
+        "en": "The presents show that both care, but she wants her father to return in person, while his work and the Ministry's restrictions keep him away.",
+        "zh": "礼物体现了两人的关心，但她想要父亲亲自回来；他的工作和总务司的限制却让他无法离开。"
+      },
+      "evidenceDialogIds": [
+        "7081510-708151003",
+        "7081511-708151105",
+        "7081512-708151203",
+        "7081512-708151204",
+        "7081512-708151206"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 20520,
+  "title": "Only Half-Frozen",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the freezing adventurer ask the Traveler for first?",
+        "zh": "这位冻得发抖的冒险家最先向旅行者求助什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for warmth, or possibly some hot food.",
+        "zh": "他请求取暖，也表示热食或许有帮助。"
+      },
+      "evidenceDialogIds": [
+        "2052001-205200103",
+        "2052001-205200104",
+        "2052001-205200105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredient did Harris hire the adventurer to find?",
+        "zh": "哈里斯雇这位冒险家寻找什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "Chilled Meat from a small frozen boar.",
+        "zh": "小型冰冻野猪身上的冷鲜肉。"
+      },
+      "evidenceDialogIds": [
+        "2052004-205200405",
+        "2052004-205200406"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How much Chilled Meat does the adventurer need to finish the commission?",
+        "zh": "这位冒险家需要多少冷鲜肉才能完成委托？"
+      },
+      "expectedAnswer": {
+        "en": "He needs just one serving.",
+        "zh": "他只需要一份。"
+      },
+      "evidenceDialogIds": [
+        "2052004-205200411",
+        "2052004-205200413"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Harris's seemingly safe instructions turn into a dangerous climb?",
+        "zh": "哈里斯看似安全的指示为什么让这次登山变得危险？"
+      },
+      "expectedAnswer": {
+        "en": "Harris said the small frozen boars were not far up the mountain, but the adventurer lost his way and nearly froze.",
+        "zh": "哈里斯说小型冰冻野猪在不太高的地方，但冒险家迷了路，差点冻死。"
+      },
+      "evidenceDialogIds": [
+        "2052004-205200406",
+        "2052004-205200407",
+        "2052004-205200410"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the adventurer still need the Traveler after warming up?",
+        "zh": "暖和过来后，这位冒险家为什么仍需要旅行者帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "He got lost during the ascent and still needs one serving of Chilled Meat to complete his commission.",
+        "zh": "他登山时迷了路，还需要一份冷鲜肉才能完成委托。"
+      },
+      "evidenceDialogIds": [
+        "2052004-205200410",
+        "2052004-205200411",
+        "2052004-205200412",
+        "2052004-205200413"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the adventurer's reaction to the Chilled Meat suggest about his priority?",
+        "zh": "冒险家对冷鲜肉的反应透露出他最在意什么？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot see much difference beyond its coldness, but completing the commission matters more than understanding why the ingredient is special.",
+        "zh": "除了摸起来很冷，他看不出冷鲜肉有什么特别，但完成委托比弄清它为何特殊更重要。"
+      },
+      "evidenceDialogIds": [
+        "2052005-205200503",
+        "2052005-205200504",
+        "2052005-205200505"
+      ]
+    }
+  ]
+}

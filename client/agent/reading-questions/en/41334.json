@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 41334,
+  "title": "Lantern Rite, Big Business?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 110,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mr. Zhu hope will attract Lantern Rite customers to his inn?",
+        "zh": "朱老板希望用什么吸引海灯节客人来客栈？"
+      },
+      "expectedAnswer": {
+        "en": "He plans to offer good food, drinks, attractive scenery, and a view of the Mingxiao Lantern.",
+        "zh": "他计划提供美食、美酒、优美风景，以及观赏明霄灯的视野。"
+      },
+      "evidenceDialogIds": [
+        "4133401-413340103",
+        "4133401-413340104",
+        "4133401-413340105",
+        "4133401-413340106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mr. Zhu ask the Traveler to do with the lantern-making materials?",
+        "zh": "朱老板请旅行者如何处理制作霄灯的材料？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to collect the materials and give them to Dummy, who will assemble the Xiao Lanterns.",
+        "zh": "他请旅行者收集材料并交给阿大，由阿大组装霄灯。"
+      },
+      "evidenceDialogIds": [
+        "4133401-413340111",
+        "4133401-413340114",
+        "4133401-413340115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Mr. Zhu give Jianqiu and Huachu a Xiao Lantern for free?",
+        "zh": "朱老板为什么免费送给剑秋和华初一盏霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "He says it is Lantern Rite, so they can keep their Mora and take one of the newly made lanterns.",
+        "zh": "他说现在是海灯节，让他们省下摩拉，拿一盏刚做好的霄灯。"
+      },
+      "evidenceDialogIds": [
+        "4133426-413342606",
+        "4133426-413342607",
+        "4133426-413342609",
+        "4133426-413342610"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Mr. Zhu's plan to attract festival customers struggle at first?",
+        "zh": "朱老板吸引节日客人的计划起初为什么不顺利？"
+      },
+      "expectedAnswer": {
+        "en": "He assumes travelers will seek a view of the Mingxiao Lantern, but few people pass the inn and those he approaches may be on duty or unable to travel there, so his scenic offer does not bring many guests.",
+        "zh": "他以为游客会想观赏明霄灯，但路过客栈的人很少；他接触到的人也可能在值勤或无法前往，所以风景优势没带来多少客人。"
+      },
+      "evidenceDialogIds": [
+        "4133401-413340105",
+        "4133401-413340106",
+        "4133413-413341304",
+        "4133414-413341404",
+        "4133412-413341203",
+        "4133412-413341204",
+        "4133412-413341205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mr. Zhu balance his business goals with helping the travelers from Minghua Bank?",
+        "zh": "朱老板如何兼顾生意目标和帮助明华银行的两名旅客？"
+      },
+      "expectedAnswer": {
+        "en": "He serves them food and gives them a lantern without charge, offers a place to release it, and arranges the Traveler's escort despite noticing that their journey seems unusual.",
+        "zh": "他免费提供食物和霄灯、让他们放灯，还安排旅行者护送他们；尽管察觉两人的行程有些古怪，他仍愿意帮忙。"
+      },
+      "evidenceDialogIds": [
+        "4133425-413342504",
+        "4133425-413342505",
+        "4133425-413342509",
+        "4133426-413342610",
+        "4133426-413342612",
+        "4133427-413342701"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What details make Mr. Zhu suspect the two travelers are in an unusual situation?",
+        "zh": "哪些细节让朱老板怀疑两名旅客的处境有些特别？"
+      },
+      "expectedAnswer": {
+        "en": "They continue traveling during Lantern Rite without staying overnight, appear unsure which way to go, jump when called, and wear clothing that seems unusual, but Mr. Zhu decides not to pry.",
+        "zh": "他们在海灯节期间仍赶路、不留宿，似乎不认得方向，被叫到时会吓一跳，穿着也很特别；但朱老板决定不多问。"
+      },
+      "evidenceDialogIds": [
+        "4133428-413342803",
+        "4133428-413342805",
+        "4133428-413342806",
+        "4133428-413342807",
+        "4133428-413342808"
+      ]
+    }
+  ]
+}

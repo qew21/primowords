@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 71008,
+  "title": "A Little Game",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 128,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What game does Childish Jiang ask the Traveler to play?",
+        "zh": "小姜请旅行者玩什么游戏？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to play hide-and-seek.",
+        "zh": "他请旅行者玩捉迷藏。"
+      },
+      "evidenceDialogIds": [
+        "7100802-710080202",
+        "7100862-710086201"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who taught Jiang that no one was better at stealth than his father?",
+        "zh": "是谁告诉小姜，他父亲的潜行本领无人能比？"
+      },
+      "expectedAnswer": {
+        "en": "Jiang says his father, a Millelith, told him he was exceptionally stealthy and chose hiding places for him.",
+        "zh": "小姜说，身为千岩军的父亲夸他特别擅长潜行，还会替他挑藏身地点。"
+      },
+      "evidenceDialogIds": [
+        "7100811-710081107",
+        "7100811-710081108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jiang give the Traveler after their long game?",
+        "zh": "长时间玩完游戏后，小姜送给旅行者什么？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Traveler items from his father's hiding place as thanks for playing with him.",
+        "zh": "他把父亲藏起来的物品送给旅行者，感谢对方陪他玩。"
+      },
+      "evidenceDialogIds": [
+        "7100860-710086006",
+        "7100860-710086007"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Jiang's clues gradually narrow the search for his hiding places?",
+        "zh": "小姜给出的线索如何逐步缩小藏身地点的范围？"
+      },
+      "expectedAnswer": {
+        "en": "He moves from broad hints such as north or behind a rock to more specific landmarks like a tree, a nearby house, or a southern cliff.",
+        "zh": "他先给出北边、岩石后面等宽泛提示，再逐渐说出树木、附近房屋或南边悬崖等具体地标。"
+      },
+      "evidenceDialogIds": [
+        "7100805-710080503",
+        "7100806-710080603",
+        "7100807-710080702",
+        "7100814-710081403",
+        "7100817-710081703",
+        "7100819-710081903",
+        "7100824-710082402"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What made Jiang's ultimate hiding game different from his usual games?",
+        "zh": "小姜最后一次藏身与平时的捉迷藏有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "He hid for several days while he believed his mother was searching with others, then came out hungry without being found.",
+        "zh": "他藏了好几天，以为母亲正和别人一起找他；后来饿着肚子出来时仍没人找到他。"
+      },
+      "evidenceDialogIds": [
+        "7100860-710086001",
+        "7100860-710086002",
+        "7100860-710086003",
+        "7100860-710086004",
+        "7100860-710086005"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jiang apply his parents' advice about accepting help?",
+        "zh": "小姜如何运用父母关于接受帮助的教导？"
+      },
+      "expectedAnswer": {
+        "en": "He remembers their instruction to repay people who spend time helping him, so he gives the Traveler goods from his father's hiding place.",
+        "zh": "他记得父母教他要回报花时间帮助自己的人，因此把父亲藏的物品送给旅行者。"
+      },
+      "evidenceDialogIds": [
+        "7100860-710086006",
+        "7100860-710086007"
+      ]
+    }
+  ]
+}

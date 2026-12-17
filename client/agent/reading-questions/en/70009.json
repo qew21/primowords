@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 70009,
+  "title": "Windblumes and Snowflakes",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 102,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Viktor ask the Traveler to take Lily out to play?",
+        "zh": "维克多为什么请旅行者带莉莉出去玩？"
+      },
+      "expectedAnswer": {
+        "en": "Lily's parents are shopping, the sisters are busy, and Viktor cannot leave the Cathedral to take her out himself.",
+        "zh": "莉莉的父母在购物，姐姐们很忙，而维克多不能离开大教堂带她出去。"
+      },
+      "evidenceDialogIds": [
+        "7000901-700090111",
+        "7000901-700090112",
+        "7000901-700090113",
+        "7000901-700090117"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Blanche suggest to lure the puppies out?",
+        "zh": "布兰琪建议用什么食物把小狗引出来？"
+      },
+      "expectedAnswer": {
+        "en": "She suggests using Fowl in their food bowl.",
+        "zh": "她建议在食盆里放禽肉。"
+      },
+      "evidenceDialogIds": [
+        "7000903-700090311",
+        "7000903-700090312"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two gifts does Lily bring back for Viktor?",
+        "zh": "莉莉回来后送给维克多哪两样东西？"
+      },
+      "expectedAnswer": {
+        "en": "She gives him a Dandelion from Flora and a pancake she made herself.",
+        "zh": "她送了芙萝拉给的蒲公英，以及自己做的煎饼。"
+      },
+      "evidenceDialogIds": [
+        "7000906-700090609",
+        "7000907-700090703",
+        "7000908-700090803",
+        "7000908-700090807"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lily's view of good and bad challenge Viktor's self-image?",
+        "zh": "莉莉对善恶的看法如何挑战维克多的自我评价？"
+      },
+      "expectedAnswer": {
+        "en": "She believes even someone who has done bad things can become good by changing, while Viktor insists that the Fatui are villains without soft hearts.",
+        "zh": "她相信做过坏事的人也能改变变好；维克多却坚持愚人众是没有柔软之心的坏人。"
+      },
+      "evidenceDialogIds": [
+        "7000902-700090205",
+        "7000902-700090207",
+        "7000902-700090208",
+        "7000901-700090123"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lily turn her outing into a gesture of gratitude?",
+        "zh": "莉莉如何把外出游玩变成感谢维克多的举动？"
+      },
+      "expectedAnswer": {
+        "en": "After the Traveler takes her to see the puppies and flowers, Lily makes pancakes and shares one with Viktor along with a Dandelion.",
+        "zh": "旅行者带她去看小狗和鲜花后，莉莉做了煎饼，并和蒲公英一起送给维克多。"
+      },
+      "evidenceDialogIds": [
+        "7000904-700090402",
+        "7000905-700090504",
+        "7000906-700090609",
+        "7000906-700090616",
+        "7000907-700090703",
+        "7000908-700090803"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What reveals a conflict between Viktor's claimed villainy and his actions?",
+        "zh": "哪些事体现维克多口中的“恶人”形象与他的行动之间存在矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "He insists the Fatui have no bleeding hearts, yet he arranges for Lily to have fun and accepts her gift before agreeing to tell her more stories.",
+        "zh": "他坚持说愚人众没有怜悯之心，却安排莉莉去玩、收下她的礼物，最后还答应继续给她讲故事。"
+      },
+      "evidenceDialogIds": [
+        "7000901-700090116",
+        "7000901-700090123",
+        "7000901-700090124",
+        "7000908-700090811",
+        "7000908-700090813"
+      ]
+    }
+  ]
+}

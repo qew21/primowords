@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22113,
+  "title": "Stairway to Wangshu",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 28,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did the porter abandon the Wooden Planks?",
+        "zh": "搬运工为什么丢下了木板？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters attacked him on the way back, frightening him into fleeing and leaving the planks behind.",
+        "zh": "他回来的路上遭到怪物袭击，吓得逃跑并把木板丢在了路上。"
+      },
+      "evidenceDialogIds": [
+        "2211301-221130104",
+        "2211301-221130105",
+        "2211301-221130106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What actually caused the larger hole in the staircase?",
+        "zh": "楼梯上更大的破洞实际上是怎么造成的？"
+      },
+      "expectedAnswer": {
+        "en": "Two guests with bad blood ran into each other and fought on the stairs, breaking them.",
+        "zh": "两名有过节的客人在楼梯上碰面后打了起来，把楼梯打坏了。"
+      },
+      "evidenceDialogIds": [
+        "2211301-221130112",
+        "2211301-221130113",
+        "2211301-221130114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the innkeeper initially charge the guests who damaged the stairs?",
+        "zh": "老板起初如何向损坏楼梯的客人收费？"
+      },
+      "expectedAnswer": {
+        "en": "He charged both guests for three extra days.",
+        "zh": "他当场向两名客人各加收三天房费。"
+      },
+      "evidenceDialogIds": [
+        "2211301-221130115"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How are the monsters and the guests connected to the two repair problems?",
+        "zh": "怪物和客人分别与两次楼梯修理有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters frightened the porter, causing the Wooden Planks to be abandoned, but the large stairway hole itself was caused by the guests' fight, not a monster.",
+        "zh": "怪物吓跑了搬运工，导致木板被丢在路上；但楼梯上的大破洞是客人打架造成的，不是怪物所为。"
+      },
+      "evidenceDialogIds": [
+        "2211301-221130105",
+        "2211301-221130106",
+        "2211301-221130111",
+        "2211301-221130112",
+        "2211301-221130114"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper plan to handle future damage differently?",
+        "zh": "楼梯将来再被损坏时，老板打算采取什么不同做法？"
+      },
+      "expectedAnswer": {
+        "en": "Instead of simply charging the guests extra, he plans to make them repair the damage themselves right away.",
+        "zh": "他不打算只向客人加收费用，而是准备让他们立即亲自修复损坏。"
+      },
+      "evidenceDialogIds": [
+        "2211301-221130115",
+        "2211301-221130117"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the innkeeper's final repair claim suggest about his DIY work?",
+        "zh": "老板对最终修复效果的说法，说明他的手工修理怎么样？"
+      },
+      "expectedAnswer": {
+        "en": "He is pleased the staircase is repaired and hopes it is fit for purpose, but presents it modestly as a DIY job and invites the Traveler to judge it.",
+        "zh": "他很高兴楼梯修好了，也希望它确实能用；不过他谦称只是自己动手修的，并请旅行者评价。"
+      },
+      "evidenceDialogIds": [
+        "2211305-221130501",
+        "2211305-221130502",
+        "2211305-221130503"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71822,
+  "title": "When Scholar and Legends Meet",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 46,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which adeptus is the Mingxiao Lantern modeled after?",
+        "zh": "今年的明霄灯以哪位仙人为原型？"
+      },
+      "expectedAnswer": {
+        "en": "It is modeled after the adeptus Skybracer.",
+        "zh": "它以移霄导天真君为原型。"
+      },
+      "evidenceDialogIds": [
+        "7182201-718220104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Soraya first ask the Traveler to collect on Mt. Tianheng?",
+        "zh": "索拉雅最初请旅行者去天衡山收集什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for a soil sample from the area.",
+        "zh": "她请旅行者收集当地的土壤样本。"
+      },
+      "evidenceDialogIds": [
+        "7182201-718220110",
+        "7182201-718220112",
+        "7182201-718220115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What wish is written on the Xiao Lantern Soraya finds?",
+        "zh": "索拉雅捡到的霄灯上写着什么愿望？"
+      },
+      "expectedAnswer": {
+        "en": "It says, “May all the world be at peace.”",
+        "zh": "上面写着：“愿天下太平。”"
+      },
+      "evidenceDialogIds": [
+        "7182206-718220605",
+        "7182206-718220606"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya expect the soil on Mt. Tianheng to have an unusual composition?",
+        "zh": "索拉雅为什么认为天衡山的土壤成分可能不同寻常？"
+      },
+      "expectedAnswer": {
+        "en": "The legend says Skybracer held the mountain up with their antlers, so Soraya thinks that event may have left unusual traces in the ground.",
+        "zh": "传说移霄导天真君曾用鹿角撑起山峰，因此她认为那件事可能在土壤中留下特殊痕迹。"
+      },
+      "evidenceDialogIds": [
+        "7182201-718220107",
+        "7182201-718220113",
+        "7182201-718220114"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What explanations does Soraya consider after finding no antler fragments?",
+        "zh": "没有发现鹿角碎片后，索拉雅考虑了哪些解释？"
+      },
+      "expectedAnswer": {
+        "en": "She wonders whether the stories are only legends or whether so much time has passed that the battle left no trace.",
+        "zh": "她怀疑相关故事可能只是传说，也可能是年代太久远、战斗没有留下痕迹。"
+      },
+      "evidenceDialogIds": [
+        "7182203-718220304",
+        "7182203-718220306",
+        "7182203-718220307",
+        "7182203-718220308"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya doubt that the lantern's wish was an ordinary tribute?",
+        "zh": "索拉雅为什么觉得霄灯上的愿望不像普通的祭词？"
+      },
+      "expectedAnswer": {
+        "en": "The wish for peace across the world seems so grand that she thinks it sounds more like something an adeptus would wish for.",
+        "zh": "愿天下太平的愿望十分宏大，她觉得更像是仙人会许下的心愿。"
+      },
+      "evidenceDialogIds": [
+        "7182206-718220604",
+        "7182206-718220606",
+        "7182206-718220609",
+        "7182206-718220610",
+        "7182206-718220611"
+      ]
+    }
+  ]
+}

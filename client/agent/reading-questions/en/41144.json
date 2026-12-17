@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41144,
+  "title": "Wangshu Take-Away",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did the customer order from Yanxiao?",
+        "zh": "顾客向言笑点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "The customer ordered a Matsutake Meat Roll.",
+        "zh": "她点了一份松茸酿肉卷。"
+      },
+      "evidenceDialogIds": [
+        "4114403-411440303"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did the customer want the dish delivered?",
+        "zh": "顾客想把菜送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted it sent to a spot northwest of Dihua Marsh.",
+        "zh": "她想把菜送到荻花洲西北的一处地点。"
+      },
+      "evidenceDialogIds": [
+        "4114403-411440304"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Had the customer already paid for the order?",
+        "zh": "顾客是否已经为这份订单付过钱？"
+      },
+      "expectedAnswer": {
+        "en": "Yes, Yanxiao says the Mora had already been paid.",
+        "zh": "是的，言笑说摩拉已经付过了。"
+      },
+      "evidenceDialogIds": [
+        "4114403-411440304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the two handling warnings protect the meat rolls in different ways?",
+        "zh": "言笑的两条注意事项如何以不同方式保护肉卷？"
+      },
+      "expectedAnswer": {
+        "en": "He must avoid touching strange things, and avoid gliding so the landing does not scatter the rolls.",
+        "zh": "旅行者不能碰奇怪的东西，也不要滑翔，以免落地时把肉卷震散。"
+      },
+      "evidenceDialogIds": [
+        "4114401-411440102",
+        "4114401-411440103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why would a fast but careless glider landing fail to complete the delivery successfully?",
+        "zh": "为什么快速但粗心的滑翔降落仍无法顺利完成送餐？"
+      },
+      "expectedAnswer": {
+        "en": "The landing could scatter the meat rolls, and Yanxiao says the customer would refuse the dish if that happened.",
+        "zh": "降落可能把肉卷震散；言笑说若发生这种情况，顾客会拒收。"
+      },
+      "evidenceDialogIds": [
+        "4114401-411440103"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the customer say after receiving the food that hints at how long she waited?",
+        "zh": "顾客收到食物后说了什么，暗示她等了多久？"
+      },
+      "expectedAnswer": {
+        "en": "She had waited long enough to consider returning to Wangshu Inn to check on the order, and she was hungry while waiting.",
+        "zh": "她等到差点想回望舒客栈查看订单，而且等待时已经饿了。"
+      },
+      "evidenceDialogIds": [
+        "4114402-411440201",
+        "4114406-411440603"
+      ]
+    }
+  ]
+}

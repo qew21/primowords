@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 10501,
+  "title": "To Mondstadt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 139,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mona order after learning the meal would cost about twenty thousand Mora?",
+        "zh": "得知一顿饭大约要花两万摩拉后，莫娜点了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She orders a bowl of vegetarian noodles instead of the more expensive dishes.",
+        "zh": "她没有点更贵的菜，而是点了一碗素面。"
+      },
+      "evidenceDialogIds": [
+        "1050112-105011207",
+        "1050112-105011208"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does the Traveler make to accompany Mona’s noodles?",
+        "zh": "旅行者为配合莫娜的素面准备了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler prepares Golden Crab for her.",
+        "zh": "旅行者为她做了黄金蟹。"
+      },
+      "evidenceDialogIds": [
+        "1050102-105010212",
+        "1050116-105011502",
+        "1050116-105011607"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mona accuse Tyler and his brothers of being?",
+        "zh": "莫娜指责泰勒和他的兄弟是什么人？"
+      },
+      "expectedAnswer": {
+        "en": "She accuses them of being bandits who pose as merchants and rob vulnerable travelers.",
+        "zh": "她指责他们是伪装成商人的强盗，专门抢劫弱势旅人。"
+      },
+      "evidenceDialogIds": [
+        "1050104-105010409",
+        "1050104-105010417",
+        "1050104-105010418"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Mona use astrology to expose Tyler’s group before the confrontation turns violent?",
+        "zh": "莫娜如何用占星术在冲突变成暴力之前揭穿泰勒一伙？"
+      },
+      "expectedAnswer": {
+        "en": "She claims she can identify their stolen possessions, offers to prove it in front of witnesses, and threatens to have them jailed if her prediction is confirmed.",
+        "zh": "她声称能辨认他们偷来的财物，提出当着目击者的面证明，并威胁若预言属实就把他们送进监狱。"
+      },
+      "evidenceDialogIds": [
+        "1050104-105010421",
+        "1050104-105010422",
+        "1050104-105010423",
+        "1050104-105010427"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Mona read the general situation but not the Traveler’s fate?",
+        "zh": "莫娜为什么能读出大致局势，却读不出旅行者的命运？"
+      },
+      "expectedAnswer": {
+        "en": "She says the stars reveal the truths and destinies of this world, while anything connected to the Traveler is obscured like fog beyond her sight.",
+        "zh": "她说星象能揭示这个世界的真相与命运，但任何与旅行者有关的事都像浓雾一样遮蔽在她视野之外。"
+      },
+      "evidenceDialogIds": [
+        "1050105-105010505",
+        "1050105-105010506",
+        "1050105-105010508",
+        "1050105-105010509"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contradiction does the meal reveal between Mona’s claims about Mora and her behavior?",
+        "zh": "这顿饭揭示了莫娜关于摩拉的说法与她的行为之间什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "She insists that Mora cannot disturb an astrologer and calls herself generous, yet she is visibly alarmed by the bill, chooses the cheapest meal, and eagerly accepts the Traveler’s food.",
+        "zh": "她坚持说摩拉影响不了占星师，还自称慷慨；但账单让她明显慌张，她挑最便宜的饭，还欣然接受旅行者做的食物。"
+      },
+      "evidenceDialogIds": [
+        "1050101-105010102",
+        "1050112-105011206",
+        "1050112-105011208",
+        "1050112-105011213",
+        "1050112-105011216",
+        "1050116-105011506",
+        "1050116-105011607"
+      ]
+    }
+  ]
+}

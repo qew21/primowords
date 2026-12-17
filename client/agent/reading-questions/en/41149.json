@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "questId": 41149,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food did Wallit order from Good Hunter?",
+        "zh": "瓦利特向猎鹿人点了什么食物？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered a stack of Tea Break Pancakes.",
+        "zh": "他点了一份茶歇煎饼。"
+      },
+      "evidenceDialogIds": [
+        "4114903-411490302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Wallit want the pancakes delivered?",
+        "zh": "瓦利特想把煎饼送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted them delivered south of Brightcrown Canyon.",
+        "zh": "他想送到明冠峡以南。"
+      },
+      "evidenceDialogIds": [
+        "4114903-411490303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why was Good Hunter struggling to keep up with orders?",
+        "zh": "猎鹿人为什么难以应付这些订单？"
+      },
+      "expectedAnswer": {
+        "en": "The restaurant had been receiving more take-out orders.",
+        "zh": "餐馆收到的外带订单越来越多。"
+      },
+      "evidenceDialogIds": [
+        "4114903-411490304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara warn the Traveler not to get hit or run too fast?",
+        "zh": "为什么莎拉提醒旅行者不要被撞到或跑得太快？"
+      },
+      "expectedAnswer": {
+        "en": "Those actions could mess up the pancakes, and Wallit might refuse them if they arrive in poor condition.",
+        "zh": "这些情况可能弄坏煎饼；如果送达时状态不好，瓦利特可能拒收。"
+      },
+      "evidenceDialogIds": [
+        "4114901-411490103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the comments from Wallit after delivery reveal about his plans?",
+        "zh": "送餐后瓦利特的话透露了他的计划是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is in a hurry to continue his other activities and is also looking for suitable brewing ingredients nearby.",
+        "zh": "他急着继续处理别的事情，也在附近寻找合适的酿酒材料。"
+      },
+      "evidenceDialogIds": [
+        "4114906-411490602",
+        "4114906-411490603"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Sara and Wallit describe different pressures surrounding the same order?",
+        "zh": "莎拉和瓦利特如何描述同一份订单带来的不同压力？"
+      },
+      "expectedAnswer": {
+        "en": "Sara says the restaurant is struggling with rising take-out demand, while Wallit is impatient because he has other things to do and places to be.",
+        "zh": "莎拉说餐馆被日渐增多的外卖订单压得忙不过来；瓦利特则因自己还有别的事和行程而不耐烦。"
+      },
+      "evidenceDialogIds": [
+        "4114903-411490304",
+        "4114902-411490201",
+        "4114906-411490602"
+      ]
+    }
+  ]
+}

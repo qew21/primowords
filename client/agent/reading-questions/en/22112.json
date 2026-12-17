@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 22112,
+  "title": "Stairway to Wangshu",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the staircase get broken?",
+        "zh": "楼梯是怎么坏掉的？"
+      },
+      "expectedAnswer": {
+        "en": "While fighting monsters, the innkeeper sent a heavy one flying and it crashed into the staircase.",
+        "zh": "老板对付怪物时把一只沉重的怪物打飞，它撞坏了楼梯。"
+      },
+      "evidenceDialogIds": [
+        "2211201-221120105",
+        "2211201-221120106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the innkeeper say the staircase needs prompt repair?",
+        "zh": "老板为什么说楼梯必须尽快修好？"
+      },
+      "expectedAnswer": {
+        "en": "Someone could have an accident if the damaged stairs are left unrepaired.",
+        "zh": "如果楼梯一直坏着，可能会有人因此摔伤。"
+      },
+      "evidenceDialogIds": [
+        "2211201-221120103",
+        "2211201-221120104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What supplies does the innkeeper ask the Traveler to bring?",
+        "zh": "老板请旅行者带来什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "A few Wooden Planks stored just outside the inn.",
+        "zh": "几块存放在客栈外的木板。"
+      },
+      "evidenceDialogIds": [
+        "2211201-221120109",
+        "2211201-221120111",
+        "2211201-221120112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has the innkeeper delayed repairing the staircase despite recognizing the danger?",
+        "zh": "老板明知楼梯有危险，为什么仍拖到现在才修？"
+      },
+      "expectedAnswer": {
+        "en": "The inn has become increasingly busy, leaving him short of time, and he stays near the stairs to watch for guests who might fall.",
+        "zh": "客栈越来越忙，让他抽不出时间；他还得留在楼梯附近照看客人，防止有人摔倒。"
+      },
+      "evidenceDialogIds": [
+        "2211201-221120107",
+        "2211201-221120109",
+        "2211202-221120204"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What trade-offs does the innkeeper accept when he finishes the repair?",
+        "zh": "修好楼梯时，老板接受了哪些取舍？"
+      },
+      "expectedAnswer": {
+        "en": "He makes a functional DIY repair that may not match the inn's style, discovers another hole remains, and stops for the day because he must return to serving guests.",
+        "zh": "他做了能用但可能不合客栈风格的简易修补，发现还有另一处破洞，并因要回去接待客人而暂时停工。"
+      },
+      "evidenceDialogIds": [
+        "2211205-221120501",
+        "2211205-221120502",
+        "2211205-221120504",
+        "2211205-221120505"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper answer the concern that another monster could break the staircase again?",
+        "zh": "有人担心怪物再次撞坏楼梯时，老板如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "He says he is getting older and will restrain himself next time, acknowledging that his own force sent the monster into the stairs.",
+        "zh": "他说自己年纪渐长，下次会收着点，承认是自己的力道把怪物打到了楼梯上。"
+      },
+      "evidenceDialogIds": [
+        "2211201-221120113",
+        "2211201-221120114"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 20101,
+  "title": "Chasing Shadows",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 89,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did the Fatui hide the Holy Lyre der Himmel?",
+        "zh": "愚人众把天空之琴藏在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "They hid it in the depths of the ruins.",
+        "zh": "他们把天空之琴藏在遗迹深处。"
+      },
+      "evidenceDialogIds": [
+        "2010103-201010303",
+        "2010103-201010307",
+        "2010103-201010308"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must the travelers do to reach the locked place where the lyre is kept?",
+        "zh": "旅行者要怎样才能到达存放天空之琴的上锁地点？"
+      },
+      "expectedAnswer": {
+        "en": "They must continue through the ruins and find a guard who has the key.",
+        "zh": "他们必须继续穿过遗迹，并找到持有钥匙的守卫。"
+      },
+      "evidenceDialogIds": [
+        "2010103-201010309",
+        "2010103-201010310"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which Harbinger does a Fatui guard say is already in Mondstadt?",
+        "zh": "愚人众守卫说哪位执行官已经在蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "The guard says Signora is already in Mondstadt.",
+        "zh": "守卫说“女士”已经到了蒙德。"
+      },
+      "evidenceDialogIds": [
+        "2010103-201010313",
+        "2010103-201010314"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the first Fatui guard think the Abyss Order has attacked the ruins?",
+        "zh": "为什么第一个愚人众守卫认为深渊教团袭击了遗迹？"
+      },
+      "expectedAnswer": {
+        "en": "He sees that the floor's defenses have been broken and assumes the Abyss Order is responsible.",
+        "zh": "他看到地板上的防御装置被破坏，便猜是深渊教团所为。"
+      },
+      "evidenceDialogIds": [
+        "2010103-201010301",
+        "2010103-201010302"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the guard encounters show different ways the Traveler can gain access to the lyre?",
+        "zh": "与守卫的交涉如何展示旅行者取得天空之琴情报的不同方式？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can use threats, misleading stories, promises, or bribes to get information or cooperation, and a guard may eventually provide the key.",
+        "zh": "旅行者可以威胁、编造说法、作出承诺或贿赂来换取情报与合作，最后还有守卫可能交出钥匙。"
+      },
+      "evidenceDialogIds": [
+        "2010106-201010601",
+        "20101156-201010603",
+        "2010117-201011701",
+        "2010117-201011703",
+        "2010117-201011704",
+        "20101255-201011710",
+        "20101256-201011712",
+        "20101257-201011714",
+        "2010114-2010110023"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does recovering the lyre not remove the danger from the mission?",
+        "zh": "找回天空之琴为什么没有消除任务中的危险？"
+      },
+      "expectedAnswer": {
+        "en": "The guards warn that Signora is dangerous, and the thief still escapes even as Paimon says the lyre is back in safe hands.",
+        "zh": "守卫警告“女士”很危险，而且即使派蒙说琴已经安全，偷琴的人仍然逃脱了。"
+      },
+      "evidenceDialogIds": [
+        "2010103-201010313",
+        "2010103-201010314",
+        "2010151-201015101",
+        "2010151-201015102",
+        "2010151-201015103",
+        "2010151-201015104"
+      ]
+    }
+  ]
+}

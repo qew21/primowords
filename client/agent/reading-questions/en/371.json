@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 371,
+  "title": "Unexpected Encounter",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Paimon say the pair did not tell the Knights?",
+        "zh": "派蒙说他们没有把什么事情全都告诉骑士团？"
+      },
+      "expectedAnswer": {
+        "en": "They did not tell them everything they had seen; the dragon and the crystal were not the only things.",
+        "zh": "他们没有说出自己看到的一切；除了巨龙和结晶，他们还看到了别的东西。"
+      },
+      "evidenceDialogIds": [
+        "37101-3710101",
+        "37101-3710102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the Traveler want to investigate the green man independently?",
+        "zh": "旅行者为什么想独自调查那个绿色的男人？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler does not think he is a bad person and wants to investigate him first.",
+        "zh": "旅行者不觉得他是坏人，想先查清他的情况。"
+      },
+      "evidenceDialogIds": [
+        "37101-3710103",
+        "37101-3710104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What tracking tool does Paimon tell the Traveler to use?",
+        "zh": "派蒙告诉旅行者用什么办法追踪绿色的男人？"
+      },
+      "expectedAnswer": {
+        "en": "She tells the Traveler to use Elemental Sight to track the green man.",
+        "zh": "她让旅行者使用元素视野来追踪他。"
+      },
+      "evidenceDialogIds": [
+        "37109-3710901",
+        "37109-3710902"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What convinces Paimon that the man below is the figure from their earlier sighting?",
+        "zh": "哪些细节让派蒙认定下面的男人就是他们先前看到的那个人？"
+      },
+      "expectedAnswer": {
+        "en": "His shade of green matches the earlier figure, and Paimon recognizes him as the same man despite the Traveler's cautious wording.",
+        "zh": "他的绿色色调与先前那个人相同；尽管旅行者措辞谨慎，派蒙仍认出了他。"
+      },
+      "evidenceDialogIds": [
+        "37101-3710105",
+        "37101-3710106",
+        "37101-3710107",
+        "37101-3710108",
+        "37101-3710109",
+        "37101-3710110",
+        "37101-3710111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the pair's quiet observation turn into an active pursuit?",
+        "zh": "两人安静观察的过程如何转变成主动追踪？"
+      },
+      "expectedAnswer": {
+        "en": "After they recognize the green man, he disappears; Paimon uses Elemental Sight to track him, and the Traveler follows the footprints toward the wall.",
+        "zh": "他们认出绿色的男人后，他便消失了；派蒙用元素视野追踪他，旅行者则沿着脚印走向墙边。"
+      },
+      "evidenceDialogIds": [
+        "37101-3710109",
+        "37101-3710110",
+        "37109-3710901",
+        "37109-3710902",
+        "37115-3711501",
+        "37115-3711502"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the footprints ending at a wall suggest about the man's escape?",
+        "zh": "脚印在墙边消失，暗示那个男人可能怎样逃走？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon suspects he may have climbed over the wall, giving them a possible route to follow.",
+        "zh": "派蒙猜他可能翻过了墙，这给了两人一个可追踪的方向。"
+      },
+      "evidenceDialogIds": [
+        "37115-3711501",
+        "37115-3711502"
+      ]
+    }
+  ]
+}

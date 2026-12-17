@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 20005,
+  "title": "Lost Key",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Wyatt notice on his way to the city?",
+        "zh": "怀亚特去城里的路上注意到了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He noticed shining orbs.",
+        "zh": "他看见一些发光的球体。"
+      },
+      "evidenceDialogIds": [
+        "2000501-200050102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happened when Wyatt investigated the lights?",
+        "zh": "怀亚特追查那些光点时发生了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He discovered a large group of slimes, which bumped into him hard.",
+        "zh": "他发现一大群史莱姆，被它们狠狠撞了一下。"
+      },
+      "evidenceDialogIds": [
+        "2000501-200050103"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Wyatt discover the morning after losing his way?",
+        "zh": "迷路后的第二天早上，怀亚特发现什么不见了？"
+      },
+      "expectedAnswer": {
+        "en": "He discovered that his key was missing.",
+        "zh": "他发现自己的钥匙丢了。"
+      },
+      "evidenceDialogIds": [
+        "2000501-200050104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Wyatt feel unable to search for the key by himself?",
+        "zh": "为什么怀亚特觉得自己没法独自寻找钥匙？"
+      },
+      "expectedAnswer": {
+        "en": "The search area was so large that he did not know where to begin.",
+        "zh": "搜索范围太大，他不知道该从哪里开始。"
+      },
+      "evidenceDialogIds": [
+        "2000501-200050107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did drinking and the slime encounter contribute to the missing key?",
+        "zh": "喝酒和遇到史莱姆如何共同导致怀亚特丢失钥匙？"
+      },
+      "expectedAnswer": {
+        "en": "After drinking too much, Wyatt followed the orbs to slimes, panicked when they bumped him, ran and lost his way, then found the key missing the next morning.",
+        "zh": "他喝多后跟着光点找到史莱姆，被撞后惊慌逃跑并迷了路，第二天才发现钥匙不见了。"
+      },
+      "evidenceDialogIds": [
+        "2000501-200050102",
+        "2000501-200050103",
+        "2000501-200050104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What lesson does Wyatt say he learned after finding the key?",
+        "zh": "找回钥匙后，怀亚特说自己学到了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says he must rein in his drinking, showing that he recognizes it contributed to his trouble.",
+        "zh": "他说自己得控制饮酒，说明他意识到喝酒导致了这场麻烦。"
+      },
+      "evidenceDialogIds": [
+        "2000504-200050403"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 20741,
+  "title": "Mondstadt and its Archon",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Grace ask the Traveler to scatter the Dandelion Seeds for her?",
+        "zh": "格蕾丝为什么请旅行者替她撒下蒲公英籽？"
+      },
+      "expectedAnswer": {
+        "en": "She says climbing up and getting back down would be difficult because of her physical abilities.",
+        "zh": "她说自己的身体状况让她很难爬上去再下来。"
+      },
+      "evidenceDialogIds": [
+        "2074110-207411007",
+        "2074110-207411008",
+        "2074110-207411009"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Paimon say about Grace's prayer to Barbatos?",
+        "zh": "派蒙如何评价格蕾丝对巴巴托斯的祈祷？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon thinks Grace is very devout and jokes that the Tone-Deaf Bard may not be listening.",
+        "zh": "派蒙觉得格蕾丝非常虔诚，还开玩笑说那位五音不全的吟游诗人可能没在听。"
+      },
+      "evidenceDialogIds": [
+        "2074110-207411004",
+        "2074110-207411005",
+        "2074110-207411006"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Grace hope will happen after the seeds are scattered?",
+        "zh": "撒下种子后，格蕾丝希望发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes the wind will carry them far and that Lord Barbatos will notice them and hear her voice.",
+        "zh": "她希望风把种子带得很远，让巴巴托斯大人注意到它们并听见她的声音。"
+      },
+      "evidenceDialogIds": [
+        "2074120-207412003",
+        "2074120-207412004",
+        "2074120-207412005"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does scattering seeds in the wind serve as a message to Barbatos?",
+        "zh": "把种子撒向风中，如何变成传达给巴巴托斯的信息？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler says the wind will carry the seeds far, and Grace hopes that makes them noticeable to Barbatos and helps him hear her prayer.",
+        "zh": "旅行者说风会把种子带到远方；格蕾丝希望这样能引起巴巴托斯注意，让祂听见她的祈祷。"
+      },
+      "evidenceDialogIds": [
+        "2074110-207411007",
+        "2074120-207412003",
+        "2074120-207412004",
+        "2074120-207412005"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Paimon's joke and Grace's response show different attitudes toward the Archon?",
+        "zh": "派蒙的玩笑与格蕾丝的回应如何展现她们对风神态度不同？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon doubts that the Tone-Deaf Bard is listening, while Grace remains devout and continues hoping that Barbatos hears her voice.",
+        "zh": "派蒙怀疑那位五音不全的吟游诗人会不会听，而格蕾丝仍然虔诚地相信巴巴托斯会听见自己的声音。"
+      },
+      "evidenceDialogIds": [
+        "2074110-207411004",
+        "2074110-207411006",
+        "2074120-207412005"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does the dialogue confirm that Barbatos hears Grace's prayer?",
+        "zh": "对白能确认巴巴托斯听见了格蕾丝的祈祷吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; Grace hopes he can hear her and believes the seeds may attract his attention, but the dialogue gives no confirmation that he responds.",
+        "zh": "不能。格蕾丝希望祂听见，也相信种子可能引起祂的注意，但对白没有确认祂作出了回应。"
+      },
+      "evidenceDialogIds": [
+        "2074110-207411004",
+        "2074120-207412004",
+        "2074120-207412005",
+        "2074190-207419001"
+      ]
+    }
+  ]
+}

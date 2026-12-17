@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 489,
+  "title": "Sara's Worries",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 76,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Sara feeling overwhelmed at the Good Hunter?",
+        "zh": "莎拉在猎鹿人餐馆为什么感到焦头烂额？"
+      },
+      "expectedAnswer": {
+        "en": "Orders are piling up while hilichurls obstruct the ingredient route, and a strange large order has arrived during the rush.",
+        "zh": "订单不断增加，丘丘人又堵住了食材运输路线，忙乱中还来了一个奇怪的大订单。"
+      },
+      "evidenceDialogIds": [
+        "48901-4890103",
+        "48901-4890106",
+        "48901-4890107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which ingredients does Sara need for the Sweet Madame?",
+        "zh": "莎拉制作甜甜花酿鸡需要哪些食材？"
+      },
+      "expectedAnswer": {
+        "en": "She needs three Sweet Flowers and three Fowls.",
+        "zh": "她需要三朵甜甜花和三份禽肉。"
+      },
+      "evidenceDialogIds": [
+        "48901-4890118"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which dish does Sara ask the Traveler to prepare after the first order?",
+        "zh": "第一份订单之后，莎拉请旅行者做什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for a Sticky Honey Roast, one of Good Hunter's signature dishes.",
+        "zh": "她请旅行者做一道猎鹿人的招牌菜——蜜酱胡萝卜煎肉。"
+      },
+      "evidenceDialogIds": [
+        "48904-4890303",
+        "48904-4890305",
+        "48904-4890307"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the blocked delivery route and the new orders threaten the Good Hunter?",
+        "zh": "堵塞的运货路线和新增订单如何威胁猎鹿人餐馆？"
+      },
+      "expectedAnswer": {
+        "en": "The hilichuls delay ingredients while customers keep ordering, so Sara risks losing business unless the Traveler cooks and Amber clears the route.",
+        "zh": "丘丘人耽误了食材配送，顾客却仍不断下单；如果旅行者不负责烹饪、安柏不清理道路，莎拉就可能失去生意。"
+      },
+      "evidenceDialogIds": [
+        "48901-4890103",
+        "48901-4890106",
+        "48901-4890113",
+        "48901-4890116",
+        "48901-4890119"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara trust the Traveler with her signature roast recipe?",
+        "zh": "莎拉为什么把招牌菜的食谱交给旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler has already shown strong cooking skill, and Sara needs reliable help to keep the restaurant operating under pressure.",
+        "zh": "旅行者已经展现出出色的烹饪能力，而餐馆在压力下需要可靠的人手维持运营。"
+      },
+      "evidenceDialogIds": [
+        "48902-4890203",
+        "48903-4890302",
+        "48904-4890303",
+        "48904-4890305",
+        "48904-4890307",
+        "48904-4890309"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the Traveler and Amber divide the work Sara needs done?",
+        "zh": "旅行者和安柏如何分工解决莎拉的难题？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler takes over cooking and serving the urgent orders while Amber handles the hilichuls on the delivery route.",
+        "zh": "旅行者接手烹饪并供应紧急订单，安柏则去处理堵住食材路线的丘丘人。"
+      },
+      "evidenceDialogIds": [
+        "48901-4890103",
+        "48901-4890109",
+        "48901-4890114",
+        "48901-4890118",
+        "48901-4890119",
+        "48905-4890504"
+      ]
+    }
+  ]
+}

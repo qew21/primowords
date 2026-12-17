@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 480,
+  "title": "License to Glide",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which book does Amber accidentally bring to the Traveler's exam?",
+        "zh": "安柏在飞行考试时不小心拿错了什么书？"
+      },
+      "expectedAnswer": {
+        "en": "She brings the storybook she read as a child instead of the gliding manual.",
+        "zh": "她拿来的是自己小时候读的故事书，而不是滑翔指南。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820211",
+        "48001-4820212",
+        "48001-4820213"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Amber's favorite example in the gliding manual?",
+        "zh": "滑翔指南里，安柏最喜欢哪个例子？"
+      },
+      "expectedAnswer": {
+        "en": "It describes illegally taking off by popping an Anemo Slime and riding the burst of wind.",
+        "zh": "书里描述了一种违规起飞的方法：戳破风史莱姆，再乘着爆发的气流升空。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820206",
+        "48001-4820207",
+        "48001-4820208",
+        "48001-4820209"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What must the Traveler do in this part of the gliding exam?",
+        "zh": "飞行考试这一阶段要求旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They must follow the marked route to the finish.",
+        "zh": "旅行者必须沿着标记路线滑翔到终点。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820219",
+        "48001-4820220",
+        "48001-4820221"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the childhood story influence Amber's life?",
+        "zh": "童年读过的故事如何影响了安柏的人生？"
+      },
+      "expectedAnswer": {
+        "en": "Its message that courage matters more than wind helped her begin gliding and inspired her path as an Outrider and Mondstadt's Gliding Champion.",
+        "zh": "故事告诉她勇气比风更重要，帮助她开始滑翔，也启发她成为侦察骑士和蒙德的滑翔冠军。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820215",
+        "48001-4820216",
+        "48001-4820217",
+        "48001-4820218"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber mix up the storybook and the gliding manual?",
+        "zh": "安柏为什么会把故事书和滑翔指南弄混？"
+      },
+      "expectedAnswer": {
+        "en": "She put both books in the same pile and grabbed the wrong one, revealing how personally important the childhood story remains to her.",
+        "zh": "她把两本书放在同一堆里，结果拿错了；这也显示那本童年故事对她仍有特别意义。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820211",
+        "48001-4820212",
+        "48001-4820213",
+        "48001-4820215"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber's experience shape the way she encourages the Traveler?",
+        "zh": "安柏的经历如何影响她鼓励旅行者的方式？"
+      },
+      "expectedAnswer": {
+        "en": "Though she finds the manual dry, she values the courage the story gave her and tells the Traveler to trust their usual gliding skill while following the formal route.",
+        "zh": "她觉得指南有些枯燥，却珍视那个故事赋予自己的勇气；于是她让旅行者在遵循考试路线的同时，相信平日的滑翔技巧。"
+      },
+      "evidenceDialogIds": [
+        "48001-4820204",
+        "48001-4820205",
+        "48001-4820215",
+        "48001-4820218",
+        "48001-4820219",
+        "48001-4820220",
+        "48001-4820221"
+      ]
+    }
+  ]
+}

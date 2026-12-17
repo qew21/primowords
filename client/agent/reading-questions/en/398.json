@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "questId": 398,
+  "title": "When the Wind Dies Down",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 124,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What attack happened in Mondstadt while Jean was away?",
+        "zh": "琴离开期间，蒙德发生了什么袭击？"
+      },
+      "expectedAnswer": {
+        "en": "Nearby monsters, including hilichurls, launched a coordinated attack on the city.",
+        "zh": "包括丘丘人在内的附近魔物协调行动，一同袭击了城市。"
+      },
+      "evidenceDialogIds": [
+        "39801-3980112",
+        "39801-3980113",
+        "39801-3980114"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Amber believe Mondstadt was prepared to defend itself?",
+        "zh": "安柏为什么认为蒙德当时已经做好防守准备？"
+      },
+      "expectedAnswer": {
+        "en": "She had noticed hilichurls moving closer earlier, so the Knights began preparing before the coordinated attack.",
+        "zh": "她此前注意到丘丘人正在靠近，因此骑士团在协调袭击发生前就开始准备。"
+      },
+      "evidenceDialogIds": [
+        "39801-3980114",
+        "39801-3980115",
+        "39801-3980116",
+        "39801-3980117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What title does the Abyss Order use for its leader?",
+        "zh": "深渊教团用什么称号称呼自己的首领？"
+      },
+      "expectedAnswer": {
+        "en": "Kaeya says the Abyss Order calls its leader the Prince.",
+        "zh": "凯亚说深渊教团称自己的首领为“王子”。"
+      },
+      "evidenceDialogIds": [
+        "39807-3980729",
+        "39807-3980730",
+        "39807-3980731",
+        "39807-3980732",
+        "39807-3980735"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber connect the earlier hilichurl camp to the city's successful defense?",
+        "zh": "安柏如何把先前清理丘丘人营地与蒙德成功防守联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Clearing the camp and noticing the hilichurls' movement started preparations early, which prevented the city from being in greater danger later.",
+        "zh": "清理营地并注意到丘丘人的动向，使骑士团及早做好准备，避免后来城市陷入更大的危险。"
+      },
+      "evidenceDialogIds": [
+        "39801-3980115",
+        "39801-3980116",
+        "39801-3980117",
+        "39801-3980118"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Kaeya think the hilichurl attack may have been a distraction?",
+        "zh": "凯亚为什么认为丘丘人的袭击可能只是调虎离山？"
+      },
+      "expectedAnswer": {
+        "en": "The Abyss Order struck while most Knights were outside and Jean was away, leaving the city open to infiltrators and suggesting a larger plan than a small monster attack.",
+        "zh": "深渊教团趁大部分骑士外出、琴也不在城中时发动袭击，使城市暴露给潜入者，说明背后可能另有更大的计划。"
+      },
+      "evidenceDialogIds": [
+        "39807-3980718",
+        "39807-3980719",
+        "39807-3980720",
+        "39807-3980723",
+        "39807-3980724",
+        "39807-3980725",
+        "39807-3980727"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the ending turn the victory into both a farewell and a new lead?",
+        "zh": "结尾如何既为旅行者在蒙德的旅程送别，也提供了新的线索？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler plans to leave Mondstadt to search the nations for their sibling, while Amber promises they will remain welcome and directs them to Jean about the Holy Lyre.",
+        "zh": "旅行者打算离开蒙德、走访各国寻找血亲；安柏则表示蒙德随时欢迎旅行者回来，并建议他们向琴询问天空之琴的事。"
+      },
+      "evidenceDialogIds": [
+        "39809-3980901",
+        "39809-3980902",
+        "39809-3980903",
+        "39809-3980906",
+        "39809-3980908",
+        "39809-3980909",
+        "39809-3980913",
+        "39809-3980914"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 11032,
+  "title": "A Pact That Crosses Time",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 71,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Huixin invite Ganyu to dinner?",
+        "zh": "慧心为什么邀请甘雨共进晚餐？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to thank Ganyu for helping her and share something personal with her.",
+        "zh": "她想感谢甘雨帮助自己，并与她分享一些私事。"
+      },
+      "evidenceDialogIds": [
+        "1103202-110320201",
+        "1103202-110320204",
+        "1103202-110320206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Huixin decide to work at Yuehai Pavilion?",
+        "zh": "慧心为什么决定到月海亭工作？"
+      },
+      "expectedAnswer": {
+        "en": "She admired Ganyu’s gentle and reliable character and joined the staff because she looked up to her.",
+        "zh": "她敬佩甘雨温和可靠的性格，也因为仰慕甘雨而加入月海亭。"
+      },
+      "evidenceDialogIds": [
+        "1103202-110320208",
+        "1103202-110320209",
+        "1103202-110320210"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are Baixiao, Baiwen, and Baishi relieved when Ganyu returns?",
+        "zh": "百识、百闻和百识为什么在甘雨回来后松了一口气？"
+      },
+      "expectedAnswer": {
+        "en": "They have been overwhelmed by her workload and hope she will resume her duties.",
+        "zh": "她们一直被甘雨的工作量压得喘不过气，希望她回来继续处理职责。"
+      },
+      "evidenceDialogIds": [
+        "1103203-110320305",
+        "1103203-110320306",
+        "1103203-110320309",
+        "1103203-110320311"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Huixin decide to support her daughter’s choice to become a secretary?",
+        "zh": "慧心为什么决定支持女儿成为秘书？"
+      },
+      "expectedAnswer": {
+        "en": "She sees that her daughter followed her example and believes Ganyu will guide the next generation, just as Ganyu once inspired and mentored her.",
+        "zh": "她看到女儿受自己影响作出了选择，也相信甘雨会引导新一代，就像甘雨曾启发并指导她一样。"
+      },
+      "evidenceDialogIds": [
+        "1103202-110320216",
+        "1103202-110320218",
+        "1103202-110320220",
+        "1103202-110320222",
+        "1103202-110320225"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Huixin change Ganyu’s understanding of what it means to witness Liyue’s history?",
+        "zh": "慧心如何改变甘雨对见证璃月历史的理解？"
+      },
+      "expectedAnswer": {
+        "en": "Ganyu once saw her long life as a source of loneliness, but Huixin shows that people rely on and accept her and want her to witness their stories across generations.",
+        "zh": "甘雨曾把漫长生命看作孤独的来源；慧心却让她看到，世世代代的人都依赖并接纳她，也希望她能见证他们的故事。"
+      },
+      "evidenceDialogIds": [
+        "1103202-110320228",
+        "1103202-110320230",
+        "1103202-110320231",
+        "1103202-110320233",
+        "1103202-110320234"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ganyu’s return to the office reveal about why she chooses to stay in Liyue?",
+        "zh": "甘雨回到月海亭的决定，揭示了她为什么选择留在璃月？"
+      },
+      "expectedAnswer": {
+        "en": "She returns both to honor her contract and to answer the trust of people who depend on her; the exhausted secretaries’ welcome confirms that she remains needed.",
+        "zh": "她既要履行契约，也要回应依赖她的人给予的信任；疲惫的秘书们热烈欢迎她，证明璃月仍然需要她。"
+      },
+      "evidenceDialogIds": [
+        "1103202-110320238",
+        "1103202-110320239",
+        "1103203-110320309",
+        "1103203-110320313",
+        "1103203-110320318",
+        "1103203-110320321"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 20040,
+  "title": "A New Storm Is Brewing",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 37,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why was Vind heading to the watchtower at Stormbearer Point?",
+        "zh": "温德为什么要去望风角的瞭望塔？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted to check whether a storm was brewing out at sea.",
+        "zh": "她想查看海面上是否正在酝酿风暴。"
+      },
+      "evidenceDialogIds": [
+        "2004001-200400104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was blocking Vind from reaching the watchtower?",
+        "zh": "什么挡住了温德前往瞭望塔的路？"
+      },
+      "expectedAnswer": {
+        "en": "A group of monsters was blocking the way.",
+        "zh": "一群魔物挡住了道路。"
+      },
+      "evidenceDialogIds": [
+        "2004001-200400105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who first assigned the task of watching for storms?",
+        "zh": "最初是谁把观测风暴的任务交给温德家族？"
+      },
+      "expectedAnswer": {
+        "en": "Lady Vennessa entrusted the family with the task.",
+        "zh": "温妮莎女士把这项任务托付给了她的家族。"
+      },
+      "evidenceDialogIds": [
+        "2004004-200400402"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Vind keep visiting the watchtower despite its disrepair and the lack of storms?",
+        "zh": "尽管瞭望塔年久失修、也没有风暴，温德为什么仍继续前往？"
+      },
+      "expectedAnswer": {
+        "en": "Her family has kept watch for generations, and she feels bound to continue that duty even though she hopes never to face a storm.",
+        "zh": "她的家族世世代代守望，她觉得自己有责任延续这项职责，尽管她希望永远都不用遇上风暴。"
+      },
+      "evidenceDialogIds": [
+        "2004004-200400402",
+        "2004004-200400403",
+        "2004004-200400404",
+        "2004004-200400407"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Barbatos protecting Mondstadt explain the changing condition of the watchtowers?",
+        "zh": "巴巴托斯守护蒙德，如何解释瞭望塔逐渐破败？"
+      },
+      "expectedAnswer": {
+        "en": "Vind says no storms have appeared since Barbatos began protecting Mondstadt, so the towers have gradually fallen into disrepair.",
+        "zh": "温德说自从巴巴托斯开始守护蒙德后，风暴就再也没有出现，因此瞭望塔逐渐失修。"
+      },
+      "evidenceDialogIds": [
+        "2004004-200400402",
+        "2004004-200400403"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the Windwheel Asters suggest about the kind of wind in which Mondstadt thrives?",
+        "zh": "风车菊暗示蒙德适合怎样的风？"
+      },
+      "expectedAnswer": {
+        "en": "They flourish where the wind is gentle and nourishing, but not where there is no wind or where storms are too strong.",
+        "zh": "它们在温和、滋养万物的风中茁壮生长；无风或风暴过强都不利于它们。"
+      },
+      "evidenceDialogIds": [
+        "2004004-200400411",
+        "2004004-200400412",
+        "2004004-200400413"
+      ]
+    }
+  ]
+}

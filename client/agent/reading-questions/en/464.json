@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 464,
+  "title": "Legend of the Darknight Hero",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 209,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Darknight Hero supposedly do at night?",
+        "zh": "传闻中的暗夜英雄会在夜里做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He appears after dark to fight evil and protect justice in Mondstadt.",
+        "zh": "他会在夜幕降临后现身，打击邪恶并守护蒙德的正义。"
+      },
+      "evidenceDialogIds": [
+        "46401-4640116",
+        "46401-4640117"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Donna remember about the person who rescued her?",
+        "zh": "多娜还记得救她的人有什么特征？"
+      },
+      "expectedAnswer": {
+        "en": "She recalls a flash of fire and a familiar silhouette that made her feel safe.",
+        "zh": "她记得一道火光和一个熟悉的身影，那让她感到安心。"
+      },
+      "evidenceDialogIds": [
+        "46404-4640410",
+        "46404-4640413",
+        "46404-4640416"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Diluc ask the Traveler to keep his identity secret?",
+        "zh": "迪卢克为什么请旅行者对他的身份保密？"
+      },
+      "expectedAnswer": {
+        "en": "He specifically does not want the Knights of Favonius to know he is connected to the nighttime activity.",
+        "zh": "他特别不想让西风骑士团知道自己与夜间行动有关。"
+      },
+      "evidenceDialogIds": [
+        "46405-4640528",
+        "46405-4640529"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the witnesses' clues narrow down who the Darknight Hero might be?",
+        "zh": "目击者提供的哪些线索让人逐渐怀疑暗夜英雄就是迪卢克？"
+      },
+      "expectedAnswer": {
+        "en": "The hero seems wealthy, is not a Knight, and uses fire consistent with a Pyro Vision; these clues point toward Diluc, whom the Traveler encounters out at night.",
+        "zh": "英雄似乎很富有、不是骑士，并使用与火元素神之眼相符的力量；这些线索指向迪卢克，而旅行者也在夜间遇见了他。"
+      },
+      "evidenceDialogIds": [
+        "46402-4640213",
+        "46402-4640215",
+        "46403-4640322",
+        "46403-4640324",
+        "46404-4640413",
+        "46404-4640415",
+        "46405-4640501",
+        "46405-4640502"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Diluc work alone instead of asking the Knights for help?",
+        "zh": "迪卢克为什么选择独自行动，而不向骑士团求助？"
+      },
+      "expectedAnswer": {
+        "en": "He considers most of them incompetent and untrustworthy, and he would rather keep his past and his current work separate from them.",
+        "zh": "他认为骑士团大多无能且不可信，也宁愿把自己的过去和当前行动与他们分开。"
+      },
+      "evidenceDialogIds": [
+        "46405-4640515",
+        "46405-4640519",
+        "46405-4640520",
+        "46405-4640521",
+        "46405-4640524",
+        "46405-4640525"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Diluc's secret request suggest about his relationship with the Knights?",
+        "zh": "迪卢克的保密请求暗示他与骑士团之间有什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "He protects Mondstadt while deliberately hiding his actions from the Knights, reflecting a serious lack of trust and unresolved history with them.",
+        "zh": "他保护蒙德，却刻意向骑士团隐瞒自己的行动，反映出双方严重缺乏信任且仍有未解的过往。"
+      },
+      "evidenceDialogIds": [
+        "46405-4640521",
+        "46405-4640524",
+        "46405-4640525",
+        "46405-4640528",
+        "46405-4640529"
+      ]
+    }
+  ]
+}

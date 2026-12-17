@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "questId": 372,
+  "title": "That Green Fellow",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 55,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti say Dvalin's anguish has produced?",
+        "zh": "温迪说特瓦林的痛苦带来了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says Dvalin's anguish has brought him to tears, represented by the purified Teardrop Crystal.",
+        "zh": "他说特瓦林的痛苦让它流下眼泪，而净化后的泪滴结晶正是这种痛苦的象征。"
+      },
+      "evidenceDialogIds": [
+        "37203-3720121",
+        "37203-3720122",
+        "37203-3720125",
+        "37203-3720126"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Venti say he is going when he leaves?",
+        "zh": "温迪离开时说自己要去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He says he is going to the Symbol of Mondstadt's Hero.",
+        "zh": "他说自己要去蒙德英雄的象征那里。"
+      },
+      "evidenceDialogIds": [
+        "3720301-3720518",
+        "3720301-3720520",
+        "3720301-3720521",
+        "3720301-3720522"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti call himself when he introduces himself to the travelers?",
+        "zh": "温迪向旅行者一行介绍自己时自称什么？"
+      },
+      "expectedAnswer": {
+        "en": "He calls himself Venti the bard and jokes that he has won Mondstadt's Most Popular Bard award three times.",
+        "zh": "他自称吟游诗人温迪，还开玩笑说自己三次获得蒙德最受欢迎吟游诗人奖。"
+      },
+      "evidenceDialogIds": [
+        "37203-3720111",
+        "37203-3720112",
+        "37203-3720113",
+        "37203-3720114"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Venti's words challenge the idea that Dvalin is simply a monster?",
+        "zh": "温迪的话如何挑战了“特瓦林只是个怪物”这种看法？"
+      },
+      "expectedAnswer": {
+        "en": "He describes Dvalin as anguished and brought to tears, showing that he sees the dragon as suffering rather than as a target to destroy.",
+        "zh": "他形容特瓦林痛苦到流泪，表明自己把它看作正在受苦的存在，而非单纯需要消灭的目标。"
+      },
+      "evidenceDialogIds": [
+        "37203-3720125",
+        "37203-3720126",
+        "3720301-3720506",
+        "3720301-3720507",
+        "3720301-3720508"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Venti combine gratitude with secrecy about his next steps?",
+        "zh": "温迪如何一边道谢，一边对自己的下一步计划保密？"
+      },
+      "expectedAnswer": {
+        "en": "He thanks the Traveler for purifying the crystal and says it helped him, but insists he already has his own plan and leaves without explaining it.",
+        "zh": "他感谢旅行者净化结晶并表示这帮到了自己，但坚持说自己已有计划，随后没有解释便离开了。"
+      },
+      "evidenceDialogIds": [
+        "3720301-3720509",
+        "3720301-3720510",
+        "3720301-3720511",
+        "3720301-3720512",
+        "3720301-3720513",
+        "3720301-3720520",
+        "3720301-3720522"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension does Venti create by praising the Traveler while withholding his plan?",
+        "zh": "温迪称赞旅行者却不透露计划，营造了怎样的张力？"
+      },
+      "expectedAnswer": {
+        "en": "He presents himself as a grateful ally who admires the Traveler, yet remains evasive and keeps control of what happens next.",
+        "zh": "他表现得像一位感激且欣赏旅行者的同伴，却仍然含糊其辞，并把后续行动的决定权留在自己手中。"
+      },
+      "evidenceDialogIds": [
+        "3720301-3720502",
+        "3720301-3720503",
+        "3720301-3720509",
+        "3720301-3720510",
+        "3720301-3720513",
+        "3720301-3720520"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 307,
+  "title": "Crash Course",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Kaeya smell at the entrance to the Temple of the Wolf?",
+        "zh": "凯亚在奔狼领入口闻到了什么气味？"
+      },
+      "expectedAnswer": {
+        "en": "He smells burnt Pyro Slimes.",
+        "zh": "他闻到了烧焦的火史莱姆气味。"
+      },
+      "evidenceDialogIds": [
+        "30711-3071102",
+        "30711-3071103",
+        "30711-3071104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which dangers does Kaeya expect to find inside the temple?",
+        "zh": "凯亚预计神殿里会有哪些危险？"
+      },
+      "expectedAnswer": {
+        "en": "He expects slimes, hilichurls, and something that is giving Stormterror extra power.",
+        "zh": "他预计里面有史莱姆、丘丘人，以及某种正在增强风魔龙力量的东西。"
+      },
+      "evidenceDialogIds": [
+        "30711-3071105",
+        "30711-3071106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two places does Kaeya invite the Traveler to visit afterward?",
+        "zh": "凯亚邀请旅行者之后去哪两个地方？"
+      },
+      "expectedAnswer": {
+        "en": "He invites the Traveler to the Knights' headquarters or to a tavern.",
+        "zh": "他邀请旅行者去骑士团总部，或者去酒馆。"
+      },
+      "evidenceDialogIds": [
+        "30715-3071508",
+        "30715-3071509"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya use humor to respond to the danger inside the temple?",
+        "zh": "凯亚如何用幽默回应神殿里的危险？"
+      },
+      "expectedAnswer": {
+        "en": "He downplays the danger with an ironic claim that the temple cannot be dangerous, then teases the Traveler for accepting the challenge bravely.",
+        "zh": "他故意反讽地说神殿不可能危险，淡化风险，随后又打趣旅行者勇敢地接受挑战。"
+      },
+      "evidenceDialogIds": [
+        "30711-3071106",
+        "30711-3071107",
+        "30711-3071108",
+        "30711-3071109",
+        "30711-3071110",
+        "30711-3071111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Kaeya imply by saying the old winds never vanish after offerings have stopped?",
+        "zh": "凯亚说即使人们不再祭祀，古老的风也不会消失，这暗示了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Four Winds remain part of Mondstadt's history and identity even though people no longer make offerings to them.",
+        "zh": "即使人们不再祭祀，四风守护仍是蒙德历史与身份的一部分。"
+      },
+      "evidenceDialogIds": [
+        "30711-3071114",
+        "30711-3071115"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Kaeya's praise after the fight build a sense of partnership?",
+        "zh": "战斗结束后，凯亚的称赞如何拉近他与旅行者的关系？"
+      },
+      "expectedAnswer": {
+        "en": "He recognizes the Traveler's skill, imagines them fighting well together, and invites them to spend time with him afterward.",
+        "zh": "他认可旅行者的实力，设想两人并肩作战会很合拍，还邀请旅行者之后一起消遣。"
+      },
+      "evidenceDialogIds": [
+        "30714-3071401",
+        "30714-3071402",
+        "30715-3071501",
+        "30715-3071502",
+        "30715-3071503",
+        "30715-3071506",
+        "30715-3071508",
+        "30715-3071509"
+      ]
+    }
+  ]
+}

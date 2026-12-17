@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 20519,
+  "title": "A Commission From \"That Guy\"",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 48,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What new danger does Vile say Jilliana faces after her cover is blown?",
+        "zh": "身份暴露后，薇尔说吉莉安娜面临什么新的危险？"
+      },
+      "expectedAnswer": {
+        "en": "The Treasure Hoarders may target her as a traitor and seek revenge for their losses.",
+        "zh": "盗宝团可能把她当作叛徒并追捕她，也会为自己的损失报仇。"
+      },
+      "evidenceDialogIds": [
+        "2051901-205190108",
+        "2051901-205190109",
+        "2051901-205190110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Vile ask the Traveler to do about the Treasure Hoarders?",
+        "zh": "薇尔请旅行者如何处理盗宝团？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to go alone and beat them back efficiently.",
+        "zh": "她请旅行者独自前往，高效地击退他们。"
+      },
+      "evidenceDialogIds": [
+        "2051901-205190110",
+        "2051901-205190120",
+        "2051901-205190124"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Huffman respond when the Traveler reports the Treasure Hoarders?",
+        "zh": "旅行者向霍夫曼报告盗宝团后，他如何回应？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights are already tracking a group, lack manpower for another response, and will record the report for later follow-up.",
+        "zh": "骑士团已经在追查一伙盗宝团，人手不足以立即处理另一项报告，因此会先记录并稍后上报。"
+      },
+      "evidenceDialogIds": [
+        "2051903-205190303",
+        "2051903-205190304",
+        "2051903-205190305"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Vile prefer a discreet solo operation?",
+        "zh": "薇尔为什么倾向于秘密的单人行动？"
+      },
+      "expectedAnswer": {
+        "en": "A public Knight deployment could alert the Treasure Hoarders and let them escape, while discretion helps protect Jilliana's situation.",
+        "zh": "骑士团公开出动可能惊动盗宝团、让他们逃走；保持隐蔽也有助于保护吉莉安娜的处境。"
+      },
+      "evidenceDialogIds": [
+        "2051901-205190116",
+        "2051901-205190117",
+        "2051901-205190119",
+        "2051901-205190120",
+        "2051901-205190121",
+        "2051901-205190122"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What limits the Knights' response to a newly reported threat?",
+        "zh": "什么限制了骑士团对新报告威胁的应对？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights have redirected manpower to the group they are tracking, so they can only log the Traveler's report and pass it on after their current work.",
+        "zh": "骑士团已调派人手追查现有目标，因此只能先登记旅行者的报告，等手头工作结束后再上报。"
+      },
+      "evidenceDialogIds": [
+        "2051903-205190303",
+        "2051903-205190304",
+        "2051903-205190305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Vile say she cannot infer about the gentleman, and what does she believe motivates him?",
+        "zh": "薇尔说自己无法推断那位先生的什么事？她认为他为何行动？"
+      },
+      "expectedAnswer": {
+        "en": "She cannot guess his full goals, but believes he also intends to protect Mondstadt rather than act only for amusement.",
+        "zh": "她猜不出他的全部目标，但相信他也想保护蒙德，而非只是为了取乐。"
+      },
+      "evidenceDialogIds": [
+        "2051904-205190406",
+        "2051904-205190407",
+        "2051904-205190408",
+        "2051904-205190409"
+      ]
+    }
+  ]
+}

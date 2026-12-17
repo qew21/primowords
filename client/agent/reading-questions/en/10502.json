@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 10502,
+  "title": "A Bewildering Fate",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 143,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What method of astrology does Mona use to observe the stars?",
+        "zh": "莫娜用什么占星方法观测星辰？"
+      },
+      "expectedAnswer": {
+        "en": "She uses hydromancy, reading reflections in bodies of water to observe the true starry sky.",
+        "zh": "她使用水占术，通过水面的倒影观测真实的星空。"
+      },
+      "evidenceDialogIds": [
+        "1050201-105020105",
+        "1050201-105020106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Mona discover was kept inside the box for fifty years?",
+        "zh": "莫娜发现盒子里封存了五十年的是什么东西？"
+      },
+      "expectedAnswer": {
+        "en": "It held her master’s friend Alice’s old diary, which Mona recognizes as a record of her embarrassing past.",
+        "zh": "盒子里装着她师父的朋友艾莉丝留下的旧日记，莫娜认出那记录了对方令人尴尬的往事。"
+      },
+      "evidenceDialogIds": [
+        "1050204-105020416",
+        "1050204-105020418",
+        "1050204-105020419"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Mona secure a place to stay in Mondstadt?",
+        "zh": "莫娜如何在蒙德找到住处？"
+      },
+      "expectedAnswer": {
+        "en": "She breaks the seal on Goth’s unused house and agrees to rent it at a low rate.",
+        "zh": "她撕开歌德闲置房屋的封印，并答应以低价租住。"
+      },
+      "evidenceDialogIds": [
+        "1050205-105020503",
+        "1050206-105020604",
+        "1050206-105020612",
+        "1050206-105020613",
+        "1050206-105020621"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Mona's mistaken prediction reveal about her astrology?",
+        "zh": "莫娜错误的预言揭示了她的占星术有什么局限？"
+      },
+      "expectedAnswer": {
+        "en": "Her astrology identifies a young female Knight but does not give her a complete picture: she expects a trained successor, while Klee is Alice’s young daughter and knows only how to make Jumpy Dumpties.",
+        "zh": "占星术只让她看出继承者是位年轻女骑士，却没有给出完整情况；她以为对方受过训练，实际上的继承人可莉是艾莉丝年幼的女儿，只会制作蹦蹦炸弹。"
+      },
+      "evidenceDialogIds": [
+        "1050201-105020108",
+        "1050201-105020109",
+        "1050201-105020117",
+        "1050201-105020130",
+        "1050201-105020134"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the diary and Mona’s lack of money combine to make returning to her master difficult?",
+        "zh": "日记的内容和莫娜没钱，如何共同导致她难以回去见师父？"
+      },
+      "expectedAnswer": {
+        "en": "The diary is her master’s embarrassing history, and Mona fears the consequences of reading it; she has also spent all her Mora getting to Mondstadt, leaving her unable to afford an easy return.",
+        "zh": "日记记录了师父尴尬的过去，莫娜害怕阅读后果；她也把摩拉全花在前往蒙德的路上，没钱轻松返回。"
+      },
+      "evidenceDialogIds": [
+        "1050204-105020418",
+        "1050204-105020420",
+        "1050204-105020428",
+        "1050204-105020437"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does opening Goth’s house help Mona while leaving the Traveler’s request unfinished?",
+        "zh": "撕开歌德房屋的封印如何帮助了莫娜，却没有完成旅行者的请求？"
+      },
+      "expectedAnswer": {
+        "en": "Mona gains an affordable place to live by breaking the seal, but she says she still needs tools and new knowledge before she can read the Traveler’s destiny.",
+        "zh": "莫娜因此得到一处负担得起的住所，但她说自己还需要工具和新知识，才能解读旅行者的命运。"
+      },
+      "evidenceDialogIds": [
+        "1050206-105020601",
+        "1050206-105020604",
+        "1050206-105020613",
+        "1050206-105020623",
+        "1050206-105020624",
+        "1050206-105020625"
+      ]
+    }
+  ]
+}

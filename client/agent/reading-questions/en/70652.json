@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 70652,
+  "title": "The Path of the Treasure-Seeker, Part I",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Ulman first meet the Treasure-Seeking Seelie?",
+        "zh": "乌尔曼最初如何遇到寻宝仙灵？"
+      },
+      "expectedAnswer": {
+        "en": "He found it trapped inside a ruin and freed it.",
+        "zh": "他发现仙灵被困在遗迹里，便把它救了出来。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520107",
+        "7065201-706520108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Seelie indicate whether treasure is nearby?",
+        "zh": "寻宝仙灵如何表示附近是否有宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "It twinkles to hint whether treasure is near or far, but it does not reveal the exact location.",
+        "zh": "它会闪烁提示宝藏远近，但不会指出确切位置。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520125",
+        "7065201-706520126",
+        "7065201-706520127"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can the Traveler exchange Iron Coins for rewards?",
+        "zh": "旅行者如何用铁钱兑换奖励？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler can trade the coins to Ulman, and the reward depends on how many coins they have.",
+        "zh": "旅行者可以把铁钱交给乌尔曼兑换，奖励取决于持有的铁钱数量。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520130",
+        "7065201-706520131",
+        "7065201-706520132",
+        "7065201-706520133"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ulman choose the Traveler as his new partner?",
+        "zh": "乌尔曼为什么选择旅行者做新的搭档？"
+      },
+      "expectedAnswer": {
+        "en": "He needs a reliable partner, distrusts his companions, and believes the Seelie took an immediate liking to the Traveler.",
+        "zh": "他需要可靠的伙伴，不信任自己的同伴，而且相信仙灵一见面就喜欢上了旅行者。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520111",
+        "7065201-706520112",
+        "7065201-706520114",
+        "7065201-706520118",
+        "7065201-706520119"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why must the Traveler stay focused while following the Seelie?",
+        "zh": "跟随仙灵时，旅行者为什么必须保持专注？"
+      },
+      "expectedAnswer": {
+        "en": "The Seelie only appears briefly and offers a general near-or-far clue rather than leading directly to the treasure.",
+        "zh": "仙灵只会短暂现身，而且只提示大致远近，不会直接带旅行者找到宝藏。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520126",
+        "7065201-706520128",
+        "7065201-706520129"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Ulman's notebook and the Seelie provide complementary clues?",
+        "zh": "乌尔曼的笔记本和寻宝仙灵分别提供什么线索？"
+      },
+      "expectedAnswer": {
+        "en": "The notebook identifies researched locations that should contain treasure, while the Seelie gives a temporary proximity hint to help search within them.",
+        "zh": "笔记本标出他研究过、可能藏有宝藏的地点；仙灵则短暂提示宝藏远近，帮助在这些地点内搜索。"
+      },
+      "evidenceDialogIds": [
+        "7065201-706520126",
+        "7065201-706520129",
+        "7065201-706520134",
+        "7065201-706520135"
+      ]
+    }
+  ]
+}

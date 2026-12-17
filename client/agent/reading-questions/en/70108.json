@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 70108,
+  "title": "The Great Mountain Survey II",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 26,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are Esther's current altitude measurements unreliable?",
+        "zh": "艾斯特尔目前的海拔测量为什么不可靠？"
+      },
+      "expectedAnswer": {
+        "en": "She has only a limited number of beacons, so the measurements lack sufficient accuracy.",
+        "zh": "她手头的信标数量有限，测量精度不足。"
+      },
+      "evidenceDialogIds": [
+        "7010801-701080101"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Esther want the Traveler to place one more beacon?",
+        "zh": "艾斯特尔希望旅行者把另一座信标放在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to place it at Dragonspine's highest summit.",
+        "zh": "她请旅行者把信标放在龙脊雪山的最高峰。"
+      },
+      "evidenceDialogIds": [
+        "7010801-701080104",
+        "7010801-701080108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who arranges the Traveler's compensation for helping Esther?",
+        "zh": "谁替旅行者安排了帮助艾斯特尔的报酬？"
+      },
+      "expectedAnswer": {
+        "en": "Cyrus prepares the reward, which the Traveler can collect in the city.",
+        "zh": "塞琉斯准备了报酬，旅行者可以进城领取。"
+      },
+      "evidenceDialogIds": [
+        "7010803-701080304",
+        "7010804-701080406"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does a summit beacon improve Esther's altitude measurement?",
+        "zh": "山顶信标如何提高艾斯特尔测量海拔的准确度？"
+      },
+      "expectedAnswer": {
+        "en": "A reading from the highest point gives her the data needed to reduce the measurement's margin of error and obtain a reliable mountain height.",
+        "zh": "最高处的读数能提供所需数据，缩小测量误差范围并得出可靠的山体高度。"
+      },
+      "evidenceDialogIds": [
+        "7010801-701080104",
+        "7010801-701080107",
+        "7010803-701080303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the monsters affect Esther's plan to improve measurement accuracy?",
+        "zh": "怪物如何影响艾斯特尔提高测量准确度的计划？"
+      },
+      "expectedAnswer": {
+        "en": "They keep destroying her other beacons, so she asks the Traveler to place one at the summit as the only available way to reduce the error.",
+        "zh": "怪物不断毁坏她其他的信标，所以她请旅行者把信标放到山顶，作为目前唯一能减少误差的办法。"
+      },
+      "evidenceDialogIds": [
+        "7010801-701080101",
+        "7010801-701080107"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What keeps Esther from completing the mountain survey quickly?",
+        "zh": "什么原因让艾斯特尔无法迅速完成雪山勘测？"
+      },
+      "expectedAnswer": {
+        "en": "She still needs repaired beacons and another exploration team, but few teams are willing to face Dragonspine's danger.",
+        "zh": "她仍需要修好的信标和另一支探险队，但很少有队伍愿意面对龙脊雪山的危险。"
+      },
+      "evidenceDialogIds": [
+        "7010803-701080305",
+        "7010803-701080306",
+        "7010804-701080404"
+      ]
+    }
+  ]
+}

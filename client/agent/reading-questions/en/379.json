@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 379,
+  "title": "State of the Holy Lyre der Himmel",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 46,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Venti doubt the Holy Lyre can summon Dvalin as it is?",
+        "zh": "温迪为什么怀疑天空之琴暂时无法召唤特瓦林？"
+      },
+      "expectedAnswer": {
+        "en": "Its Anemo power has run dry after a thousand years, so it cannot yet produce music strong enough to summon him.",
+        "zh": "它的风元素力量经过千年已经耗尽，目前无法奏出足以召唤特瓦林的乐声。"
+      },
+      "evidenceDialogIds": [
+        "37902-3790205",
+        "37902-3790206",
+        "37902-3790207",
+        "37902-3790213"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Venti ask the Traveler to use on the lyre?",
+        "zh": "温迪请旅行者把什么用在天空之琴上？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to use Dvalin's Teardrop Crystal on it.",
+        "zh": "他请旅行者把特瓦林的泪滴结晶用在琴上。"
+      },
+      "evidenceDialogIds": [
+        "37902-3790218",
+        "37902-3790219",
+        "37902-3790220",
+        "37902-3790221",
+        "37903-3790222"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who will assist in gathering more Teardrop Crystals?",
+        "zh": "谁会协助收集更多泪滴结晶？"
+      },
+      "expectedAnswer": {
+        "en": "Jean says she will mobilize the other Knights to help.",
+        "zh": "琴说她会动员其他骑士协助收集。"
+      },
+      "evidenceDialogIds": [
+        "37904-3790413",
+        "37904-3790414",
+        "37904-3790415",
+        "37904-3790416"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the purified crystal change the lyre without fully restoring it?",
+        "zh": "净化后的结晶如何改变天空之琴，却没有完全恢复它？"
+      },
+      "expectedAnswer": {
+        "en": "It stops the lyre from continuing to lose power and gives it a youthful glow, but Venti says its power is still far from replenished.",
+        "zh": "结晶阻止天空之琴继续流失力量，并让它焕发出年轻的光彩；但温迪说琴的力量仍远未恢复充足。"
+      },
+      "evidenceDialogIds": [
+        "37904-3790401",
+        "37904-3790402",
+        "37904-3790404",
+        "37904-3790405",
+        "37904-3790406"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Venti's description suggest about Dvalin's present condition?",
+        "zh": "温迪的描述暗示特瓦林目前处于什么状态？"
+      },
+      "expectedAnswer": {
+        "en": "He imagines Dvalin alone and already crying from suffering, so he views the dragon as being in pain rather than simply as a target to defeat.",
+        "zh": "他想象特瓦林孤独地承受痛苦，甚至已经流泪，因此将它视为正在受苦的存在，而非单纯要击败的目标。"
+      },
+      "evidenceDialogIds": [
+        "37904-3790411",
+        "37904-3790412",
+        "37904-3790413",
+        "37904-3790414"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How are responsibilities divided in the plan to restore the lyre's power?",
+        "zh": "恢复天空之琴力量的计划中，各自承担什么职责？"
+      },
+      "expectedAnswer": {
+        "en": "Jean will mobilize the Knights to gather more crystals, the Traveler will purify them, and Venti will use his music and knowledge of the lyre.",
+        "zh": "琴动员骑士收集更多结晶，旅行者负责净化结晶，温迪则运用自己的音乐和对琴的了解。"
+      },
+      "evidenceDialogIds": [
+        "37904-3790406",
+        "37904-3790415",
+        "37904-3790416",
+        "37904-3790417",
+        "37904-3790418",
+        "37904-3790419",
+        "37904-3790421"
+      ]
+    }
+  ]
+}

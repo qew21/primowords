@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 22103,
+  "title": "Guest from Afar",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are fewer guests willing to stay at the inn?",
+        "zh": "为什么越来越多客人不愿住在客栈？"
+      },
+      "expectedAnswer": {
+        "en": "Guests keep getting attacked by nearby monsters.",
+        "zh": "客人不断遭到附近怪物袭击。"
+      },
+      "evidenceDialogIds": [
+        "2210301-221030104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the young gentleman sometimes rest?",
+        "zh": "那位年轻先生有时在哪里休息？"
+      },
+      "expectedAnswer": {
+        "en": "He sometimes rests on the roof of the inn.",
+        "zh": "他有时会在客栈屋顶上休息。"
+      },
+      "evidenceDialogIds": [
+        "2210303-221030305",
+        "2210303-221030306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper ask the Traveler to do?",
+        "zh": "老板请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "Clear the nearby monsters on the inn's behalf.",
+        "zh": "代表客栈清理附近的怪物。"
+      },
+      "evidenceDialogIds": [
+        "2210301-221030106",
+        "2210301-221030113"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the innkeeper consider the young gentleman a greater concern than the monsters?",
+        "zh": "为什么老板认为那位年轻先生比怪物更令人担忧？"
+      },
+      "expectedAnswer": {
+        "en": "The monsters are not very dangerous, but the gentleman's way of dealing with them can harm the surrounding area and people, potentially forcing the inn to close for a while.",
+        "zh": "怪物本身并不太危险，但那位先生处理怪物的方式可能伤及周围环境和人，甚至让客栈暂时无法营业。"
+      },
+      "evidenceDialogIds": [
+        "2210301-221030110",
+        "2210301-221030111",
+        "2210301-221030112",
+        "2210302-221030204"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is clearing the monsters time-sensitive even though they pose little direct danger?",
+        "zh": "既然怪物本身威胁不大，为什么清理它们仍然很紧急？"
+      },
+      "expectedAnswer": {
+        "en": "The young gentleman appears and disappears without warning, so if he arrives while monsters remain, the inn could lose its business for a while.",
+        "zh": "那位年轻先生来去无踪、毫无预兆；若他到来时附近仍有怪物，客栈可能会停业一阵子。"
+      },
+      "evidenceDialogIds": [
+        "2210302-221030203",
+        "2210302-221030204"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What changes after the Traveler completes the cleanup?",
+        "zh": "旅行者清理完毕后，客栈发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "The innkeeper says business can return to normal and pays the promised compensation.",
+        "zh": "老板表示生意可以恢复正常，并支付事先约定的报酬。"
+      },
+      "evidenceDialogIds": [
+        "2210303-221030302",
+        "2210303-221030303",
+        "2210303-221030304"
+      ]
+    }
+  ]
+}

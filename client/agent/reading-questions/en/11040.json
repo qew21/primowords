@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 11040,
+  "title": "The Rumored Alchemist",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 114,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Sucrose covering Timaeus’s alchemy store?",
+        "zh": "砂糖为什么替蒂玛乌斯看管炼金商店？"
+      },
+      "expectedAnswer": {
+        "en": "Albedo called Timaeus away, so Sucrose was asked to attend the store.",
+        "zh": "阿贝多把蒂玛乌斯叫走了，因此请砂糖暂时照看商店。"
+      },
+      "evidenceDialogIds": [
+        "1104002-110400205"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Albedo’s position in Mondstadt, and who studies under him?",
+        "zh": "阿贝多在蒙德担任什么职务，谁跟他学习炼金术？"
+      },
+      "expectedAnswer": {
+        "en": "He is the Knights of Favonius’ Chief Alchemist and the teacher of both Sucrose and Timaeus.",
+        "zh": "他是西风骑士团首席炼金术士，砂糖和蒂玛乌斯都是他的学生。"
+      },
+      "evidenceDialogIds": [
+        "1104002-110400227"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Rosaria refuse to attend the church event?",
+        "zh": "罗莎莉亚为什么拒绝参加教会活动？"
+      },
+      "expectedAnswer": {
+        "en": "She says she has more important matters to attend to and suspects the event’s timing may be a trick to make Barbara look foolish.",
+        "zh": "她说自己有更重要的事情要处理，还怀疑活动安排的时间是为了让芭芭拉出丑。"
+      },
+      "evidenceDialogIds": [
+        "1104004-110400402",
+        "1104004-110400406",
+        "1104004-110400408",
+        "1104004-110400409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sucrose believe the Traveler could help Albedo despite having only basic alchemy knowledge?",
+        "zh": "砂糖为什么相信旅行者即使只懂基础炼金术，也能帮助阿贝多？"
+      },
+      "expectedAnswer": {
+        "en": "She thinks the Traveler’s unusual exploits and perspective could give Albedo fresh inspiration, and notes that his research includes testing the limits of living beings.",
+        "zh": "她认为旅行者经历过不寻常的事情，视角独特，能给阿贝多新的灵感；她还提到阿贝多的研究会测试生命体的极限。"
+      },
+      "evidenceDialogIds": [
+        "1104002-110400220",
+        "1104002-110400232",
+        "1104002-110400234",
+        "1104002-110400235",
+        "1104002-110400238"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Rosaria persuade Barbara to leave without directly ordering her to go?",
+        "zh": "罗莎莉亚如何在没有直接命令芭芭拉离开的情况下说服她？"
+      },
+      "expectedAnswer": {
+        "en": "She questions whether the event timing makes sense, suggests someone may be setting Barbara up, reassures her that returning empty-handed is acceptable, then warns that delaying will make her late.",
+        "zh": "她先质疑活动时间是否合理，暗示有人可能想让芭芭拉难堪；接着安慰她空手而归也没关系，最后提醒再拖延就要迟到了。"
+      },
+      "evidenceDialogIds": [
+        "1104004-110400408",
+        "1104004-110400409",
+        "1104004-110400412",
+        "1104004-110400413",
+        "1104004-110400414"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Rosaria accompany the Traveler while denying she seeks Albedo?",
+        "zh": "罗莎莉亚为什么否认寻找阿贝多，却又陪旅行者同行？"
+      },
+      "expectedAnswer": {
+        "en": "She says it is professional vigilance: she noticed elemental traces in the tracks of people heading into the mountains and wants to see what Albedo is doing.",
+        "zh": "她说这属于工作上的警戒：她发现往山里去的脚印带有元素痕迹，想弄清阿贝多在做什么。"
+      },
+      "evidenceDialogIds": [
+        "1104004-110400431",
+        "1104004-110400432",
+        "1104004-110400433",
+        "1104004-110400434",
+        "1104004-110400437"
+      ]
+    }
+  ]
+}

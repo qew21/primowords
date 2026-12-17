@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 41124,
+  "title": "\"That Guy\"'s Scheme",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 66,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Vile think the Treasure Hoarders will target Mondstadt during the meteorite crisis?",
+        "zh": "威尔为什么认为盗宝团会在陨石危机期间盯上蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights are stretched thin helping areas outside the city, leaving gaps that the money-seeking Treasure Hoarders may exploit.",
+        "zh": "骑士团忙着支援城外地区，人手紧张、出现空隙；追逐钱财的盗宝团可能会趁机利用。"
+      },
+      "evidenceDialogIds": [
+        "4112402-411240204",
+        "4112402-411240212",
+        "4112402-411240213"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the Treasure Hoarder scouts send their information back to the others?",
+        "zh": "盗宝团斥候如何把情报传回其他成员？"
+      },
+      "expectedAnswer": {
+        "en": "They left intelligence in letters at designated locations instead of reporting directly, with three scouts using three separate locations.",
+        "zh": "他们没有直接报告，而是把情报信件放在指定地点；三名斥候分别使用三个地点。"
+      },
+      "evidenceDialogIds": [
+        "4112402-411240231",
+        "4112402-411240232",
+        "4112402-411240233"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Traveler do to trigger Vile's trap?",
+        "zh": "旅行者做什么触发了威尔设下的陷阱？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler places three letters at the designated locations, then waits until nightfall for the Treasure Hoarders to follow the false intelligence into the trap.",
+        "zh": "旅行者把三封信放在指定地点，随后等到夜幕降临，让盗宝团根据假情报进入陷阱。"
+      },
+      "evidenceDialogIds": [
+        "4112402-411240237",
+        "4112406-411240603",
+        "4112406-411240604",
+        "4112406-411240612"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Vile turn the scouts' communication system into a trap?",
+        "zh": "威尔如何把斥候的通信系统反过来设成陷阱？"
+      },
+      "expectedAnswer": {
+        "en": "He has the Traveler plant letters at the scouts' designated drop points so the Treasure Hoarders will trust the intelligence, choose an entry point, and arrive at night where the Knights can ambush them.",
+        "zh": "他让旅行者把信放在斥候指定的投递点，使盗宝团相信情报、选定入口并在夜间赶到，届时骑士团就能伏击他们。"
+      },
+      "evidenceDialogIds": [
+        "4112402-411240232",
+        "4112402-411240233",
+        "4112402-411240237",
+        "4112406-411240604",
+        "4112406-411240605",
+        "4112406-411240612"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the gentleman prefer to frighten some Treasure Hoarders instead of arresting them all?",
+        "zh": "为什么那位先生更愿意吓跑部分盗宝团，而不是逮捕所有人？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights cannot spare people for a large manhunt while meteorites are the priority, so the plan is meant to shock the bandits into stopping their trouble for now and let the rest flee.",
+        "zh": "陨石是当前优先事务，骑士团抽不出人手大规模搜捕；计划是先吓住盗贼，让他们暂时收敛，其他人则可以逃走。"
+      },
+      "evidenceDialogIds": [
+        "4112452-411245205",
+        "4112452-411245206",
+        "4112452-411245207",
+        "4112452-411245208",
+        "4112452-411245209",
+        "4112452-411245210"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What risk does Vile acknowledge in using this unorthodox plan?",
+        "zh": "威尔承认这个非传统计划有什么风险？"
+      },
+      "expectedAnswer": {
+        "en": "If the Knights discover the deception, the people involved could get into trouble, so Vile relies on the gentleman's assurance that this will not happen.",
+        "zh": "如果骑士团发现骗局，参与者可能会惹上麻烦，所以威尔相信那位先生关于不会出事的保证。"
+      },
+      "evidenceDialogIds": [
+        "4112406-411240607",
+        "4112406-411240608",
+        "4112406-411240609",
+        "4112406-411240611"
+      ]
+    }
+  ]
+}

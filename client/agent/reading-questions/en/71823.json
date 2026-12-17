@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 71823,
+  "title": "Guardians of the Countryside",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What minor ailments does Zhi prepare herbal remedies for?",
+        "zh": "阿志为哪些常见小病准备草药？"
+      },
+      "expectedAnswer": {
+        "en": "He prepares remedies for problems such as fevers and indigestion.",
+        "zh": "他为发烧、消化不良等问题准备药方。"
+      },
+      "evidenceDialogIds": [
+        "7182302-718230204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Qingxin grow?",
+        "zh": "清心生长在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "It grows on mountain peaks.",
+        "zh": "它生长在山顶。"
+      },
+      "evidenceDialogIds": [
+        "7182302-718230214"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "When should Lotus Heads be picked for the best medicinal effect?",
+        "zh": "为了获得最佳药效，莲蓬应该什么时候采摘？"
+      },
+      "expectedAnswer": {
+        "en": "They should be picked between midnight and six in the morning.",
+        "zh": "应该在午夜到早上六点之间采摘。"
+      },
+      "evidenceDialogIds": [
+        "7182302-718230217",
+        "7182307-718230702"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhi prepare minor remedies locally instead of sending villagers to Bubu Pharmacy?",
+        "zh": "阿志为什么在村里配制小病药方，而不让村民去不卜庐？"
+      },
+      "expectedAnswer": {
+        "en": "The pharmacy is far from Qingce Village, making the trip difficult for children and elderly residents, though serious illnesses still require a proper prescription.",
+        "zh": "不卜庐离轻策庄很远，孩子和老人难以往返；不过严重疾病仍需正式处方。"
+      },
+      "evidenceDialogIds": [
+        "7182302-718230205",
+        "7182302-718230206",
+        "7182302-718230207",
+        "7182302-718230208",
+        "7182302-718230209"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the three herbs differ in their medicinal uses?",
+        "zh": "三种草药的用途各有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Qingxin is nourishing and aids digestion, riverbank Calla Lilies help regulate hydration, and Lotus Heads calm the nerves and strengthen the heart.",
+        "zh": "清心有滋补作用并帮助消化；河边的嘟嘟莲有助于调节水分；莲蓬能安神并强心。"
+      },
+      "evidenceDialogIds": [
+        "7182302-718230214",
+        "7182302-718230215",
+        "7182302-718230216",
+        "7182302-718230217"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Qingce Village's shortage of young residents affect Zhi's yearly preparation work?",
+        "zh": "轻策庄年轻人不足如何影响阿志每年的准备工作？"
+      },
+      "expectedAnswer": {
+        "en": "With few young people available, residents must help where they can; Zhi previously spent many days gathering herbs and preparing medicine, while help makes the work easier this year.",
+        "zh": "能帮忙的年轻人很少，村民只能各尽所能；阿志以前要花许多天采药和制药，今年有了帮手就轻松些。"
+      },
+      "evidenceDialogIds": [
+        "7182310-718231004",
+        "7182310-718231005",
+        "7182310-718231006"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+import { credentialId } from './ai-account';
+export * from './ai-config';
+import { BROWSER_AI_CHANGE_EVENT, BrowserAiConfigError, validateAiConfig, type BrowserAiConfig, type BrowserAiPreview } from './ai-config';
+const DATABASE_NAME = 'primowords-browser-ai';
+const DATABASE_VERSION = 1;
+const STORE_NAME = 'credentials';
+
+
+type StoredCredential = {
+  id: string;
+  version: 1;
+  encryptionKey: CryptoKey;
+  iv: number[];
+  ciphertext: number[];
+};
+
+function webCrypto() {
+  if (typeof crypto === 'undefined' || !crypto.subtle || typeof indexedDB === 'undefined') {
+    throw new Error('当前浏览器不支持加密的本地 AI 配置，请使用最新版 Chrome、Edge、Firefox 或 Safari。');
+  }
+  return crypto;
+}
+
+function openDatabase(): Promise<IDBDatabase> {
+  if (typeof indexedDB === 'undefined') {
+    return Promise.reject(new Error('当前浏览器不支持 IndexedDB，无法保存本机 AI 配置。'));
+  }
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
+        request.result.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => database.close();
+      resolve(database);
+    };
+    request.onerror = () => reject(new Error('无法打开浏览器本地 AI 配置，请检查本站点的存储权限。'));
+    request.onblocked = () => reject(new Error('浏览器 AI 配置数据库正在升级，请关闭其他预览标签页后重试。'));
+  });
+}
+
+async function readRecord(id = credentialId()): Promise<StoredCredential | null> {
+  const database = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readonly');
+    const request = transaction.objectStore(STORE_NAME).get(id);
+    let record: StoredCredential | null = null;
+    request.onsuccess = () => { record = (request.result as StoredCredential | undefined) ?? null; };
+    request.onerror = () => reject(new Error('无法读取浏览器中的 AI 配置。'));
+    transaction.oncomplete = () => { database.close(); resolve(record); };
+    transaction.onerror = () => { database.close(); reject(new Error('读取浏览器中的 AI 配置失败。')); };
+    transaction.onabort = () => { database.close(); reject(new Error('读取浏览器中的 AI 配置已中断。')); };
+  });
+}
+
+function preview({ key, ...config }: BrowserAiConfig, revision: string): BrowserAiPreview {
+  return { ...config, revision, maskedKey: key.length > 8 ? '••••••••' + key.slice(-4) : '••••••••' };
+}
+
+async function decryptConfig(record: StoredCredential): Promise<BrowserAiConfig> {
+  if (record.id !== credentialId() || record.version !== 1
+    || record.encryptionKey?.algorithm?.name !== 'AES-GCM'
+    || !Array.isArray(record.iv) || record.iv.length !== 12
+    || !Array.isArray(record.ciphertext) || !record.ciphertext.length) {
+    throw new BrowserAiConfigError('本机 AI 配置已损坏，请清除后重新保存。');
+  }
+  try {
+    const decrypted = await webCrypto().subtle.decrypt(
+      { name: 'AES-GCM', iv: new Uint8Array(record.iv) },
+      record.encryptionKey,
+      new Uint8Array(record.ciphertext),
+    );
+    const value = new TextDecoder().decode(decrypted);
+    return validateAiConfig(JSON.parse(value));
+  } catch {
+    throw new BrowserAiConfigError('无法解密本机 AI 配置，请清除后重新保存。');
+  }
+}
+
+export async function readBrowserAiConfig() {
+  const record = await readRecord();
+  return record ? decryptConfig(record) : null;
+}
+
+export async function readBrowserAiPreview() {
+  const record = await readRecord();
+  return record ? preview(await decryptConfig(record), record.iv.join()) : null;
+}
+
+export async function readBrowserAiEnabled() {
+  return (await readBrowserAiConfig())?.enabled === true;
+}
+
+function notifyChange() {
+  window.dispatchEvent(new Event(BROWSER_AI_CHANGE_EVENT));
+}
+
+export async function saveBrowserAiConfig(input: BrowserAiConfig, expectedRevision: string | undefined): Promise<BrowserAiPreview> {
+  const id = credentialId();
+  const previous = await readRecord(id);
+  if (previous?.iv.join() !== expectedRevision) {
+    throw new BrowserAiConfigError('其他页面已更改配置，请重新打开 AI 设置。');
+  }
+  let key = input.key.trim();
+  if (!key && previous) {
+    const saved = await decryptConfig(previous);
+    key = saved.key;
+  }
+  const config = validateAiConfig({ ...input, key });
+  const browserCrypto = webCrypto();
+  const encryptionKey = await browserCrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  const iv = browserCrypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await browserCrypto.subtle.encrypt(
+    { name: 'AES-GCM', iv }, encryptionKey, new TextEncoder().encode(JSON.stringify(config)),
+  );
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(id);
+    let changed = false;
+    request.onsuccess = () => {
+      // An update or deletion in another tab during encryption takes precedence.
+      if (previous?.iv.join() !== request.result?.iv.join()) {
+        changed = true;
+        transaction.abort();
+        return;
+      }
+      store.put({
+        id, version: 1, encryptionKey, iv: Array.from(iv),
+        ciphertext: Array.from(new Uint8Array(ciphertext)),
+      } satisfies StoredCredential);
+    };
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onabort = () => {
+      database.close();
+      reject(new BrowserAiConfigError(changed ? '其他页面已更改配置，请刷新后再试。' : '无法保存本机 AI 配置，请检查浏览器存储权限。'));
+    };
+  });
+  notifyChange();
+  return preview(config, iv.join());
+}
+
+export async function clearBrowserAiConfig(expectedRevision: string | undefined): Promise<void> {
+  const id = credentialId();
+  const database = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const store = transaction.objectStore(STORE_NAME);
+    const request = store.get(id);
+    request.onsuccess = () => {
+      // A damaged record has no readable preview. Otherwise only clear the record shown.
+      if (expectedRevision !== undefined && request.result?.iv.join() !== expectedRevision) {
+        reject(new BrowserAiConfigError('其他页面已更改配置，请重新打开 AI 设置。'));
+        transaction.abort();
+        return;
+      }
+      store.delete(id);
+    };
+    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.onabort = () => { database.close(); reject(new BrowserAiConfigError('无法清除本机 AI 配置，请重试。')); };
+  });
+  notifyChange();
+}

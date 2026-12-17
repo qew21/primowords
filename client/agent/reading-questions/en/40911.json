@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 40911,
+  "title": "One Giant Step for Alchemy?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Timaeus decide to change his approach to alchemy?",
+        "zh": "为什么蒂玛乌斯决定改变自己的炼金方法？"
+      },
+      "expectedAnswer": {
+        "en": "Repeating the same methods has not produced progress, so he wants to try a fresh approach.",
+        "zh": "重复相同的方法一直没有进展，所以他想尝试新的方向。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110104",
+        "4091101-409110105",
+        "4091101-409110106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Timaeus call the most important factor in alchemy?",
+        "zh": "蒂玛乌斯说炼金术中最重要的因素是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He says the elements are the most important factor.",
+        "zh": "他说元素最重要。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the Elemental Crucible designed to do?",
+        "zh": "元素烘炉是用来做什么的？"
+      },
+      "expectedAnswer": {
+        "en": "It is a vessel that holds pure elemental energy and generates elemental reactions.",
+        "zh": "它是一种能容纳纯净元素能量并生成元素反应的容器。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110123",
+        "4091101-409110124"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does conventional alchemy become especially costly for people without Visions?",
+        "zh": "为什么没有神之眼的人进行传统炼金术的成本尤其高？"
+      },
+      "expectedAnswer": {
+        "en": "They rely on elemental materials rather than pure energy, which introduces impurities, requires larger quantities and more hands-on work, and raises expenses.",
+        "zh": "他们依赖元素材料而非纯粹能量，这会带来杂质、需要更大量材料和更多人手，也增加了费用。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110112",
+        "4091101-409110113",
+        "4091101-409110114",
+        "4091101-409110115",
+        "4091101-409110116"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Elemental Crucible address a limitation of ordinary transmutation?",
+        "zh": "元素烘炉如何解决普通转化方式的一个限制？"
+      },
+      "expectedAnswer": {
+        "en": "It is meant to use pure elemental energy directly to generate reactions, avoiding the impurities introduced by energy-infused materials.",
+        "zh": "它旨在直接使用纯粹的元素能量引发反应，避免能量材料带来的杂质。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110112",
+        "4091101-409110113",
+        "4091101-409110123",
+        "4091101-409110124"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Timaeus need the Traveler to operate the Crucible?",
+        "zh": "蒂玛乌斯为什么需要旅行者操作元素烘炉？"
+      },
+      "expectedAnswer": {
+        "en": "He needs someone who can move pure elemental energy, and the Traveler can manipulate it despite not having a Vision.",
+        "zh": "他需要一个能移动纯净元素能量的人；旅行者虽然没有神之眼，却能操纵元素能量。"
+      },
+      "evidenceDialogIds": [
+        "4091101-409110119",
+        "4091101-409110120",
+        "4091101-409110122",
+        "4091101-409110126"
+      ]
+    }
+  ]
+}

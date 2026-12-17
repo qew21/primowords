@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 20702,
+  "title": "Question and Answer",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 45,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Lisa's official title in the Knights of Favonius?",
+        "zh": "丽莎在西风骑士团的正式职务是什么？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Librarian.",
+        "zh": "她是图书管理员。"
+      },
+      "evidenceDialogIds": [
+        "2070210-207021003",
+        "2070213-207021301",
+        "2070214-207021401"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Kaeya's official title in the Knights of Favonius?",
+        "zh": "凯亚在西风骑士团的正式职务是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is the Cavalry Captain.",
+        "zh": "他是骑兵队长。"
+      },
+      "evidenceDialogIds": [
+        "2070220-207022003",
+        "2070222-207022201",
+        "2070224-207022401"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Amber's official title as a Knight of Favonius?",
+        "zh": "安柏作为西风骑士团成员的正式职务是什么？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Outrider.",
+        "zh": "她是侦察骑士。"
+      },
+      "evidenceDialogIds": [
+        "2070230-207023003",
+        "2070232-207023201",
+        "2070234-207023401"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What common type of knowledge do the three character questions test?",
+        "zh": "关于三位角色的问题共同考查哪类知识？"
+      },
+      "expectedAnswer": {
+        "en": "They ask for the official Knights of Favonius titles of Lisa, Kaeya, and Amber, rather than just their names or reputations.",
+        "zh": "它们考查丽莎、凯亚和安柏在西风骑士团的正式职务，而不只是姓名或名声。"
+      },
+      "evidenceDialogIds": [
+        "2070210-207021003",
+        "2070220-207022003",
+        "2070230-207023003"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the examiner respond differently to a perfect score and to missed answers?",
+        "zh": "全部答对和答错部分题目时，提问者的反馈有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "With all answers correct, she praises the Honorary Knight and gives a gift; after mistakes, she says the handbook may need rereading, though some results still include a consolation gift.",
+        "zh": "全部答对时，她称赞荣誉骑士并赠送礼物；答错后，她会建议重读手册，不过部分结果仍会给出安慰礼物。"
+      },
+      "evidenceDialogIds": [
+        "2070291-207029102",
+        "2070291-207029104",
+        "2070292-207029202",
+        "2070292-207029203",
+        "2070293-207029302",
+        "2070293-207029303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the examiner say an Honorary Knight should know Mondstadt and its handbook?",
+        "zh": "提问者为什么认为荣誉骑士应该熟悉蒙德和骑士团手册？"
+      },
+      "expectedAnswer": {
+        "en": "The title carries an expectation of familiarity with the city, so she thinks an Honorary Knight should know the handbook and not be unfamiliar with Mondstadt.",
+        "zh": "荣誉骑士这一身份意味着应熟悉这座城市，因此她认为荣誉骑士应了解手册，不该对蒙德一无所知。"
+      },
+      "evidenceDialogIds": [
+        "2070293-207029302",
+        "2070293-207029303"
+      ]
+    }
+  ]
+}

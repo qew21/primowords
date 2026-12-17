@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 1002,
+  "title": "An Impromptu Change of Plan",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 26,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What item does the Traveler show Moon Carver to prove they were sent?",
+        "zh": "旅行者拿什么给削月筑阳真君看，以证明自己是受人指派而来？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler shows him a Sigil of Permission.",
+        "zh": "旅行者给他看了百无禁忌箓。"
+      },
+      "evidenceDialogIds": [
+        "100202-10020202",
+        "100202-10020203",
+        "100202-10020204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Moon Carver order the Millelith soldiers away?",
+        "zh": "削月筑阳真君为什么命令千岩军离开？"
+      },
+      "expectedAnswer": {
+        "en": "They have crossed too far into Jueyun Karst and are disturbing the adepti's borders.",
+        "zh": "他们深入绝云间太远，打扰了仙人的边界。"
+      },
+      "evidenceDialogIds": [
+        "100202-10020207",
+        "100202-10020208",
+        "100202-10020209",
+        "100202-10020210",
+        "100202-10020211"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which adepti does Moon Carver ask the Traveler to seek, and where?",
+        "zh": "削月筑阳真君让旅行者去找哪几位仙人、分别去哪里找？"
+      },
+      "expectedAnswer": {
+        "en": "He says to look for Mountain Shaper and Cloud Retainer nearby, and for the Conqueror of Demons at Wangshu Inn.",
+        "zh": "他让旅行者在附近寻找理水叠山真君和留云借风真君，并到望舒客栈寻找降魔大圣。"
+      },
+      "evidenceDialogIds": [
+        "100205-10020511",
+        "100205-10020512",
+        "100205-10020513",
+        "100205-10020514",
+        "100205-10020515"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Moon Carver want to consult his fellow adepti before acting on his judgment?",
+        "zh": "削月筑阳真君为什么要先与其他仙人商议，再按自己的判断行动？"
+      },
+      "expectedAnswer": {
+        "en": "He believes his mind already has an answer but wants to consult the others so that his judgment is not misguided.",
+        "zh": "他认为自己心中已有答案，但希望先与其他仙人商量，以免判断有误。"
+      },
+      "evidenceDialogIds": [
+        "100205-10020509",
+        "100205-10020510",
+        "100205-10020511"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Moon Carver call the Qixing's treatment of the Traveler preposterous?",
+        "zh": "削月筑阳真君为什么认为七星对待旅行者的方式荒谬？"
+      },
+      "expectedAnswer": {
+        "en": "He finds it outrageous that Rex Lapis could be assassinated during the rite and that suspicion was then placed on the attendees.",
+        "zh": "他认为岩王帝君竟能在请仙典仪上遭刺杀已够荒唐，七星随后又怀疑在场者也很不合理。"
+      },
+      "evidenceDialogIds": [
+        "100205-10020503",
+        "100205-10020504",
+        "100205-10020505",
+        "100205-10020506",
+        "100205-10020507"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Moon Carver's response suggest about how the adepti will handle the accusation?",
+        "zh": "削月筑阳真君的反应暗示仙人将如何处理这项指控？"
+      },
+      "expectedAnswer": {
+        "en": "He protects the Traveler from the soldiers and rejects the Qixing's accusation, but still plans to consult other adepti before the group decides what to do.",
+        "zh": "他先保护旅行者免受千岩军盘问并否定七星的指控，但仍打算先与其他仙人商议，再决定下一步。"
+      },
+      "evidenceDialogIds": [
+        "100202-10020207",
+        "100202-10020208",
+        "100202-10020209",
+        "100202-10020210",
+        "100205-10020509",
+        "100205-10020510",
+        "100205-10020511"
+      ]
+    }
+  ]
+}

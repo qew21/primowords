@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 19001,
+  "title": "Sister Victoria's Vexation",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Sister Victoria worried about Barbara?",
+        "zh": "维多利亚修女为什么担心芭芭拉？"
+      },
+      "expectedAnswer": {
+        "en": "Barbara went out to gather herbs earlier and has not returned.",
+        "zh": "芭芭拉早些时候出门采药，到现在还没有回来。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Barbara go, and what is she looking for?",
+        "zh": "芭芭拉去了哪里，正在寻找什么？"
+      },
+      "expectedAnswer": {
+        "en": "She went to Wolvendom to gather herbs, including red Wolfhooks.",
+        "zh": "她去了奔狼领采药，其中包括红色的钩钩果。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010108",
+        "1900106-190010601"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Victoria accept the Traveler's offer to search for Barbara?",
+        "zh": "维多利亚为什么接受旅行者主动寻找芭芭拉？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is the Honorary Knight, so Victoria thinks they are suited to the task, and their help saves her from reporting the matter to the Knights.",
+        "zh": "旅行者是荣誉骑士，适合承担这项任务；有人帮忙也让她暂时不用向骑士团上报。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010105",
+        "1900101-190010106",
+        "1900101-190010107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Victoria ask the Traveler for help before deciding whether to involve the Knights?",
+        "zh": "维多利亚为什么先请旅行者帮忙，再决定是否联系骑士团？"
+      },
+      "expectedAnswer": {
+        "en": "It is a reasonable first step because the Traveler volunteers and is an Honorary Knight, allowing Victoria to seek help quickly; however, she acknowledges that reporting to the Knights remains an option if needed.",
+        "zh": "旅行者主动帮忙且是荣誉骑士，因此先寻求帮助是合理的；不过维多利亚也承认，必要时仍可以向骑士团报告。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010104",
+        "1900101-190010105",
+        "1900101-190010106",
+        "1900101-190010107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Victoria's description help narrow the search without explaining Barbara's absence?",
+        "zh": "维多利亚的描述如何缩小了搜寻范围，却仍没有解释芭芭拉为何未归？"
+      },
+      "expectedAnswer": {
+        "en": "It points the Traveler to Wolvendom and herb-gathering, while Barbara's later line identifies red Wolfhooks; neither statement explains why she has not returned.",
+        "zh": "她指出奔狼领和采药的方向，芭芭拉后来的话又提到红色钩钩果；但这些都没有说明她为什么迟迟未归。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010108",
+        "1900101-190010109",
+        "1900106-190010601"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does the dialogue prove that Barbara is in danger, or only that she is missing longer than expected?",
+        "zh": "对白能证明芭芭拉遇到危险，还是只能证明她比预期晚归？"
+      },
+      "expectedAnswer": {
+        "en": "It establishes that she has not returned from gathering herbs and that she cannot find red Wolfhooks, but gives no evidence of an immediate threat or the reason for her delay.",
+        "zh": "对白只说明她采药后尚未回来，而且找不到红色钩钩果；没有证据表明她立即面临危险，也没有解释她为何耽搁。"
+      },
+      "evidenceDialogIds": [
+        "1900101-190010103",
+        "1900106-190010601"
+      ]
+    }
+  ]
+}

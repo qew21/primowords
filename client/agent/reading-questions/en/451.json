@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 451,
+  "title": "Wolves' Territory",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 48,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Paimon describe Wolvendom?",
+        "zh": "派蒙如何描述奔狼领？"
+      },
+      "expectedAnswer": {
+        "en": "It is a largely untouched wilderness where nature's survival rules prevail and even the slimes are unusually large.",
+        "zh": "那里是一片大多未受侵扰的荒野，遵循自然的生存法则，连史莱姆都格外巨大。"
+      },
+      "evidenceDialogIds": [
+        "45101-4510101",
+        "45101-4510102",
+        "45101-4510103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who does Razor consider his family?",
+        "zh": "雷泽把谁视为自己的家人？"
+      },
+      "expectedAnswer": {
+        "en": "The wolf pack that raised him and lives with him is his family.",
+        "zh": "养育他并与他共同生活的狼群就是他的家人。"
+      },
+      "evidenceDialogIds": [
+        "45103-4510316",
+        "45103-4510317",
+        "45103-4510318"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are Razor's wolves angry with him?",
+        "zh": "雷泽的狼群为什么对他生气？"
+      },
+      "expectedAnswer": {
+        "en": "He exposed their ambush by helping the Traveler, so the boar they were hunting escaped.",
+        "zh": "他帮助旅行者暴露了狼群的埋伏，导致它们正在追捕的野猪逃走。"
+      },
+      "evidenceDialogIds": [
+        "45103-4510320"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Razor trust the Traveler despite meeting them in his territory?",
+        "zh": "雷泽为什么信任一个闯入自己领地的旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "He recognizes the Knights of Favonius' scent on them and considers the Knights friends.",
+        "zh": "他闻到了旅行者身上西风骑士团的气味，并把骑士团视为朋友。"
+      },
+      "evidenceDialogIds": [
+        "45103-4510305",
+        "45103-4510307"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the failed trap teach Razor about the difference between his wolves and human helpers?",
+        "zh": "失败的陷阱让雷泽看到了狼群与人类帮手之间什么区别？"
+      },
+      "expectedAnswer": {
+        "en": "The wolves usually catch several boars by instinct, while the Travelers' trap yields too little, leaving the pack hungry despite their good intentions.",
+        "zh": "狼群凭本能通常能抓到好几头野猪，而旅行者一行的陷阱收获太少，尽管他们好意帮忙，狼群还是挨饿。"
+      },
+      "evidenceDialogIds": [
+        "45105-4510502",
+        "45105-4510503",
+        "45106-4510601",
+        "45106-4510603",
+        "45106-4510605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Razor say past help from the “burny girl” was ineffective?",
+        "zh": "雷泽为什么说过去“火火的女孩”的帮忙没有用？"
+      },
+      "expectedAnswer": {
+        "en": "He says her fire would burn across the mountain and scare off every boar, so the wolves would catch none.",
+        "zh": "他说她的火会烧遍山头、吓跑所有野猪，结果狼群一头也抓不到。"
+      },
+      "evidenceDialogIds": [
+        "45106-4510606",
+        "45106-4510607",
+        "45106-4510608"
+      ]
+    }
+  ]
+}

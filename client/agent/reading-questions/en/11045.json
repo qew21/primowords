@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 11045,
+  "title": "The Final Experiment: Withering Glory",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 111,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo ask the Traveler to do in the intelligence test?",
+        "zh": "在智力测试中，阿贝多请旅行者做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to solve two puzzles at opposite ends of the ruins and activate the mechanism in the center.",
+        "zh": "他请旅行者解开遗迹两端的谜题，再启动中央机关。"
+      },
+      "evidenceDialogIds": [
+        "1104501-110450105",
+        "1104501-110450106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What makes Rosaria stop the Traveler before they leave the ruins?",
+        "zh": "是什么让罗莎莉亚在旅行者离开遗迹前叫住他们？"
+      },
+      "expectedAnswer": {
+        "en": "She has watched the experiments and wants to make sure Albedo’s alchemy and the unknown symbols have not created a danger to Mondstadt.",
+        "zh": "她一直在观察实验，想确认阿贝多的炼金术和未知符号没有给蒙德带来危险。"
+      },
+      "evidenceDialogIds": [
+        "1104504-110450413",
+        "1104504-110450415",
+        "1104504-110450425",
+        "1104504-110450432"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What preliminary conclusion does Albedo give about the Traveler?",
+        "zh": "阿贝多对旅行者作出了什么初步判断？"
+      },
+      "expectedAnswer": {
+        "en": "He concludes that the Traveler is very much like a human from Teyvat.",
+        "zh": "他认为旅行者很像提瓦特的人类。"
+      },
+      "evidenceDialogIds": [
+        "1104505-110450506",
+        "1104505-110450507"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Albedo try to separate intelligence from luck in the ruins test?",
+        "zh": "阿贝多如何试图区分遗迹测试中的智力和运气？"
+      },
+      "expectedAnswer": {
+        "en": "He gives the Traveler two puzzles and a central mechanism to solve, allows any method, and says a lucky outcome will not count toward the intelligence result.",
+        "zh": "他让旅行者解开两道谜题并启动中央机关，允许使用任何方法，但说明偶然成功不计入智力成绩。"
+      },
+      "evidenceDialogIds": [
+        "1104501-110450105",
+        "1104501-110450106",
+        "1104501-110450107",
+        "1104501-110450111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the seed's brief bloom teach Albedo?",
+        "zh": "种子的短暂绽放让阿贝多明白了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Observing the Traveler inspires Albedo’s alchemy to make the seed bloom, and its short-lived flower shows him that a life’s value does not depend on how long it lasts.",
+        "zh": "观察旅行者启发阿贝多调整炼金术，使种子开花；花朵短暂的生命让他明白，生命的价值不取决于持续多久。"
+      },
+      "evidenceDialogIds": [
+        "1104505-110450517",
+        "1104505-110450518",
+        "1104505-110450519",
+        "1104505-110450521",
+        "1104505-110450526",
+        "1104505-110450528"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What unexplained result makes Albedo worry that he could become a danger to Mondstadt?",
+        "zh": "什么无法解释的结果让阿贝多担心自己可能危害蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "He finds unexpected sediment in a vial and reflects that he and the Traveler are made of an incompletely defined substance, raising his fear that he might lose control and destroy Mondstadt.",
+        "zh": "他在药剂瓶中发现了意外沉淀，并想到自己和旅行者由尚未完全界定的物质构成，担心自己可能失控并毁灭蒙德。"
+      },
+      "evidenceDialogIds": [
+        "1104505-110450544",
+        "1104505-110450545",
+        "1104505-110450546",
+        "1104505-110450547"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 22008,
+  "title": "Good Medicine Tastes Bitter",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 35,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who prescribed Doudou's medicine?",
+        "zh": "豆豆的药是谁开的？"
+      },
+      "expectedAnswer": {
+        "en": "Dr. Baizhu prescribed it.",
+        "zh": "是白术医生开的。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Doudou dislike about taking her medicine?",
+        "zh": "豆豆不喜欢吃药的什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "She says it tastes very bitter.",
+        "zh": "她觉得药非常苦。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080105",
+        "2200801-220080116"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What treat does Doudou's caregiver ask the Traveler to bring?",
+        "zh": "豆豆的照料者请旅行者带来什么点心？"
+      },
+      "expectedAnswer": {
+        "en": "One portion of Almond Tofu.",
+        "zh": "一份杏仁豆腐。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080107",
+        "2200801-220080109"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the caregiver feel especially worried about Doudou's illness?",
+        "zh": "照料者为什么格外担心豆豆的病情？"
+      },
+      "expectedAnswer": {
+        "en": "Dr. Baizhu says the illness is nearly impossible to cure and requires ongoing medication to control its symptoms, so Doudou may need medicine for her whole life despite being very young.",
+        "zh": "白术医生说这种病几乎无法治愈，需要长期服药控制症状；豆豆年纪还小，却可能一辈子都要吃药。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080111",
+        "2200801-220080112"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the explanation about Lulu's medicine change Doudou's understanding of the Almond Tofu?",
+        "zh": "关于露露的药的解释，如何改变了豆豆对杏仁豆腐的理解？"
+      },
+      "expectedAnswer": {
+        "en": "She learns Lulu's friends were pretending and drank sugary leftover liquid, not real medicine, so Almond Tofu will not cure her and she still needs to take the prescribed medicine.",
+        "zh": "她得知露露和朋友们是在假装吃药，喝的是杏仁豆腐剩下的糖水；杏仁豆腐不能治病，她仍需按医嘱吃药。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080117",
+        "2200801-220080118"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What role does Almond Tofu play in getting Doudou to cooperate with treatment?",
+        "zh": "杏仁豆腐在帮助豆豆配合治疗这件事上起什么作用？"
+      },
+      "expectedAnswer": {
+        "en": "It is a desired treat used as a reward and encouragement after the medicine, while the adults make clear that only the prescribed medicine will help her get better.",
+        "zh": "它是吃药后的奖励和鼓励；大人也明确说明，真正帮助她好转的是医生开的药。"
+      },
+      "evidenceDialogIds": [
+        "2200801-220080106",
+        "2200801-220080119",
+        "2200804-220080402",
+        "2200804-220080404"
+      ]
+    }
+  ]
+}

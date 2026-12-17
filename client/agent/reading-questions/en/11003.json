@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 11003,
+  "title": "Lucky Find",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 33,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Olaf become dangerously cold?",
+        "zh": "奥拉夫为什么会冷到几乎撑不住？"
+      },
+      "expectedAnswer": {
+        "en": "He followed a boar into underground ruins, where a Cryo Regisvine froze him before he escaped outside.",
+        "zh": "他跟着一头野猪进入地下遗迹，急冻树把他冻住；他逃出来后才倒在外面。"
+      },
+      "evidenceDialogIds": [
+        "1100304-110030404",
+        "1100304-110030405",
+        "1100304-110030406"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xiangling ask the Traveler to make for Olaf?",
+        "zh": "香菱请旅行者为奥拉夫做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for a hot bowl of soup to warm him up.",
+        "zh": "她请旅行者做一碗热汤给他暖身。"
+      },
+      "evidenceDialogIds": [
+        "1100302-110030202",
+        "1100302-110030204",
+        "1100302-110030205"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Xiangling call the Cryo Regisvine?",
+        "zh": "香菱把急冻树称作什么？"
+      },
+      "expectedAnswer": {
+        "en": "She calls it the missing ingredient, or the icing on the cake, for her new dish.",
+        "zh": "她把它叫作新菜缺少的食材，或称作蛋糕上的点缀。"
+      },
+      "evidenceDialogIds": [
+        "1100304-110030410",
+        "1100304-110030413"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Olaf's chase lead him into the ruins and the Cryo Regisvine?",
+        "zh": "奥拉夫追野猪的过程如何让他遇上急冻树并受困？"
+      },
+      "expectedAnswer": {
+        "en": "He followed a boar into underground ruins, encountered the vine there, was frozen, and barely managed to reach the outside before collapsing.",
+        "zh": "他跟着野猪进入地下遗迹，在那里遇见急冻树并被冻住；他勉强逃到地面，随后倒下。"
+      },
+      "evidenceDialogIds": [
+        "1100304-110030404",
+        "1100304-110030405",
+        "1100304-110030406"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Paimon and Xiangling react differently to the Cryo Regisvine?",
+        "zh": "派蒙和香菱面对急冻树时的反应有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon focuses on its danger and urges them to keep away, while Xiangling immediately imagines cooking it.",
+        "zh": "派蒙关注它的危险性，催大家远离；香菱却马上开始想象如何烹饪它。"
+      },
+      "evidenceDialogIds": [
+        "1100304-110030408",
+        "1100304-110030409",
+        "1100304-110030410",
+        "1100304-110030414"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Xiangling's reaction reveal about her search for new recipes?",
+        "zh": "香菱的反应体现了她寻找新菜谱时什么特点？"
+      },
+      "expectedAnswer": {
+        "en": "Her culinary curiosity turns even a dangerous plant into a cooking opportunity, making her rush toward it despite Olaf's warning that she could be in danger.",
+        "zh": "她的烹饪好奇心会把危险植物也当成做菜机会，因此即使奥拉夫警告有危险，她还是急着靠近。"
+      },
+      "evidenceDialogIds": [
+        "1100304-110030410",
+        "1100304-110030413",
+        "1100304-110030415",
+        "1100304-110030419"
+      ]
+    }
+  ]
+}

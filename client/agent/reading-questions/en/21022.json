@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 21022,
+  "title": "Treasure Lost, Treasure Found",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 81,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of evidence does Soraya ask the Traveler to search for in the ruins?",
+        "zh": "索拉雅请旅行者在遗迹中寻找哪类证据？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for stone pillars and tablets, since ancient messages were more likely to be recorded in durable stone than on paper.",
+        "zh": "她请旅行者寻找石柱和石碑，因为古人更可能把文字刻在耐久的石头上，而不是纸上。"
+      },
+      "evidenceDialogIds": [
+        "2102292-210229202",
+        "2102292-210229203",
+        "2102293-210229303",
+        "2102293-210229304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "According to the tablets, how was the Guili Assembly formed and named?",
+        "zh": "石碑如何描述归离集的建立和命名？"
+      },
+      "expectedAnswer": {
+        "en": "Guizhong, the god of Dust, and another god of Geo jointly protected the people, and the assembly's name combined a syllable from each god's name.",
+        "zh": "尘之魔神归终和另一位岩神共同守护百姓，集市的名字则各取了两位神明名字中的一个音节。"
+      },
+      "evidenceDialogIds": [
+        "2102203-210220304",
+        "2102203-210220305",
+        "2102203-210220306",
+        "2102203-210220309"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the later tablets say about the battle on Guili Plains and the hidden treasure?",
+        "zh": "后来的石碑如何描述归离原之战和隐藏的宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "They describe a great battle that destroyed the Guili Assembly and say a treasure remains there, with Guizhong's Four Commandments serving as a guide to finding it.",
+        "zh": "石碑记载一场大战摧毁了归离集，还说那里留有宝藏；归终的“四诫”是找到宝藏的指引。"
+      },
+      "evidenceDialogIds": [
+        "2102205-210229603",
+        "2102205-210229604",
+        "2102205-210229607",
+        "2102205-210220503",
+        "2102205-210220504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya find the tablets' account of two gods working together surprising?",
+        "zh": "为什么索拉雅觉得石碑上两位神明合作的记载令人惊讶？"
+      },
+      "expectedAnswer": {
+        "en": "Her previous research had not mentioned gods coexisting peacefully or actively cooperating, yet the tablets say the Dust and Geo gods jointly protected the people and may have been close friends.",
+        "zh": "她之前的研究没提到神明能和平共处或积极合作，但石碑却说尘之神与岩之神共同守护百姓，可能还是亲密朋友。"
+      },
+      "evidenceDialogIds": [
+        "2102203-210220305",
+        "2102203-210220310",
+        "2102203-210220311"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Soraya hesitate to treat the stone tablets as a definitive history?",
+        "zh": "为什么索拉雅不愿把石碑内容当作确定无疑的历史？"
+      },
+      "expectedAnswer": {
+        "en": "The tablets are damaged and difficult to order, and their account differs from other documents, so Soraya is unsure which version is true.",
+        "zh": "石碑有破损、顺序难辨，记载也与其他文献不同，因此她无法确定哪个版本才是真的。"
+      },
+      "evidenceDialogIds": [
+        "2102203-210220302",
+        "2102203-210220317",
+        "2102203-210220318"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Soraya distinguish her goal from the Traveler's interest in the treasure?",
+        "zh": "索拉雅如何区分自己的目标与旅行者对宝藏的兴趣？"
+      },
+      "expectedAnswer": {
+        "en": "She lets the Traveler keep any material treasure because she values knowledge more, asking them to look for stone records that may explain the ancient history.",
+        "zh": "她让旅行者保留找到的物质宝藏，因为她更重视知识；她请旅行者寻找石刻记录，以了解古代历史。"
+      },
+      "evidenceDialogIds": [
+        "2102294-210229401",
+        "2102294-210229402",
+        "2102294-210229403",
+        "2102294-210229404",
+        "2102294-210229405"
+      ]
+    }
+  ]
+}

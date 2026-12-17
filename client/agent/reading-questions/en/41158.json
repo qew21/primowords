@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "questId": 41158,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food did the customer order from Sara?",
+        "zh": "顾客向莎拉点了什么食物？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered Fisherman's Toast.",
+        "zh": "他点了渔人吐司。"
+      },
+      "evidenceDialogIds": [
+        "4115803-411580302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where was the customer heading when he ordered the food?",
+        "zh": "顾客点餐时正要去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He was heading to Stone Gate, on the border between Mondstadt and Liyue.",
+        "zh": "他正要去蒙德与璃月交界的石门。"
+      },
+      "evidenceDialogIds": [
+        "4115803-411580302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Sara say the delivery should be quick?",
+        "zh": "莎拉为什么说这份餐点应该尽快送到？"
+      },
+      "expectedAnswer": {
+        "en": "Wallit is known for being impatient.",
+        "zh": "因为沃利特出了名地急性子。"
+      },
+      "evidenceDialogIds": [
+        "4115801-411580104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Sara balance careful handling with urgency during this delivery?",
+        "zh": "莎拉如何在这次送餐中兼顾谨慎和时效？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should avoid strange elements and take small steps to protect the food, but move quickly because Wallit is impatient.",
+        "zh": "旅行者应避开奇怪的元素、迈小步以保护餐点，同时因为沃利特急性子而尽快送达。"
+      },
+      "evidenceDialogIds": [
+        "4115801-411580103",
+        "4115801-411580104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara find the take-out order unusual?",
+        "zh": "莎拉为什么觉得这份外带订单有些奇怪？"
+      },
+      "expectedAnswer": {
+        "en": "The dish is finger food, so she questions why someone would need it delivered as take-out.",
+        "zh": "这道菜是可以用手拿着吃的食物，所以她不明白为什么还需要外带配送。"
+      },
+      "evidenceDialogIds": [
+        "4115803-411580302",
+        "4115803-411580303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the remarks from Wallit before and after delivery reveal about his priorities?",
+        "zh": "沃利特送餐前后的话透露了他最在意什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is impatient to receive the food, then says it must be passed to him quickly because he has work to do, showing that he is focused on his schedule.",
+        "zh": "他急着收到食物，送达后又说还要赶去工作，说明他很在意自己的时间安排。"
+      },
+      "evidenceDialogIds": [
+        "4115802-411580201",
+        "4115806-411580602"
+      ]
+    }
+  ]
+}

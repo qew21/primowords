@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 19068,
+  "title": "Gift and Intent",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 18,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What food does Noelle recommend Beatrice give Quinn?",
+        "zh": "诺艾尔建议芭芭拉给奎因送什么吃的？"
+      },
+      "expectedAnswer": {
+        "en": "She recommends Mondstadt Grilled Fish, since Beatrice has often offered to bring Quinn lunch.",
+        "zh": "她建议送一道蒙德烤鱼，因为芭芭拉常说要给奎因带午饭。"
+      },
+      "evidenceDialogIds": [
+        "1906803-190680301",
+        "1906803-190680303"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Quinn not treat the delivered food as a special gift?",
+        "zh": "为什么奎因没把送来的食物当作特别礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He is not hungry, and Beatrice often says she will bring him lunch, so he did not think much of it.",
+        "zh": "他当时不饿，而且芭芭拉常说会给他带午饭，所以没有多想。"
+      },
+      "evidenceDialogIds": [
+        "1906804-190680403",
+        "1906804-190680404"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two relationship tips appear in Noelle's study notes?",
+        "zh": "诺艾尔的学习笔记里写了哪两条恋爱建议？"
+      },
+      "expectedAnswer": {
+        "en": "They advise making time to be together alone and giving someone a cake made by hand.",
+        "zh": "建议两人抽时间独处，以及亲手做一块蛋糕送给对方。"
+      },
+      "evidenceDialogIds": [
+        "1906806-190680601"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Beatrice's repeated promise to bring lunch weaken this gift's impact?",
+        "zh": "芭芭拉反复承诺带午饭，为什么削弱了这份礼物的效果？"
+      },
+      "expectedAnswer": {
+        "en": "Quinn has heard the offer so often that he sees the food as routine, and because he is not hungry, he misses its intended meaning.",
+        "zh": "奎因听这种提议听得太多，已经把食物当作日常安排；加上他并不饿，因此没理解礼物想表达的心意。"
+      },
+      "evidenceDialogIds": [
+        "1906803-190680302",
+        "1906804-190680403",
+        "1906804-190680404"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension appears between Noelle's relationship advice and her own behavior?",
+        "zh": "诺艾尔笔记里的恋爱建议与她自己的行为之间有什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "Her notes recommend making time for someone and preparing a homemade gift, yet she postpones her break to finish another book, suggesting she struggles to follow similar advice herself.",
+        "zh": "她建议要陪伴对方、准备手作礼物，自己却为了读完另一本书推迟休息，似乎也难以照着类似建议行动。"
+      },
+      "evidenceDialogIds": [
+        "1906805-190680501",
+        "1906805-190680503",
+        "1906806-190680601"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What role does trust in Noelle play in Beatrice's decision to try the grilled fish?",
+        "zh": "诺艾尔的建议在多大程度上影响了芭芭拉尝试烤鱼？"
+      },
+      "expectedAnswer": {
+        "en": "Beatrice doubts that lunch will work, but Noelle's recommendation persuades her to try the grilled fish anyway.",
+        "zh": "芭芭拉原本不确定送午饭是否有用，但听了诺艾尔的推荐后，还是决定试着送蒙德烤鱼。"
+      },
+      "evidenceDialogIds": [
+        "1906803-190680302",
+        "1906803-190680303"
+      ]
+    }
+  ]
+}

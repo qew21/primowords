@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "questId": 22104,
+  "title": "Guest from Afar",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 20,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper's husband believe about the monsters?",
+        "zh": "老板的丈夫认为怪物会怎样？"
+      },
+      "expectedAnswer": {
+        "en": "He insists that the monsters would not dare enter the inn.",
+        "zh": "他坚称怪物不敢闯进客栈。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do the innkeeper and her husband think their remote inn is worthwhile?",
+        "zh": "老板和丈夫为什么认为这家偏远客栈值得经营？"
+      },
+      "expectedAnswer": {
+        "en": "Travelers crossing the wilderness need a place to sleep and have a proper meal.",
+        "zh": "穿越荒野的旅人需要一个能睡觉、好好吃顿饭的地方。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040110",
+        "2210401-221040111",
+        "2210401-221040112"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper ask the Traveler to secure?",
+        "zh": "老板请旅行者保护好什么区域？"
+      },
+      "expectedAnswer": {
+        "en": "The area surrounding the inn.",
+        "zh": "客栈周围的区域。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040106"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the husband and wife differ in their assessment of the monster risk?",
+        "zh": "夫妻二人对怪物威胁的判断有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "The husband insists the monsters will not enter, while the wife worries because he is the only person prepared to fight them if they do.",
+        "zh": "丈夫坚称怪物不会进来；妻子却担心万一它们闯入，只有丈夫做好了应战准备。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040104",
+        "2210401-221040105"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper's unease shape the way she asks for help?",
+        "zh": "老板的不安如何影响她请求帮助的方式？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to secure the vicinity, urges caution while allowing time, and says the area makes her uneasy even though she cannot explain why.",
+        "zh": "她请旅行者守护周边、提醒对方小心并允许慢慢行动，同时承认自己说不清为何感到不安。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040103",
+        "2210401-221040106",
+        "2210402-221040203"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What practical need does the inn serve for people traveling through the wilderness?",
+        "zh": "这家客栈为穿越荒野的旅人提供了什么实际帮助？"
+      },
+      "expectedAnswer": {
+        "en": "It gives them a place to rest overnight and eat a proper meal, which the owners consider a worthwhile service despite the remote location.",
+        "zh": "它让旅人能够过夜休息并好好吃顿饭；尽管位置偏远，夫妻二人仍认为这项服务值得提供。"
+      },
+      "evidenceDialogIds": [
+        "2210401-221040110",
+        "2210401-221040111",
+        "2210401-221040112"
+      ]
+    }
+  ]
+}

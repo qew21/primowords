@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 11010,
+  "title": "Across the Sea",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 142,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Teucer travel from, and whom was he looking for in Liyue?",
+        "zh": "托克从哪里来到璃月，又在寻找谁？"
+      },
+      "expectedAnswer": {
+        "en": "He came from Snezhnaya to find his older brother.",
+        "zh": "他从至冬来到璃月寻找自己的哥哥。"
+      },
+      "evidenceDialogIds": [
+        "1101002-110100233"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Teucer call a Ruin Guard?",
+        "zh": "托克把遗迹守卫叫作什么？"
+      },
+      "expectedAnswer": {
+        "en": "He calls it Mr. Cyclops and believes it is one of the good guys.",
+        "zh": "他把它叫作“独眼小宝”，并以为它是好人。"
+      },
+      "evidenceDialogIds": [
+        "1101002-110100205",
+        "1101002-110100207",
+        "1101002-110100221"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Childe tell Teucer that he does for work?",
+        "zh": "达达利亚告诉托克自己是做什么工作的？"
+      },
+      "expectedAnswer": {
+        "en": "He told Teucer that he sells toys for the Institute for Toy Research.",
+        "zh": "他告诉托克，自己在玩具研究所卖玩具。"
+      },
+      "evidenceDialogIds": [
+        "1101002-110100209",
+        "1101002-110100210",
+        "1101003-110100345"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe maintain a toy-seller identity for Teucer?",
+        "zh": "达达利亚为什么在托克面前保持玩具商人的身份？"
+      },
+      "expectedAnswer": {
+        "en": "He wants his youngest brother to admire him without being exposed to the darker side of the Fatui or Snezhnaya; the older siblings already know he serves the Tsaritsa.",
+        "zh": "他希望最小的弟弟崇拜自己，又不想让托克接触愚人众或至冬阴暗的一面；年长的兄弟姐妹已经知道他效忠冰之女皇。"
+      },
+      "evidenceDialogIds": [
+        "1101003-110100342",
+        "1101003-110100343",
+        "1101003-110100344"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Childe's competitive side complicate his pawn metaphor?",
+        "zh": "达达利亚好胜的一面如何让他的“棋子”比喻变得复杂？"
+      },
+      "expectedAnswer": {
+        "en": "He leaves political outcomes to the people directing the larger game, but personally cares about growing stronger and winning their sparring matches.",
+        "zh": "他把政治结果交给操纵大局的人决定，但个人仍在意变得更强，并想赢下与旅行者的切磋。"
+      },
+      "evidenceDialogIds": [
+        "1101003-110100327",
+        "1101003-110100328",
+        "1101003-110100330"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe entrust Teucer to the Traveler after their tense reunion?",
+        "zh": "紧张重逢后，达达利亚为什么把托克托付给旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "Childe is worried about Teucer’s safety, sees that the boy trusts the Traveler, and knows the Traveler has promised to care for him while Childe handles his duty.",
+        "zh": "他担心托克的安全，知道托克信任旅行者，也记得旅行者答应照看托克，好让他去处理职责。"
+      },
+      "evidenceDialogIds": [
+        "1101003-110100317",
+        "1101003-110100319",
+        "1101003-110100335",
+        "1101003-110100356",
+        "1101003-110100359"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20065,
+  "title": "Ellin, the Wannabe Knight",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Ellin practicing for?",
+        "zh": "艾琳正在为参加什么做练习？"
+      },
+      "expectedAnswer": {
+        "en": "She is practicing for the Knights of Favonius' tryouts.",
+        "zh": "她正在为西风骑士团的选拔做练习。"
+      },
+      "evidenceDialogIds": [
+        "2006501-200650103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Ellin focusing on technique instead of power?",
+        "zh": "艾琳为什么把重点放在技巧上，而不是力量上？"
+      },
+      "expectedAnswer": {
+        "en": "She feels she is nowhere near as powerful as Jean.",
+        "zh": "她觉得自己的力量远不如琴。"
+      },
+      "evidenceDialogIds": [
+        "2006501-200650104",
+        "2006501-200650105"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What challenge is Ellin trying to solve with the wooden dummies?",
+        "zh": "艾琳想用木桩解决什么挑战？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to figure out how to break all of them in one fell swoop.",
+        "zh": "她想弄清楚如何一击打碎所有木桩。"
+      },
+      "evidenceDialogIds": [
+        "2006501-200650106",
+        "2006501-200650107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What lesson does Ellin draw from adventurers' difficulty with wooden dummies?",
+        "zh": "冒险家难以击碎木桩，让艾琳得出了什么看法？"
+      },
+      "expectedAnswer": {
+        "en": "Monster-fighting skill does not automatically solve this technique-focused task; adventurers may overestimate their strength and reinforce the wood too much.",
+        "zh": "擅长打怪不代表能解决这项讲究技巧的挑战；冒险家可能高估力量，还把木桩加固过头。"
+      },
+      "evidenceDialogIds": [
+        "2006502-200650203",
+        "2006502-200650204",
+        "2006502-200650205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ellin's goal distinguish technique from raw strength?",
+        "zh": "艾琳的目标如何体现技巧与蛮力的区别？"
+      },
+      "expectedAnswer": {
+        "en": "Because she cannot match Jean's power, she looks for a precise way to break several sturdy dummies at once.",
+        "zh": "由于她无法匹敌琴的力量，她试图找到精准的方法，一次打碎多个结实的木桩。"
+      },
+      "evidenceDialogIds": [
+        "2006501-200650104",
+        "2006501-200650105",
+        "2006501-200650106",
+        "2006501-200650107"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Ellin's response to the Traveler's solution show about how she learns?",
+        "zh": "艾琳对旅行者提出的办法有何反应？这体现了她怎样的学习态度？"
+      },
+      "expectedAnswer": {
+        "en": "She admits she had not thought of the idea and says she will try it herself, showing that she is open to new approaches and willing to test them.",
+        "zh": "她承认自己没想到这个办法，并表示会亲自尝试，说明她愿意接受新思路并付诸实践。"
+      },
+      "evidenceDialogIds": [
+        "2006503-200650301",
+        "2006503-200650302",
+        "2006503-200650303"
+      ]
+    }
+  ]
+}

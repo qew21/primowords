@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20037,
+  "title": "Long Distance Love",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 52,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who will receive the letter Godwin asked the Traveler to deliver?",
+        "zh": "戈德温请旅行者把信交给谁？"
+      },
+      "expectedAnswer": {
+        "en": "It is intended for his girlfriend, Glory.",
+        "zh": "信是写给他的女友格洛瑞娅的。"
+      },
+      "evidenceDialogIds": [
+        "2003701-200370104",
+        "2003701-200370105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Godwin miss the expedition with the other knights?",
+        "zh": "戈德温为什么错过了与其他骑士一起出发的远征？"
+      },
+      "expectedAnswer": {
+        "en": "He lost the keepsake Glory gave him and was still searching for it when the knights departed.",
+        "zh": "他弄丢了格洛瑞娅送给他的纪念物；骑士们出发时，他还在寻找。"
+      },
+      "evidenceDialogIds": [
+        "2003701-200370116",
+        "2003701-200370117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Godwin ask the Traveler to do with the letter?",
+        "zh": "戈德温请旅行者如何处理这封信？"
+      },
+      "expectedAnswer": {
+        "en": "He asked the Traveler to deliver it to Glory and keep his explanation secret.",
+        "zh": "他请旅行者把信交给格洛瑞娅，并替他保守解释实情的秘密。"
+      },
+      "evidenceDialogIds": [
+        "2003701-200370123",
+        "2003701-200370125"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What fears keep Godwin from returning to Mondstadt after missing the expedition?",
+        "zh": "错过远征后，戈德温为什么不敢回蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "He fears the other knights will judge him for returning without joining the expedition, and he worries Glory will learn he never traveled.",
+        "zh": "他怕其他骑士会责怪自己没参加远征就回来了，也担心格洛瑞娅发现他根本没出过远门。"
+      },
+      "evidenceDialogIds": [
+        "2003701-200370119",
+        "2003701-200370120",
+        "2003701-200370121",
+        "2003701-200370122"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What hidden fact is exposed when Paimon asks about Liyue Harbor?",
+        "zh": "派蒙问到璃月港时，戈德温的什么隐情被揭穿？"
+      },
+      "expectedAnswer": {
+        "en": "Godwin has remained around Mondstadt, and he admits his travel stories are based on what the Grand Master told him.",
+        "zh": "戈德温一直待在蒙德附近；他承认自己讲的旅行故事其实来自大团长告诉他的经历。"
+      },
+      "evidenceDialogIds": [
+        "2003703-200370313",
+        "2003705-200370504",
+        "2003705-200370505"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Godwin say Dandelion Seeds cannot carry everything he wants to tell Glory?",
+        "zh": "戈德温为什么说蒲公英籽装不下他想告诉格洛瑞娅的一切？"
+      },
+      "expectedAnswer": {
+        "en": "He has far more to say than a handful of seeds can carry, so a letter lets him send a fuller message.",
+        "zh": "他想说的话比几颗种子能承载的多得多，所以写信能传递更完整的信息。"
+      },
+      "evidenceDialogIds": [
+        "2003701-200370112",
+        "2003701-200370127"
+      ]
+    }
+  ]
+}

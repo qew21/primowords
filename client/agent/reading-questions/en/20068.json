@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20068,
+  "title": "Sorry, Timmie!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 58,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many Philanemo Mushrooms does Grace ask the Traveler to find?",
+        "zh": "格蕾丝请旅行者寻找多少朵慕风蘑菇？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for three Philanemo Mushrooms.",
+        "zh": "她请旅行者找三朵慕风蘑菇。"
+      },
+      "evidenceDialogIds": [
+        "2006801-200680114",
+        "2006801-200680115"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Grace say is Timmie's favorite?",
+        "zh": "格蕾丝说提米最喜欢什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "Mondstadt Hash Brown with Philanemo Mushrooms.",
+        "zh": "加入慕风蘑菇的蒙德土豆饼。"
+      },
+      "evidenceDialogIds": [
+        "2006801-200680114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Grace remember finding Philanemo Mushrooms in the city?",
+        "zh": "格蕾丝记得在城里哪里能找到慕风蘑菇？"
+      },
+      "expectedAnswer": {
+        "en": "Under the eaves of houses in the southern part of the city.",
+        "zh": "城南房屋的屋檐下。"
+      },
+      "evidenceDialogIds": [
+        "2006801-200680120",
+        "2006801-200680121"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Timmie accept the hash brown but insist he has not forgiven the Traveler?",
+        "zh": "提米为什么收下土豆饼，却坚持说自己还没有原谅旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks the meal is a bribe, but decides not to make things harder for Grace, who already cares for other children.",
+        "zh": "他觉得这顿饭是在贿赂自己，但决定不再给格蕾丝添麻烦，因为她还要照顾其他孩子。"
+      },
+      "evidenceDialogIds": [
+        "2006803-200680313",
+        "2006803-200680314",
+        "2006803-200680315",
+        "2006803-200680316"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Grace say the pigeons and other small animals matter so much to Timmie?",
+        "zh": "格蕾丝为什么说鸽子和其他小动物对提米如此重要？"
+      },
+      "expectedAnswer": {
+        "en": "Timmie has few friends or close companions in the city, so the small animals keep him company.",
+        "zh": "提米在城里几乎没有朋友或亲近的人，因此小动物们陪伴着他。"
+      },
+      "evidenceDialogIds": [
+        "2006805-200680508",
+        "2006805-200680509"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Grace's account reveal about her relationship with Timmie?",
+        "zh": "格蕾丝的讲述透露了她和提米之间怎样的关系？"
+      },
+      "expectedAnswer": {
+        "en": "She is not his biological family, but she has cared for him longer than the other children and he has come to call her Mommy.",
+        "zh": "她不是提米的亲生家人，却是照顾他最久的人；提米也渐渐称她为妈妈。"
+      },
+      "evidenceDialogIds": [
+        "2006805-200680503",
+        "2006805-200680504",
+        "2006805-200680505"
+      ]
+    }
+  ]
+}

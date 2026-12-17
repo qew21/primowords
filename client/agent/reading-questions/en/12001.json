@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 12001,
+  "title": "Know Thyself, Know Thy Enemy",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 85,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Traveler learn where Gentry Maocai is meeting his client?",
+        "zh": "旅行者如何打听到茂才公在哪里与客户会面？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler bluffs as a VIP and pressures the guard, who reveals that Maocai is negotiating at Xinyue Kiosk.",
+        "zh": "旅行者假扮贵宾向守卫施压，对方于是透露茂才公正在新月轩谈生意。"
+      },
+      "evidenceDialogIds": [
+        "1200103-120010304",
+        "1200103-120010314",
+        "1200103-120010315"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Maocai trying to buy for the Fatui?",
+        "zh": "茂才公想替愚人众买什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is trying to purchase Cor Lapis, which Chang the Ninth has refused to sell at a steep discount.",
+        "zh": "他想购买石珀，而常九爷拒绝大幅折价出售。"
+      },
+      "evidenceDialogIds": [
+        "1200107-120010703",
+        "1200107-120010704"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Xingqiu ask the Traveler to deliver his letter?",
+        "zh": "行秋请旅行者把信送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He asks them to deliver it to the Feiyun Commerce Guild near Liuli Pavilion.",
+        "zh": "他请旅行者把信送到琉璃亭附近的飞云商会。"
+      },
+      "evidenceDialogIds": [
+        "1200108-120010806",
+        "1200108-120010814",
+        "1200108-120010829"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the Fatui agent's conversation reveal about its deal with Maocai?",
+        "zh": "愚人众成员的谈话揭示了它与茂才公的交易有什么条件？"
+      },
+      "expectedAnswer": {
+        "en": "The Fatui care only about getting the Cor Lapis on time, offer support to the transaction, and threaten to make Maocai pay if he fails.",
+        "zh": "愚人众只在意能否按时拿到石珀，表示会支持交易；如果茂才公办不到，他们就威胁让他付出代价。"
+      },
+      "evidenceDialogIds": [
+        "1200107-120010703",
+        "1200107-120010705",
+        "1200107-120010706",
+        "1200107-120010707",
+        "1200107-120010708"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xingqiu involve the Feiyun Commerce Guild in his plan?",
+        "zh": "行秋为什么把飞云商会拉进自己的计划？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the guild shares his chivalry and has the influence needed to teach Maocai a lesson that the Traveler and Xingqiu cannot manage alone.",
+        "zh": "他相信商会认同侠义，也有足够影响力教训茂才公，这是旅行者和行秋单独做不到的。"
+      },
+      "evidenceDialogIds": [
+        "1200108-120010819",
+        "1200108-120010820",
+        "1200108-120010823"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xingqiu define the kind of chivalry he wants to practice?",
+        "zh": "行秋如何定义自己想践行的侠义？"
+      },
+      "expectedAnswer": {
+        "en": "He believes kindness should be repaid without seeking praise or reward, and that the helper should quietly disappear once the matter is resolved.",
+        "zh": "他认为善意应该得到回报，但不求赞美或报酬；事情解决后，帮助者便悄然离开。"
+      },
+      "evidenceDialogIds": [
+        "1200108-120010824",
+        "1200108-120010826",
+        "1200108-120010827"
+      ]
+    }
+  ]
+}

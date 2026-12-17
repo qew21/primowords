@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 2,
+  "questId": 11001,
+  "title": "Cooking Appointment",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 59,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Draff want Xiangling to cook Springvale's meat?",
+        "zh": "德拉夫为什么想让香菱烹制清泉镇的肉？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes her reputation will help Springvale's high-quality meat become known beyond Mondstadt.",
+        "zh": "他希望借助香菱的名气，让清泉镇的优质肉类传到蒙德以外的地方。"
+      },
+      "evidenceDialogIds": [
+        "1100102-110010209",
+        "1100102-110010210",
+        "1100102-110010211",
+        "1100102-110010216"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Xiangling resist limiting her cooking to familiar ingredients?",
+        "zh": "香菱为什么不愿把烹饪限制在熟悉的食材上？"
+      },
+      "expectedAnswer": {
+        "en": "She believes any ingredient can become a delicacy when prepared well and refuses to let ingredient rules constrain her creativity.",
+        "zh": "她认为只要处理得当，任何食材都能做成美味，因此不愿让食材规则限制创意。"
+      },
+      "evidenceDialogIds": [
+        "1100102-110010220",
+        "1100102-110010221",
+        "1100102-110010222",
+        "1100102-110010223"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long must customers wait to reserve a meal at Brook's restaurant?",
+        "zh": "顾客在布洛克的餐馆最早要等多久才能预约到一餐？"
+      },
+      "expectedAnswer": {
+        "en": "Brook says the earliest reservation is seven days later because she is already fully booked.",
+        "zh": "布洛克说她已经排满预约，最早也要七天后。"
+      },
+      "evidenceDialogIds": [
+        "1100104-110010401",
+        "1100104-110010402"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling's cooking approach differ from Brook's?",
+        "zh": "香菱和布洛克的烹饪理念有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Xiangling layers unusual ingredients and flavor, while Brook believes those additions overpower the meat and insists the main ingredient should remain central.",
+        "zh": "香菱会叠加少见的食材和风味；布洛克认为这些添加物会盖过肉味，坚持让主食材保持主角地位。"
+      },
+      "evidenceDialogIds": [
+        "1100104-110010413",
+        "1100104-110010414",
+        "1100104-110010418",
+        "1100104-110010419",
+        "1100104-110010420"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiangling use Qingxin as a garnish rather than a marinade?",
+        "zh": "香菱为什么用清心作装饰，而不拿来腌肉？"
+      },
+      "expectedAnswer": {
+        "en": "She says its flavor can become overpowering when cooked with meat fat, so she crisps the petals separately to remove bitterness and add a floral finish.",
+        "zh": "她说清心与肉脂同煮时味道容易过重，所以选择单独烘脆花瓣，去掉苦味并增添清香。"
+      },
+      "evidenceDialogIds": [
+        "1100104-110010413",
+        "1100104-110010414",
+        "1100104-110010415",
+        "1100104-110010416",
+        "1100104-110010418"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Draff's promotion request turn into a cook-off between Xiangling and Brook?",
+        "zh": "德拉夫的宣传请求如何演变成香菱和布洛克的厨艺比试？"
+      },
+      "expectedAnswer": {
+        "en": "Their disagreement over whether Springvale's meat should be showcased simply or dressed with unusual flavors becomes a contest, with the winner deciding how the other's restaurant promotes the winning dish.",
+        "zh": "两人争论清泉镇的肉应该简单呈现，还是搭配少见风味；争论变成比赛，胜者可以决定对方餐馆如何推广获胜菜品。"
+      },
+      "evidenceDialogIds": [
+        "1100102-110010216",
+        "1100102-110010220",
+        "1100102-110010223",
+        "1100104-110010425",
+        "1100104-110010426",
+        "1100104-110010427",
+        "1100104-110010428",
+        "1100104-110010430"
+      ]
+    }
+  ]
+}

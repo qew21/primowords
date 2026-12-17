@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 21003,
+  "title": "Overstretched",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 42,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Qiaoxi stationed at the bridge?",
+        "zh": "乔西为什么被安排在桥上站岗？"
+      },
+      "expectedAnswer": {
+        "en": "It is a major route to Dihua Marsh used by merchants and tourists, so he is assigned to guard it.",
+        "zh": "这座桥是通往荻花洲的重要路线，商人和游客都会经过，因此他奉命守卫。"
+      },
+      "evidenceDialogIds": [
+        "2100330-210033006"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't Qiaoxi leave his post to clear the monster camp himself?",
+        "zh": "乔西为什么不能离开岗位，自己去清理魔物营地？"
+      },
+      "expectedAnswer": {
+        "en": "He worries that other monsters could ambush passers-by if he leaves the bridge unguarded.",
+        "zh": "他担心自己离开后，其他魔物会伏击路人。"
+      },
+      "evidenceDialogIds": [
+        "2100330-210033007",
+        "2100330-210033008"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What help does Qiaoxi ask the Traveler to provide?",
+        "zh": "乔西请旅行者提供什么帮助？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to clear the nearby monsters so he can stay at his post and focus on other duties.",
+        "zh": "他请旅行者清理附近的魔物，这样自己能留在岗位继续处理其他职责。"
+      },
+      "evidenceDialogIds": [
+        "2100304-210030112",
+        "2100304-210030113"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What competing safety risks prevent Qiaoxi from handling the monster camp alone?",
+        "zh": "哪两种安全风险让乔西无法独自处理魔物营地？"
+      },
+      "expectedAnswer": {
+        "en": "The camp itself threatens the area, but leaving the bridge could expose passing merchants and tourists to other monsters, so he cannot protect both places by himself.",
+        "zh": "营地里的魔物威胁周边；但离开桥边也会让过路商人和游客遭遇其他魔物，所以他无法一个人同时保护两处。"
+      },
+      "evidenceDialogIds": [
+        "2100330-210033006",
+        "2100330-210033007",
+        "2100330-210033008"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What suggests Qiaoxi's problem is understaffing rather than a lack of effort?",
+        "zh": "什么迹象说明乔西的问题是人手不足，而不是不够尽责？"
+      },
+      "expectedAnswer": {
+        "en": "He says the zone is too large for one person, keeps watch over a busy route, and plans to report the need for more personnel after the immediate threat is handled.",
+        "zh": "他说一个人守不住这么大的区域，仍持续看守繁忙路线，并计划先处理眼前威胁，再向上级报告需要增派人手。"
+      },
+      "evidenceDialogIds": [
+        "2100330-210033006",
+        "2100330-210033012",
+        "2100330-210033013",
+        "2100399-210039906",
+        "2100399-210039907"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does clearing the nearby camp solve Qiaoxi's longer-term safety problem?",
+        "zh": "清理附近营地后，乔西长期面临的安全问题解决了吗？"
+      },
+      "expectedAnswer": {
+        "en": "It removes the immediate threat, but Qiaoxi remains the only guard for a large, busy zone and still needs to report the staffing shortage to his superiors.",
+        "zh": "眼前威胁消除了，但乔西仍是这片广大繁忙区域唯一的守卫，仍需向上级报告人手不足。"
+      },
+      "evidenceDialogIds": [
+        "2100330-210033009",
+        "2100330-210033010",
+        "2100330-210033012",
+        "2100330-210033013"
+      ]
+    }
+  ]
+}

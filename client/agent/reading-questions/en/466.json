@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "questId": 466,
+  "title": "Darknight Hero's Alibi",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 168,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Diluc insist on appearing at the tavern while the Knights watch him?",
+        "zh": "骑士团监视迪卢克时，他为什么坚持照常出现在酒馆？"
+      },
+      "expectedAnswer": {
+        "en": "Skipping his usual appearance would make the Knights suspicious, which is what Kaeya expects him to do.",
+        "zh": "如果他不按惯例露面，骑士团就会起疑；凯亚也正料到他可能会这样做。"
+      },
+      "evidenceDialogIds": [
+        "46601-4660107",
+        "46601-4660108",
+        "46601-4660109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Diluc ask the Traveler to collect for his plan?",
+        "zh": "迪卢克请旅行者为计划收集什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for Mist Flowers, whose extract can attract slimes.",
+        "zh": "他请旅行者收集冰雾花，因为它的花蜜可以吸引史莱姆。"
+      },
+      "evidenceDialogIds": [
+        "46601-4660118",
+        "46601-4660119"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jack tell Huffman about Diluc's whereabouts?",
+        "zh": "杰克告诉霍夫曼，迪卢克一直在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "Jack says Diluc has been behind the bar the whole time.",
+        "zh": "杰克说迪卢克一直待在吧台后面。"
+      },
+      "evidenceDialogIds": [
+        "46607-4660715",
+        "46607-4660718",
+        "46607-4660720"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Diluc turn the Knights' surveillance into an alibi?",
+        "zh": "迪卢克如何把骑士团的监视变成不在场证明？"
+      },
+      "expectedAnswer": {
+        "en": "He stays visible at the tavern, uses Mist Flower extract to lure slimes away from the winery, and arranges for Dawn Winery guests to vouch that he never left.",
+        "zh": "他留在酒馆让人看见，再用冰雾花花蜜把史莱姆引离酒庄，并安排晨曦酒庄的客人作证说他没有离开。"
+      },
+      "evidenceDialogIds": [
+        "46601-4660113",
+        "46601-4660115",
+        "46601-4660118",
+        "46601-4660119",
+        "46605-4660510",
+        "46605-4660525",
+        "46607-4660725",
+        "46607-4660726",
+        "46607-4660718"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the slime emergency help Diluc get Huffman out of the tavern?",
+        "zh": "史莱姆引发的紧急情况如何帮助迪卢克把霍夫曼支开？"
+      },
+      "expectedAnswer": {
+        "en": "The slimes draw Huffman's attention to the side gate, and Diluc challenges him for staying behind to drink instead of responding to the danger.",
+        "zh": "史莱姆把霍夫曼引向侧门；迪卢克则质问他面对危险时为何留在酒馆喝酒、没有出手应对。"
+      },
+      "evidenceDialogIds": [
+        "46605-4660505",
+        "46605-4660507",
+        "46605-4660509",
+        "46605-4660512",
+        "46605-4660515",
+        "46605-4660516",
+        "46605-4660523",
+        "46605-4660525"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Kaeya's reaction reveal about his interest in Diluc's secret?",
+        "zh": "凯亚的反应体现了他对迪卢克秘密什么态度？"
+      },
+      "expectedAnswer": {
+        "en": "He watches the operation out of curiosity but says he has no interest in exposing Diluc, mixing their rivalry with a degree of discretion and concern.",
+        "zh": "他出于好奇关注行动，却表示无意揭穿迪卢克；这既体现两人的对立，也显出他有所克制并带着关心。"
+      },
+      "evidenceDialogIds": [
+        "46607-4660728",
+        "46607-4660730",
+        "46607-4660732",
+        "46607-4660735",
+        "46607-4660736",
+        "46607-4660740",
+        "46607-4660745"
+      ]
+    }
+  ]
+}

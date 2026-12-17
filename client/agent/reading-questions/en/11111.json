@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "questId": 11111,
+  "title": "In Pursuit of a Phantom",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 114,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Big G to Meng, and what happened to him?",
+        "zh": "大G和孟先生是什么关系，他后来发生了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Big G was Meng’s inseparable childhood friend, who died in an accident.",
+        "zh": "大G是孟先生童年时形影不离的朋友，后来在一次意外中去世。"
+      },
+      "evidenceDialogIds": [
+        "1111101-111110104",
+        "1111101-111110105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Luocheng believe he has been cursed?",
+        "zh": "罗诚为什么觉得自己被诅咒了？"
+      },
+      "expectedAnswer": {
+        "en": "After visiting Wuwang Hill, he feels watched, becomes ill, and suffers recurring nightmares that doctors cannot explain.",
+        "zh": "他去过无妄坡后总觉得有人盯着自己，身体不适，还反复做噩梦，医生也无法解释。"
+      },
+      "evidenceDialogIds": [
+        "1111101-111110120",
+        "1111101-111110122",
+        "1111101-111110123"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Hu Tao use as the supposed device to remove Luocheng’s curse?",
+        "zh": "胡桃用什么东西假装成解除罗诚诅咒的法器？"
+      },
+      "expectedAnswer": {
+        "en": "She uses an ordinary Ley Line Monolith that attracts real monsters.",
+        "zh": "她用的是一块普通的地脉镇石，它会吸引真正的魔物。"
+      },
+      "evidenceDialogIds": [
+        "1111105-111110507",
+        "1111105-111110508",
+        "1111107-111110701"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Hu Tao’s staged exorcism convince Luocheng that he has recovered?",
+        "zh": "胡桃安排的驱邪过程如何让罗诚相信自己已经康复？"
+      },
+      "expectedAnswer": {
+        "en": "She presents the Ley Line Monolith as a curse-removal device, attracts real monsters for the Traveler to defeat, then reveals no curse was lifted and suggests fear itself may have caused his symptoms.",
+        "zh": "她把地脉镇石说成解除诅咒的法器，引来真正的魔物让旅行者击败，随后解释自己其实没有解除任何诅咒，并表示恐惧本身可能造成了症状。"
+      },
+      "evidenceDialogIds": [
+        "1111102-111110208",
+        "1111102-111110209",
+        "1111102-111110235",
+        "1111105-111110507",
+        "1111105-111110508",
+        "1111105-111110509",
+        "1111105-111110512"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Hu Tao avoid telling ordinary people the full history behind ancient curses?",
+        "zh": "胡桃为什么不向普通人详细讲述古老诅咒的历史？"
+      },
+      "expectedAnswer": {
+        "en": "She says ancient divine resentment once caused real plagues that people mistook for curses, but revealing such history now could intensify fear and panic, so ordinary people are better kept away from spiritual matters.",
+        "zh": "她说古代神明的怨念确实引发过瘟疫，人们误以为那是诅咒；但如今讲出这段历史可能加重恐慌，因此普通人最好远离灵异事务。"
+      },
+      "evidenceDialogIds": [
+        "1111102-111110222",
+        "1111102-111110223",
+        "1111102-111110224",
+        "1111102-111110227",
+        "1111102-111110232"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Big G’s appearance complicate Meng’s fear that his friend became an evil spirit?",
+        "zh": "大G现身后，孟先生担心朋友变成恶灵的想法为何变得复杂？"
+      },
+      "expectedAnswer": {
+        "en": "Big G really is a spirit, but he appears as the child he was when he died and apologizes for bothering the group, which offers no sign that he intends to harm anyone.",
+        "zh": "大G确实是灵体，却以自己去世时的孩子模样出现，还为打扰一行人道歉，没有表现出伤害任何人的意图。"
+      },
+      "evidenceDialogIds": [
+        "1111101-111110112",
+        "1111105-111110523",
+        "1111105-111110524",
+        "1111105-111110525",
+        "1111105-111110526"
+      ]
+    }
+  ]
+}

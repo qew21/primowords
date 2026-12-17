@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 41336,
+  "title": "Outspoken Linling",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 123,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Bibo, Manager Xiao, and Degui ask Linling to write?",
+        "zh": "毕波、经理小和德贵请琳玲写什么？"
+      },
+      "expectedAnswer": {
+        "en": "They asked her to add literary verses to their festive wishes on Xiao Lanterns.",
+        "zh": "他们请她为节日愿望写上文雅的诗句，并题在霄灯上。"
+      },
+      "evidenceDialogIds": [
+        "4133601-413360107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Linling plan to observe the lantern patrons?",
+        "zh": "琳玲为什么打算观察放灯的人？"
+      },
+      "expectedAnswer": {
+        "en": "She hopes to find inspiration and tailor each person's wish to their needs.",
+        "zh": "她想从中获得灵感，并根据每个人的需要为他们写下合适的愿望。"
+      },
+      "evidenceDialogIds": [
+        "4133601-413360108",
+        "4133601-413360109",
+        "4133601-413360114"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What contrast does the Traveler use in Manager Xiao's verse?",
+        "zh": "旅行者为经理小写的诗句形成了什么对比？"
+      },
+      "expectedAnswer": {
+        "en": "It contrasts his awe-inspiring gaze at the docks with his peaceful, noisy sleep after work.",
+        "zh": "诗句把他在码头威严的目光，与下班后安稳又鼾声大作的睡眠作了对比。"
+      },
+      "evidenceDialogIds": [
+        "4133604-413360415",
+        "4133604-413360416",
+        "4133604-413360418"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the chosen verse for Degui differ from Linling's first draft?",
+        "zh": "最后给德贵选用的诗句与琳玲最初的草稿有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "Her first draft jokes that three bowls of Third-Round Knockout cause dismay, while the chosen verse warmly praises rice wine topped with dumplings.",
+        "zh": "她最初的草稿调侃他喝三碗不过港后会发愁；最后选用的诗句则温和地称赞他的米酒和饺子。"
+      },
+      "evidenceDialogIds": [
+        "4133606-413360604",
+        "4133606-413360607",
+        "4133606-413360615",
+        "4133606-413360616",
+        "4133606-413360618"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Linling decide the Traveler's verse suits Bibo's lantern better?",
+        "zh": "琳玲为什么认为旅行者的诗句更适合毕波的霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "She says her own verse is too vivid for a Xiao Lantern, while the Traveler's produce-themed verse is more suitable.",
+        "zh": "她觉得自己的诗句太具体，不适合写在霄灯上；旅行者那首关于农产品的诗更合适。"
+      },
+      "evidenceDialogIds": [
+        "4133608-413360813",
+        "4133608-413360820",
+        "4133608-413360821",
+        "4133608-413360822",
+        "4133608-413360823"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the three finished verses reflect details about their patrons?",
+        "zh": "三首完成的诗分别反映了放灯者的哪些特点？"
+      },
+      "expectedAnswer": {
+        "en": "Manager Xiao's verse pairs his stern public image with his snoring sleep, Degui's praises his rice wine and dumplings, and Bibo's celebrates his fresh produce.",
+        "zh": "经理小的诗把他公开时的严肃形象和睡觉打鼾联系起来；德贵的诗称赞米酒和饺子；毕波的诗则赞美新鲜农产品。"
+      },
+      "evidenceDialogIds": [
+        "4133604-413360415",
+        "4133604-413360416",
+        "4133606-413360615",
+        "4133606-413360616",
+        "4133608-413360816",
+        "4133608-413360817"
+      ]
+    }
+  ]
+}

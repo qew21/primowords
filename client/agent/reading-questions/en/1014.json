@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 1014,
+  "title": "The Realm Within",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 97,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did people believe Glaze Lilies could sense?",
+        "zh": "人们相信琉璃百合能感知什么？"
+      },
+      "expectedAnswer": {
+        "en": "They were said to bloom when hearing beautiful sounds and to wither after too much gossip or slander.",
+        "zh": "据说它们听到美妙的声音时会绽放，听到太多闲言碎语或诽谤后就会枯萎。"
+      },
+      "evidenceDialogIds": [
+        "101401-10140108",
+        "101401-10140109",
+        "101401-10140110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who originally gave Madame Ping the Cleansing Bell?",
+        "zh": "最初是谁把涤尘铃送给萍姥姥的？"
+      },
+      "expectedAnswer": {
+        "en": "An old friend gave it to her after she admired it.",
+        "zh": "一位老朋友见她喜欢，便把铃铛送给了她。"
+      },
+      "evidenceDialogIds": [
+        "101401-10140118",
+        "101401-10140119"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Madame Ping ask Zhongli to do when he has time?",
+        "zh": "萍姥姥请钟离有空时做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks him to visit for tea and a conversation.",
+        "zh": "她请钟离有空来喝茶聊天。"
+      },
+      "evidenceDialogIds": [
+        "101403-10140327",
+        "101403-10140328",
+        "101404-10140408",
+        "101404-10140409",
+        "101404-10140410",
+        "101404-10140411"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Madame Ping consider the Rite of Parting more urgent than catching the murderer?",
+        "zh": "萍姥姥为什么认为送仙典仪比抓住凶手更紧迫？"
+      },
+      "expectedAnswer": {
+        "en": "Liyue has always held the rite before addressing other matters when an adeptus departs, so ignoring it while shouting about the murderer is what she considers wrong-headed.",
+        "zh": "璃月一直会先为离去的仙人举行仪式，再处理其他事务；在这件事未办时只嚷着抓凶手，在她看来才是本末倒置。"
+      },
+      "evidenceDialogIds": [
+        "101403-10140314",
+        "101403-10140315",
+        "101403-10140316",
+        "101403-10140317"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Madame Ping mean when she compares Liyue Harbor to dry tinder?",
+        "zh": "萍姥姥把璃月港比作干燥的火绒，是什么意思？"
+      },
+      "expectedAnswer": {
+        "en": "Rumors about Rex Lapis's death are spreading widely and have made the harbor so tense that one spark could trigger a larger crisis.",
+        "zh": "岩王帝君去世的传闻正在广泛传播，让璃月港紧张得只需一点火星就可能引发更大的危机。"
+      },
+      "evidenceDialogIds": [
+        "101401-10140112",
+        "101401-10140113",
+        "101401-10140114"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Madame Ping show both trust in her old friend and attachment to the bell?",
+        "zh": "萍姥姥如何同时表现出对老友的信任和对铃铛的不舍？"
+      },
+      "expectedAnswer": {
+        "en": "She lends the bell because her friend intended it for anyone who came to borrow it, yet jokes that it may become homesick and return to her.",
+        "zh": "她愿意借出铃铛，因为老友希望任何来借的人都能使用它；但她也开玩笑说铃铛可能会想家而回到她身边。"
+      },
+      "evidenceDialogIds": [
+        "101401-10140118",
+        "101401-10140119",
+        "101401-10140120",
+        "101403-10140317",
+        "101403-10140319",
+        "101403-10140320",
+        "101403-10140324",
+        "101403-10140325"
+      ]
+    }
+  ]
+}

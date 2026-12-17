@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 22117,
+  "title": "Visiting a Friend in Jueyun",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 30,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Granny Ruoxin ask the Traveler to retrieve from Mt. Hulao?",
+        "zh": "若心奶奶请旅行者从琥牢山取回什么？"
+      },
+      "expectedAnswer": {
+        "en": "A box she left behind after visiting her old friend.",
+        "zh": "她拜访老朋友后落下的一个盒子。"
+      },
+      "evidenceDialogIds": [
+        "2211701-221170104",
+        "2211701-221170105",
+        "2211701-221170112"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Granny Ruoxin not want to climb Mt. Hulao again herself?",
+        "zh": "若心奶奶为什么不想自己再爬一次琥牢山？"
+      },
+      "expectedAnswer": {
+        "en": "She is older, the trip is long, and the amber makes the mountain troublesome to cross.",
+        "zh": "她年纪大了，路途又远，山上的琥珀也让行路很不方便。"
+      },
+      "evidenceDialogIds": [
+        "2211701-221170106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ruoxin's old friend say the amber is meant to catch?",
+        "zh": "若心奶奶的老朋友说琥珀用来困住什么？"
+      },
+      "expectedAnswer": {
+        "en": "It catches monsters and bandits traveling up the mountain.",
+        "zh": "它用来困住上山的怪物和盗匪。"
+      },
+      "evidenceDialogIds": [
+        "2211704-221170403"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How is the amber both a hazard for the search and a clue to finding the box?",
+        "zh": "琥珀为什么既是寻找过程中的障碍，也能成为找到盒子的线索？"
+      },
+      "expectedAnswer": {
+        "en": "The amber makes the mountain difficult to cross and may trap strange things, but Ruoxin expects the box to have been caught in it, making it easier to spot once the Traveler reaches the right area.",
+        "zh": "琥珀让山路难走，也可能困住奇怪的东西；但若心奶奶推测盒子可能被琥珀封住，到了对应区域反而更容易发现。"
+      },
+      "evidenceDialogIds": [
+        "2211701-221170106",
+        "2211701-221170113",
+        "2211701-221170115"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the box help Ruoxin do with her teapot?",
+        "zh": "这个盒子能帮助若心奶奶对她的茶壶做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to use it to spruce up her teapot and put the box inside it before leaving next time.",
+        "zh": "她想用它把茶壶收拾得更好，并在下次离开时记得把盒子放进茶壶里。"
+      },
+      "evidenceDialogIds": [
+        "2211701-221170110",
+        "2211701-221170112",
+        "2211703-221170306",
+        "2211704-221170408"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ruoxin's memory lapse shape both the problem and her plan for next time?",
+        "zh": "若心奶奶的健忘如何造成眼前的问题，又影响她下次的打算？"
+      },
+      "expectedAnswer": {
+        "en": "She forgot the box on the mountain and then forgot to put it in her teapot, so she asks younger travelers to retrieve it and plans to place it in the teapot before leaving next time.",
+        "zh": "她把盒子落在山上，之后又忘了把它放进茶壶，于是请年轻人帮忙取回，并打算下次离开前把盒子放进茶壶。"
+      },
+      "evidenceDialogIds": [
+        "2211701-221170105",
+        "2211701-221170110",
+        "2211701-221170112",
+        "2211703-221170306"
+      ]
+    }
+  ]
+}

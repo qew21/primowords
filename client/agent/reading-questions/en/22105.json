@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 22105,
+  "title": "Guest from Afar",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 19,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kinds of damage do guests cause when startled by disturbances?",
+        "zh": "客人被动静惊扰时会造成哪些损坏？"
+      },
+      "expectedAnswer": {
+        "en": "They may break windows, doors, and even floorboards.",
+        "zh": "他们可能打坏窗户、门，甚至地板。"
+      },
+      "evidenceDialogIds": [
+        "2210501-221050105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the innkeeper say guests remain on high alert?",
+        "zh": "老板为什么说客人一直保持高度警惕？"
+      },
+      "expectedAnswer": {
+        "en": "They are used to living in survival mode in the wilderness.",
+        "zh": "他们习惯了在荒野中随时准备求生。"
+      },
+      "evidenceDialogIds": [
+        "2210501-221050104",
+        "2210501-221050111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the innkeeper ask the Traveler to inspect?",
+        "zh": "老板请旅行者检查什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to look around outside the inn for anything untoward.",
+        "zh": "她请旅行者查看客栈外是否有异常情况。"
+      },
+      "evidenceDialogIds": [
+        "2210501-221050107"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the guests' attempts to repair the damage create a new problem for the inn?",
+        "zh": "客人自行修理损坏，为什么又给客栈带来了新问题？"
+      },
+      "expectedAnswer": {
+        "en": "Their piecemeal repairs leave mismatched pieces of windows, doors, and flooring that make the inn look unattractive.",
+        "zh": "零散的修补留下了彼此不搭的窗门和地板材料，让客栈显得很难看。"
+      },
+      "evidenceDialogIds": [
+        "2210501-221050105",
+        "2210501-221050106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the innkeeper balance concern about the guests with understanding of their behavior?",
+        "zh": "老板如何兼顾对客人行为的担忧与对他们的理解？"
+      },
+      "expectedAnswer": {
+        "en": "She worries their vigilance and overreactions damage the inn, but another speaker reminds her that wilderness survival has made them hyperalert and says they cannot be blamed for it.",
+        "zh": "她担心客人过度警觉会损坏客栈，但另一人提醒她，他们在荒野求生才会如此敏感，不该因此责怪他们。"
+      },
+      "evidenceDialogIds": [
+        "2210501-221050104",
+        "2210501-221050105",
+        "2210501-221050111"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the innkeeper want the area checked before nightfall?",
+        "zh": "老板为什么希望在天黑前检查周边？"
+      },
+      "expectedAnswer": {
+        "en": "Guests are more likely to overreact to disturbances at night, so clearing the vicinity beforehand may help the inn have a peaceful evening.",
+        "zh": "客人夜间更容易对动静反应过度，因此提前清理周边有助于让客栈度过平静夜晚。"
+      },
+      "evidenceDialogIds": [
+        "2210502-221050203",
+        "2210503-221050303"
+      ]
+    }
+  ]
+}

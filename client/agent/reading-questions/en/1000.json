@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 2,
+  "questId": 1000,
+  "title": "Rite of Descension",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 205,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is the Traveler eager to attend the Rite of Descension?",
+        "zh": "旅行者为什么迫切想参加请仙典仪？"
+      },
+      "expectedAnswer": {
+        "en": "It is the only yearly chance to see the Geo Archon and seek clues about the Traveler's missing sibling.",
+        "zh": "这是每年唯一能见到岩神并寻找失踪血亲线索的机会。"
+      },
+      "evidenceDialogIds": [
+        "100001-10000101",
+        "100001-10000102",
+        "100021-10002105",
+        "100022-10002207"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which name should visitors use for the Geo Archon in Liyue?",
+        "zh": "外地人到璃月时应该怎样称呼岩神？"
+      },
+      "expectedAnswer": {
+        "en": "They should call him Rex Lapis, since outsiders calling him Morax is considered impolite.",
+        "zh": "他们应该称呼祂为岩王帝君；外地人直呼摩拉克斯被认为不礼貌。"
+      },
+      "evidenceDialogIds": [
+        "100001-10000108",
+        "100001-10000109",
+        "100001-10000110",
+        "100001-10000111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Childe give the Traveler to protect them from the adepti?",
+        "zh": "达达利亚给旅行者什么东西，声称可以保护他们免受仙人伤害？"
+      },
+      "expectedAnswer": {
+        "en": "He gives them a sigil that he says will keep the adepti from harming them.",
+        "zh": "他给旅行者一枚据说能让仙人不伤害他们的符印。"
+      },
+      "evidenceDialogIds": [
+        "100014-10001406",
+        "100014-10001407",
+        "100014-10001408",
+        "100014-10001409"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the conversations reveal different views of who truly governs Liyue?",
+        "zh": "这些对话展现了人们对璃月真正由谁治理有何不同看法？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon describes the Qixing as holding practical control over business and trade, while Linlang insists that Rex Lapis remains the ultimate authority because he is a god who has always been present.",
+        "zh": "派蒙认为七星实际掌控商业和贸易；琳琅则坚持岩王帝君始终在场且是神明，因此仍是最高权威。"
+      },
+      "evidenceDialogIds": [
+        "100003-10000307",
+        "100003-10000308",
+        "100003-10000309",
+        "100003-10000310",
+        "100003-10000311",
+        "100003-10000312"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe think the investigation into Rex Lapis's death may be concealing something?",
+        "zh": "达达利亚为什么认为对岩王帝君之死的调查可能隐瞒了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He argues that an ordinary mortal could not kill a god who retained his power, so the Qixing's broad response to nearby onlookers seems disproportionate and suspicious.",
+        "zh": "他说若岩王帝君仍保有神力，普通人不可能杀死祂；因此七星对附近观礼者采取广泛搜查显得不合比例、令人怀疑。"
+      },
+      "evidenceDialogIds": [
+        "100014-10001421",
+        "100014-10001422",
+        "100014-10001423",
+        "100014-10001424",
+        "100014-10001425"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Childe urge the Traveler to reach the adepti before the Qixing's messengers?",
+        "zh": "达达利亚为什么催促旅行者赶在七星使者之前去找仙人？"
+      },
+      "expectedAnswer": {
+        "en": "The Millelith are looking for an assassin among the onlookers, and Childe believes the adepti can clear the Traveler and hear their version of events first.",
+        "zh": "千岩军正在观礼人群中寻找刺客；达达利亚认为仙人可以先证明旅行者清白，并听取他们的说法。"
+      },
+      "evidenceDialogIds": [
+        "100014-10001421",
+        "100014-10001428",
+        "100014-10001429",
+        "100014-10001430",
+        "100014-10001431",
+        "100015-10001503",
+        "100015-10001504",
+        "100015-10001505",
+        "100015-10001506"
+      ]
+    }
+  ]
+}

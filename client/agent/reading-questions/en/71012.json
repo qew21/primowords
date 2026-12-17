@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 71012,
+  "title": "Time and Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 51,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What message is carved near the sundial?",
+        "zh": "日晷附近刻着什么话？"
+      },
+      "expectedAnswer": {
+        "en": "It says, “Stories brought on the wind will bloom into legends in due time.”",
+        "zh": "“风所带来的故事，终将在时光中开花结果，化作传说。”"
+      },
+      "evidenceDialogIds": [
+        "7101201-710120101"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Henry Morton return to the Thousand Winds Temple?",
+        "zh": "亨利·莫顿为什么回到千风神殿？"
+      },
+      "expectedAnswer": {
+        "en": "His scholar friend disappeared after surveying the temple, so Henry returned to look for clues about him.",
+        "zh": "他的学者朋友调查神殿后失踪了，所以他回来寻找朋友的线索。"
+      },
+      "evidenceDialogIds": [
+        "7101210-710121012",
+        "7101210-710121013",
+        "7101210-710121014",
+        "7101210-710121015"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What phrase did Henry's friend use to describe Mondstadt's hidden secret?",
+        "zh": "亨利的朋友用什么词描述蒙德隐藏的秘密？"
+      },
+      "expectedAnswer": {
+        "en": "He said that “time and wind” hide one of Mondstadt's secrets.",
+        "zh": "他说蒙德的某个秘密藏在“时间与风”之中。"
+      },
+      "evidenceDialogIds": [
+        "7101211-710121103",
+        "7101211-710121104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Henry leave his studies at the Akademiya?",
+        "zh": "亨利为什么中断在教令院的学业？"
+      },
+      "expectedAnswer": {
+        "en": "After receiving no news of his missing friend despite asking the Adventurers' Guild to search, Henry discontinued his studies and returned to investigate himself.",
+        "zh": "他请冒险家协会寻找失踪朋友却始终没有消息，于是停止学业，亲自回来调查。"
+      },
+      "evidenceDialogIds": [
+        "7101210-710121014",
+        "7101210-710121015"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does learning about the island sundial change Henry's investigation?",
+        "zh": "得知岛上也有日晷后，亨利的调查发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler's report reveals a second sundial identical to the one at the temple, giving Henry a new location connected to his friend's research.",
+        "zh": "旅行者的报告指出岛上有一座与神殿日晷相同的日晷，为亨利提供了一个与朋友研究有关的新地点。"
+      },
+      "evidenceDialogIds": [
+        "7101210-710121016",
+        "7101210-710121017",
+        "7101210-710121018",
+        "7101210-710121020"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Henry conclude that the two sundials may share a mystery?",
+        "zh": "亨利为什么认为两座日晷可能藏着同一个谜团？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the island sundial uses the same solution and that both sites are linked, so he plans to visit the island after preparing.",
+        "zh": "他认为岛上的日晷也使用相同的解法，而且两处有关联，因此计划准备妥当后前往小岛。"
+      },
+      "evidenceDialogIds": [
+        "7101224-710122404",
+        "7101224-710122405",
+        "7101224-710122406",
+        "7101224-710122407",
+        "7101224-710122408"
+      ]
+    }
+  ]
+}

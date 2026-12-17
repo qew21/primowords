@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "questId": 20051,
+  "title": "Wines of Mondstadt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 266,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What problem does Charles hope new drink flavors will solve?",
+        "zh": "查尔斯希望新口味能解决什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "As customer numbers grow, varied tastes become harder to satisfy and the tavern risks losing customers.",
+        "zh": "客人越来越多，越来越难满足不同口味，酒馆有流失顾客的风险。"
+      },
+      "evidenceDialogIds": [
+        "2005101-200510105",
+        "2005101-200510106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who are the Four Drunkards Nimrod names?",
+        "zh": "尼姆罗德说的“四大酒徒”是谁？"
+      },
+      "expectedAnswer": {
+        "en": "Quinn, Margaret, Jack, and Draff.",
+        "zh": "奎因、玛格丽特、杰克和德拉夫。"
+      },
+      "evidenceDialogIds": [
+        "2005106-200510608",
+        "2005106-200510609",
+        "2005106-200510610",
+        "2005106-200510611"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What two ingredients does Jack use for Pearl Ale?",
+        "zh": "杰克用哪两种材料制作珍珠啤酒？"
+      },
+      "expectedAnswer": {
+        "en": "He uses beer and sweet flower.",
+        "zh": "他用啤酒和甜甜花制作。"
+      },
+      "evidenceDialogIds": [
+        "2005112-200511206",
+        "2005112-200511207"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Quinn prepare a Mondstadt Sunset, and why does he let it rest?",
+        "zh": "奎因如何调制蒙德日落，为什么还要让它静置？"
+      },
+      "expectedAnswer": {
+        "en": "He combines apple juice with jagerschnapps, shakes and stirs it, then lets the pulp and unmixed juice settle.",
+        "zh": "他把苹果汁和杜松子酒混合，摇匀并搅拌，再让果肉和未混合的汁液沉淀。"
+      },
+      "evidenceDialogIds": [
+        "2005109-200510906",
+        "2005109-200510907",
+        "2005109-200510908",
+        "2005120-200512004",
+        "2005120-200512005"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the four experts differ in their drink preferences?",
+        "zh": "四位行家对饮品的偏好各有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Quinn favors fruit wine, Margaret specializes in dandelion wine, Draff prefers straight liquor with berries, and Jack favors beer with sweet flower and shared toasts.",
+        "zh": "奎因喜欢果酒，玛格丽特擅长蒲公英酒，德拉夫喜欢纯烈酒配浆果，杰克则喜欢啤酒加甜甜花并与人举杯。"
+      },
+      "evidenceDialogIds": [
+        "2005106-200510608",
+        "2005106-200510609",
+        "2005106-200510610",
+        "2005106-200510611",
+        "2005111-200511107",
+        "2005111-200511109",
+        "2005112-200511206",
+        "2005112-200511209"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Beyond taste, what qualities do the experts consider when judging a drink?",
+        "zh": "评酒时，行家们除了口味还看重哪些特点？"
+      },
+      "expectedAnswer": {
+        "en": "They comment on aroma, appearance, texture and foam, alcohol strength, and whether the drink suits a social occasion.",
+        "zh": "他们会评价香气、外观、口感和泡沫、酒精浓度，以及饮品是否适合社交场合。"
+      },
+      "evidenceDialogIds": [
+        "2005401-200540101",
+        "2005401-200540103",
+        "2005501-200550101",
+        "2005607-200560701",
+        "2005704-200570401",
+        "2005708-200570801"
+      ]
+    }
+  ]
+}

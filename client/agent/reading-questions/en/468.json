@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 468,
+  "title": "The Boars are Attacking!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 24,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is happening to the grape vines Tunner mentions?",
+        "zh": "图纳提到的葡萄藤遇到了什么情况？"
+      },
+      "expectedAnswer": {
+        "en": "Boars have destroyed the vines and are threatening the vineyard.",
+        "zh": "野猪毁坏了葡萄藤，还在威胁整个葡萄园。"
+      },
+      "evidenceDialogIds": [
+        "46801-4680101",
+        "46802-4680204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can Tunner not chase the boars away by himself?",
+        "zh": "图纳为什么不能独自赶走野猪？"
+      },
+      "expectedAnswer": {
+        "en": "He is alone, and his son is not with him.",
+        "zh": "他孤身一人，儿子也不在身边。"
+      },
+      "evidenceDialogIds": [
+        "46802-4680205"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Tunner offer if the Traveler helps drive out the boars?",
+        "zh": "如果旅行者帮忙赶走野猪，图纳答应给什么？"
+      },
+      "expectedAnswer": {
+        "en": "He promises to repay the Traveler handsomely.",
+        "zh": "他答应给旅行者丰厚的报酬。"
+      },
+      "evidenceDialogIds": [
+        "46802-4680206"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the boar attack especially urgent during the grape ripening season?",
+        "zh": "为什么葡萄成熟季节的野猪袭击尤其紧急？"
+      },
+      "expectedAnswer": {
+        "en": "The grapes are ripening, and the boars are damaging the vineyard when the crop is developing.",
+        "zh": "葡萄正在成熟，野猪此时破坏葡萄园会威胁正在生长的收成。"
+      },
+      "evidenceDialogIds": [
+        "46802-4680204",
+        "46802-4680205"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Tunner describe the family relationship with the winery owners?",
+        "zh": "图纳如何描述自家与酒庄主人的关系？"
+      },
+      "expectedAnswer": {
+        "en": "His family has farmed the land for generations, and he says the winery owners have treated them generously.",
+        "zh": "他的家族世代耕种这片土地；他还说酒庄主人一直待他们很慷慨。"
+      },
+      "evidenceDialogIds": [
+        "46804-4680603",
+        "46804-4680604"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Guy and Tunner differ on the future of the farm?",
+        "zh": "盖伊和图纳对农场未来的看法有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Guy dreams of becoming the strongest Knight of Favonius, while Tunner worries that inheriting the land could keep him farming for life; the household also relies on Guy as a squire.",
+        "zh": "盖伊梦想成为最强的西风骑士，而图纳担心继承土地会让他一辈子务农；家里也依赖身为侍从的盖伊帮忙。"
+      },
+      "evidenceDialogIds": [
+        "46804-4680605",
+        "46804-4680704",
+        "46804-4680705",
+        "46804-4680706"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20515,
+  "title": "Recuperating From a Severe Illness",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 47,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Anna's brother ask the Traveler to help search for her?",
+        "zh": "安娜的哥哥为什么请旅行者帮忙找她？"
+      },
+      "expectedAnswer": {
+        "en": "He has searched all over the city without finding her and is exhausted.",
+        "zh": "他已经在城里到处找过仍没找到她，而且累得筋疲力尽。"
+      },
+      "evidenceDialogIds": [
+        "2051501-205150103",
+        "2051501-205150104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler find Anna hiding?",
+        "zh": "旅行者在哪里找到了躲起来的安娜？"
+      },
+      "expectedAnswer": {
+        "en": "She is on the roof of the Cathedral.",
+        "zh": "她躲在大教堂的屋顶上。"
+      },
+      "evidenceDialogIds": [
+        "2051503-205150302",
+        "2051506-205150602"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Anna's brother suggest searching first, and why?",
+        "zh": "安娜的哥哥建议先去哪里找她？为什么？"
+      },
+      "expectedAnswer": {
+        "en": "He suggests checking the Cathedral because Anna had wanted to thank the sisters there.",
+        "zh": "他建议先去大教堂，因为安娜之前想向那里的修女道谢。"
+      },
+      "evidenceDialogIds": [
+        "2051501-205150111",
+        "2051501-205150112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Anna's brother find her hiding place surprising?",
+        "zh": "安娜躲藏的地点为什么让她哥哥感到意外？"
+      },
+      "expectedAnswer": {
+        "en": "She reached the Cathedral roof without being noticed by the sisters, making him wonder whether she has a talent for adventuring.",
+        "zh": "她爬上大教堂屋顶却没被修女发现，让哥哥怀疑她是否有冒险家的天赋。"
+      },
+      "evidenceDialogIds": [
+        "2051503-205150303",
+        "2051503-205150304"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Albert's observation help her brother understand Anna's recovery?",
+        "zh": "阿尔伯特的观察如何帮助安娜的哥哥了解她的康复情况？"
+      },
+      "expectedAnswer": {
+        "en": "Albert remembers Anna as frequently ill but says she now has more energy than he does, showing how much her condition has improved.",
+        "zh": "阿尔伯特记得安娜过去常常生病，却说她现在比自己还有活力，说明她的身体好转了许多。"
+      },
+      "evidenceDialogIds": [
+        "2051504-205150403",
+        "2051504-205150404",
+        "2051504-205150405"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Anna's explanation and decision to return suggest about why she was hiding?",
+        "zh": "安娜的解释和她决定回去，说明她为什么躲起来？"
+      },
+      "expectedAnswer": {
+        "en": "She wanted to enjoy the scenery on her own, rather than run away permanently, and agrees to go back once the Traveler finds her.",
+        "zh": "她只是想独自欣赏风景，并非打算一直躲着不回去；旅行者找到她后，她也答应回去。"
+      },
+      "evidenceDialogIds": [
+        "2051502-205150203",
+        "2051502-205150204",
+        "2051502-205150205"
+      ]
+    }
+  ]
+}

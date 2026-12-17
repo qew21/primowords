@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 70104,
+  "title": "The Great Mountain Survey",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 37,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What was Esther researching on Dragonspine?",
+        "zh": "艾斯特尔在龙脊雪山研究什么？"
+      },
+      "expectedAnswer": {
+        "en": "She was studying the mountain's climate, environment, and other conditions.",
+        "zh": "她在研究雪山的气候、环境及其他条件。"
+      },
+      "evidenceDialogIds": [
+        "7010401-701040106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Esther's team leave some survey beacons behind?",
+        "zh": "艾斯特尔的队伍为什么留下了一些勘测信标？"
+      },
+      "expectedAnswer": {
+        "en": "A large group of monsters attacked, forcing the explorers to leave before Esther could collect all the beacons.",
+        "zh": "一大群怪物袭击队伍，探险者被迫撤离，艾斯特尔来不及收回所有信标。"
+      },
+      "evidenceDialogIds": [
+        "7010401-701040107",
+        "7010401-701040108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where should the Traveler place Esther's replacement beacons?",
+        "zh": "旅行者应该把艾斯特尔的替换信标放在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for them to be placed in high spots because greater altitude makes the survey more accurate.",
+        "zh": "她请旅行者放到高处，因为海拔越高，勘测结果越准确。"
+      },
+      "evidenceDialogIds": [
+        "7010402-701040215",
+        "7010402-701040216"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Esther ask the Traveler to recover and place the beacons?",
+        "zh": "艾斯特尔为什么请旅行者回收并安放信标？"
+      },
+      "expectedAnswer": {
+        "en": "The monsters drove off her team, she will not return alone, and no other explorers are available to help her continue the research.",
+        "zh": "怪物赶走了她的队伍，她不愿独自返回，而其他探险者也无法帮她继续研究。"
+      },
+      "evidenceDialogIds": [
+        "7010401-701040107",
+        "7010402-701040210",
+        "7010402-701040211",
+        "7010402-701040212"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tradeoff does Esther face when choosing beacon locations?",
+        "zh": "艾斯特尔选择信标地点时面临什么取舍？"
+      },
+      "expectedAnswer": {
+        "en": "Higher locations improve accuracy, but the monster threat makes reaching those places risky and difficult to arrange.",
+        "zh": "地点越高，数据越准确；但怪物威胁使到达这些地方既危险又难安排。"
+      },
+      "evidenceDialogIds": [
+        "7010401-701040107",
+        "7010402-701040210",
+        "7010402-701040216"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the damaged and limited beacons affect Esther's research plan?",
+        "zh": "受损和数量不足的信标如何影响艾斯特尔的研究计划？"
+      },
+      "expectedAnswer": {
+        "en": "Because the recovered beacons are damaged and she has too few replacements to cover the whole mountain, she expects to conduct only a smaller-scale survey.",
+        "zh": "回收的信标已经受损，替换信标也不足以覆盖整座雪山，因此她预计只能开展规模较小的勘测。"
+      },
+      "evidenceDialogIds": [
+        "7010402-701040203",
+        "7010402-701040204",
+        "7010402-701040205",
+        "7010404-701040401"
+      ]
+    }
+  ]
+}

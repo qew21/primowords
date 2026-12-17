@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 21007,
+  "title": "The Tree who Stands Alone",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 32,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Yuan Qing go to the mine alone?",
+        "zh": "元青为什么独自去了矿洞？"
+      },
+      "expectedAnswer": {
+        "en": "He slipped away so he could reach the mine first and find the treasure before his brothers.",
+        "zh": "他悄悄离开，想抢在兄弟前面到矿洞找到宝藏。"
+      },
+      "evidenceDialogIds": [
+        "2100702-210070202"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Yuan Liang think the family poem said about the treasure?",
+        "zh": "元良如何理解家族诗句中关于宝藏的部分？"
+      },
+      "expectedAnswer": {
+        "en": "He focused on the line about treasure being in the mine and planned to claim the mine for himself, ignoring the instruction to honor his father's will.",
+        "zh": "他只盯着“宝藏在矿洞”这一句，打算把矿洞据为己有，却忽略了遵从父亲遗愿的叮嘱。"
+      },
+      "evidenceDialogIds": [
+        "2100704-210070402",
+        "2100704-210070403"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What treasure had Yuan Hong hidden for his family?",
+        "zh": "元宏为家人藏下了什么宝藏？"
+      },
+      "expectedAnswer": {
+        "en": "He had planted something small in the family tree each year so his grown children could dig it up together and celebrate as a family.",
+        "zh": "他每年都会在家族树里埋下一件小东西，希望长大的孩子们能一起挖出来庆祝团聚。"
+      },
+      "evidenceDialogIds": [
+        "2100706-210070607",
+        "2100706-210070608",
+        "2100706-210070609"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does each brother's pursuit of the mine conflict with the family poem's message?",
+        "zh": "兄弟们各自寻找矿洞，如何违背了家族诗句的本意？"
+      },
+      "expectedAnswer": {
+        "en": "They compete to claim the treasure alone and distrust one another, while the poem urges people to unite and honor their father's will; their greed costs them the family gathering their father hoped for.",
+        "zh": "他们争着独占宝藏、彼此猜疑；诗句却劝他们团结并遵从父亲遗愿。他们的贪心让父亲盼望的家庭团聚落空。"
+      },
+      "evidenceDialogIds": [
+        "2100701-210070101",
+        "2100703-210070301",
+        "2100703-210070304",
+        "2100704-210070403",
+        "2100706-210070605"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the sons' different readings of the autumn leaves reveal about their separation?",
+        "zh": "兄弟们对秋叶的不同解读，揭示了他们彼此疏远的哪些原因？"
+      },
+      "expectedAnswer": {
+        "en": "They interpret the leaves as parting without a breeze or being carried apart by one, reflecting that the brothers feel separated by both their own choices and outside forces; their father interprets the poem as a plea for the family to reunite.",
+        "zh": "他们分别把落叶理解为没有风也会分离，或被风吹散，映照出兄弟既因自己的选择也因外部力量而分开；父亲则把诗解读为盼家人团聚。"
+      },
+      "evidenceDialogIds": [
+        "2100706-210070603",
+        "2100706-210070604",
+        "2100706-210070605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Yuan Hong visit the family tree every year?",
+        "zh": "元宏为什么每年都去家族树旁？"
+      },
+      "expectedAnswer": {
+        "en": "He adds something to the tree for his children to find when they are older, hoping they will share treats and wine and spend time together as a family.",
+        "zh": "他每年在树里放一件东西，等孩子们长大后找到；他希望他们能分享点心和酒，像一家人那样共度时光。"
+      },
+      "evidenceDialogIds": [
+        "2100706-210070607",
+        "2100706-210070608",
+        "2100706-210070609"
+      ]
+    }
+  ]
+}

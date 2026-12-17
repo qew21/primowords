@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 41412,
+  "title": "Realm of Fog and Wind",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 249,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can't Sucrose and Timaeus decipher the ancient recipe?",
+        "zh": "砂糖和蒂玛乌斯为什么无法解读古代配方？"
+      },
+      "expectedAnswer": {
+        "en": "It is written in an unknown language, and the damaged book preserves only scattered notes and the recipe.",
+        "zh": "配方用一种未知语言写成，残缺的书里只保存了零散笔记和配方。"
+      },
+      "evidenceDialogIds": [
+        "4141201-414120120",
+        "4141201-414120121",
+        "4141201-414120122"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What plant does Albedo create by following the recipe?",
+        "zh": "阿贝多依照配方培育出了什么植物？"
+      },
+      "expectedAnswer": {
+        "en": "He creates an unusually large Sweet Flower.",
+        "zh": "他培育出一株异常巨大的甜甜花。"
+      },
+      "evidenceDialogIds": [
+        "4141204-414120409",
+        "4141204-414120411",
+        "4141204-414120412"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What honor is the Traveler chosen to receive?",
+        "zh": "旅行者被选中接受什么荣誉？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler is named this year's Windblume Star.",
+        "zh": "旅行者被选为今年的风花节之星。"
+      },
+      "evidenceDialogIds": [
+        "4141213-414121310",
+        "4141213-414121312"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sucrose consider the oversized Sweet Flower to be her Windblume?",
+        "zh": "砂糖为什么把巨型甜甜花视为自己的风花？"
+      },
+      "expectedAnswer": {
+        "en": "It matches the flower she imagined, and she values it as a perfect specimen from an ancient recipe even though it is still a Sweet Flower.",
+        "zh": "它符合她想象中的花；即使本质上仍是甜甜花，她也珍视它作为古代配方培育出的完美样本。"
+      },
+      "evidenceDialogIds": [
+        "4141204-414120410",
+        "4141204-414120412",
+        "4141204-414120416",
+        "4141205-414120508",
+        "4141205-414120509",
+        "4141205-414120513"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Bennett and Razor end up trapped in separate sections of the temple cell?",
+        "zh": "班尼特和雷泽如何被困在神殿牢房的不同区域？"
+      },
+      "expectedAnswer": {
+        "en": "Bennett rushes to the wrong location without checking the map carefully, enters the temple after hearing a roar, finds Razor inside, and triggers the other cell door while trying to rescue him.",
+        "zh": "班尼特没仔细看地图就急着赶往错误地点；听到吼声后他进了神殿，发现雷泽在里面，试图救人时又触发了另一扇牢门。"
+      },
+      "evidenceDialogIds": [
+        "4141211-414121116",
+        "4141211-414121117",
+        "4141211-414121121",
+        "4141211-414121128",
+        "4141211-414121129"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What responsibility comes with being named Windblume Star?",
+        "zh": "成为风花节之星需要承担什么职责？"
+      },
+      "expectedAnswer": {
+        "en": "The Star attends the ceremony with the Acting Grand Master, represents Mondstadt's people, and chooses which flower to offer to Barbatos.",
+        "zh": "星要与代理团长一同参加仪式、代表蒙德市民，并挑选献给巴巴托斯的花。"
+      },
+      "evidenceDialogIds": [
+        "4141213-414121312",
+        "4141213-414121315",
+        "4141213-414121320"
+      ]
+    }
+  ]
+}

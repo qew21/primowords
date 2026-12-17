@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 41146,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What meal did Angelo order from Good Hunter?",
+        "zh": "安杰洛向猎鹿人点了什么餐点？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered a serving of Flaming Red Bolognese.",
+        "zh": "他点了一份烈焰红肉酱面。"
+      },
+      "evidenceDialogIds": [
+        "4114603-411460302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Angelo ask for the meal to be delivered?",
+        "zh": "安杰洛请把餐点送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for delivery near Brightcrown Canyon.",
+        "zh": "他请旅行者送到明冠峡附近。"
+      },
+      "evidenceDialogIds": [
+        "4114603-411460303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Sara ask the Traveler to deliver the order?",
+        "zh": "莎拉为什么请旅行者送这份订单？"
+      },
+      "expectedAnswer": {
+        "en": "Brightcrown Canyon was far away, and Good Hunter did not have staff to spare for the trip.",
+        "zh": "明冠峡很远，猎鹿人没有多余人手跑这一趟。"
+      },
+      "evidenceDialogIds": [
+        "4114603-411460303",
+        "4114601-411460102"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara warn against running, gliding, or climbing during the trip?",
+        "zh": "莎拉为什么提醒旅行者途中不要跑、滑翔或攀爬？"
+      },
+      "expectedAnswer": {
+        "en": "Those actions could cause bumps that make the meat sauce and spaghetti come apart, leading the customer to reject the meal.",
+        "zh": "这些动作造成的颠簸可能让肉酱和意面散开，顾客就会拒收。"
+      },
+      "evidenceDialogIds": [
+        "4114601-411460103",
+        "4114601-411460104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Angelo say that reveals how he spent the wait?",
+        "zh": "安杰洛的话透露他等待时做了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He had found a comfortable place to wait and had been there long enough that he might have fallen asleep if the delivery took longer.",
+        "zh": "他找了个舒服的地方等了很久；如果送得再迟一些，他可能都睡着了。"
+      },
+      "evidenceDialogIds": [
+        "4114602-411460201",
+        "4114606-411460602"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What makes this delivery difficult for Good Hunter to arrange successfully?",
+        "zh": "这份订单为什么很难顺利完成？"
+      },
+      "expectedAnswer": {
+        "en": "The destination is far away and the restaurant lacks spare staff, while the meal must stay intact or Angelo may refuse it.",
+        "zh": "目的地很远，餐馆又没有多余员工，而餐点必须保持完整，否则安杰洛可能拒收。"
+      },
+      "evidenceDialogIds": [
+        "4114603-411460303",
+        "4114601-411460102",
+        "4114601-411460104"
+      ]
+    }
+  ]
+}

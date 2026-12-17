@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "questId": 41145,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Tingfang order from Chef Mao?",
+        "zh": "婷芳向卯师傅点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She ordered Jade Parcels.",
+        "zh": "她点了翡翠什锦袋。"
+      },
+      "evidenceDialogIds": [
+        "4114503-411450302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Tingfang want the dish delivered?",
+        "zh": "婷芳想把菜送到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She asked Mao to deliver it near Guyun Stone Forest.",
+        "zh": "她请卯师傅把菜送到孤云阁附近。"
+      },
+      "evidenceDialogIds": [
+        "4114503-411450303"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Chef Mao ask the Traveler to make the delivery?",
+        "zh": "卯师傅为什么请旅行者帮忙送餐？"
+      },
+      "expectedAnswer": {
+        "en": "He needed to stay at the restaurant and man it.",
+        "zh": "他得留在餐馆看店。"
+      },
+      "evidenceDialogIds": [
+        "4114503-411450304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How could scattered ingredients affect whether the delivery is accepted?",
+        "zh": "食材散落会如何影响顾客是否收下这道菜？"
+      },
+      "expectedAnswer": {
+        "en": "If rough handling scatters the ingredients, Mao doubts the customer will accept the dish, so it must arrive intact.",
+        "zh": "如果颠簸让食材散落，卯师傅怀疑顾客会拒收，因此必须完整送达。"
+      },
+      "evidenceDialogIds": [
+        "4114501-411450103",
+        "4114501-411450104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tradeoff does the Traveler face while the customer is waiting?",
+        "zh": "顾客正在等候时，旅行者面临什么取舍？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should deliver promptly, but must avoid running too fast or bumping into things because the delicate dish could fall apart.",
+        "zh": "旅行者要尽快送达，同时避免跑得太快或撞到东西，因为精致的菜容易散开。"
+      },
+      "evidenceDialogIds": [
+        "4114502-411450201",
+        "4114501-411450103",
+        "4114501-411450104"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Tingfang change her tone after receiving the food, and what does it suggest?",
+        "zh": "收到食物后，婷芳的语气有什么变化，说明了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Her repeated waiting complaint sounds impatient, while her brief thanks after the food arrives suggests relief or satisfaction.",
+        "zh": "她反复抱怨等待，听起来很不耐烦；食物送到后，她简短道谢，显示出如释重负或满意。"
+      },
+      "evidenceDialogIds": [
+        "4114502-411450201",
+        "4114506-411450602",
+        "4114506-411450604"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 20506,
+  "title": "Wisdom of Ancient Civilizations",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Timaeus describe alchemy's status in the present day?",
+        "zh": "蒂玛乌斯如何描述炼金术如今的发展状况？"
+      },
+      "expectedAnswer": {
+        "en": "It is an ancient craft whose magical mechanisms remain barely understood.",
+        "zh": "它是一门古老技艺，但其中的神奇原理仍几乎不为人所知。"
+      },
+      "evidenceDialogIds": [
+        "2050601-205060103",
+        "2050601-205060104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Timaeus invite the Traveler to try at his workbench?",
+        "zh": "蒂玛乌斯邀请旅行者在工作台尝试什么？"
+      },
+      "expectedAnswer": {
+        "en": "He invites the Traveler to try crafting and offers to show them the basic procedure.",
+        "zh": "他邀请旅行者试着合成，并表示可以演示基本步骤。"
+      },
+      "evidenceDialogIds": [
+        "2050601-205060106",
+        "2050601-205060107",
+        "2050601-205060110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How can the Traveler gain access to more alchemy recipes?",
+        "zh": "旅行者如何获得更多炼金术配方？"
+      },
+      "expectedAnswer": {
+        "en": "They can find ancient alchemists' notes during their adventures, and more recipes become available as their Adventure Rank rises.",
+        "zh": "他们可以在冒险中找到古代炼金术士的笔记；冒险等阶提升后也会解锁更多配方。"
+      },
+      "evidenceDialogIds": [
+        "2050602-205060210",
+        "2050602-205060211",
+        "2050602-205060212"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What comparison does Timaeus make between alchemy and using a wind glider?",
+        "zh": "蒂玛乌斯如何比较炼金术和使用风之翼？"
+      },
+      "expectedAnswer": {
+        "en": "Both can be used by following a method without understanding how the tool was built, but alchemy remains especially unpredictable even when Timaeus thinks he understands it.",
+        "zh": "两者都能让人照着方法使用，即使不懂工具的构造；但炼金术尤其难预测，连自以为理解它的蒂玛乌斯也不能保证结果。"
+      },
+      "evidenceDialogIds": [
+        "2050602-205060202",
+        "2050602-205060203",
+        "2050602-205060204"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What limits Timaeus's ability to use alchemy for new purposes?",
+        "zh": "蒂玛乌斯使用炼金术探索新用途时受到什么限制？"
+      },
+      "expectedAnswer": {
+        "en": "His skills are not advanced enough to create something like another Paimon, and he needs to research more mysterious recipes before knowing what else alchemy can do.",
+        "zh": "他的技术还不足以造出另一个派蒙那样的存在；他还需研究更多神秘配方，才能知道炼金术还能做什么。"
+      },
+      "evidenceDialogIds": [
+        "2050602-205060205",
+        "2050602-205060206",
+        "2050602-205060207",
+        "2050602-205060209",
+        "2050602-205060210"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do exploration and Adventure Rank each contribute to learning alchemy?",
+        "zh": "探索和冒险等阶分别如何帮助旅行者学习炼金术？"
+      },
+      "expectedAnswer": {
+        "en": "Exploration can uncover ancient alchemists' notes with mysterious recipes, while increasing Adventure Rank separately unlocks more recipes for the Traveler.",
+        "zh": "探索可能找到记载神秘配方的古代笔记；冒险等阶提升则会另外解锁更多配方。"
+      },
+      "evidenceDialogIds": [
+        "2050602-205060210",
+        "2050602-205060211",
+        "2050602-205060212"
+      ]
+    }
+  ]
+}

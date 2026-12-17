@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20504,
+  "title": "Collector of Anemo Sigils",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 28,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Marjorie's shop accept payment?",
+        "zh": "玛乔丽的商店如何接受付款？"
+      },
+      "expectedAnswer": {
+        "en": "It operates by barter: customers trade goods for goods, and she does not accept Mora.",
+        "zh": "商店采用以物易物，顾客用物品交换物品，她不收摩拉。"
+      },
+      "evidenceDialogIds": [
+        "2050401-205040107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does an Anemo Sigil represent, according to Marjorie?",
+        "zh": "玛乔丽说风之印象征什么？"
+      },
+      "expectedAnswer": {
+        "en": "It is a seal or emblem given by the Anemo Archon to acknowledge an adventurer.",
+        "zh": "她说那是风神授予的徽记，用来认可一名冒险家。"
+      },
+      "evidenceDialogIds": [
+        "2050401-205040111",
+        "2050401-205040113"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where can adventurers find Anemo Sigils, and what can they trade them for?",
+        "zh": "冒险家可以在哪里找到风之印，又能拿它们换什么？"
+      },
+      "expectedAnswer": {
+        "en": "They appear throughout Mondstadt and can be exchanged for items in Marjorie's shop.",
+        "zh": "风之印散落在蒙德各处，可以拿到玛乔丽的商店兑换物品。"
+      },
+      "evidenceDialogIds": [
+        "2050401-205040114",
+        "2050403-205040301"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Marjorie first describe the sigils as decoration and then correct that explanation?",
+        "zh": "为什么玛乔丽先说风之印只是装饰，随后又改口？"
+      },
+      "expectedAnswer": {
+        "en": "Decoration is an easy explanation for customers, but the sigils have special properties that other materials cannot provide.",
+        "zh": "说它是装饰只是方便向顾客解释；实际上风之印具有其他材料没有的特殊性质。"
+      },
+      "evidenceDialogIds": [
+        "2050401-205040108",
+        "2050403-205040305",
+        "2050403-205040306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Anemo Sigils have value both inside and outside Marjorie's shop?",
+        "zh": "风之印为什么在玛乔丽的店外和店内都有价值？"
+      },
+      "expectedAnswer": {
+        "en": "They symbolize the Anemo Archon's acknowledgment of an adventurer and also function as trade goods that can be exchanged for shop items.",
+        "zh": "它既象征风神对冒险家的认可，也是一种能在商店兑换物品的交易品。"
+      },
+      "evidenceDialogIds": [
+        "2050401-205040113",
+        "2050401-205040114"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Marjorie use mystery to encourage adventurers to bring her more materials?",
+        "zh": "玛乔丽如何利用神秘感鼓励冒险家带来更多材料？"
+      },
+      "expectedAnswer": {
+        "en": "She says the sigils have unusual properties and hints that her finished creation will be surprising, while withholding details so customers remain curious and bring more sigils.",
+        "zh": "她说风之印有特殊性质，还暗示自己的成品会令人惊讶，却不透露细节，让顾客保持好奇并继续带来风之印。"
+      },
+      "evidenceDialogIds": [
+        "2050403-205040306",
+        "2050403-205040308",
+        "2050403-205040310",
+        "2050403-205040311",
+        "2050403-205040312"
+      ]
+    }
+  ]
+}

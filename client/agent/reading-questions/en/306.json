@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 306,
+  "title": "Winds of the Past",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What saying does Amber quote about responding to change?",
+        "zh": "安柏引用了哪句关于应对变化的话？"
+      },
+      "expectedAnswer": {
+        "en": "She quotes, \"The winds change, so too should our tactics.\"",
+        "zh": "她引用道：“风向会变，战术也要随之改变。”"
+      },
+      "evidenceDialogIds": [
+        "30610-3061006"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Amber reveal about Stormterror's past?",
+        "zh": "安柏透露了风魔龙过去的什么身份？"
+      },
+      "expectedAnswer": {
+        "en": "Stormterror was once one of the Four Winds.",
+        "zh": "风魔龙曾是四风守护之一。"
+      },
+      "evidenceDialogIds": [
+        "30611-3061107",
+        "30611-3061108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do people rarely visit the Temple of the Falcon?",
+        "zh": "为什么很少有人去鹰之殿？"
+      },
+      "expectedAnswer": {
+        "en": "The temple has been abandoned for years and left to waste.",
+        "zh": "这座神殿荒废多年，逐渐被人遗忘。"
+      },
+      "evidenceDialogIds": [
+        "30611-3061101",
+        "30611-3061102"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Stormterror's former place among the Four Winds complicate the crisis?",
+        "zh": "风魔龙曾是四风守护之一，这一身份如何让眼下的危机变得复杂？"
+      },
+      "expectedAnswer": {
+        "en": "The dragon was once part of Mondstadt's protective tradition, yet it is now attacking the city and disturbing its region.",
+        "zh": "它曾属于守护蒙德的传统，如今却在攻击城市并扰乱周边地区。"
+      },
+      "evidenceDialogIds": [
+        "30611-3061104",
+        "30611-3061108",
+        "30611-3061111",
+        "30611-3061112"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber suggest asking Lisa about the history of the Four Winds?",
+        "zh": "为什么安柏建议向丽莎打听四风守护的历史？"
+      },
+      "expectedAnswer": {
+        "en": "She assumes Lisa's librarian role makes her especially knowledgeable, while briefly defending herself against the idea that she does not know the history.",
+        "zh": "她认为身为图书管理员的丽莎尤其了解相关历史，同时还半开玩笑地为自己辩解，说自己并非不了解。"
+      },
+      "evidenceDialogIds": [
+        "30610-3061010",
+        "30610-3061011",
+        "30610-3061012",
+        "30610-3061013"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What warning does Amber's reaction to the wind give before the group enters the temple?",
+        "zh": "进入神殿前，安柏对风的反应预示了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The wind feels abnormal, and Amber suspects the dragon's power is disturbing the area, so she urges caution.",
+        "zh": "她觉得风势异常，怀疑风魔龙的力量正在扰乱这一带，因此提醒大家保持警惕。"
+      },
+      "evidenceDialogIds": [
+        "30611-3061110",
+        "30611-3061111",
+        "30611-3061112"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 41125,
+  "title": "Meteorites and Adventure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 64,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happens to people who touch one of the fallen meteorites?",
+        "zh": "触碰坠落陨石的人会发生什么？"
+      },
+      "expectedAnswer": {
+        "en": "They fall into a deep sleep that no one can wake them from.",
+        "zh": "他们会陷入无人能够唤醒的沉睡。"
+      },
+      "evidenceDialogIds": [
+        "4112501-411250113"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What work has Cyrus assigned Jack to do in the city?",
+        "zh": "赛勒斯安排杰克在城里做什么工作？"
+      },
+      "expectedAnswer": {
+        "en": "Jack is helping care for people who have fallen unconscious.",
+        "zh": "杰克负责照顾已经昏迷的人。"
+      },
+      "evidenceDialogIds": [
+        "4112501-411250117"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Jack ask the Traveler to investigate the meteorites?",
+        "zh": "杰克请旅行者去哪里调查陨石？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to investigate as far as the Whispering Woods.",
+        "zh": "他请旅行者前往低语森林一带调查。"
+      },
+      "evidenceDialogIds": [
+        "4112501-411250133"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What problems does the returning adventurer report near the meteorite impact sites?",
+        "zh": "返回的冒险家报告陨石坠落地点附近出现了什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters have become unusually strong and active, there are more of them than normal, some scholars refuse to return to the city, and too few adventurers are available to keep warning people.",
+        "zh": "怪物变得异常强壮、活跃，数量也比平时更多；一些学者拒绝回城，而可用于持续提醒民众的冒险家也不够。"
+      },
+      "evidenceDialogIds": [
+        "4112502-411250204",
+        "4112502-411250205",
+        "4112502-411250209",
+        "4112502-411250210",
+        "4112502-411250211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jack pursue outdoor work without abandoning the duty Cyrus gave him?",
+        "zh": "杰克如何争取外勤工作，同时不放弃赛勒斯交给他的职责？"
+      },
+      "expectedAnswer": {
+        "en": "He continues helping the unconscious people in the city and asks the Traveler to gather information for him, hoping to show Cyrus that he is prepared to join the investigation teams.",
+        "zh": "他继续在城里照顾昏迷者，同时请旅行者替他收集情报，希望向赛勒斯证明自己已准备好加入调查队。"
+      },
+      "evidenceDialogIds": [
+        "4112501-411250117",
+        "4112501-411250119",
+        "4112501-411250123",
+        "4112501-411250125",
+        "4112501-411250133"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the meteorite response require evacuation, investigation, and rescue work at the same time?",
+        "zh": "为什么应对陨石事件需要同时开展疏散、调查和救援？"
+      },
+      "expectedAnswer": {
+        "en": "People in the wilderness need to be warned toward shelter, impact sites need to be located and investigated, and anyone unconscious near the meteorites may need rescue, especially as abnormal monsters and limited staffing complicate the work.",
+        "zh": "需要提醒野外人员前往避难、定位并调查坠落点，还要营救陨石附近的昏迷者；异常怪物和人手不足让这些工作更复杂。"
+      },
+      "evidenceDialogIds": [
+        "4112501-411250114",
+        "4112501-411250115",
+        "4112501-411250116",
+        "4112502-411250205",
+        "4112502-411250211"
+      ]
+    }
+  ]
+}

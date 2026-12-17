@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 20063,
+  "title": "The Best Audience in All of Mondstadt",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 96,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What enemy did Jack ask the Traveler to find in the story he heard from Stanley?",
+        "zh": "杰克请旅行者寻找的、斯坦利故事里的怪物是什么？"
+      },
+      "expectedAnswer": {
+        "en": "A Pyro Slime; Jack's description of a fierce, fire-covered monster matched it.",
+        "zh": "一只火史莱姆；杰克描述的凶猛、浑身着火的怪物与它相符。"
+      },
+      "evidenceDialogIds": [
+        "2006301-200630105",
+        "2006306-200630601",
+        "2006306-200630602",
+        "2006312-200631204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Cyrus say was the key to defeating the monster behind the wooden shield?",
+        "zh": "赛勒斯说，击败木盾后方的怪物，关键是什么？"
+      },
+      "expectedAnswer": {
+        "en": "Focus on the shield and find a clever way to destroy it quickly before the monster can keep guarding itself.",
+        "zh": "先集中攻击盾牌，并想办法迅速破坏它，以免怪物继续躲在盾后防守。"
+      },
+      "evidenceDialogIds": [
+        "2006308-200630803",
+        "2006308-200630804"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Jack usually decline when the Traveler offers to go along?",
+        "zh": "旅行者邀请杰克同行时，他通常为什么会婉拒？"
+      },
+      "expectedAnswer": {
+        "en": "He is busy with Adventurers' Guild odd jobs and errands around Mondstadt to earn enough income.",
+        "zh": "他忙着在蒙德替冒险家协会做杂活和跑腿，以补足收入。"
+      },
+      "evidenceDialogIds": [
+        "2006301-200630113",
+        "2006301-200630114",
+        "2006301-200630115",
+        "2006302-200630211",
+        "2006302-200630212",
+        "2006302-200630213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jack embellish stories about dangerous monsters?",
+        "zh": "杰克为什么会夸大危险怪物的故事？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks adventurers handle less glamorous foes than the Knights, and the Guild needs gripping stories to attract young recruits.",
+        "zh": "他认为冒险家面对的敌人不如骑士团对抗的巨龙那般光鲜，而协会需要精彩故事来吸引年轻新人。"
+      },
+      "evidenceDialogIds": [
+        "2006316-200631604",
+        "2006316-200631605",
+        "2006316-200631606"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do Stanley's changing accounts suggest about how dependable his stories are?",
+        "zh": "斯坦利不断变化的说法说明他的故事有多可靠吗？"
+      },
+      "expectedAnswer": {
+        "en": "He is often drunk and forgetful, and the supposedly terrifying monsters turn out to be ordinary enemies, so his stories are unreliable.",
+        "zh": "他常常喝醉又健忘，而那些被说得吓人的怪物最后只是普通敌人，因此他的故事并不可靠。"
+      },
+      "evidenceDialogIds": [
+        "2006303-200630304",
+        "2006303-200630305",
+        "2006306-200630602",
+        "2006312-200631207",
+        "2006316-200631601",
+        "2006316-200631603"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Jack's side jobs connect to the Guild's recruitment problem?",
+        "zh": "杰克的杂活如何与协会招募困难联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "The Guild takes odd jobs to cover costs, leaving Jack to fill the worker shortage; without exciting stories to attract recruits, it may not replace him.",
+        "zh": "协会靠承接杂活弥补开支，杰克因此填补人手缺口；若没有精彩故事吸引新人，协会可能无法补充人手。"
+      },
+      "evidenceDialogIds": [
+        "2006303-200630316",
+        "2006303-200630317",
+        "2006316-200631606",
+        "2006316-200631607",
+        "2006316-200631608"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 20514,
+  "title": "Recuperating From a Severe Illness",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 57,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Anna's brother ask the Traveler to find her?",
+        "zh": "安娜的哥哥为什么请旅行者帮忙找她？"
+      },
+      "expectedAnswer": {
+        "en": "Anna has recently begun feeling better, went out to play, and has disappeared.",
+        "zh": "安娜最近刚开始好转，出去玩后就不见了。"
+      },
+      "evidenceDialogIds": [
+        "2051401-205140103",
+        "2051401-205140105",
+        "2051401-205140106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the Traveler find Anna?",
+        "zh": "旅行者在哪里找到了安娜？"
+      },
+      "expectedAnswer": {
+        "en": "She is on top of a windmill.",
+        "zh": "她在风车顶部。"
+      },
+      "evidenceDialogIds": [
+        "2051403-205140302",
+        "2051406-205140602"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Anna get to her hiding place?",
+        "zh": "安娜是怎么到达藏身地点的？"
+      },
+      "expectedAnswer": {
+        "en": "She climbed up to the top of the windmill herself.",
+        "zh": "她自己爬到了风车顶上。"
+      },
+      "evidenceDialogIds": [
+        "2051402-205140201",
+        "2051402-205140205"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Anna's brother remain worried even though she is improving?",
+        "zh": "尽管安娜正在好转，她的哥哥为什么仍然担心？"
+      },
+      "expectedAnswer": {
+        "en": "She has only recently recovered enough to play, so he fears she may overexert herself or something may happen to her.",
+        "zh": "她才刚恢复到能出去玩，他担心她活动过度或发生意外。"
+      },
+      "evidenceDialogIds": [
+        "2051401-205140103",
+        "2051401-205140105",
+        "2051401-205140109",
+        "2051401-205140111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Cyrus help the Traveler locate Anna?",
+        "zh": "赛勒斯如何帮助旅行者找到安娜？"
+      },
+      "expectedAnswer": {
+        "en": "Anna had greeted Cyrus while passing by, and he noticed her heading toward the windmill.",
+        "zh": "安娜经过时向赛勒斯打过招呼，他注意到她朝风车方向去了。"
+      },
+      "evidenceDialogIds": [
+        "2051404-205140403",
+        "2051404-205140405",
+        "2051405-205140505",
+        "2051405-205140506"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Anna's brother balance protecting her with supporting her wish to explore?",
+        "zh": "安娜的哥哥如何兼顾保护她与支持她探索世界的愿望？"
+      },
+      "expectedAnswer": {
+        "en": "He is alarmed because she has not fully recovered, but says he will accept her going out to see the world once she is well.",
+        "zh": "他因安娜尚未完全康复而担心，但表示等她痊愈后，会支持她外出看看世界。"
+      },
+      "evidenceDialogIds": [
+        "2051406-205140604",
+        "2051406-205140605",
+        "2051406-205140606",
+        "2051406-205140607"
+      ]
+    }
+  ]
+}

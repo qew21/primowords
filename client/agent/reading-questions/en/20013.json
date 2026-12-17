@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 20013,
+  "title": "Blocked?",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What obstacle is preventing Jack from continuing his adventure?",
+        "zh": "什么障碍阻止杰克继续冒险？"
+      },
+      "expectedAnswer": {
+        "en": "A roadblock is blocking his way.",
+        "zh": "道路被障碍物挡住了。"
+      },
+      "evidenceDialogIds": [
+        "2001302-200130203"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of place was Jack hoping to visit?",
+        "zh": "杰克原本想去参观什么地方？"
+      },
+      "expectedAnswer": {
+        "en": "He wanted to see a place where Stanley had once gone on an adventure.",
+        "zh": "他想去斯坦利曾经冒险过的地方。"
+      },
+      "evidenceDialogIds": [
+        "2001303-200130302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jack ask the Traveler to do?",
+        "zh": "杰克请旅行者帮忙做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to get rid of the roadblock.",
+        "zh": "他请旅行者清除路障。"
+      },
+      "evidenceDialogIds": [
+        "2001302-200130204"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jack compare his own ability with Stanley?",
+        "zh": "杰克如何比较自己和斯坦利的能力？"
+      },
+      "expectedAnswer": {
+        "en": "Jack says he is not strong enough to face the group, while Stanley would have handled them without trouble.",
+        "zh": "杰克说自己不够强，无法对付那群人；换作斯坦利早就轻松解决了。"
+      },
+      "evidenceDialogIds": [
+        "2001303-200130303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jack first ask for help but then refuse a companion for his adventure?",
+        "zh": "杰克为什么先求助，之后却拒绝让同伴陪自己冒险？"
+      },
+      "expectedAnswer": {
+        "en": "He needs the roadblock cleared, but still wants to experience the adventure himself rather than have someone else do it for him.",
+        "zh": "他需要别人清除路障，但仍想亲自体验冒险，不愿由别人替他完成。"
+      },
+      "evidenceDialogIds": [
+        "2001302-200130204",
+        "2001303-200130304"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Jack mean when he says he cannot let this be where his adventure ends?",
+        "zh": "杰克说自己不能让冒险就此结束，是什么意思？"
+      },
+      "expectedAnswer": {
+        "en": "He is discouraged by the danger but is determined not to abandon his ambition to adventure.",
+        "zh": "危险让他感到气馁，但他仍下定决心不放弃冒险的理想。"
+      },
+      "evidenceDialogIds": [
+        "2001302-200130208",
+        "2001303-200130303"
+      ]
+    }
+  ]
+}

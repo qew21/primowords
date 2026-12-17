@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 70121,
+  "title": "A Land Entombed",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 41,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Paimon think the notebook contained?",
+        "zh": "派蒙以为笔记本里记录了什么？"
+      },
+      "expectedAnswer": {
+        "en": "It appeared to be records left by someone who once investigated the area.",
+        "zh": "看起来是曾经调查过这片区域的人留下的记录。"
+      },
+      "evidenceDialogIds": [
+        "7012101-701210101",
+        "7012101-701210102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who sent the historical team to investigate the mountain?",
+        "zh": "是谁派遣历史调查队上山的？"
+      },
+      "expectedAnswer": {
+        "en": "The aristocrats sent the team before the Knights of Favonius existed.",
+        "zh": "骑士团成立之前，是贵族派调查队前往雪山。"
+      },
+      "evidenceDialogIds": [
+        "7012102-701210207",
+        "7012102-701210208"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many sites did the investigation team visit?",
+        "zh": "调查队一共考察了多少处地点？"
+      },
+      "expectedAnswer": {
+        "en": "They investigated three sites in total.",
+        "zh": "他们总共调查了三处地点。"
+      },
+      "evidenceDialogIds": [
+        "7012102-701210217"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the journals change what historians can know about the expedition?",
+        "zh": "这些日记如何改变历史学家对那次探险的了解？"
+      },
+      "expectedAnswer": {
+        "en": "They fill gaps left by brief annal references and provide evidence that most of the team did not return, while suggesting Eberhart may have escaped.",
+        "zh": "日记补足了编年记录中的简略信息，提供证据显示大多数队员没有回来，并暗示艾伯哈特可能逃脱了。"
+      },
+      "evidenceDialogIds": [
+        "7012103-701210306",
+        "7012103-701210307",
+        "7012103-701210312"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What uncertainty remains about Eberhart after Stevens reads the journals?",
+        "zh": "史蒂文斯读过日记后，对艾伯哈特仍有哪些疑问？"
+      },
+      "expectedAnswer": {
+        "en": "The journals suggest he may have escaped, but Mondstadt has no record of his return, so Stevens does not know where he went.",
+        "zh": "日记暗示他可能逃脱了，但蒙德没有他回来的记录，所以史蒂文斯不知道他后来去了哪里。"
+      },
+      "evidenceDialogIds": [
+        "7012103-701210312",
+        "7012103-701210313",
+        "7012103-701210314"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Stevens ask the Traveler to bring him other books from the mountain?",
+        "zh": "史蒂文斯为什么请旅行者带回雪山上的其他书籍？"
+      },
+      "expectedAnswer": {
+        "en": "He still needs sources to corroborate minor details and believes additional books may help complete the historical record.",
+        "zh": "他仍需来源来核实细节，并相信更多书籍能帮助补完整段历史。"
+      },
+      "evidenceDialogIds": [
+        "7012103-701210310",
+        "7012103-701210314",
+        "7012103-701210317"
+      ]
+    }
+  ]
+}

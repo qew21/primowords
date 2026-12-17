@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 12002,
+  "title": "Calm Before the Storm",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 170,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How many delivery carts does Shizhuang ask the Traveler to find?",
+        "zh": "石壮请旅行者找回几辆运货车？"
+      },
+      "expectedAnswer": {
+        "en": "He asks them to locate all five carts that were ambushed by hilichurls.",
+        "zh": "他请旅行者找回被丘丘人袭击的五辆车。"
+      },
+      "evidenceDialogIds": [
+        "1200208-120020821",
+        "1200208-120020823",
+        "1200210-120021001"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Feiyun Commerce Guild plan to buy across Liyue?",
+        "zh": "飞云商会计划在璃月各地买下什么货物？"
+      },
+      "expectedAnswer": {
+        "en": "It plans to buy up all the Cor Lapis stock available in Liyue.",
+        "zh": "它计划买下璃月所有能买到的石珀库存。"
+      },
+      "evidenceDialogIds": [
+        "1200221-120020322",
+        "1200221-120020327",
+        "1200221-120020328",
+        "1200221-120020329"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How much does Shizhuang first ask for his batch of Cor Lapis?",
+        "zh": "石壮最初为自己的一批石珀开价多少？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for seven million Mora.",
+        "zh": "他开价七百万摩拉。"
+      },
+      "evidenceDialogIds": [
+        "1200208-120020803",
+        "1200208-120020806"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How will buying up all the Cor Lapis undermine Maocai's deal with the Fatui?",
+        "zh": "买下所有石珀会如何破坏茂才公与愚人众的交易？"
+      },
+      "expectedAnswer": {
+        "en": "Without raw Cor Lapis, Maocai cannot complete the product order on time, leaving him unable to deliver the result the Fatui require.",
+        "zh": "没有原石珀，茂才公就无法按时完成产品订单，也就交不出愚人众要求的成品。"
+      },
+      "evidenceDialogIds": [
+        "1200221-120020322",
+        "1200221-120020323",
+        "1200221-120020326"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Feiyun Commerce Guild's reputation help the Traveler negotiate with sellers?",
+        "zh": "飞云商会的声誉如何帮助旅行者与卖家谈生意？"
+      },
+      "expectedAnswer": {
+        "en": "Suppliers agree to sell when they learn the powerful Guild is the buyer, even if the Traveler initially cannot afford the stock or explain the whole plan.",
+        "zh": "供应商得知买家是有实力的飞云商会后就愿意出售，即使旅行者一开始付不起货款或无法解释整个计划。"
+      },
+      "evidenceDialogIds": [
+        "1200206-120020607",
+        "1200206-120020608",
+        "1200208-120020815",
+        "1200208-120020820",
+        "1200204-120020405",
+        "1200204-120020406",
+        "1200204-120020407",
+        "1200204-120020408"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's deal with Chang differ from Maocai's treatment of him?",
+        "zh": "旅行者与常九爷的交易和茂才公对待他的方式有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Instead of forcing a steep discount, the Traveler offers the market rate, allowing Chang to make a profit and reassuring him that he is safe to sell.",
+        "zh": "旅行者按市场价出价，没有逼他大幅折扣，让常九爷可以赚钱，也安心出售。"
+      },
+      "evidenceDialogIds": [
+        "1200211-120030107",
+        "1200211-120030108",
+        "1200211-120030110",
+        "1200211-120030112",
+        "1200211-120030113",
+        "1200211-120030115"
+      ]
+    }
+  ]
+}

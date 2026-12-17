@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "questId": 41151,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish did Tingfang order from Chef Mao?",
+        "zh": "婷芳向卯师傅点了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "Tingfang ordered Jueyun Chili Chicken.",
+        "zh": "婷芳点了绝云椒椒鸡。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the customer ask Mao to do with the dish?",
+        "zh": "顾客请卯师傅对这道菜做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The customer asked Mao to deliver it.",
+        "zh": "顾客请卯师傅把菜送过去。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What should the Traveler do if something happens during delivery?",
+        "zh": "送餐途中如果发生意外，旅行者应该做什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should return to the restaurant so Mao can make another serving.",
+        "zh": "旅行者应该回餐馆，让卯师傅重新做一份。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510304"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Which delivery conditions does Mao say are necessary to protect the chicken flavor?",
+        "zh": "卯师傅认为哪些送餐条件对保持鸡肉风味很重要？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should not fly, climb around, touch elemental things, or take too long, because neglecting any of these could ruin the taste.",
+        "zh": "旅行者不能飞行、攀爬、碰元素物质或耽误太久；任何一项没做到都可能毁掉味道。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why would taking too long matter even if the food is not physically damaged?",
+        "zh": "即使食物没有物理损坏，为什么送太久也有问题？"
+      },
+      "expectedAnswer": {
+        "en": "Mao says the dish will not hold up if the delivery takes too long, and neglecting that condition could ruin its taste.",
+        "zh": "卯师傅说这道菜经不起长时间耽搁，超时也可能影响味道。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What concern for the restaurant is shown by the backup plan?",
+        "zh": "备用方案体现了卯师傅对餐馆有什么顾虑？"
+      },
+      "expectedAnswer": {
+        "en": "Mao would prepare a fresh serving rather than deliver ruined food because he wants to protect the reputation of the restaurant.",
+        "zh": "他宁愿重新做一份，也不送出被毁的菜，说明他想维护餐馆的声誉。"
+      },
+      "evidenceDialogIds": [
+        "4115103-411510304"
+      ]
+    }
+  ]
+}

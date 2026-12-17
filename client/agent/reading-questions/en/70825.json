@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 70825,
+  "title": "In the Aftermath",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 16,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What work is keeping the Knights of Favonius busy?",
+        "zh": "什么工作让西风骑士团忙得不可开交？"
+      },
+      "expectedAnswer": {
+        "en": "They are defending the city, helping rebuild it, and handling many other urgent jobs.",
+        "zh": "他们要保卫城市、协助重建，还得处理许多紧急事务。"
+      },
+      "evidenceDialogIds": [
+        "7082504-708250403",
+        "7082504-708250404"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did the Adventurers' Guild help when the disaster first struck?",
+        "zh": "灾难刚发生时，冒险家协会提供了什么帮助？"
+      },
+      "expectedAnswer": {
+        "en": "Its members helped find and rescue victims in the city.",
+        "zh": "协会成员帮助在城内寻找并营救受害者。"
+      },
+      "evidenceDialogIds": [
+        "7082504-708250407"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Huffman ask the Traveler to do before reporting back?",
+        "zh": "舒茨曼请旅行者在回报情况前做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to clear the area of the remaining monsters.",
+        "zh": "他请旅行者清除区域内剩余的怪物。"
+      },
+      "evidenceDialogIds": [
+        "7082506-708250601",
+        "7082506-708250603"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the Adventurers' Guild's early reconnaissance improve the city's defense?",
+        "zh": "冒险家协会早期的侦察如何加强了城市防御？"
+      },
+      "expectedAnswer": {
+        "en": "Adventurers detected monsters gathering near the city and reported back, allowing the Knights to make specific, effective defense plans.",
+        "zh": "冒险家发现怪物聚集在城外并及时汇报，让骑士团能制定有针对性的有效防御计划。"
+      },
+      "evidenceDialogIds": [
+        "7082504-708250408"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the Guild's role change as the city moved from rescue to recovery?",
+        "zh": "随着城市从救援转向恢复，冒险家协会的工作发生了什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "It first helped find victims, then monitored monsters and conducted reconnaissance, and now continues supporting the city's recovery.",
+        "zh": "协会先帮助寻找受害者，再监视怪物并侦察，如今继续支援城市恢复。"
+      },
+      "evidenceDialogIds": [
+        "7082504-708250407",
+        "7082504-708250408",
+        "7082504-708250409"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Huffman say the Knights would struggle without the Adventurers' Guild?",
+        "zh": "为什么舒茨曼说没有冒险家协会，骑士团会难以应付？"
+      },
+      "expectedAnswer": {
+        "en": "The Knights are already overwhelmed with defense, rebuilding, and other duties, while adventurers provide rescue, reconnaissance, and ongoing support.",
+        "zh": "骑士团已忙于防御、重建和其他事务；冒险家则能协助救援、侦察并持续提供支援。"
+      },
+      "evidenceDialogIds": [
+        "7082504-708250403",
+        "7082504-708250404",
+        "7082504-708250407",
+        "7082504-708250408",
+        "7082504-708250409"
+      ]
+    }
+  ]
+}

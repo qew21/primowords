@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 20102,
+  "title": "A Boy's Letter",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 123,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Draff ask the Traveler to deliver his letter to Grace?",
+        "zh": "德拉夫为什么请旅行者把他的信交给格蕾丝？"
+      },
+      "expectedAnswer": {
+        "en": "He no longer trusts the carrier pigeons after what happened, and he cannot face Timmie himself.",
+        "zh": "经历之前的事后，他不再信任信鸽，而且自己不敢面对提米。"
+      },
+      "evidenceDialogIds": [
+        "2010201-201020104",
+        "2010201-201020108",
+        "2010201-201020109",
+        "2010201-201020110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What happened to Timmie's father?",
+        "zh": "提米的父亲遭遇了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He was seriously injured in a hunting accident and died despite Grace and the others trying to save him.",
+        "zh": "他在狩猎事故中身受重伤，格蕾丝等人尽力抢救后仍不幸去世。"
+      },
+      "evidenceDialogIds": [
+        "2010203-201020321",
+        "2010203-201020322"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What gift does Timmie choose for his letter, and why is it suitable for a pigeon?",
+        "zh": "提米为信准备了什么礼物？为什么适合由鸽子携带？"
+      },
+      "expectedAnswer": {
+        "en": "He chooses Dandelions because people in Mondstadt love them and they are light enough for a pigeon to carry.",
+        "zh": "他选了蒲公英，因为蒙德人都喜欢，而且分量轻，鸽子能带得动。"
+      },
+      "evidenceDialogIds": [
+        "2010204-201020410",
+        "2010204-201020415",
+        "2010204-201020416"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Grace want to keep the details of Timmie's father's death from him for now?",
+        "zh": "格蕾丝为什么暂时不想让提米知道父亲去世的具体经过？"
+      },
+      "expectedAnswer": {
+        "en": "She believes he is too young to cope with the gruesome details and wants him to have a happy childhood and fond memories.",
+        "zh": "她认为提米年纪太小，承受不了残酷细节；她希望他拥有快乐的童年和美好回忆。"
+      },
+      "evidenceDialogIds": [
+        "2010203-201020327",
+        "2010203-201020329",
+        "2010203-201020331",
+        "2010203-201020335",
+        "2010203-201020339",
+        "2010203-201020340"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Draff decide to keep Timmie's letter instead of sending or destroying it?",
+        "zh": "德拉夫为什么决定留下提米的信，而不寄出或销毁它？"
+      },
+      "expectedAnswer": {
+        "en": "He knows his friend is gone and cannot receive it, but he refuses to open or burn the letter and will hold onto it.",
+        "zh": "他知道挚友已经不在人世、无法收到信，但他不愿拆开或烧掉它，决定先留着。"
+      },
+      "evidenceDialogIds": [
+        "2010207-201020704",
+        "2010207-201020706",
+        "2010207-201020707",
+        "2010207-201020711",
+        "2010207-201020715",
+        "2010207-201020716",
+        "2010207-201020717"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Timmie's letter reveal about how he understands his father's absence?",
+        "zh": "提米写给父亲的信透露了他如何理解父亲不在身边这件事？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks his father is simply busy at work and hopes a letter and light gift will reach him and make him happy.",
+        "zh": "他以为父亲只是工作繁忙，并希望信和轻巧的礼物能送到父亲手中、让他开心。"
+      },
+      "evidenceDialogIds": [
+        "2010204-201020407",
+        "2010204-201020408",
+        "2010204-201020409",
+        "2010204-201020410",
+        "2010206-201020605",
+        "2010206-201020606",
+        "2010206-201020607"
+      ]
+    }
+  ]
+}

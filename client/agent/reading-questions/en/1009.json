@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "questId": 1009,
+  "title": "Custodian of Clouds",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 65,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Cloud Retainer say she designed in her abode?",
+        "zh": "留云借风真君说她在自己的洞府中设计了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She designed the abode and its mechanisms herself.",
+        "zh": "她说洞府及其中的机关都是自己设计的。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091403",
+        "100914-10091404",
+        "100914-10091405",
+        "100914-10091406"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Cloud Retainer build a secluded abode?",
+        "zh": "留云借风真君为什么建造一处隐居洞府？"
+      },
+      "expectedAnswer": {
+        "en": "She dislikes the tedium of social interaction and wanted peace and quiet.",
+        "zh": "她不喜欢社交往来带来的繁琐，想要清静。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091408",
+        "100914-10091409",
+        "100914-10091410",
+        "100914-10091411"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Cloud Retainer say about the Sigil of Permission's remaining power?",
+        "zh": "留云借风真君如何评价百无禁忌箓剩余的力量？"
+      },
+      "expectedAnswer": {
+        "en": "Most of its adeptal power has worn off, leaving it as a keepsake rather than proof that the Traveler is trustworthy.",
+        "zh": "其中大部分仙力已经消退，所以它如今更像纪念品，而不能证明旅行者值得信任。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091433",
+        "100914-10091434",
+        "100914-10091435",
+        "100914-10091436"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Cloud Retainer consider taking extreme action against Liyue?",
+        "zh": "留云借风真君为什么考虑对璃月采取极端行动？"
+      },
+      "expectedAnswer": {
+        "en": "If Rex Lapis has truly been murdered, she sees Liyue as being in peril and believes a forceful response may prevent further incidents and suffering.",
+        "zh": "如果岩王帝君确实遭到谋杀，她认为璃月正处于危难之中，强硬回应或许能避免更多事端与苦难。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091414",
+        "100914-10091415",
+        "100914-10091420",
+        "100914-10091422",
+        "100914-10091423",
+        "100914-10091424",
+        "100914-10091425"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler use the offering to appeal to Cloud Retainer's sense of contracts?",
+        "zh": "旅行者如何用供品诉诸留云借风真君对契约的重视？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler argues that accepting the offering created a contract to help Liyue, and Cloud Retainer honors that obligation despite the irony of invoking contracts after Rex Lapis's murder.",
+        "zh": "旅行者指出她接受供品就等于订下帮助璃月的契约；尽管岩王帝君遇害后再谈契约显得讽刺，她仍尊重这项约定。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091427",
+        "100914-10091428",
+        "100914-10091429",
+        "100914-10091430",
+        "100914-10091431",
+        "100914-10091433"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Cloud Retainer remain cautious even after agreeing to honor the Traveler's appeal?",
+        "zh": "留云借风真君答应回应旅行者后，为什么仍保持谨慎？"
+      },
+      "expectedAnswer": {
+        "en": "The Sigil's power has mostly faded and cannot prove trustworthiness, so she insists on investigating the claims independently before deciding what is true.",
+        "zh": "百无禁忌箓的力量已经大多消退，无法证明旅行者可信，因此她坚持先独立调查，再判断事情真相。"
+      },
+      "evidenceDialogIds": [
+        "100914-10091433",
+        "100914-10091434",
+        "100914-10091435",
+        "100914-10091436",
+        "100914-10091437",
+        "100914-10091438"
+      ]
+    }
+  ]
+}

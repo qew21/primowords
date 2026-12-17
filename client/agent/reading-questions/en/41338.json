@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 41338,
+  "title": "A Festive First Adventure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 32,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is Tiantian's new Lantern Rite activity called?",
+        "zh": "甜甜为海灯节准备的新活动叫什么？"
+      },
+      "expectedAnswer": {
+        "en": "It is called “My First Adventure.”",
+        "zh": "活动名为“我的第一次冒险”。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do participants follow each gliding track?",
+        "zh": "参加者要怎样沿着每条滑翔路线前进？"
+      },
+      "expectedAnswer": {
+        "en": "They glide along the Xiao Lantern markers and collect lanterns on the way to the objective.",
+        "zh": "他们要沿着霄灯标记滑翔，并在前往终点的途中收集霄灯。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380106",
+        "4133801-413380107",
+        "4133802-413380202"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Tiantian ask the Traveler to test the tracks?",
+        "zh": "甜甜为什么请旅行者测试滑翔路线？"
+      },
+      "expectedAnswer": {
+        "en": "The Millelith required a test flier to evaluate the tracks' safety before she could proceed.",
+        "zh": "千岩军要求先有试飞者检查路线安全，她才能继续推进。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380109",
+        "4133801-413380110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the activity combine adventure with the Lantern Rite atmosphere?",
+        "zh": "这项活动如何把冒险体验和海灯节气氛结合起来？"
+      },
+      "expectedAnswer": {
+        "en": "Participants glide through Liyue along glowing lantern markers, collecting lanterns while enjoying the festive scenery.",
+        "zh": "参加者沿着发光的霄灯标记滑翔穿过璃月，一边收集霄灯，一边欣赏节日景色。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380106",
+        "4133801-413380108",
+        "4133802-413380202"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How could Tiantian's activity help the Adventurers' Guild recruit members?",
+        "zh": "甜甜的活动如何帮助冒险家协会招募成员？"
+      },
+      "expectedAnswer": {
+        "en": "A fun festival activity could draw people to try an adventure and encourage them to join the Guild.",
+        "zh": "有趣的节日活动能吸引人们尝试冒险，并鼓励他们加入协会。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380103",
+        "4133801-413380108",
+        "4133805-413380504"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Traveler's test important to launching Tiantian's plan?",
+        "zh": "旅行者的测试为什么是甜甜计划能够启动的重要一步？"
+      },
+      "expectedAnswer": {
+        "en": "Testing both routes gives the safety evaluation the Millelith requested, allowing Tiantian to report back and move forward with the activity.",
+        "zh": "测试两条路线满足了千岩军的安全检查要求，让甜甜能汇报结果并继续推进活动。"
+      },
+      "evidenceDialogIds": [
+        "4133801-413380109",
+        "4133805-413380501",
+        "4133805-413380503"
+      ]
+    }
+  ]
+}

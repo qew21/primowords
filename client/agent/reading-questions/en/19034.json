@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 19034,
+  "title": "The Bottom of Things",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Zhouliang out of costume when the Traveler finds him?",
+        "zh": "旅行者找到周良时，他为什么没穿戏服？"
+      },
+      "expectedAnswer": {
+        "en": "He is on a break and took it off because it makes him hot and stuffy.",
+        "zh": "他正在休息，觉得戏服又热又闷，便脱下来了。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201201",
+        "1903401-1903201206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Do the workers or visitors want to encounter a real ghost?",
+        "zh": "工作人员或游客想遇到真正的鬼吗？"
+      },
+      "expectedAnswer": {
+        "en": "No; Zhouliang says neither the workers nor the participants want to see a real ghost.",
+        "zh": "不想。周良说工作人员和参加者都不希望遇到真正的鬼。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201209",
+        "1903401-1903201210"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Zhouliang say visitors come to the Test of Courage to experience?",
+        "zh": "周良说游客来参加勇气试炼是为了体验什么？"
+      },
+      "expectedAnswer": {
+        "en": "They come for the atmosphere and the thrill of feeling excited in a scary situation.",
+        "zh": "他们想感受恐怖情境带来的气氛和刺激。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201211"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Test of Courage rely on a frightening setting instead of real ghosts?",
+        "zh": "为什么勇气试炼依靠恐怖环境，而不是真的安排鬼魂？"
+      },
+      "expectedAnswer": {
+        "en": "The participants want a safe chance to feel fear and excitement, while a genuine ghost would go beyond the staged experience they came for.",
+        "zh": "参加者想安全地体验恐惧和兴奋；真正遇到鬼就超出了他们报名时期待的表演体验。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201209",
+        "1903401-1903201210",
+        "1903401-1903201211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What social effect does Zhouliang expect fear to have on participants?",
+        "zh": "周良认为恐惧会给参加者带来什么社交影响？"
+      },
+      "expectedAnswer": {
+        "en": "He thinks a frightening situation can make people say things they would normally be too afraid to say.",
+        "zh": "他认为人在害怕时，可能会说出平时不敢说的话。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201211",
+        "1903401-1903201212"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhouliang balance scaring visitors with ensuring they still enjoy the event?",
+        "zh": "周良如何兼顾吓唬游客和保证他们仍享受活动？"
+      },
+      "expectedAnswer": {
+        "en": "He admits some visitors seemed extremely frightened and wonders if he went too far, yet he hopes the Traveler and their companion have fun, showing that the scare should remain entertaining.",
+        "zh": "他承认有些游客看起来害怕过头，担心自己做得太过；但他也希望旅行者和同伴玩得开心，说明惊吓仍应以娱乐为目的。"
+      },
+      "evidenceDialogIds": [
+        "1903401-1903201202",
+        "1903401-1903201215"
+      ]
+    }
+  ]
+}

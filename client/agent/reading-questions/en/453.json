@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 453,
+  "title": "Ravaged by Wolves",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 54,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why can Hopkins not stand after the wolf attack?",
+        "zh": "霍普金斯为什么在狼群袭击后站不起来？"
+      },
+      "expectedAnswer": {
+        "en": "He is physically unharmed but so frightened that fear has left him unable to move.",
+        "zh": "他身体没有受伤，却因恐惧过度而无法动弹。"
+      },
+      "evidenceDialogIds": [
+        "45301-4530101",
+        "45301-4530103",
+        "45301-4530104",
+        "45301-4530107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What clue does Amber find caught in the wolf fur?",
+        "zh": "安柏在狼毛里发现了什么线索？"
+      },
+      "expectedAnswer": {
+        "en": "A Wolfhook seed, which grows only in Wolvendom and Brightcrown Canyon.",
+        "zh": "她发现了一颗钩钩果种子，这种植物只生长在奔狼领和明冠峡。"
+      },
+      "evidenceDialogIds": [
+        "45305-4530505",
+        "45305-4530506",
+        "45305-4530508",
+        "45305-4530509"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do the claw marks suggest about the wolves?",
+        "zh": "爪痕说明了什么？"
+      },
+      "expectedAnswer": {
+        "en": "Paimon estimates that at least two wolves were present, though her guess about their size is uncertain.",
+        "zh": "派蒙估计至少有两只狼在场，不过她对狼的体型判断并不确定。"
+      },
+      "evidenceDialogIds": [
+        "45307-4530701",
+        "45307-4530702",
+        "45307-4530703",
+        "45307-4530705"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why is the Wolfhook seed more useful than the fur's color?",
+        "zh": "为什么钩钩果种子比狼毛的颜色更有用？"
+      },
+      "expectedAnswer": {
+        "en": "The fur's color does not match what books describe for local wolves, but the seed points to a specific growing region and gives Amber a stronger lead.",
+        "zh": "狼毛颜色与书中所述的本地狼不符，但种子指向一个具体的生长区域，为安柏提供了更可靠的线索。"
+      },
+      "evidenceDialogIds": [
+        "45305-4530502",
+        "45305-4530508",
+        "45305-4530509",
+        "45305-4530512"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Draff ask the Traveler to watch the villagers?",
+        "zh": "德拉夫为什么请旅行者留意村民？"
+      },
+      "expectedAnswer": {
+        "en": "Hopkins threatens retaliation against the wolves, and Draff worries that the young locals may act impulsively and get into trouble.",
+        "zh": "霍普金斯威胁要报复狼群，德拉夫担心年轻村民一时冲动惹上麻烦。"
+      },
+      "evidenceDialogIds": [
+        "45306-4530610",
+        "45306-4530612",
+        "45306-4530618"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber distinguish evidence from speculation in her investigation?",
+        "zh": "安柏如何在调查中区分证据和猜测？"
+      },
+      "expectedAnswer": {
+        "en": "She uses the seed to place the wolves near Wolvendom but admits it does not identify the pack, since other wolves could be encroaching on that territory.",
+        "zh": "她用种子判断狼在奔狼领附近活动，但承认这不能确定具体是哪一群狼，因为其他狼也可能正在侵入领地。"
+      },
+      "evidenceDialogIds": [
+        "45305-4530508",
+        "45305-4530509",
+        "45305-4530511",
+        "45305-4530512",
+        "45306-4530605"
+      ]
+    }
+  ]
+}

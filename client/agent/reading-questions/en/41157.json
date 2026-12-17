@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "questId": 41157,
+  "title": "Wanmin Fresh",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 13,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What soup did the customer order from Chef Mao?",
+        "zh": "顾客向卯师傅点了什么汤？"
+      },
+      "expectedAnswer": {
+        "en": "He ordered Lotus Seed and Bird Egg Soup.",
+        "zh": "他点了莲子禽蛋羹。"
+      },
+      "evidenceDialogIds": [
+        "4115703-411570302"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did Mao think the customer was wandering?",
+        "zh": "卯师傅以为顾客正在什么地方闲逛？"
+      },
+      "expectedAnswer": {
+        "en": "Mao thought he was wandering in the Guyun Stone Forest.",
+        "zh": "卯师傅以为他正在孤云阁闲逛。"
+      },
+      "evidenceDialogIds": [
+        "4115703-411570302"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where did the customer plan to go after eating?",
+        "zh": "顾客打算吃完后去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to return to Liyue Harbor after he finished eating.",
+        "zh": "他打算吃完后回璃月港。"
+      },
+      "evidenceDialogIds": [
+        "4115706-411570602"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the safety instructions address both the soup and the dangerous forest?",
+        "zh": "安全提醒如何兼顾汤品和危险森林？"
+      },
+      "expectedAnswer": {
+        "en": "Avoiding excessive flying helps prevent the soup from spilling, while staying alert for attacks protects the Traveler in the forest.",
+        "zh": "避免过多飞行有助于防止汤洒出来；留意可能的袭击则能保护旅行者在森林中的安全。"
+      },
+      "evidenceDialogIds": [
+        "4115703-411570304",
+        "4115701-411570103"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Mao and the customer express different reactions to the Guyun Stone Forest?",
+        "zh": "卯师傅和顾客对孤云阁分别有什么反应？"
+      },
+      "expectedAnswer": {
+        "en": "Mao is puzzled that young people keep going to the strange place, while the customer later feels he should not be there.",
+        "zh": "卯师傅不解年轻人总去那个古怪的地方；顾客后来觉得自己不该待在那里。"
+      },
+      "evidenceDialogIds": [
+        "4115703-411570303",
+        "4115705-411570501"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the customer say at the end that suggests how he feels in the forest?",
+        "zh": "顾客最后说了什么，表明他在森林里的感受？"
+      },
+      "expectedAnswer": {
+        "en": "He feels uneasy or out of place there, since he thinks he should not be in that location.",
+        "zh": "他觉得不自在或格格不入，因为他认为自己不该待在那里。"
+      },
+      "evidenceDialogIds": [
+        "4115705-411570501"
+      ]
+    }
+  ]
+}

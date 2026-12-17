@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 22301,
+  "title": "Cliffhanger",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 93,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Liu Su lost track of where he stopped in his stories?",
+        "zh": "刘苏为什么记不清故事讲到哪里了？"
+      },
+      "expectedAnswer": {
+        "en": "He tells many stories, moves back and forth between them, and blended the parts he remembered best to satisfy two different audiences.",
+        "zh": "他讲的故事很多，还在不同故事间来回切换，并把自己记得最清楚的片段拼在一起，满足两拨听众。"
+      },
+      "evidenceDialogIds": [
+        "2230101-223010105",
+        "2230101-223010106",
+        "2230101-223010107",
+        "2230101-223010110"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Whom does Liu Su ask the Traveler to question about the last session?",
+        "zh": "刘苏请旅行者询问哪些人，了解上次讲到哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He names Gentry Maocai, Fan Er'ye, and Ms. Jiangzhou.",
+        "zh": "他提到了茂才公、范二爷和江舟。"
+      },
+      "evidenceDialogIds": [
+        "2230101-223010118",
+        "2230101-223010119",
+        "2230101-223010120"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Liu Su refuse to restart both stories from the beginning?",
+        "zh": "刘苏为什么不愿把两个故事都从头再讲？"
+      },
+      "expectedAnswer": {
+        "en": "It would take hours and could look like charging the audience twice for the same content, which Fan Er'ye would not allow.",
+        "zh": "那会花上几个小时，也像是对同一段内容重复收费，范二爷不会允许他这么做。"
+      },
+      "evidenceDialogIds": [
+        "2230101-223010114",
+        "2230101-223010115",
+        "2230101-223010116",
+        "2230104-223010403"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did Liu Su's attempt to keep two crowds happy create a new problem for him?",
+        "zh": "刘苏原本想让两拨听众都满意，却因此给自己带来了什么新问题？"
+      },
+      "expectedAnswer": {
+        "en": "He improvised by telling the most memorable part of each requested story, which became a hit, but now listeners expect continuations and he cannot remember where either tale stopped.",
+        "zh": "他临场挑出两部故事各自最精彩的部分来讲，结果大受欢迎；但听众现在都等着后续，他却记不清两部故事各讲到哪里了。"
+      },
+      "evidenceDialogIds": [
+        "2230101-223010106",
+        "2230101-223010108",
+        "2230101-223010109",
+        "2230101-223010110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the audiences' reactions to Liu Su's cliffhangers affect his future sessions?",
+        "zh": "听众对刘苏悬念结尾的反应如何影响之后的说书场次？"
+      },
+      "expectedAnswer": {
+        "en": "They eagerly demand to know what happens next and complain about waiting, while Liu Su uses the unresolved chapter to invite them back to future sessions rather than narrating the whole long story at once.",
+        "zh": "听众急着追问后续，也抱怨等待太久；刘苏则利用未解开的章节邀请他们继续来听，而不是一次讲完整部长篇故事。"
+      },
+      "evidenceDialogIds": [
+        "2230111-223011108",
+        "2230114-223011407",
+        "2230104-223010404",
+        "2230104-223010406"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Liu Su find historical tales harder to tell?",
+        "zh": "刘苏为什么觉得历史故事更难讲？"
+      },
+      "expectedAnswer": {
+        "en": "He finds historical tales harder to narrate engagingly, since audiences complain when the delivery is dull, so he feels supernatural stories suit him better.",
+        "zh": "他觉得历史故事更难讲得引人入胜，因为讲得乏味时听众会抱怨，所以他认为超自然故事更适合自己。"
+      },
+      "evidenceDialogIds": [
+        "2230108-223010801",
+        "2230108-223010802"
+      ]
+    }
+  ]
+}

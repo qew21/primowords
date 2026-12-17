@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 1021,
+  "title": "Equilibrium",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 157,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What coded phrase does Paimon use to gain access to the Jade Chamber?",
+        "zh": "派蒙用什么暗语让一行人进入群玉阁？"
+      },
+      "expectedAnswer": {
+        "en": "She asks whether Bu'yun sells the moon and says it is not convenient to speak of numbers.",
+        "zh": "她询问步云是否卖月亮，还说数字不方便直接谈。"
+      },
+      "evidenceDialogIds": [
+        "102103-10210302",
+        "102103-10210304"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What gift does Paimon ask Meng Dan to help prepare?",
+        "zh": "派蒙请孟丹帮忙准备什么礼物？"
+      },
+      "expectedAnswer": {
+        "en": "She wants a pretty box for storing the Sugar-Frosted Slime snack they plan to give Ningguang.",
+        "zh": "她想要一个漂亮盒子，用来装他们准备送给凝光的糖霜史莱姆点心。"
+      },
+      "evidenceDialogIds": [
+        "102108-10210812",
+        "102108-10210815"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the marked paper reveal about the Fatui?",
+        "zh": "标记纸张揭示了愚人众什么事情？"
+      },
+      "expectedAnswer": {
+        "en": "A Qixing spy found signs of classified Fatui research on the Sigil of Permission.",
+        "zh": "七星的间谍发现愚人众在秘密研究百无禁忌箓。"
+      },
+      "evidenceDialogIds": [
+        "102112-10211203",
+        "102112-10211204",
+        "102112-10211206"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ningguang say she invited the Traveler to the Jade Chamber?",
+        "zh": "凝光为什么说自己邀请旅行者来到群玉阁？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to clear up misunderstandings about the Qixing and hopes to earn the Traveler's trust after monitoring their movements.",
+        "zh": "她想澄清旅行者对七星的误解，并希望在监视过旅行者的行动后赢得他们的信任。"
+      },
+      "evidenceDialogIds": [
+        "102104-10210414",
+        "102104-10210415",
+        "102104-10210428",
+        "102106-10210611"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does the Traveler decide to investigate Ningguang's clue despite distrusting her?",
+        "zh": "尽管不信任凝光，旅行者为什么仍决定调查她提供的线索？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler thinks the clue may be steering them toward a conclusion, so they should check the Fatui's activity independently rather than accept Ningguang's account on trust.",
+        "zh": "旅行者认为这条线索可能在引导自己得出某个结论，因此决定独立调查愚人众的行动，而不是轻信凝光的说法。"
+      },
+      "evidenceDialogIds": [
+        "102112-10211211",
+        "102112-10211215",
+        "102112-10211218"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ningguang justify hiding Rex Lapis's Exuvia?",
+        "zh": "凝光如何解释隐藏岩王帝君遗体的决定？"
+      },
+      "expectedAnswer": {
+        "en": "She says the sudden death left Liyue vulnerable to a hidden enemy, so concealing the Exuvia helped the Qixing regain the initiative and oppose that threat.",
+        "zh": "她说岩王帝君突然离世使璃月暴露在幕后敌人的威胁之下，因此藏起遗体能让七星重新掌握主动并对抗威胁。"
+      },
+      "evidenceDialogIds": [
+        "102113-10211313",
+        "102113-10211314",
+        "102113-10211315"
+      ]
+    }
+  ]
+}

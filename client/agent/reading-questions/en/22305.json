@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 22305,
+  "title": "Diamond in the Rough...",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 82,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does the Jade Mystery's raw-stone gamble work?",
+        "zh": "解翠行的原石投机玩法是怎样的？"
+      },
+      "expectedAnswer": {
+        "en": "A customer buys a raw stone and has it cut open; the seller pays for jade inside, but pays nothing if there is no jade.",
+        "zh": "顾客买下原石并切开；若里面有玉，店家会付钱收购，若没有玉则没有回报。"
+      },
+      "evidenceDialogIds": [
+        "2230501-223050106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has the supply of raw stones at the shop diminished?",
+        "zh": "店里的原石供应为什么逐渐减少？"
+      },
+      "expectedAnswer": {
+        "en": "The Chasm was shut down, so no new raw stones have come in.",
+        "zh": "层岩巨渊被封锁，新的原石无法运来。"
+      },
+      "evidenceDialogIds": [
+        "2230501-223050109",
+        "2230501-223050111",
+        "2230501-223050112"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What budget amounts does the seller offer as starting choices?",
+        "zh": "老板提供了哪些预算档位供顾客选择？"
+      },
+      "expectedAnswer": {
+        "en": "The choices are 200, 400, or 600 Mora.",
+        "zh": "可选预算是 200、400 或 600 摩拉。"
+      },
+      "evidenceDialogIds": [
+        "2230503-223050301",
+        "2230504-223050401",
+        "2230505-223050501"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can neither expertise nor close inspection guarantee that a raw stone contains valuable jade?",
+        "zh": "为什么无论专业经验还是仔细检查，都无法保证原石里有值钱的玉？"
+      },
+      "expectedAnswer": {
+        "en": "Only the outside is visible before cutting, so a promising exterior may hide worthless material; the seller says even specialists cannot know for certain and the result ultimately depends on luck.",
+        "zh": "切开前只能看到外表，看似有希望的原石内部也可能毫无价值；老板说专家也无法确定，最终仍取决于运气。"
+      },
+      "evidenceDialogIds": [
+        "2230515-223051503",
+        "2230515-223051504",
+        "2230515-223051505",
+        "2230515-223051506"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the seller's descriptions encourage customers to keep playing after an uncertain result?",
+        "zh": "老板如何用自己的说法鼓励顾客在结果不确定时继续尝试？"
+      },
+      "expectedAnswer": {
+        "en": "He frames a disappointing stone as an enjoyable experience, says fortune favors the bold, offers to continue and settle the bill later, and encourages another round while promising future luck.",
+        "zh": "他把令人失望的原石说成有趣的体验，强调幸运眷顾勇者，提出继续尝试并最后结账，还会鼓励再开一轮、期待下一次好运。"
+      },
+      "evidenceDialogIds": [
+        "2230510-223051002",
+        "2230510-223051005",
+        "2230510-223051006",
+        "2230511-223051102",
+        "2230511-223051103",
+        "2230513-223051302",
+        "2230513-223051303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the shop's delayed settlement change the customer's experience of repeated attempts?",
+        "zh": "店家延后结账会如何改变顾客连续尝试时的体验？"
+      },
+      "expectedAnswer": {
+        "en": "The seller records each result and calculates the amount owed at the end, which avoids settling after every stone but also lets the customer continue spending before seeing the final bill.",
+        "zh": "老板逐次记录结果、最后统一计算应付金额，省去了每块石头都结算的麻烦，但顾客也会在看到总账前继续投入。"
+      },
+      "evidenceDialogIds": [
+        "2230510-223051006",
+        "2230510-223051007",
+        "2230517-223051706",
+        "2230517-223051707"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 2,
+  "questId": 70822,
+  "title": "A Quiet Day in Liyue Harbor",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 167,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Atsuko leave Inazuma for Liyue?",
+        "zh": "阿笃如何离开稻妻来到璃月？"
+      },
+      "expectedAnswer": {
+        "en": "She built her own raft and secretly sailed to Liyue because leaving Inazuma was difficult.",
+        "zh": "离开稻妻很困难，于是她自己造了一艘木筏，偷偷划到璃月。"
+      },
+      "evidenceDialogIds": [
+        "7082207-708220707",
+        "7082207-708220708",
+        "7082207-708220709"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Ivanovich ask the Traveler to obtain from Bolai?",
+        "zh": "伊凡诺维奇请旅行者向博来买什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for Cor Lapis that Bolai is willing to sell.",
+        "zh": "他请旅行者购买博来愿意出售的石珀。"
+      },
+      "evidenceDialogIds": [
+        "7082204-708220406",
+        "7082204-708220407",
+        "7082205-708220503",
+        "7082205-708220506"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What work does Clerk Zhao offer Atsuko?",
+        "zh": "小昭给阿笃安排了什么工作？"
+      },
+      "expectedAnswer": {
+        "en": "He offers her the task of taking overdue forms to the people responsible for completing them.",
+        "zh": "她请阿笃把逾期表格送到负责办理的人手中。"
+      },
+      "evidenceDialogIds": [
+        "7082208-708220804",
+        "7082208-708220808",
+        "7082208-708220811",
+        "7082209-708220903"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Freki challenge Geri's belief that Liyue is too dangerous to visit?",
+        "zh": "弗雷姬如何反驳杰里认为璃月太危险、不该去的想法？"
+      },
+      "expectedAnswer": {
+        "en": "She reminds him that Mondstadt also suffered a dragon attack and notes that the Honorary Knight who helped defeat it is safely in Liyue.",
+        "zh": "她提醒杰里，蒙德也遭遇过巨龙袭击；当时帮助击败巨龙的荣誉骑士如今正在璃月，而且安然无恙。"
+      },
+      "evidenceDialogIds": [
+        "7082202-708220204",
+        "7082202-708220205",
+        "7082202-708220208",
+        "7082202-708220211",
+        "7082202-708220213"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Ivanovich turn other merchants' caution into a business opportunity?",
+        "zh": "伊凡诺维奇如何把其他商人的谨慎转化为生意机会？"
+      },
+      "expectedAnswer": {
+        "en": "While suppliers and buyers wait for Liyue's situation to settle, he uses his existing stock and seeks more Cor Lapis, expecting business to improve when cautious merchants return.",
+        "zh": "供应商和买家等待璃月局势稳定时，他先销售现有库存并寻找更多石珀，期待谨慎的商人回来后生意好转。"
+      },
+      "evidenceDialogIds": [
+        "7082204-708220404",
+        "7082204-708220405",
+        "7082204-708220406",
+        "7082206-708220603",
+        "7082206-708220604"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why can Atsuko start with Clerk Zhao's work when other local employers cannot hire her?",
+        "zh": "其他当地雇主不方便雇用阿笃时，她为什么能先接小昭的工作？"
+      },
+      "expectedAnswer": {
+        "en": "Zhao's backlog needs a responsible person and requires no special skills, while the forge has stopped hiring and Nervous An needs experienced clerks.",
+        "zh": "小昭积压的工作需要可靠的人处理，又不需要专门技能；铁匠铺停止招工，而紧张的安需要有经验的文书。"
+      },
+      "evidenceDialogIds": [
+        "7082208-708220806",
+        "7082208-708220807",
+        "7082208-708220808",
+        "7082208-708220815",
+        "7082214-708221403",
+        "7082214-708221404",
+        "7082215-708221504",
+        "7082215-708221506"
+      ]
+    }
+  ]
+}

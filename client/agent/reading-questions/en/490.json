@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 2,
+  "questId": 490,
+  "title": "Master's Day Off",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 191,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Barbara expect Jean to go when she feels lost or confused?",
+        "zh": "芭芭拉认为琴感到迷茫时会去哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She expects Jean to visit Vennessa's tree at Windrise, a place dedicated to Mondstadt's hero.",
+        "zh": "她认为琴会去风起地的温妮莎之树；那里是纪念蒙德英雄的地方。"
+      },
+      "evidenceDialogIds": [
+        "49001-4900108",
+        "49001-4900109",
+        "49001-4900111",
+        "49001-4900112"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What surprise do the Knights prepare for Jean?",
+        "zh": "骑士们为琴准备了什么惊喜？"
+      },
+      "expectedAnswer": {
+        "en": "They organize a thank-you party so she can relax and enjoy time away from work.",
+        "zh": "他们组织了一场答谢派对，让琴放松一下，享受远离工作的时光。"
+      },
+      "evidenceDialogIds": [
+        "49009-4900902",
+        "49009-4900904",
+        "49009-4900906"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who takes over watching Jean while Barbara remains at the Cathedral?",
+        "zh": "芭芭拉留在大教堂继续工作时，谁接手照看琴？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler and Paimon offer to look after Jean while Barbara stays to finish her work.",
+        "zh": "旅行者和派蒙主动提出照看琴。"
+      },
+      "evidenceDialogIds": [
+        "49001-4900117",
+        "49001-4900118",
+        "49001-4900119"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jean see her inherited knightly titles as a responsibility rather than only an honor?",
+        "zh": "为什么琴把继承骑士称号看作责任，而不只是荣誉？"
+      },
+      "expectedAnswer": {
+        "en": "She believes she must live up to Vennessa's legacy: the Lionfang Knight represents her past struggle for Mondstadt, while the Dandelion Knight represents hopes for its future.",
+        "zh": "她认为自己必须承接温妮莎的遗志：狮牙骑士代表温妮莎过去为蒙德付出的斗争，蒲公英骑士则寄托着蒙德的未来。"
+      },
+      "evidenceDialogIds": [
+        "49003-4900308",
+        "49003-4900310",
+        "49003-4900311",
+        "49003-4900313",
+        "49003-4900315",
+        "49003-4900316",
+        "49003-4900317",
+        "49010-4901013",
+        "49010-4901014",
+        "49010-4901015"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the party help Jean reconsider her habit of carrying every task herself?",
+        "zh": "派对如何帮助琴重新思考凡事都自己承担的习惯？"
+      },
+      "expectedAnswer": {
+        "en": "Her friends complete her commissions and remind her how much they value her, showing that she can trust them to share the work and that rest is deserved.",
+        "zh": "朋友们替她完成委托，也提醒她大家有多珍视她；这让她看到自己可以信任同伴分担工作，也理应休息。"
+      },
+      "evidenceDialogIds": [
+        "49009-4900905",
+        "49009-4900919",
+        "49009-4900921",
+        "49009-4900923",
+        "49009-4900926",
+        "49009-4900927",
+        "49010-4901011"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Abyss Mage encounter show Jean learning to accept support?",
+        "zh": "与深渊法师交战时，琴如何表现出开始接受他人支持？"
+      },
+      "expectedAnswer": {
+        "en": "She initially insists on pursuing the enemy alone despite her illness, but accepts the Traveler and Paimon's help and heals the group before they move out.",
+        "zh": "她起初生病仍坚持独自追敌，但后来接受旅行者和派蒙的帮助，并在出发前为一行人治疗。"
+      },
+      "evidenceDialogIds": [
+        "49003-4900333",
+        "49003-4900334",
+        "49003-4900338",
+        "49003-4900339",
+        "49003-4900341",
+        "49003-4900342",
+        "49012-4901205",
+        "49012-4901206"
+      ]
+    }
+  ]
+}

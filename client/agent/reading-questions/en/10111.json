@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 10111,
+  "title": "The South Wind Brings Adventure",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 54,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Ellin ask the Traveler to find Jack?",
+        "zh": "艾琳为什么请旅行者去找杰克？"
+      },
+      "expectedAnswer": {
+        "en": "She cannot meet him to plan their next adventure and sends word that she will join him another time.",
+        "zh": "她没法和杰克碰面讨论下一次冒险，于是托人转告自己改天再加入。"
+      },
+      "evidenceDialogIds": [
+        "1011029-101100919",
+        "1011029-101100920",
+        "1011104-101110407"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two weapons does Jack believe Stanley once carried?",
+        "zh": "杰克认为斯坦利曾经携带哪两件武器？"
+      },
+      "expectedAnswer": {
+        "en": "He says Stanley carried Vanessa’s Sword of Brilliant Valor and Shield of Magnificent Honor.",
+        "zh": "他说斯坦利曾带着薇奈萨的英勇之剑和无上荣光之盾。"
+      },
+      "evidenceDialogIds": [
+        "1011106-101110615",
+        "1011106-101110616"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Stanley encourage the group to continue exploring the temple?",
+        "zh": "斯坦利为什么鼓励大家继续探索神殿？"
+      },
+      "expectedAnswer": {
+        "en": "He claims that they are safe with the legendary adventurer Stanley leading them.",
+        "zh": "他声称只要有传奇冒险家斯坦利带队，大家就会很安全。"
+      },
+      "evidenceDialogIds": [
+        "1011104-101110413",
+        "1011104-101110415",
+        "1011104-101110416"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the detector reveal about Stanley, and how does Venti interpret it?",
+        "zh": "探测器让斯坦利看到了什么，温迪又如何解读？"
+      },
+      "expectedAnswer": {
+        "en": "It shows a scarred, determined warrior who resembles Stanley’s self-description, leading Venti to suggest that the figure may be an idealized version of Stanley and that his story is incomplete.",
+        "zh": "探测器显现出一位身负伤痕、意志坚定的战士，与斯坦利自述的形象相似；温迪因此猜测这可能是斯坦利理想化的自我形象，而他的故事并不完整。"
+      },
+      "evidenceDialogIds": [
+        "1011106-101110604",
+        "1011106-101110605",
+        "1011106-101110606",
+        "1011106-101110610"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jack feel conflicted about retrieving the weapons, and what promise does he make?",
+        "zh": "杰克为什么对取回武器感到矛盾，又作出了什么承诺？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to impress his unsupportive family with proof of his ability, but admits that motive is selfish and promises to return the weapons to Stanley afterward.",
+        "zh": "他想用证明自己能力的方式打动不支持他的家人，却承认这种动机有些自私，并承诺之后把武器还给斯坦利。"
+      },
+      "evidenceDialogIds": [
+        "1011106-101110623",
+        "1011106-101110624",
+        "1011106-101110626"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the source of Stanley’s weapons story complicate Jack’s confidence in it?",
+        "zh": "斯坦利讲述武器来历时的情境，如何削弱杰克对故事的确信？"
+      },
+      "expectedAnswer": {
+        "en": "Jack says Stanley revealed the story while drunk, so it is secondhand and potentially unreliable, yet Jack treats it as true because he hopes the weapons will help win his family’s support.",
+        "zh": "杰克说斯坦利喝醉时才透露此事，所以这是二手且可能不可靠的说法；但杰克希望武器能赢得家人支持，仍选择相信。"
+      },
+      "evidenceDialogIds": [
+        "1011106-101110615",
+        "1011106-101110617",
+        "1011106-101110620",
+        "1011106-101110623"
+      ]
+    }
+  ]
+}

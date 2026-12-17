@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 2,
+  "questId": 20743,
+  "title": "Windrise, Windfall",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 12,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Elzer ask the Traveler to do for the winery?",
+        "zh": "埃泽尔请旅行者为酒庄做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He marks three merchant routes on the map and asks the Traveler to clear them.",
+        "zh": "他在地图上标出三条商路，请旅行者清理它们。"
+      },
+      "evidenceDialogIds": [
+        "2074302-207430202",
+        "2074320-207432001"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How will clearing the merchant routes help the winery?",
+        "zh": "清理商路如何帮助酒庄？"
+      },
+      "expectedAnswer": {
+        "en": "Elzer says the winery's business can gradually resume once the roads are clear.",
+        "zh": "埃泽尔说道路恢复畅通后，酒庄的生意就能逐步恢复。"
+      },
+      "evidenceDialogIds": [
+        "2074320-207432003"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Elzer want the Traveler to tell Diluc?",
+        "zh": "埃泽尔希望旅行者转告迪卢克什么？"
+      },
+      "expectedAnswer": {
+        "en": "He wants Diluc to know that leaving the winery to its own devices is causing a problem.",
+        "zh": "他想让迪卢克知道，把酒庄丢在一边不管已经造成了问题。"
+      },
+      "evidenceDialogIds": [
+        "2074310-207431002",
+        "2074310-207431003"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the link between the road-clearing and the winery's business reveal?",
+        "zh": "清理道路和酒庄经营之间的联系揭示了什么？"
+      },
+      "expectedAnswer": {
+        "en": "The blocked merchant routes are disrupting winery operations, and clearing them is necessary for business to resume gradually.",
+        "zh": "商路受阻正在妨碍酒庄运作；清理道路是生意逐渐恢复的必要条件。"
+      },
+      "evidenceDialogIds": [
+        "2074302-207430202",
+        "2074320-207432001",
+        "2074320-207432003"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Elzer's and Adelinde's reactions to Diluc's absence differ?",
+        "zh": "埃泽尔和爱德琳对迪卢克不在酒庄的反应有什么不同？"
+      },
+      "expectedAnswer": {
+        "en": "Elzer is worried and frustrated that Diluc has left the winery unattended, while Adelinde says he has a personal matter and does not appear concerned.",
+        "zh": "埃泽尔担心并不满迪卢克把酒庄丢下不管；爱德琳则说他是有私事要处理，似乎并不担心。"
+      },
+      "evidenceDialogIds": [
+        "2074310-207431001",
+        "2074310-207431003",
+        "2074320-207432005",
+        "2074320-207432006"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why has Elzer not reported the problem to Diluc yet, and what does he plan to do?",
+        "zh": "埃泽尔为什么还没把问题报告给迪卢克，他打算怎么做？"
+      },
+      "expectedAnswer": {
+        "en": "Diluc is missing and no one can say where he went, so Elzer plans to have a serious talk with him after he returns.",
+        "zh": "迪卢克下落不明，没人知道他去了哪里；埃泽尔打算等他回来后认真谈一谈。"
+      },
+      "evidenceDialogIds": [
+        "2074320-207432004",
+        "2074320-207432005",
+        "2074320-207432006",
+        "2074320-207432007"
+      ]
+    }
+  ]
+}

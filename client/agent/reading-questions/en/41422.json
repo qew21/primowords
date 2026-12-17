@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 41422,
+  "title": "Life Flows On (II)",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 58,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Rhodeia among the Lochfolk?",
+        "zh": "洛蒂娅在纯水精灵中是什么身份？"
+      },
+      "expectedAnswer": {
+        "en": "She is their most renowned scout and the strongest of their kind.",
+        "zh": "她是最有名的斥候，也是族中最强者。"
+      },
+      "evidenceDialogIds": [
+        "4142201-414220102"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why did Rhodeia make the nearby water bitter?",
+        "zh": "洛蒂娅为什么让附近的水变苦？"
+      },
+      "expectedAnswer": {
+        "en": "She mistook Endora for an assassin from Fontaine and used her enmity to try to kill her.",
+        "zh": "她把嫣朵拉误认为来自枫丹的刺客，并因仇恨而试图杀死她。"
+      },
+      "evidenceDialogIds": [
+        "4142201-414220108"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What advice does Endora pass to Old Finch?",
+        "zh": "嫣朵拉给老芬奇什么建议？"
+      },
+      "expectedAnswer": {
+        "en": "She tells him that life flows on and he should begin moving again instead of standing still.",
+        "zh": "她告诉他生命仍在流动，他应该重新开始前行，而不是停滞不动。"
+      },
+      "evidenceDialogIds": [
+        "4142202-414220211",
+        "4142202-414220213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why will the water take time to return to normal after Rhodeia changes her mind?",
+        "zh": "洛蒂娅改变主意后，为什么水还要过几天才能恢复正常？"
+      },
+      "expectedAnswer": {
+        "en": "Endora resolves the conflict with Rhodeia and the cause is removed, but the affected water still needs a few days to cleanse itself.",
+        "zh": "嫣朵拉解决了与洛蒂娅的冲突，问题根源虽已消失，受影响的水仍需几天自行净化。"
+      },
+      "evidenceDialogIds": [
+        "4142201-414220116",
+        "4142203-414220305",
+        "4142203-414220306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Endora explain that Lochfolk and humans can share a common journey?",
+        "zh": "嫣朵拉如何说明纯水精灵和人类也能走上共同的旅程？"
+      },
+      "expectedAnswer": {
+        "en": "Although their lives differ, both flow toward an ocean while encountering new experiences and opportunities along the way.",
+        "zh": "虽然生活不同，但双方都朝大海流动，并一路遇见新的经历与机遇。"
+      },
+      "evidenceDialogIds": [
+        "4142202-414220209",
+        "4142202-414220210"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Endora choose to travel instead of following Rhodeia's path?",
+        "zh": "嫣朵拉为什么选择旅行，而不是跟随洛蒂娅的道路？"
+      },
+      "expectedAnswer": {
+        "en": "She realizes that merging with Rhodeia may not be right for either of them and chooses her own joyful path of exploring the world.",
+        "zh": "她意识到与洛蒂娅融合或许对双方都不合适，于是选择自己快乐地探索世界。"
+      },
+      "evidenceDialogIds": [
+        "4142204-414220404",
+        "4142204-414220405",
+        "4142204-414220408",
+        "4142204-414220410",
+        "4142204-414220411"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 41212,
+  "title": "Raiders Amidst Snow Mist",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 164,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What research does Albedo tell Cyrus he is conducting with the Traveler?",
+        "zh": "阿贝多告诉塞琉斯，他正与旅行者进行什么研究？"
+      },
+      "expectedAnswer": {
+        "en": "He says he is gathering the latest data on hilichurls.",
+        "zh": "他说自己正在收集丘丘人的最新资料。"
+      },
+      "evidenceDialogIds": [
+        "4121201-412120127",
+        "4121201-412120128"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What important item does a hilichurl run away with?",
+        "zh": "一只丘丘人逃走时带走了什么重要物品？"
+      },
+      "expectedAnswer": {
+        "en": "It steals Albedo's sketchbook, which contains his notes and drawings.",
+        "zh": "它偷走了阿贝多的速写本，里面有他的笔记和画作。"
+      },
+      "evidenceDialogIds": [
+        "4121204-412120401",
+        "4121205-412120501",
+        "4121205-412120502"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo believe makes the mountain's monsters stronger than others of their kind?",
+        "zh": "阿贝多认为山上的怪物为何比同类更强？"
+      },
+      "expectedAnswer": {
+        "en": "He believes the corruptive power from Durin's remains strengthens them.",
+        "zh": "他认为杜林残骸散发的腐化之力增强了它们。"
+      },
+      "evidenceDialogIds": [
+        "4121207-412120735",
+        "4121207-412120736",
+        "4121207-412120737",
+        "4121207-412120738"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the sword's battle tests and the Traveler's purification affect Albedo's research?",
+        "zh": "这把剑的战斗测试和旅行者的净化能力如何影响阿贝多的研究？"
+      },
+      "expectedAnswer": {
+        "en": "The sword absorbs and stores power from battles, while the Traveler's purification appears to remove the dragon's corruption, giving Albedo new evidence to study.",
+        "zh": "这把剑会吸收并储存战斗中的力量，而旅行者的净化似乎能清除巨龙的腐化，为阿贝多提供新的研究证据。"
+      },
+      "evidenceDialogIds": [
+        "4121207-412120739",
+        "4121207-412120740",
+        "4121207-412120741",
+        "4121207-412120744"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler change Albedo's view of his sketchbook?",
+        "zh": "旅行者如何改变阿贝多对速写本的看法？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler reminds him that it holds the effort and memories behind his drawings, leading Albedo to admit that recreating everything would be tedious.",
+        "zh": "旅行者提醒他，速写本承载着绘画过程中的心血与回忆；阿贝多因此承认，重新画完所有内容会很麻烦。"
+      },
+      "evidenceDialogIds": [
+        "4121207-412120711",
+        "4121207-412120713",
+        "4121207-412120718",
+        "4121207-412120720",
+        "4121207-412120724"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Albedo mean when he says he trusts the Traveler as one of the unusual ones?",
+        "zh": "阿贝多说他信任旅行者，因为旅行者也是“特别的人”，这是什么意思？"
+      },
+      "expectedAnswer": {
+        "en": "He means that both are lonely and unlike ordinary people, which gives them a shared understanding.",
+        "zh": "他认为两人都孤独、与常人不同，因此彼此能够理解。"
+      },
+      "evidenceDialogIds": [
+        "4121207-412120761",
+        "4121207-412120765",
+        "4121207-412120768"
+      ]
+    }
+  ]
+}

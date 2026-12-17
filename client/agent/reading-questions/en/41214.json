@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 41214,
+  "title": "Afterword",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 39,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo extract from the sword and place in a bottle?",
+        "zh": "阿贝多从剑中提取了什么并装进瓶子？"
+      },
+      "expectedAnswer": {
+        "en": "He extracts the purified life force inside the sword.",
+        "zh": "他提取了剑内经过净化的生命力。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140123",
+        "4121401-412140126",
+        "4121401-412140128"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo confirm about the Traveler after testing the sword?",
+        "zh": "测试这把剑后，阿贝多确认旅行者身上没有什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler has no side effects, corruption, or poison.",
+        "zh": "旅行者没有副作用、腐化或中毒。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140113",
+        "4121401-412140114",
+        "4121401-412140115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Albedo hope the sword will be for the Traveler?",
+        "zh": "阿贝多希望这把剑能成为旅行者的什么？"
+      },
+      "expectedAnswer": {
+        "en": "He hopes it will make a useful memento during the Traveler's journeys.",
+        "zh": "他希望这把剑能成为旅行旅途中的实用纪念品。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140129",
+        "4121401-412140130"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Albedo return the sword to the Traveler after the experiment?",
+        "zh": "实验结束后，阿贝多为什么把剑还给旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "He has obtained his research results, and the Traveler is the one who knows how to use the sword.",
+        "zh": "他已经取得研究结果，而且旅行者才知道如何使用这把剑。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140121",
+        "4121401-412140133"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Albedo describe his connection to the dragon's life force?",
+        "zh": "阿贝多如何描述自己与巨龙生命力之间的联系？"
+      },
+      "expectedAnswer": {
+        "en": "He says it resonates with him for a personal reason he does not explain, rather than simply because it comes from a dragon.",
+        "zh": "他说自己因某个未说明的个人原因与它产生共鸣，而不只是因为它来自巨龙。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140135",
+        "4121401-412140136"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What possibility does Albedo raise about Rhinedottir and Durin?",
+        "zh": "阿贝多对莱茵多特和杜林提出了什么猜想？"
+      },
+      "expectedAnswer": {
+        "en": "He wonders whether Rhinedottir created Durin and whether the two of them meeting was a good thing.",
+        "zh": "他猜想莱茵多特是否创造了杜林，以及两者相遇究竟是好事还是坏事。"
+      },
+      "evidenceDialogIds": [
+        "4121401-412140137",
+        "4121401-412140139"
+      ]
+    }
+  ]
+}

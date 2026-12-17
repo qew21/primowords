@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 41130,
+  "title": "The Siege of Qingce",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 38,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Qingce Village at risk of being surrounded?",
+        "zh": "为什么轻策庄有被魔物包围的风险？"
+      },
+      "expectedAnswer": {
+        "en": "Meteorites have made nearby monsters rampage across the roads and gather around the village.",
+        "zh": "陨石让附近魔物沿道路横冲直撞，聚集到村庄周围。"
+      },
+      "evidenceDialogIds": [
+        "4113001-411300103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are supply escorts from the city vulnerable?",
+        "zh": "护送补给的队伍为什么容易受到袭击？"
+      },
+      "expectedAnswer": {
+        "en": "The Ministry cannot spare many troops for the escorts, leaving them at risk of attack by large groups of monsters.",
+        "zh": "总务司无法派出很多兵力护送，因此他们可能遭到大群魔物袭击。"
+      },
+      "evidenceDialogIds": [
+        "4113001-411300106",
+        "4113001-411300107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What unexpected monster attacks Jinglun's troops?",
+        "zh": "什么意外魔物袭击了景伦的队伍？"
+      },
+      "expectedAnswer": {
+        "en": "A Stonehide Lawachurl charges out of the nearby woods and injures several troops.",
+        "zh": "一只岩盔丘丘王从附近树林冲出来，打伤了几名士兵。"
+      },
+      "evidenceDialogIds": [
+        "4113002-411300205",
+        "4113002-411300206",
+        "4113002-411300207"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jinglun's plan protect both Qingce Village and its supply routes?",
+        "zh": "景伦的计划如何同时保护轻策庄和补给路线？"
+      },
+      "expectedAnswer": {
+        "en": "His troops stay close enough to guard the village while clearing nearby monster camps that threaten the roads used by supply escorts, and the Traveler helps cover camps they cannot handle quickly alone.",
+        "zh": "他的队伍留在附近守护村庄，同时清理威胁补给道路的魔物营地；旅行者则协助处理队伍无法迅速应对的营地。"
+      },
+      "evidenceDialogIds": [
+        "4113001-411300106",
+        "4113001-411300108",
+        "4113001-411300109",
+        "4113001-411300110",
+        "4113001-411300111"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Stonehide Lawachurl change the scale of Jinglun's problem?",
+        "zh": "岩盔丘丘王如何扩大了景伦面临的问题？"
+      },
+      "expectedAnswer": {
+        "en": "The troops expected ordinary monsters, but a much stronger enemy surprised them, injured several soldiers, and forced them to withdraw while the other detachments were still away.",
+        "zh": "士兵原以为只会遇到普通魔物，没想到更强大的敌人突然出现、打伤多人，迫使他们撤退，而其他小队还没回来。"
+      },
+      "evidenceDialogIds": [
+        "4113002-411300204",
+        "4113002-411300206",
+        "4113002-411300207",
+        "4113002-411300208"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Jinglun plan to report the Lawachurl incident after it is defeated?",
+        "zh": "击败丘丘王后，景伦为什么计划报告这次事件？"
+      },
+      "expectedAnswer": {
+        "en": "Its sudden appearance near the village remains unexplained, and Jinglun hopes the Ministry will send more personnel to help protect Qingce.",
+        "zh": "它突然出现在村庄附近仍无法解释，景伦希望总务司能派更多人手保护轻策庄。"
+      },
+      "evidenceDialogIds": [
+        "4113006-411300603",
+        "4113006-411300605",
+        "4113006-411300606",
+        "4113006-411300607"
+      ]
+    }
+  ]
+}

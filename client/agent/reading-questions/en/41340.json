@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 41340,
+  "title": "A Very Festive Problem",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 81,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why do medicine requests rise during Lantern Rite?",
+        "zh": "海灯节期间，药品需求为什么会上升？"
+      },
+      "expectedAnswer": {
+        "en": "People feast with rich food and drink, which leads to indigestion and other ailments.",
+        "zh": "人们大吃大喝，容易消化不良或出现其他身体不适。"
+      },
+      "evidenceDialogIds": [
+        "4134001-413400103",
+        "4134001-413400104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Zhihua eat before asking for stomach medicine?",
+        "zh": "志华在来买胃药前吃了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He ate fried rice, raw fish, fruit, lots of shrimp, and wine while strolling around the city.",
+        "zh": "他逛街时吃了炒饭、生鱼、水果、许多虾，还喝了酒。"
+      },
+      "evidenceDialogIds": [
+        "4134002-413400203",
+        "4134002-413400204",
+        "4134002-413400206"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What personal wish did Herbalist Gui write on his lantern?",
+        "zh": "药师阿桂在霄灯上写了什么个人愿望？"
+      },
+      "expectedAnswer": {
+        "en": "He wished for everyone in Liyue to be healthy and well.",
+        "zh": "他希望璃月人人健康、身体安好。"
+      },
+      "evidenceDialogIds": [
+        "4134007-413400701",
+        "4134007-413400801"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Gui's beliefs about medicine shape his lantern wish?",
+        "zh": "阿桂对医术的看法如何影响他的霄灯愿望？"
+      },
+      "expectedAnswer": {
+        "en": "Because he wants to relieve illness rather than profit from it, he wishes for everyone to stay healthy, even if that leaves the pharmacy less busy.",
+        "zh": "他希望解除病痛而不是靠病痛赚钱，所以宁愿药房生意少些，也希望人人健康。"
+      },
+      "evidenceDialogIds": [
+        "4134004-413400407",
+        "4134004-413400408",
+        "4134007-413400804",
+        "4134007-413400806"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why had Gui not finished making a lantern before the Traveler offered help?",
+        "zh": "旅行者提出帮忙之前，阿桂为什么还没做完霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "The pharmacy was so busy that he could only work on it during brief breaks and feared Lantern Rite would end first.",
+        "zh": "药房太忙，他只能趁短暂休息时制作，担心海灯节结束前都做不完。"
+      },
+      "evidenceDialogIds": [
+        "4134004-413400411",
+        "4134004-413400412",
+        "4134004-413400413"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tension does Gui face between his work and his festival wish?",
+        "zh": "阿桂的工作和节日愿望之间有什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "His work keeps him busy treating preventable illnesses, but his personal wish is for people to stay healthy so they will not suffer or need medicine.",
+        "zh": "工作让他忙于治疗本可避免的疾病；但他个人最大的愿望是众人健康、不必受苦或用药。"
+      },
+      "evidenceDialogIds": [
+        "4134001-413400105",
+        "4134004-413400404",
+        "4134007-413400801",
+        "4134007-413400804",
+        "4134007-413400806"
+      ]
+    }
+  ]
+}

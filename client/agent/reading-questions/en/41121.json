@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 41121,
+  "title": "Good Hunter Express",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 15,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who ordered the custom food delivery?",
+        "zh": "谁订了这份特色外送？"
+      },
+      "expectedAnswer": {
+        "en": "Hardworking Silio placed the order.",
+        "zh": "勤奋的西里奥下了订单。"
+      },
+      "evidenceDialogIds": [
+        "4112103-411210303",
+        "4112102-411210201"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Sara prepare for the order?",
+        "zh": "莎拉为这份订单做了什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She prepares a Mondstadt Hash Brown.",
+        "zh": "她做了一份蒙德土豆饼。"
+      },
+      "evidenceDialogIds": [
+        "4112103-411210302",
+        "4112101-411210103"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where is Silio waiting for his delivery?",
+        "zh": "西里奥在哪里等着收外送？"
+      },
+      "expectedAnswer": {
+        "en": "He is waiting near Stormbearer Point.",
+        "zh": "他在望风角附近等着。"
+      },
+      "evidenceDialogIds": [
+        "4112103-411210303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Sara warn the Traveler not to run, glide, or fight while carrying the hash brown?",
+        "zh": "莎拉为什么提醒旅行者拿着土豆饼时不要奔跑、滑翔或战斗？"
+      },
+      "expectedAnswer": {
+        "en": "The dish is fresh from the oven and could come apart if mishandled.",
+        "zh": "土豆饼刚出炉，如果处理不当就会散掉。"
+      },
+      "evidenceDialogIds": [
+        "4112101-411210103",
+        "4112101-411210104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What tradeoff must the Traveler manage during the delivery?",
+        "zh": "外送途中，旅行者需要兼顾什么？"
+      },
+      "expectedAnswer": {
+        "en": "The food should arrive quickly enough to stay warm, but the Traveler must move carefully so it does not fall apart.",
+        "zh": "食物要及时送到以保持温热，但旅行者还得小心移动，别让它散开。"
+      },
+      "evidenceDialogIds": [
+        "4112101-411210103",
+        "4112101-411210104",
+        "4112101-411210105",
+        "4112102-411210201"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the delivery complete Silio's custom order?",
+        "zh": "这次外送如何完成西里奥的特色订单？"
+      },
+      "expectedAnswer": {
+        "en": "After paying Sara in advance and waiting at Stormbearer Point, Silio receives the Mondstadt Hash Brown and thanks the Traveler.",
+        "zh": "西里奥先付钱，再在望风角等待；收到蒙德土豆饼后，他向旅行者道谢。"
+      },
+      "evidenceDialogIds": [
+        "4112103-411210302",
+        "4112103-411210303",
+        "4112106-411210601",
+        "4112106-411210603"
+      ]
+    }
+  ]
+}

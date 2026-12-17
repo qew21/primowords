@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 41312,
+  "title": "Currents Deep Beneath the Lanterns",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 324,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which two uncommon Plaustrite varieties does Wang'ya ask the Traveler to find?",
+        "zh": "望雅请旅行者寻找哪两种少见的霄灯矿？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for Azurite and Vermillionite.",
+        "zh": "她请旅行者寻找青金石（Azurite）和朱红石（Vermillionite）。"
+      },
+      "evidenceDialogIds": [
+        "4131201-413120108",
+        "4131201-413120111"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Wang'ya say Azurite may be found?",
+        "zh": "望雅说青金石（Azurite）可能在哪里找到？"
+      },
+      "expectedAnswer": {
+        "en": "She says it is occasionally found in northern Mt. Tianheng.",
+        "zh": "她说天衡山北部偶尔能找到。"
+      },
+      "evidenceDialogIds": [
+        "4131201-413120109"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How do old Ruin Hunters use Vermillionite?",
+        "zh": "古老的遗迹猎者如何使用朱红石（Vermillionite）？"
+      },
+      "expectedAnswer": {
+        "en": "Those that can no longer fly use it to stay airborne.",
+        "zh": "无法继续飞行的遗迹猎者会用它维持悬空。"
+      },
+      "evidenceDialogIds": [
+        "4131201-413120111",
+        "4131201-413120112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Plaustrite donations connect Mingxiao Lantern construction with people's wishes?",
+        "zh": "霄灯矿捐赠如何把明霄灯建造和人们的愿望联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "Plaustrite is a main construction material, and donors carve their desires into it as prayers for good fortune and blessings.",
+        "zh": "霄灯矿是主要建材，捐赠者会在矿石上刻下心愿，祈求好运与祝福。"
+      },
+      "evidenceDialogIds": [
+        "4131201-413120105",
+        "4131201-413120106"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Nimrod doubt the Treasure Hoarders would sabotage the Lantern Rite?",
+        "zh": "尼姆罗德为什么不相信盗宝团会破坏海灯节？"
+      },
+      "expectedAnswer": {
+        "en": "He says they prize caution, avoid huge risks, and would not dare act while the adepti are especially active during the festival.",
+        "zh": "他说盗宝团一向谨慎、不会冒巨大风险，而且仙人节日期间格外活跃，他们不敢轻举妄动。"
+      },
+      "evidenceDialogIds": [
+        "4131224-400040320",
+        "4131224-400040321",
+        "4131224-400040322",
+        "4131224-400040323",
+        "4131224-400040325"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What was the suspicious man's plan for stealing the giant Plaustrite?",
+        "zh": "可疑男子打算怎样偷走巨型霄灯矿？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to cut half its tethers at night, let it float out to sea, then bring it down and hide it underwater in shallow water.",
+        "zh": "他打算夜里割断一半系绳，让矿石漂向海上，再把它沉到近海浅水处藏起来。"
+      },
+      "evidenceDialogIds": [
+        "4131229-400050416",
+        "4131229-400050417",
+        "4131229-400050419",
+        "4131229-400050420",
+        "4131229-400050421"
+      ]
+    }
+  ]
+}

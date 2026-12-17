@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "questId": 20071,
+  "title": "Fresh Flora",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 29,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How long after the storage test does Flora want to inspect the flowers?",
+        "zh": "储存实验结束多久后，芙萝拉想检查这些花？"
+      },
+      "expectedAnswer": {
+        "en": "She wants to check them one day later.",
+        "zh": "她想在一天后查看。"
+      },
+      "evidenceDialogIds": [
+        "2007104-200710402",
+        "2007104-200710403"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where were the flower containers placed on Dragonspine?",
+        "zh": "装花的容器被放在龙脊雪山的哪些地方？"
+      },
+      "expectedAnswer": {
+        "en": "Beside a Statue of The Seven, near mountain water, and by a cavern.",
+        "zh": "七天神像旁、山间水域附近，以及洞窟旁。"
+      },
+      "evidenceDialogIds": [
+        "2007104-200710408"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Flora say after learning that only one container was recovered?",
+        "zh": "得知只取回一个容器后，芙萝拉说了什么？"
+      },
+      "expectedAnswer": {
+        "en": "She accepts that mountain conditions are hard to predict but says they cannot compare results with only one sample.",
+        "zh": "她接受雪山环境难以预测，但指出只有一个样本就无法比较结果。"
+      },
+      "evidenceDialogIds": [
+        "2007101-200710102",
+        "2007101-200710103",
+        "2007101-200710104"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does recovering only one container keep Flora's experiment inconclusive?",
+        "zh": "为什么只取回一个容器会让芙萝拉的实验无法得出比较结果？"
+      },
+      "expectedAnswer": {
+        "en": "She has no samples from other locations to compare against it, so she cannot tell how different mountain conditions affected the flowers.",
+        "zh": "她没有其他地点的样本作对照，因此无法判断雪山环境差异如何影响花朵。"
+      },
+      "evidenceDialogIds": [
+        "2007101-200710102",
+        "2007101-200710104"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do promising preservation results and Dragonspine's distance shape Flora's next step?",
+        "zh": "保鲜结果令人满意，但龙脊雪山路途遥远，这两点如何影响芙萝拉的下一步？"
+      },
+      "expectedAnswer": {
+        "en": "Even if low-temperature storage works, the mountain is too far for her to rely on the Traveler each time, so she needs another method.",
+        "zh": "即使低温保存有效，雪山也太远，无法每次都依靠旅行者，因此她还需要寻找其他方法。"
+      },
+      "evidenceDialogIds": [
+        "2007103-200710303",
+        "2007103-200710304",
+        "2007103-200710305"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What alternative does Flora consider after the containers and flowers are accidentally broken?",
+        "zh": "容器和花朵意外破损后，芙萝拉考虑尝试什么替代方法？"
+      },
+      "expectedAnswer": {
+        "en": "She considers trying Sara's suggested method instead.",
+        "zh": "她考虑改试莎拉建议的方法。"
+      },
+      "evidenceDialogIds": [
+        "2007102-200710204",
+        "2007102-200710206",
+        "2007102-200710208",
+        "2007102-200710209"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 2,
+  "questId": 11005,
+  "title": "Cooking Showdown",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 171,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did Olaf survive for centuries after entering the ruins?",
+        "zh": "奥拉夫进入遗迹后为什么能存活几个世纪？"
+      },
+      "expectedAnswer": {
+        "en": "A Cryo Regisvine froze him, preserving him in ice for about 300 years.",
+        "zh": "急冻树把他冻在冰里，使他保存了大约三百年。"
+      },
+      "evidenceDialogIds": [
+        "1100501-110050108",
+        "1100501-110050113",
+        "1100501-110050114",
+        "1100501-110050115"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of ingredient does Xiangling ask the Traveler to find for the cook-off?",
+        "zh": "香菱请旅行者为厨艺比试寻找哪类食材？"
+      },
+      "expectedAnswer": {
+        "en": "She wants a local living creature that people would not normally use in cooking.",
+        "zh": "她想找一种本地活物，平常人们不会拿它来做菜。"
+      },
+      "evidenceDialogIds": [
+        "1100512-110051210",
+        "1100512-110051211",
+        "1100513-110051305",
+        "1100513-110051306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What side dish does the Traveler prepare for Xiangling?",
+        "zh": "旅行者为香菱准备了什么配菜？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler prepares Jade Parcels using Xiangling's recipe and ingredients.",
+        "zh": "旅行者按香菱提供的食谱和食材做了翡玉什锦袋。"
+      },
+      "evidenceDialogIds": [
+        "1100515-110051506",
+        "1100515-110051509",
+        "1100516-110051601"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Olaf's return connect him to Draff's family?",
+        "zh": "奥拉夫回来后如何与德拉夫一家产生关系？"
+      },
+      "expectedAnswer": {
+        "en": "After being frozen for about 300 years, Olaf returns to Springvale and Draff recognizes his name from the family tree, making him a distant ancestor.",
+        "zh": "被冻了约三百年后，奥拉夫回到清泉镇；德拉夫从族谱上认出他的名字，发现他是自己的远祖。"
+      },
+      "evidenceDialogIds": [
+        "1100501-110050108",
+        "1100501-110050113",
+        "1100501-110050120",
+        "1100501-110050121",
+        "1100501-110050123",
+        "1100501-110050124"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Xiangling seek an unusual local ingredient for the competition?",
+        "zh": "香菱为什么要为比赛寻找少见的本地食材？"
+      },
+      "expectedAnswer": {
+        "en": "She wants a surprising regional specialty to add the missing excitement to her dish, because Brook is talented and can use very high-quality meat.",
+        "zh": "她想用出人意料的地方特色食材为菜品增添亮点，因为布洛克很有实力，还能用高品质的肉。"
+      },
+      "evidenceDialogIds": [
+        "1100503-110050301",
+        "1100503-110050302",
+        "1100512-110051204",
+        "1100512-110051208",
+        "1100512-110051209",
+        "1100512-110051210",
+        "1100512-110051211"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Xiangling show that cooking matters more to her than profit?",
+        "zh": "香菱如何体现烹饪对她而言比赚钱更重要？"
+      },
+      "expectedAnswer": {
+        "en": "Although she wins with the extinct boar, she says she can recreate its taste with other ingredients so Olaf can enjoy it again, emphasizing customers' happiness over the dish's high market value.",
+        "zh": "她用灭绝野猪获胜后表示，可以用其他食材还原味道，让奥拉夫再次尝到；她更在意顾客开心，而不是菜品的高价。"
+      },
+      "evidenceDialogIds": [
+        "1100518-110051804",
+        "1100518-110051807",
+        "1100518-110051811",
+        "1100518-110051812",
+        "1100518-110051824",
+        "1100518-110051827",
+        "1100518-110051828"
+      ]
+    }
+  ]
+}

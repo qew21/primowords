@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 2,
+  "questId": 21024,
+  "title": "Big Business",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 58,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Landa need help recovering the invoices?",
+        "zh": "兰达为什么需要别人帮忙找回发票？"
+      },
+      "expectedAnswer": {
+        "en": "Monsters attacked him on the road, forcing him to flee and leave the invoice box behind.",
+        "zh": "他在路上遭到魔物袭击，只能逃跑，把装着发票的箱子落下了。"
+      },
+      "evidenceDialogIds": [
+        "2102401-210240105",
+        "2102401-210240106",
+        "2102401-210240107"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What business are the lost invoices for?",
+        "zh": "遗失的发票对应什么生意？"
+      },
+      "expectedAnswer": {
+        "en": "They are invoices for wine from a large deal Landa made in Mondstadt.",
+        "zh": "那是兰达在蒙德谈成的一笔大宗酒类交易的发票。"
+      },
+      "evidenceDialogIds": [
+        "2102401-210240104",
+        "2102401-210240111",
+        "2102401-210240112"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Bao'er demand in exchange for returning the invoices?",
+        "zh": "宝儿要求旅行者拿什么来换回发票？"
+      },
+      "expectedAnswer": {
+        "en": "She asks the Traveler to bring her three Noctilucous Jades as a barter payment.",
+        "zh": "她要求旅行者拿三块夜泊石来以物易物。"
+      },
+      "evidenceDialogIds": [
+        "2102406-210240610",
+        "2102406-210240611",
+        "2102406-210240612",
+        "2102406-210240615"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Bao'er use the invoices' value and secrecy in negotiating their return?",
+        "zh": "宝儿如何利用发票的价值和保密性谈判？"
+      },
+      "expectedAnswer": {
+        "en": "She recognizes that the invoices list valuable goods but chooses not to exploit that information directly; instead she asks for three jades as a barter and warns the Traveler not to ask about transactions of this scale.",
+        "zh": "她看出发票上列有值钱货物，却没有直接利用这些信息；她只要求用三块夜泊石交换，并提醒旅行者别打听这种规模的交易。"
+      },
+      "evidenceDialogIds": [
+        "2102406-210240608",
+        "2102406-210240609",
+        "2102406-210240612",
+        "2102406-210240613",
+        "2102406-210240619"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Landa's limited knowledge reveal about his position in the business deal?",
+        "zh": "兰达对这笔生意了解有限，说明他处于什么位置？"
+      },
+      "expectedAnswer": {
+        "en": "He is only an errand runner for a wealthy Liyue merchant, does not know much about his employer, and fears losing his job if the deal goes wrong.",
+        "zh": "他只是璃月富商的跑腿，不太了解雇主；他也担心生意失败会丢掉工作。"
+      },
+      "evidenceDialogIds": [
+        "2102401-210240116",
+        "2102401-210240117",
+        "2102401-210240118",
+        "2102401-210240119"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does recovering the invoices not completely resolve Landa's problem?",
+        "zh": "找回发票为什么还没有彻底解决兰达的问题？"
+      },
+      "expectedAnswer": {
+        "en": "Bao'er opened the box and saw its contents, so Landa worries that the confidential deal has been exposed and rushes to contact his boss even though the invoices are back.",
+        "zh": "宝儿已经打开箱子看过里面的东西，兰达担心机密交易泄露；尽管发票拿回来了，他还是急着联系老板。"
+      },
+      "evidenceDialogIds": [
+        "2102409-210240903",
+        "2102409-210240907",
+        "2102409-210240908",
+        "2102409-210240909",
+        "2102409-210240911"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 11022,
+  "title": "A Ruin Under Lock and Key",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 59,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Kliment want to investigate Sal Terrae?",
+        "zh": "克列门特为什么想调查地中之盐？"
+      },
+      "expectedAnswer": {
+        "en": "He expects the former home of the God of Salt to contain valuable relics.",
+        "zh": "他认为盐之魔神曾经居住的地方会有价值不菲的遗物。"
+      },
+      "evidenceDialogIds": [
+        "1102202-110220201",
+        "1102202-110220204"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Wanyan say she has been researching at Sal Terrae?",
+        "zh": "婉言说自己一直在研究地中之盐的什么内容？"
+      },
+      "expectedAnswer": {
+        "en": "She is studying the God of Salt and the ancient sealed ruin associated with her people.",
+        "zh": "她在研究盐之魔神，以及与她的族人相关的古代封印遗迹。"
+      },
+      "evidenceDialogIds": [
+        "1102202-110220205",
+        "1102202-110220207"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What treasure-sharing contract does Zhongli propose?",
+        "zh": "钟离提出了怎样的遗物分配契约？"
+      },
+      "expectedAnswer": {
+        "en": "Kliment and Wanyan would alternate claims, with each claim limited to one object; Zhongli and the Traveler would take nothing.",
+        "zh": "克列门特和婉言轮流挑选，每次只能拿一件；钟离和旅行者不取任何东西。"
+      },
+      "evidenceDialogIds": [
+        "1102206-110220603",
+        "1102206-110220604",
+        "1102206-110220605"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Wanyan suspect Morax wanted to conceal the history of the God of Salt?",
+        "zh": "婉言为什么怀疑摩拉克斯想隐瞒盐之魔神的历史？"
+      },
+      "expectedAnswer": {
+        "en": "She believes Havria was benevolent and had no shameful secret, so she infers—without concrete evidence—that Morax, whom she believes killed her, may have hidden the truth.",
+        "zh": "她认为赫乌莉亚仁慈善良、没有见不得人的秘密，于是推断摩拉克斯可能隐瞒真相；但她没有确凿证据。"
+      },
+      "evidenceDialogIds": [
+        "1102202-110220210",
+        "1102202-110220211",
+        "1102202-110220212"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Zhongli connect the regional directions in the old saying to the seal at Sal Terrae?",
+        "zh": "钟离如何把古老歌谣中的方位与地中之盐的封印联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "He explains that Havria searched the war-torn regions named in the saying for a safe haven for her people and found it at Sal Terrae, linking the legend to the site and its mechanism.",
+        "zh": "他解释说赫乌莉亚曾在歌谣提到的战乱地区寻找族人的避难所，最后找到了地中之盐；这让传说与地点及其机关联系起来。"
+      },
+      "evidenceDialogIds": [
+        "1102207-110220704",
+        "1102207-110220706",
+        "1102207-110220710",
+        "1102207-110220712"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What condition does Wanyan add before agreeing to Zhongli’s contract, and why does it matter to her?",
+        "zh": "婉言在接受钟离的契约前提出了什么条件，为什么重要？"
+      },
+      "expectedAnswer": {
+        "en": "She asks Zhongli to judge any discovered truth fairly even if it damages Morax’s reputation, because her research seeks an honest account of Havria’s history.",
+        "zh": "她请钟离公正评判任何发现的真相，即使这会损害摩拉克斯的名声；她希望研究能还原赫乌莉亚历史的真实面貌。"
+      },
+      "evidenceDialogIds": [
+        "1102206-110220612",
+        "1102206-110220613",
+        "1102206-110220614"
+      ]
+    }
+  ]
+}

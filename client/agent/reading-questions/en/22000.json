@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "questId": 22000,
+  "title": "Pirate Invasion, in Liyue Harbor!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 54,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are the children unable to start their pirate game at first?",
+        "zh": "孩子们一开始为什么没法开始海盗游戏？"
+      },
+      "expectedAnswer": {
+        "en": "No one wants to play the pirate, so there is no one to act as the robber.",
+        "zh": "没人愿意扮演海盗，因此游戏里没有人负责抢劫。"
+      },
+      "evidenceDialogIds": [
+        "2200001-220000102",
+        "2200001-220000106"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Beidou tell the children about the kind of pirate she is?",
+        "zh": "北斗告诉孩子们，她属于哪种海盗？"
+      },
+      "expectedAnswer": {
+        "en": "She is a good-guy pirate who gives them snacks.",
+        "zh": "她是会给孩子们零食的好海盗。"
+      },
+      "evidenceDialogIds": [
+        "2200002-220000210",
+        "2200002-220000211"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the pretend pirate do after admitting to being naughty?",
+        "zh": "扮演海盗的人承认自己做错后，接下来要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "They renounce the naughtiness and help tidy up the area.",
+        "zh": "他们改过自新，并帮忙收拾场地。"
+      },
+      "evidenceDialogIds": [
+        "2200002-220000214",
+        "2200002-220000215",
+        "2200002-220000217"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Beidou's example challenge the children's first idea that pirates must be bad?",
+        "zh": "北斗的例子如何挑战孩子们最初认为海盗一定是坏人的想法？"
+      },
+      "expectedAnswer": {
+        "en": "She is a pirate who treats the children kindly and gives them snacks, showing that the label does not by itself determine whether someone acts well or badly.",
+        "zh": "她虽然是海盗，却善待孩子并给他们零食，说明身份标签本身不能决定一个人行为善恶。"
+      },
+      "evidenceDialogIds": [
+        "2200001-220000111",
+        "2200001-220000112",
+        "2200002-220000210",
+        "2200002-220000211"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What do the children suggest makes someone good, and what difficulty do they acknowledge?",
+        "zh": "孩子们认为怎样才能成为好人？他们又承认这件事有什么难处？"
+      },
+      "expectedAnswer": {
+        "en": "They say a person must be willing to do the right thing and follow it with good actions, while acknowledging that doing good is easier said than done.",
+        "zh": "他们认为要愿意做正确的事并付诸行动，同时也承认做好事说起来容易做起来难。"
+      },
+      "evidenceDialogIds": [
+        "2200002-220000216",
+        "2200002-220000217",
+        "2200005-220000505",
+        "2200005-220000509",
+        "2200005-220000510"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why isn't cleaning alone enough to prove the pirate has changed?",
+        "zh": "为什么仅仅打扫并不足以证明海盗已经改过自新？"
+      },
+      "expectedAnswer": {
+        "en": "Cleaning is a concrete good deed after the pirate admits fault, but the children say goodness also requires a willingness to choose what is right and keep doing good.",
+        "zh": "承认错误后打扫是具体的善行，但孩子们也认为，成为好人还需要愿意选择正确的事并持续行善。"
+      },
+      "evidenceDialogIds": [
+        "2200002-220000214",
+        "2200002-220000216",
+        "2200002-220000217",
+        "2200005-220000504",
+        "2200005-220000505",
+        "2200005-220000507"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "questId": 20060,
+  "title": "Things a Father Can Do",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 52,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What health problem was Tunner experiencing?",
+        "zh": "图纳出现了什么健康问题？"
+      },
+      "expectedAnswer": {
+        "en": "He had a stubborn cold and a persistent cough.",
+        "zh": "他患了顽固的感冒，还一直咳嗽。"
+      },
+      "evidenceDialogIds": [
+        "2006001-200600103",
+        "2006001-200600101"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What ingredients did Tunner say were needed for the medicine?",
+        "zh": "图纳说做药需要什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "He asked for three Sweet Flowers.",
+        "zh": "他请旅行者找三朵甜甜花。"
+      },
+      "evidenceDialogIds": [
+        "2006001-200600107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who was supposed to prepare the medicine?",
+        "zh": "原本由谁来准备药？"
+      },
+      "expectedAnswer": {
+        "en": "Sister Jilliana at the Church was going to prepare it.",
+        "zh": "教会的修女吉莉安娜会为他准备。"
+      },
+      "evidenceDialogIds": [
+        "2006001-200600107",
+        "2006001-200600112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What can the medicine do, and what else does Jilliana say Tunner needs?",
+        "zh": "这种药能起什么作用，吉莉安娜还说图纳需要做什么？"
+      },
+      "expectedAnswer": {
+        "en": "It can relieve symptoms but not cure the underlying condition; he also needs to keep taking it and get plenty of rest.",
+        "zh": "药能缓解症状，却治不好病根；他还要继续服药并充分休息。"
+      },
+      "evidenceDialogIds": [
+        "2006008-200600801"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why did Tunner ask the Traveler not to tell Guy about the medicine?",
+        "zh": "图纳为什么请旅行者别把药的事告诉盖伊？"
+      },
+      "expectedAnswer": {
+        "en": "He did not want Guy to worry or do something foolish because of his father while serving with the Knights.",
+        "zh": "他不想让在骑士团服役的儿子担心自己，或为父亲做出鲁莽的事。"
+      },
+      "evidenceDialogIds": [
+        "2006001-200600112",
+        "2006001-200600113",
+        "2006001-200600114"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What conflict does Tunner reveal between needing care and supporting Guy?",
+        "zh": "图纳透露了他需要照顾与支持盖伊之间什么矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "He may need rest and help at home, but feels ashamed to trouble Guy while his son is fighting for the Knights and tries to avoid burdening him.",
+        "zh": "他可能需要休息并在家中得到帮助，却因儿子正在为骑士团战斗而羞于麻烦盖伊，尽量不让他担心。"
+      },
+      "evidenceDialogIds": [
+        "2006009-200600905",
+        "2006009-200600907",
+        "2006009-200600908"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 20043,
+  "title": "Michelle Never Stops!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 56,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What stopped Michelle from getting ready for work?",
+        "zh": "什么事情让米歇尔没法准备好去上班？"
+      },
+      "expectedAnswer": {
+        "en": "Her back suddenly started hurting.",
+        "zh": "她的背突然开始疼。"
+      },
+      "evidenceDialogIds": [
+        "2004301-200430103"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What had Michelle promised to do for Quinn?",
+        "zh": "米歇尔答应替奎因做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She had promised to help at his fruit stand.",
+        "zh": "她答应去他的水果摊帮忙。"
+      },
+      "evidenceDialogIds": [
+        "2004301-200430104"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which fruit had Quinn run out of?",
+        "zh": "奎因的摊位上缺哪种水果？"
+      },
+      "expectedAnswer": {
+        "en": "He had run out of sunsettias.",
+        "zh": "他没有日落果了。"
+      },
+      "evidenceDialogIds": [
+        "2004303-200430303"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why was Quinn worried about the delay in getting more sunsettias?",
+        "zh": "为什么奎因担心迟迟买不到日落果？"
+      },
+      "expectedAnswer": {
+        "en": "His customers might stop waiting, and Eury had already visited three times, so he feared losing a regular customer.",
+        "zh": "顾客可能不再等下去；欧芮已经来过三次，他怕失去这位老顾客。"
+      },
+      "evidenceDialogIds": [
+        "2004303-200430304",
+        "2004303-200430305"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the Traveler help Quinn without making Michelle work through her back pain?",
+        "zh": "旅行者如何在不让米歇尔忍痛工作的情况下帮助奎因？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler gathered the sunsettias, and Quinn told Michelle to go home and rest once the stall had no more customers.",
+        "zh": "旅行者帮忙采来日落果；摊位没有顾客后，奎因让米歇尔回家休息。"
+      },
+      "evidenceDialogIds": [
+        "2004303-200430309",
+        "2004303-200430310",
+        "2004305-200430503",
+        "2004305-200430513",
+        "2004306-200430602",
+        "2004306-200430603"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Michelle connect daily work with the blessing people receive from Barbatos?",
+        "zh": "米歇尔如何把日常工作与巴巴托斯赐予的祝福联系起来？"
+      },
+      "expectedAnswer": {
+        "en": "She says people are blessed by Barbatos and should do their part through work, which helps them feel the winds around them.",
+        "zh": "她说人们受到巴巴托斯的祝福，也应该努力工作尽一份力，这样才能感受到身边的风。"
+      },
+      "evidenceDialogIds": [
+        "2004306-200430606",
+        "2004306-200430607",
+        "2004306-200430609"
+      ]
+    }
+  ]
+}

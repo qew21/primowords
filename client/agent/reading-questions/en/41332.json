@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 41332,
+  "title": "Keeping Wanmin's Patrons Fed",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 96,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Wanmin Restaurant struggling during Lantern Rite?",
+        "zh": "海灯节期间，万民堂为什么忙不过来？"
+      },
+      "expectedAnswer": {
+        "en": "Many visitors are eating out for the festival, and Chef Mao and Xiangling are too busy handling orders and deliveries.",
+        "zh": "节日期间许多游客外出用餐，卯师傅和香菱忙着接单和送餐。"
+      },
+      "evidenceDialogIds": [
+        "4133202-413320204",
+        "4133202-413320205",
+        "4133202-413320206"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Atsuko feel homesick during the festival?",
+        "zh": "节日期间，阿笃为什么会想家？"
+      },
+      "expectedAnswer": {
+        "en": "Lantern Rite reminds her of home in Inazuma, but she does not plan to return there anytime soon.",
+        "zh": "海灯节让她想起稻妻的家，但她近期不打算回去。"
+      },
+      "evidenceDialogIds": [
+        "4133203-413320303",
+        "4133203-413320304",
+        "4133203-413320305"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Chef Mao ask the Traveler to find out from the dock workers?",
+        "zh": "卯师傅请旅行者向码头工人打听什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks the Traveler to ask Wrench Wang, Hammer Li, Guanhai, and Zhihua what they would like to eat so he can prepare their meals.",
+        "zh": "他请旅行者询问大腕、老李、观海和志华想吃什么，以便准备餐点。"
+      },
+      "evidenceDialogIds": [
+        "4133202-413320210",
+        "4133202-413320211",
+        "4133202-413320212",
+        "4133202-413320213"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the dock workers' food requests reflect their different preferences?",
+        "zh": "码头工人各自的点餐要求体现了哪些不同喜好？"
+      },
+      "expectedAnswer": {
+        "en": "Wrench Wang wants something with meat and Hammer Li favors soup with bamboo shoots, Guanhai wants sweet-and-sour fish, while Zhihua prefers a light pastry without meat or strong flavors.",
+        "zh": "大腕想吃带肉的菜，老李偏好竹笋汤，观海想吃甜酸鱼，志华则喜欢清淡、无肉且味道不重的点心。"
+      },
+      "evidenceDialogIds": [
+        "41332051-413320517",
+        "41332051-413320518",
+        "41332055-413320551",
+        "41332061-413320615",
+        "41332062-413320652",
+        "41332071-413320715",
+        "41332073-413320752"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler help Wanmin Restaurant serve customers and join the festival?",
+        "zh": "旅行者如何帮助万民堂服务顾客并参与节日？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler delivers Atsuko's order and gathers the dock workers' meal requests, then makes a Xiao Lantern so Chef Mao and Xiangling can take part in the celebration despite being busy.",
+        "zh": "旅行者送去阿笃的餐点、收集码头工人的点餐需求，还制作霄灯，让忙碌的卯师傅和香菱也能参与庆祝。"
+      },
+      "evidenceDialogIds": [
+        "4133202-413320207",
+        "4133202-413320209",
+        "4133202-413320213",
+        "4133214-413321412",
+        "4133214-413321415",
+        "4133214-413321417"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Chef Mao want to release the Xiao Lantern with Xiangling?",
+        "zh": "卯师傅为什么想和香菱一起放霄灯？"
+      },
+      "expectedAnswer": {
+        "en": "The lantern gives the busy father and daughter a chance to write a wish and celebrate Lantern Rite together once Xiangling returns from her delivery.",
+        "zh": "香菱送餐回来后，父女俩可以一起写下愿望、庆祝海灯节；这让忙碌的两人有机会共度节日。"
+      },
+      "evidenceDialogIds": [
+        "4133214-413321413",
+        "4133214-413321414",
+        "4133216-413321601"
+      ]
+    }
+  ]
+}

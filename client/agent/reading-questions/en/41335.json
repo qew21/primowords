@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 41335,
+  "title": "Verses and Vistas of Lantern Rite (Part I)",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 56,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What scene is Vermeer trying to paint for the Lantern Rite?",
+        "zh": "梵米尔想为海灯节画下什么景象？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to paint Liyue Harbor during the Lantern Rite festival.",
+        "zh": "他想描绘海灯节期间的璃月港。"
+      },
+      "evidenceDialogIds": [
+        "4133501-413350103",
+        "4133501-413350104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What do Vermeer and Qingzhou disagree about?",
+        "zh": "梵米尔和清昼对什么看法不同？"
+      },
+      "expectedAnswer": {
+        "en": "Vermeer believes a painting can capture the festival and Liyue, while Qingzhou thinks poetry is better suited to their subtle charm and grandeur.",
+        "zh": "梵米尔认为绘画能捕捉节日与璃月；清昼则觉得诗歌更适合表现其中含蓄的魅力和壮美。"
+      },
+      "evidenceDialogIds": [
+        "4133503-413350310",
+        "4133503-413350311",
+        "4133503-413350312",
+        "4133503-413350313"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What material does Vermeer need to make special paint?",
+        "zh": "梵米尔制作特殊颜料需要什么材料？"
+      },
+      "expectedAnswer": {
+        "en": "He needs Whopperflower Nectar from a Pyro Whopperflower.",
+        "zh": "他需要从火焰骗骗花身上取得骗骗花蜜。"
+      },
+      "evidenceDialogIds": [
+        "4133503-413350328",
+        "4133503-413350329",
+        "4133503-413350330"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Vermeer and Qingzhou explain the strengths of their chosen art forms?",
+        "zh": "梵米尔和清昼如何说明各自艺术形式的长处？"
+      },
+      "expectedAnswer": {
+        "en": "Vermeer argues that a painting can capture the festival's essence, while Qingzhou believes poetry better conveys Liyue's subtle charm and cannot be matched by an image.",
+        "zh": "梵米尔认为绘画能捕捉节日精髓；清昼则相信诗歌更能传达璃月含蓄的魅力，图像无法与之相比。"
+      },
+      "evidenceDialogIds": [
+        "4133503-413350310",
+        "4133503-413350311",
+        "4133503-413350312",
+        "4133503-413350313"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Vermeer turn their argument into a fair test of their claims?",
+        "zh": "梵米尔如何把两人的争论变成公平的检验？"
+      },
+      "expectedAnswer": {
+        "en": "He proposes that each create a work about Liyue Harbor during Lantern Rite, display both pieces, and ask an impartial judge to critique them.",
+        "zh": "他提议两人各自创作一件描绘海灯节璃月港的作品，展示后请公正的评判者点评。"
+      },
+      "evidenceDialogIds": [
+        "4133503-413350317",
+        "4133503-413350318",
+        "4133503-413350319",
+        "4133503-413350320"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Vermeer balance his public confidence with keeping his personal wish private?",
+        "zh": "梵米尔如何在公开表达自信的同时保留个人愿望？"
+      },
+      "expectedAnswer": {
+        "en": "He loudly predicts that his painting will impress Qingzhou, but he refuses to reveal the wish written on his Xiao Lantern because he believes telling it could prevent it from coming true.",
+        "zh": "他大声预言自己的画会让清昼刮目相看，却不肯透露写在霄灯上的愿望，因为他相信说出来可能会让愿望落空。"
+      },
+      "evidenceDialogIds": [
+        "4133503-413350322",
+        "4133503-413350323",
+        "4133507-413350706",
+        "4133507-413350707"
+      ]
+    }
+  ]
+}

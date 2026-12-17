@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 22200,
+  "title": "A Bottomless Appetite",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 61,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the doctor say is causing the man's loud stomach growling?",
+        "zh": "医生说这名男子肚子大声咕噜叫的原因是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is hungry, not sick.",
+        "zh": "他只是饿了，并没有生病。"
+      },
+      "evidenceDialogIds": [
+        "2220001-222000105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does the man hesitate to eat his fill at every meal?",
+        "zh": "这名男子为什么不敢每顿饭都吃饱？"
+      },
+      "expectedAnswer": {
+        "en": "He has a larger appetite than most people, and eating his fill each time would strain his wallet.",
+        "zh": "他的胃口比一般人大，每顿都吃饱会让钱包吃不消。"
+      },
+      "evidenceDialogIds": [
+        "2220001-222000106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the man ask the Traveler to choose for him?",
+        "zh": "这名男子请旅行者替他挑选什么？"
+      },
+      "expectedAnswer": {
+        "en": "A delicious, filling dish from his list of options.",
+        "zh": "从他的备选清单中挑一道美味又顶饱的菜。"
+      },
+      "evidenceDialogIds": [
+        "2220001-222000108",
+        "2220001-222000110"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the man's appetite create a conflict between staying satisfied and managing money?",
+        "zh": "这名男子的胃口如何造成吃饱与省钱之间的矛盾？"
+      },
+      "expectedAnswer": {
+        "en": "The doctor says he should eat full meals, but his unusually large appetite makes that expensive, so he looks for a smaller dish between meals to keep working without overspending.",
+        "zh": "医生建议他吃饱正餐，但他胃口特别大，照做会很花钱；因此他想在两餐之间吃点东西，既能继续工作也不至于花太多。"
+      },
+      "evidenceDialogIds": [
+        "2220001-222000106",
+        "2220001-222000107",
+        "2220001-222000110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two qualities does the man want the chosen dish to have, and why?",
+        "zh": "这名男子希望选中的菜具备哪两种特点？为什么？"
+      },
+      "expectedAnswer": {
+        "en": "He wants it to taste good and be filling, so it will quiet his hunger and keep his stomach from distracting him through the day.",
+        "zh": "他希望菜既好吃又顶饱，这样就能缓解饥饿，避免肚子整天影响自己。"
+      },
+      "evidenceDialogIds": [
+        "2220001-222000108",
+        "2220001-222000109",
+        "2220001-222000110",
+        "2220002-222000203"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the tasting outcomes show that portion size and food quality are separate needs?",
+        "zh": "品尝后的不同反馈如何说明分量和食物品质是两种不同需求？"
+      },
+      "expectedAnswer": {
+        "en": "A large portion can quiet his stomach even if it smells or tastes poor, while a delicious dish can still leave him hungry if the serving is too small; he wants both qualities together.",
+        "zh": "分量很大时，即使气味或味道不好也能暂时填饱肚子；而美味的菜如果太少仍会让他饿，所以他希望两者兼具。"
+      },
+      "evidenceDialogIds": [
+        "2220010-222001001",
+        "2220010-222001002",
+        "2220011-222001101",
+        "2220011-222001102",
+        "2220013-222001301",
+        "2220013-222001302"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 71808,
+  "title": "The Secret of Nantianmen",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 36,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What event does Jiu tell the Traveler to await?",
+        "zh": "阿鸠让旅行者等待什么事情？"
+      },
+      "expectedAnswer": {
+        "en": "Jiu tells the Traveler to await His awakening.",
+        "zh": "阿鸠让旅行者等候祂苏醒。"
+      },
+      "evidenceDialogIds": [
+        "7180802-718080209",
+        "7180806-718080601"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Jiayi arrange for the missing child?",
+        "zh": "嘉义如何安排寻找失踪的孩子？"
+      },
+      "expectedAnswer": {
+        "en": "He sends for someone to bring the child back to the city.",
+        "zh": "他派人把孩子送回城里。"
+      },
+      "evidenceDialogIds": [
+        "7180803-718080303",
+        "7180803-718080306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What priority does Jiayi emphasize after hearing about the earthquake and monsters?",
+        "zh": "听到地震和怪物的消息后，嘉义强调什么优先事项？"
+      },
+      "expectedAnswer": {
+        "en": "He says safety is the top priority.",
+        "zh": "他说安全是首要考虑。"
+      },
+      "evidenceDialogIds": [
+        "7180808-718080803",
+        "7180808-718080805"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Jiu and Jiayi interpret the girl's claims differently?",
+        "zh": "阿鸠和嘉义如何以不同方式理解女孩的话？"
+      },
+      "expectedAnswer": {
+        "en": "Jiu suggests the Traveler will understand when He awakens, while Jiayi dismisses the claims as nonsense from strange books.",
+        "zh": "阿鸠说祂苏醒时旅行者就会明白；嘉义则认为那些话是奇怪书本里的胡言乱语。"
+      },
+      "evidenceDialogIds": [
+        "7180802-718080207",
+        "7180802-718080209",
+        "7180803-718080305",
+        "7180803-718080306"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Jiayi respond differently to reports of unusual events and of normal conditions?",
+        "zh": "嘉义听到异常事件和正常情况的报告时，回应有何不同？"
+      },
+      "expectedAnswer": {
+        "en": "When earthquakes and monsters are reported, he questions their cause and promises a detailed report; when everything seems normal, he welcomes the news and turns to the next task.",
+        "zh": "听到地震和怪物报告时，他追问原因并承诺提交详细报告；一切看似正常时，他欣然接受消息，继续处理下一项工作。"
+      },
+      "evidenceDialogIds": [
+        "7180808-718080803",
+        "7180808-718080804",
+        "7180808-718080806",
+        "7180809-718080902",
+        "7180809-718080904",
+        "7180809-718080905"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What recurring challenge does Jiayi describe across the different outcomes?",
+        "zh": "嘉义描述了贯穿各种结果的什么困难？"
+      },
+      "expectedAnswer": {
+        "en": "His workload keeps growing, and completing one errand does not leave him with less work overall.",
+        "zh": "他的工作量不断增加，完成一件差事也不会让整体工作变少。"
+      },
+      "evidenceDialogIds": [
+        "7180803-718080309",
+        "7180808-718080807",
+        "7180809-718080905"
+      ]
+    }
+  ]
+}

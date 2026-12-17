@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 41413,
+  "title": "Dream of Wind and Flowers",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 75,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who chooses which flower is offered to Barbatos at the ceremony?",
+        "zh": "仪式上由谁挑选献给巴巴托斯的花？"
+      },
+      "expectedAnswer": {
+        "en": "The Windblume Star chooses the flower.",
+        "zh": "由风花节之星挑选献花。"
+      },
+      "evidenceDialogIds": [
+        "4141302-414130207",
+        "4141302-414130209",
+        "4141302-414130216"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Venti take the Traveler after the ceremony?",
+        "zh": "仪式结束后，温迪带旅行者去了哪里？"
+      },
+      "expectedAnswer": {
+        "en": "He takes the Traveler to Stormterror's Lair.",
+        "zh": "他带旅行者去了风龙废墟。"
+      },
+      "evidenceDialogIds": [
+        "4141304-414130406",
+        "4141304-414130409"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How did people use the word Windblume in Old Mondstadt?",
+        "zh": "旧蒙德的人们如何使用“风之花”这个词？"
+      },
+      "expectedAnswer": {
+        "en": "It was a code word for staying in contact and organizing resistance in secret.",
+        "zh": "它是人们秘密联络、组织反抗行动时使用的暗号。"
+      },
+      "evidenceDialogIds": [
+        "4141307-414130718"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti say there is no single true Windblume flower?",
+        "zh": "温迪为什么说不存在唯一正确的风之花？"
+      },
+      "expectedAnswer": {
+        "en": "Each person can choose a different flower to express what Windblume means to them, reflecting the freedom to define it.",
+        "zh": "每个人都可以挑选不同的花来表达风之花对自己的意义，这体现了定义它的自由。"
+      },
+      "evidenceDialogIds": [
+        "4141307-414130714",
+        "4141307-414130715",
+        "4141307-414130716",
+        "4141307-414130725"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Windblume's history as a secret code connect to its meaning today?",
+        "zh": "风之花曾是秘密暗号的历史，如何关联它今天的意义？"
+      },
+      "expectedAnswer": {
+        "en": "The old code helped people organize resistance, and Venti links the tradition's continuing meaning to freedom, courage, and the right to choose one's own symbol.",
+        "zh": "过去的暗号帮助人们组织反抗；温迪认为，这项传统如今仍象征自由、勇气，以及选择自身象征的权利。"
+      },
+      "evidenceDialogIds": [
+        "4141307-414130718",
+        "4141307-414130719",
+        "4141307-414130721",
+        "4141307-414130725"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the ceremony combine personal choice with representing all of Mondstadt?",
+        "zh": "仪式如何兼顾个人选择与代表整个蒙德？"
+      },
+      "expectedAnswer": {
+        "en": "The Windblume Star freely chooses a flower that feels meaningful, then offers it on behalf of the whole city as an expression of shared will.",
+        "zh": "风花节之星可以自由挑选一朵对自己有意义的花，再代表全城献上它，表达共同的心愿。"
+      },
+      "evidenceDialogIds": [
+        "4141302-414130203",
+        "4141302-414130209",
+        "4141307-414130725",
+        "4141307-414130729"
+      ]
+    }
+  ]
+}

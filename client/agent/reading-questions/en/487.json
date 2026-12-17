@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 487,
+  "title": "Margaret's Longing",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 78,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Prince?",
+        "zh": "王子是什么？"
+      },
+      "expectedAnswer": {
+        "en": "He is Margaret's black pet cat, who has gone missing.",
+        "zh": "它是玛格丽特养的黑猫，现在走失了。"
+      },
+      "evidenceDialogIds": [
+        "48704-4870401",
+        "48703-4870301"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did Prince take from Venti?",
+        "zh": "王子从温迪那里偷走了什么？"
+      },
+      "expectedAnswer": {
+        "en": "He stole Venti's spare astral-iron lyre strings.",
+        "zh": "它偷走了温迪备用的陨星铁琴弦。"
+      },
+      "evidenceDialogIds": [
+        "48701-4870105",
+        "48701-4870111"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Margaret give the searchers to help find Prince?",
+        "zh": "玛格丽特给搜寻者什么东西来帮助找到王子？"
+      },
+      "expectedAnswer": {
+        "en": "She gives them fish, which is Prince's favorite food and may lure him out.",
+        "zh": "她给了他们鱼，因为鱼是王子最喜欢的食物，或许能把它引出来。"
+      },
+      "evidenceDialogIds": [
+        "48701-4870121",
+        "48705-4870504"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the strings help the Traveler track Prince?",
+        "zh": "琴弦如何帮助旅行者追踪王子？"
+      },
+      "expectedAnswer": {
+        "en": "The astral-iron strings contain Anemo energy, so the Traveler can use Elemental Sight to follow their elemental traces toward the cat.",
+        "zh": "陨星铁琴弦含有风元素能量，因此旅行者可以用元素视野沿着元素痕迹找到猫。"
+      },
+      "evidenceDialogIds": [
+        "48701-4870115",
+        "48701-4870118",
+        "48701-4870119"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Venti need the Traveler to search for the strings himself?",
+        "zh": "为什么温迪需要旅行者替他寻找琴弦？"
+      },
+      "expectedAnswer": {
+        "en": "He wants them for his performance but stays away because he is allergic to cats and develops symptoms when near Prince.",
+        "zh": "他想拿回琴弦演奏，但因为对猫过敏，靠近王子时会出现过敏症状。"
+      },
+      "evidenceDialogIds": [
+        "48701-4870111",
+        "48703-4870310",
+        "48703-4870311",
+        "48703-4870312"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Prince's behavior make the search difficult?",
+        "zh": "王子的行为为什么让搜寻变得困难？"
+      },
+      "expectedAnswer": {
+        "en": "He is quick to flee when approached, so Paimon suggests moving quietly and using fish to coax him closer instead of chasing him directly.",
+        "zh": "有人靠近时它会迅速逃走，所以派蒙建议轻声行动并用鱼把它引近，而不是直接追赶。"
+      },
+      "evidenceDialogIds": [
+        "48705-4870501",
+        "48705-4870502",
+        "48705-4870504",
+        "48705-4870505",
+        "48712-4871201",
+        "48712-4871202"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "questId": 485,
+  "title": "Outrider Style",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 85,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "How does Amber get across the gap to reach Raptor?",
+        "zh": "安柏如何越过缺口追上怪鸟？"
+      },
+      "expectedAnswer": {
+        "en": "She takes a risk and glides across, using a wind current she notices from the air.",
+        "zh": "她冒险滑翔越过缺口，并利用从空中发现的一股上升气流。"
+      },
+      "evidenceDialogIds": [
+        "48503-4850323",
+        "48503-4850324",
+        "48503-4850325",
+        "48506-4850601",
+        "48506-4850602"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Amber discover about the wind currents near Raptor?",
+        "zh": "安柏发现怪鸟附近的风场有什么情况？"
+      },
+      "expectedAnswer": {
+        "en": "There is only one current, and Raptor could not escape in the direction he pretended to take.",
+        "zh": "那里只有一股上升气流，因此怪鸟不可能沿着他假装要走的方向逃脱。"
+      },
+      "evidenceDialogIds": [
+        "48506-4850602",
+        "48506-4850603",
+        "48506-4850604"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Amber taken the gliding license exam so many times?",
+        "zh": "安柏为什么多次参加飞行执照考试？"
+      },
+      "expectedAnswer": {
+        "en": "Her license keeps being revoked because she breaks restricted-gliding or landing rules, even though she passes each exam on the first try.",
+        "zh": "她每次都能通过考试，却因违反限制滑翔或降落规定而被吊销执照。"
+      },
+      "evidenceDialogIds": [
+        "48506-4850613",
+        "48506-4850614",
+        "48506-4850615"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler's reasoning help Amber see through Raptor's bluff?",
+        "zh": "旅行者的推理如何帮助安柏看穿怪鸟的虚张声势？"
+      },
+      "expectedAnswer": {
+        "en": "They examine possible routes and rule out mechanisms, elemental magic, and grappling points; with only one wind current available, Amber realizes Raptor must pass them to escape.",
+        "zh": "他们逐一排除可行路线、机关、元素魔法和攀爬点；既然只有一股上升气流，安柏便意识到怪鸟逃跑时一定会经过他们。"
+      },
+      "evidenceDialogIds": [
+        "48503-4850310",
+        "48503-4850313",
+        "48503-4850314",
+        "48503-4850315",
+        "48503-4850316",
+        "48503-4850317",
+        "48503-4850318",
+        "48503-4850319",
+        "48503-4850320",
+        "48503-4850321",
+        "48506-4850602",
+        "48506-4850604"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber's childhood story help her take the dangerous leap?",
+        "zh": "安柏童年读过的故事如何让她敢于冒险跳跃？"
+      },
+      "expectedAnswer": {
+        "en": "She remembers that the first birds learned to fly through courage, trusts the wind, and accepts the risk despite Raptor's taunts.",
+        "zh": "她想起故事里最初的飞鸟靠勇气学会飞翔，于是相信风并接受风险，不理会怪鸟的嘲讽。"
+      },
+      "evidenceDialogIds": [
+        "48503-4850326",
+        "48503-4850327",
+        "48503-4850331",
+        "48503-4850332",
+        "48503-4850336",
+        "48503-4850337",
+        "48503-4850338"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Amber turn the pursuit into the Traveler's final exam stage?",
+        "zh": "安柏如何把追捕过程变成旅行者的最终考试环节？"
+      },
+      "expectedAnswer": {
+        "en": "She makes gliding through the enemy-filled route part of a custom final test, with catching Raptor and earning the license as the goal.",
+        "zh": "她把穿越敌人所在路线的滑翔设计为特别的最终考核，目标是抓住怪鸟并取得执照。"
+      },
+      "evidenceDialogIds": [
+        "48506-4850619",
+        "48511-4851101",
+        "48511-4851102",
+        "48511-4851103",
+        "48511-4851104",
+        "48511-4851105",
+        "48511-4851107",
+        "48511-4851109",
+        "48511-4851115"
+      ]
+    }
+  ]
+}

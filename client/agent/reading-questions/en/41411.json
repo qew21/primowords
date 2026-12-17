@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "questId": 41411,
+  "title": "Missive of Cloud and Fog",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 174,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has Kaeya not finished his poetry homework?",
+        "zh": "凯亚为什么还没完成诗歌作业？"
+      },
+      "expectedAnswer": {
+        "en": "He has been helping Jean handle the many tasks that come with the busy festival period.",
+        "zh": "节日期间事务繁忙，他一直在帮琴处理各种工作。"
+      },
+      "evidenceDialogIds": [
+        "4141101-414110105",
+        "4141101-414110108",
+        "4141101-414110109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What gift is Nimrod making for his wife?",
+        "zh": "尼姆罗德正为妻子制作什么礼物？"
+      },
+      "expectedAnswer": {
+        "en": "He is making a small wooden house with glowing Small Lamp Grass and handmade furniture inside.",
+        "zh": "他在做一座小木屋，里面装有发光的小灯草和手工家具。"
+      },
+      "evidenceDialogIds": [
+        "4141114-414111415",
+        "4141114-414111417"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Rosaria say the map on Barbara's letter points?",
+        "zh": "罗莎莉亚说芭芭拉信上的地图指向哪里？"
+      },
+      "expectedAnswer": {
+        "en": "She identifies an area of open land around Dawn Winery.",
+        "zh": "她认出那是晨曦酒庄附近的一片空地。"
+      },
+      "evidenceDialogIds": [
+        "4141110-414111013",
+        "4141110-414111014",
+        "4141110-414111015"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What reveals that the buried package was meant as a gift rather than a real threat?",
+        "zh": "什么细节表明埋藏的包裹是礼物，而不是真正的威胁？"
+      },
+      "expectedAnswer": {
+        "en": "It contains a Windwheel Aster wreath and a note apologizing for the alarming approach and expressing sincere admiration for Barbara.",
+        "zh": "包裹里有一圈风车菊花环和一张便条，为吓人的送礼方式道歉，并真诚表达对芭芭拉的仰慕。"
+      },
+      "evidenceDialogIds": [
+        "4141113-414111304",
+        "4141113-414111306",
+        "4141113-414111311",
+        "4141113-414111315"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Nimrod want to make his wife a gift, and what deeper issue remains?",
+        "zh": "尼姆罗德为什么想给妻子做礼物？还有什么更深层的问题没有解决？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to make amends for drinking that causes arguments, but Paimon reminds him that a gift alone cannot replace treating his wife fairly.",
+        "zh": "他想弥补饮酒引发争吵的问题；但派蒙提醒他，光送礼物不能代替公平对待妻子。"
+      },
+      "evidenceDialogIds": [
+        "4141114-414111404",
+        "4141114-414111405",
+        "4141114-414111408",
+        "4141114-414111409",
+        "4141103-414110302"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Rosaria help Barbara move from panic toward action?",
+        "zh": "罗莎莉亚如何帮助芭芭拉从惊慌转向采取行动？"
+      },
+      "expectedAnswer": {
+        "en": "She confirms Jean is safe, studies the map to identify the likely area, and urges Barbara to face the situation instead of letting fear take over.",
+        "zh": "她确认琴很安全，研究地图找出最可能的地点，并催促芭芭拉面对情况、不要被恐惧控制。"
+      },
+      "evidenceDialogIds": [
+        "4141110-414111005",
+        "4141110-414111013",
+        "4141110-414111019",
+        "4141110-414111029"
+      ]
+    }
+  ]
+}

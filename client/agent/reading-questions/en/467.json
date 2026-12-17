@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 467,
+  "title": "The Art of Cooking",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 82,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is Lynn, and what is she doing when the Traveler meets her?",
+        "zh": "旅行者遇见琳时，她是谁，正在做什么？"
+      },
+      "expectedAnswer": {
+        "en": "She is the Adventurers' Guild's survival expert, experimenting with new recipes.",
+        "zh": "她是冒险家协会的生存专家，正在试做新菜谱。"
+      },
+      "evidenceDialogIds": [
+        "46701-4670105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What dish does Lynn ask the Traveler to prepare?",
+        "zh": "琳请旅行者准备什么菜？"
+      },
+      "expectedAnswer": {
+        "en": "She asks for a Chicken-Mushroom Skewer made with mushrooms and meat.",
+        "zh": "她请旅行者用蘑菇和肉制作野菇鸡肉串。"
+      },
+      "evidenceDialogIds": [
+        "46701-4671001"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does Lynn suggest getting ingredients for future meals?",
+        "zh": "琳建议今后去哪里寻找食材？"
+      },
+      "expectedAnswer": {
+        "en": "She says to search carefully while exploring the wilderness or buy ingredients at Mondstadt's Good Hunter restaurant.",
+        "zh": "她建议旅行者在野外探索时仔细搜寻，或到蒙德的猎鹿人餐馆购买食材。"
+      },
+      "evidenceDialogIds": [
+        "46703-4670312",
+        "46703-4670313"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lynn's feedback vary with the Traveler's cooking results?",
+        "zh": "琳对旅行者不同烹饪成果的评价有什么变化？"
+      },
+      "expectedAnswer": {
+        "en": "She calls a weaker attempt a borderline pass, a better one pretty good, and the best one really tasty and evidence of a gift for cooking; she recommends harder dishes as skill improves.",
+        "zh": "她把较差的成果评为勉强及格，较好的评为相当不错，最好的则称为非常美味并说旅行者有烹饪天赋；随着技巧进步，她还建议尝试更难的菜。"
+      },
+      "evidenceDialogIds": [
+        "46703-4670307",
+        "46703-4670309",
+        "46711-4671107",
+        "46711-4671109",
+        "46712-4671207",
+        "46712-4671209"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Lynn turn the cooking practice into a learning exchange?",
+        "zh": "琳如何把烹饪练习变成一次教学交流？"
+      },
+      "expectedAnswer": {
+        "en": "She lets the Traveler practice with an expert, gives raw ingredients in return for the meal, evaluates the dish, and encourages trying more difficult recipes when their skill allows.",
+        "zh": "她让旅行者在专家指导下练习，用原料换取做好的菜，评价成品，并鼓励旅行者在能力允许时挑战更难的菜谱。"
+      },
+      "evidenceDialogIds": [
+        "46701-4670803",
+        "46703-4670310",
+        "46703-4670309",
+        "46711-4671109"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Lynn's survival advice and ingredient tips support one another?",
+        "zh": "琳的野外生存建议和食材提示如何相互补充？"
+      },
+      "expectedAnswer": {
+        "en": "Her rule to eat before setting out stresses preparation, while learning to find ingredients in the wilderness helps travelers keep preparing meals once they are exploring.",
+        "zh": "她提醒出发前要吃饱，强调提前准备；学会在野外寻找食材，则能帮助旅行者探索时继续准备餐食。"
+      },
+      "evidenceDialogIds": [
+        "46701-4670106",
+        "46703-4670312",
+        "46703-4670313"
+      ]
+    }
+  ]
+}

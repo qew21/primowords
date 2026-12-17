@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 418,
+  "title": "Break the Sword Cemetery Seal",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 40,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Livingstone say the swords around the seal mark?",
+        "zh": "利文斯通说封印周围的剑标记着什么？"
+      },
+      "expectedAnswer": {
+        "en": "They mark the graves of warriors who fell on an ancient battlefield, which survivors sealed with elemental power so the dead could rest undisturbed.",
+        "zh": "这些剑标记着古战场上阵亡战士的墓地；幸存者用元素力量封住此地，好让逝者不受打扰地安息。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180224",
+        "41802-4180240"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What keeps the three seal barriers intact?",
+        "zh": "什么维持着三道封印屏障？"
+      },
+      "expectedAnswer": {
+        "en": "Three nearby Elemental Monuments, one in each of three hilichurl camps, sustain the barriers.",
+        "zh": "附近三个丘丘人营地中的三座元素方碑维持着屏障。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180260",
+        "41802-4180261"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Livingstone ask the Traveler to do to break the seal?",
+        "zh": "利文斯通请旅行者做什么来解开封印？"
+      },
+      "expectedAnswer": {
+        "en": "Clear the three hilichurl camps and activate the three Elemental Monuments.",
+        "zh": "他请旅行者清理三个丘丘人营地并启动三座元素方碑。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180284"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the monument locations explain why Livingstone cannot finish the task alone?",
+        "zh": "方碑的位置如何说明利文斯通无法独自完成任务？"
+      },
+      "expectedAnswer": {
+        "en": "The monuments are inside hostile camps: one is in an arena, one is guarded by a shielded brute near a pool, and one is surrounded by samachurls and Abyss Mages, so activating them requires more fighting strength than Livingstone has.",
+        "zh": "方碑都在敌对营地里：一座位于竞技场，一座靠近水池且有持盾的大型敌人把守，另一座则被萨满和深渊法师围住；启动它们需要利文斯通不具备的战斗力。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180263",
+        "41802-4180271",
+        "41802-4180273",
+        "41802-4180274"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Does Livingstone's excuse justify breaking the seal?",
+        "zh": "利文斯通的借口足以证明解封合理吗？"
+      },
+      "expectedAnswer": {
+        "en": "He argues that the hilichurl camps are already disturbing the warriors' graves and casts the task as clearing them away, though his eagerness to see the treasure behind the seal also gives him a personal motive.",
+        "zh": "他辩称丘丘人营地已经在扰乱战士的墓地，把任务说成是清理营地；不过他急于查看封印后的宝藏，也说明他有自己的私心。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180224",
+        "41802-4180240",
+        "41802-4180241",
+        "41802-4180285"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What contrast emerges between Livingstone's grand claims and his request for help?",
+        "zh": "利文斯通自夸的话与求助请求形成了什么反差？"
+      },
+      "expectedAnswer": {
+        "en": "He boasts of unmatched wisdom and courage and mocks the tribes, yet admits that he lacks the brute force to overcome their camps and needs the Traveler to activate the monuments.",
+        "zh": "他吹嘘自己智慧和勇气无人能及，还嘲讽部族；但又承认自己缺少攻破营地所需的蛮力，必须请旅行者启动方碑。"
+      },
+      "evidenceDialogIds": [
+        "41802-4180262",
+        "41802-4180272",
+        "41802-4180274",
+        "41802-4180284",
+        "41802-4180286"
+      ]
+    }
+  ]
+}

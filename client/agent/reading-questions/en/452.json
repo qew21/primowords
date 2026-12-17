@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 2,
+  "questId": 452,
+  "title": "Another Day as an Outrider!",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 58,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where do Mondstadt's wolves usually stay?",
+        "zh": "蒙德的狼通常待在哪里？"
+      },
+      "expectedAnswer": {
+        "en": "They normally remain in Wolvendom and the Brightcrown Mountains.",
+        "zh": "它们通常待在奔狼领和明冠山地。"
+      },
+      "evidenceDialogIds": [
+        "45201-4520132",
+        "45201-4520133",
+        "45201-4520134"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Who is actually attacking the carts at Drunkard Gorge?",
+        "zh": "醉汉峡袭击货车的其实是什么？"
+      },
+      "expectedAnswer": {
+        "en": "Hilichurls are attacking the carts, not the wolves.",
+        "zh": "袭击货车的是丘丘人，不是狼。"
+      },
+      "evidenceDialogIds": [
+        "45202-4520202",
+        "45202-4520203",
+        "45202-4520204"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which village does Siegfria say the wolves attacked?",
+        "zh": "西格弗里亚说狼袭击了哪个村庄？"
+      },
+      "expectedAnswer": {
+        "en": "She reports that the wolves attacked Springvale that morning.",
+        "zh": "她报告说狼在当天早上袭击了清泉镇。"
+      },
+      "evidenceDialogIds": [
+        "45203-4520304",
+        "45203-4520305",
+        "45203-4520306"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Amber investigate the reports of wolves near Drunkard Gorge?",
+        "zh": "安柏为什么要调查醉汉峡附近有狼出没的报告？"
+      },
+      "expectedAnswer": {
+        "en": "Wolves have begun venturing beyond their usual territory and attacking carts, which breaks the pattern Amber knows for Mondstadt's wolves.",
+        "zh": "狼开始离开平时活动的区域并袭击货车，这与安柏熟悉的蒙德狼群活动规律不符。"
+      },
+      "evidenceDialogIds": [
+        "45201-4520117",
+        "45201-4520118",
+        "45201-4520119",
+        "45201-4520132",
+        "45201-4520134",
+        "45201-4520136"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do the hilichurls take advantage of the wolf scare?",
+        "zh": "丘丘人如何利用人们对狼群的恐慌？"
+      },
+      "expectedAnswer": {
+        "en": "They attack the carts while people are focused on the wolves, using the fear and confusion around the pack's movements as cover.",
+        "zh": "人们把注意力放在狼身上时，丘丘人趁机袭击货车，借狼群活动引发的恐惧和混乱掩护自己。"
+      },
+      "evidenceDialogIds": [
+        "45202-4520202",
+        "45202-4520203",
+        "45203-4520303"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does Siegfria's account reveal about the two threats?",
+        "zh": "西格弗里亚的说法揭示了两种威胁之间什么关系？"
+      },
+      "expectedAnswer": {
+        "en": "The cart attack at Drunkard Gorge is caused by hilichurls, but wolves really did attack Springvale, so both dangers are present.",
+        "zh": "醉汉峡的货车袭击是丘丘人所为，但狼确实袭击了清泉镇，因此两种危险都真实存在。"
+      },
+      "evidenceDialogIds": [
+        "45202-4520202",
+        "45203-4520303",
+        "45203-4520304",
+        "45203-4520305",
+        "45203-4520308"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "questId": 70001,
+  "title": "The Sound of Discord",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 56,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why are Treasure Hoarders taking advantage of the Windblume Festival?",
+        "zh": "盗宝团为什么趁风花节期间下手？"
+      },
+      "expectedAnswer": {
+        "en": "The crowds are distracted by the festivities and the Knights are busy maintaining order, leaving shops vulnerable.",
+        "zh": "人群被庆典分散注意力，骑士团又忙于维持秩序，商店因此容易遭窃。"
+      },
+      "evidenceDialogIds": [
+        "7000102-700010207",
+        "7000102-700010208"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What code phrase helps identify the infiltrators?",
+        "zh": "用来识别潜入者的暗号是什么？"
+      },
+      "expectedAnswer": {
+        "en": "The prompt is “When the wind blows the flowers about,” and the expected reply is “that's when bystanders should watch out.”",
+        "zh": "暗语是“风吹花落时”，正确回应是“路人便要提高警惕”。"
+      },
+      "evidenceDialogIds": [
+        "7000102-700010213",
+        "7000102-700010214"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Where does the captured suspect plan to meet the other Treasure Hoarders?",
+        "zh": "被抓获的嫌疑人说要在哪里与其他盗宝团成员碰头？"
+      },
+      "expectedAnswer": {
+        "en": "He says they will meet at Windrise.",
+        "zh": "他说他们会在风起地碰面。"
+      },
+      "evidenceDialogIds": [
+        "7000103-700010304",
+        "7000103-700010305"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Vile avoid a large-scale search of the city?",
+        "zh": "薇儿为什么不在城里进行大规模搜查？"
+      },
+      "expectedAnswer": {
+        "en": "A search could alert the infiltrators and spoil the festival, while the Knights are already stretched thin keeping order.",
+        "zh": "大搜查可能惊动潜入者、破坏节庆气氛；骑士团也已忙于维持秩序。"
+      },
+      "evidenceDialogIds": [
+        "7000102-700010207",
+        "7000102-700010210",
+        "7000102-700010220"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Vile use the Traveler to find the outdoor base discreetly?",
+        "zh": "薇儿如何利用旅行者，悄悄找到城外的据点？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler uses the secret phrase to identify a hoarder, gets the Windrise meeting location, and lets Vile call the Knights after the suspect is caught.",
+        "zh": "旅行者用暗号辨认出盗宝团成员并问出风起地的碰头地点；嫌疑人被抓后，薇儿再通知骑士团。"
+      },
+      "evidenceDialogIds": [
+        "7000102-700010213",
+        "7000102-700010217",
+        "7000103-700010304",
+        "7000103-700010305",
+        "7000106-700010605"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the exchange distinguish a hoarder from ordinary citizens?",
+        "zh": "这段暗号对答如何区分盗宝团和普通市民？"
+      },
+      "expectedAnswer": {
+        "en": "A hoarder completes the exact code, while ordinary citizens interpret the wind-and-flowers line normally or as encouragement about the festival.",
+        "zh": "盗宝团会说出准确的回应；普通市民则按字面理解风与花，或把它当作节日祝福。"
+      },
+      "evidenceDialogIds": [
+        "7000102-700010213",
+        "7000102-700010214",
+        "7000103-700010303",
+        "7000104-700010403",
+        "7000105-700010504",
+        "7000105-700010505"
+      ]
+    }
+  ]
+}

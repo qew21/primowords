@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "questId": 1015,
+  "title": "Guizhong",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 171,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qiqi ask the group to find for her?",
+        "zh": "七七请一行人为她寻找什么？"
+      },
+      "expectedAnswer": {
+        "en": "She asks them to find a legendary adeptibeast called the Cocogoat, which she believes provides tasty milk.",
+        "zh": "她请他们寻找传说中的仙兽“椰羊”，并相信它能产出好喝的奶。"
+      },
+      "evidenceDialogIds": [
+        "101509-10150927",
+        "101509-10150935",
+        "101509-10150936",
+        "101509-10150937",
+        "101509-10150938",
+        "101509-10150939"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is the Guizhong Ballista designed to do?",
+        "zh": "归终机是用来做什么的？"
+      },
+      "expectedAnswer": {
+        "en": "It is an old adeptal crossbow turret that automatically fires at large monsters to protect Liyue from external threats.",
+        "zh": "它是一种古老的仙家弩炮机关，会自动攻击大型魔物，保护璃月免受外部威胁。"
+      },
+      "evidenceDialogIds": [
+        "101509-10150929",
+        "101509-10150931",
+        "101509-10150932",
+        "101509-10150933"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Qiqi's note clarify about the milk she wants?",
+        "zh": "七七的字条澄清了她想要的是什么奶？"
+      },
+      "expectedAnswer": {
+        "en": "She was trying to remember the name coconut milk, not milk from a separate Cocogoat animal.",
+        "zh": "她想起的其实是椰奶，并不是某种名为“椰羊”的动物产的奶。"
+      },
+      "evidenceDialogIds": [
+        "101507-10150706",
+        "101507-10150707",
+        "101507-10150708"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How do Qiqi's self-issued orders shape the way she deals with customers?",
+        "zh": "七七给自己下达的命令如何影响她对待顾客的方式？"
+      },
+      "expectedAnswer": {
+        "en": "She believes she can act only within her orders, but in this case she issues herself an order to help the group if they help her find the Cocogoat.",
+        "zh": "她认为自己只能按照命令行动；这次她给自己下令：如果一行人帮她找椰羊，她就要帮他们。"
+      },
+      "evidenceDialogIds": [
+        "101509-10150914",
+        "101509-10150916",
+        "101509-10150919",
+        "101509-10150920",
+        "101509-10150921",
+        "101509-10150924",
+        "101509-10150927"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhongli condemn the Treasure Hoarders for disabling the ballista?",
+        "zh": "钟离为什么谴责盗宝团破坏归终机？"
+      },
+      "expectedAnswer": {
+        "en": "They disabled an adeptal defense device to reach treasure for selfish gain, vandalizing a legacy meant to protect Liyue.",
+        "zh": "他们为了满足私利去寻宝，破坏了用于保护璃月的仙家防御机关和历史遗产。"
+      },
+      "evidenceDialogIds": [
+        "101506-10150610",
+        "101506-10150611",
+        "101506-10150612",
+        "101506-10150613",
+        "101506-10150614",
+        "101506-10150615"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Childe turn Qiqi's request into a practical business solution?",
+        "zh": "达达利亚如何把七七的请求转化为实际的生意安排？"
+      },
+      "expectedAnswer": {
+        "en": "He offers Baizhu a reliable coconut-milk supply, which earns a discount on the incense and leaves Qiqi with the milk she wants; he also learns the Qixing took over the Golden House.",
+        "zh": "他向白术提出稳定供应椰奶，换来香膏折扣，也让七七得到她想要的奶；此外，他还得知七星接管了黄金屋。"
+      },
+      "evidenceDialogIds": [
+        "101507-10150731",
+        "101507-10150734",
+        "101507-10150744",
+        "101507-10150747",
+        "101507-10150748",
+        "101507-10150749",
+        "101507-10150750",
+        "101507-10150751",
+        "101507-10150752",
+        "101507-10150757",
+        "101507-10150758",
+        "101507-10150759"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "questId": 21023,
+  "title": "A Provisional Arrangement",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 23,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why has the stairway to the inn been closed?",
+        "zh": "望舒客栈的楼梯为什么被封闭？"
+      },
+      "expectedAnswer": {
+        "en": "There are two large holes in the stairs, so the owner closed them to prevent people from falling while repairs are prepared.",
+        "zh": "楼梯上有两个大洞，店主为防止行人跌落，在准备维修期间先把楼梯封了。"
+      },
+      "evidenceDialogIds": [
+        "2102301-210230104",
+        "2102301-210230105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What alternative does Zhen Qiang suggest for reaching the inn?",
+        "zh": "振强建议用什么替代方式上客栈？"
+      },
+      "expectedAnswer": {
+        "en": "He suggests using the elevator, which already carries cargo and can also carry people.",
+        "zh": "他建议乘坐已经用来运货、也能载人的升降机。"
+      },
+      "evidenceDialogIds": [
+        "2102301-210230106",
+        "2102301-210230107"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Zhen Qiang stay at the bottom of the stairs?",
+        "zh": "振强为什么必须留在楼梯底部？"
+      },
+      "expectedAnswer": {
+        "en": "He must remain there to receive the many deliveries and avoid making mistakes.",
+        "zh": "他要在那里接收大量货物，避免出错。"
+      },
+      "evidenceDialogIds": [
+        "2102301-210230111",
+        "2102301-210230112"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the elevator reduce the impact of closing the unsafe stairs?",
+        "zh": "升降机如何减轻封闭危险楼梯带来的影响？"
+      },
+      "expectedAnswer": {
+        "en": "Although repairs will take time and the stairs remain closed, the working elevator lets guests reach the inn and can carry people as well as cargo.",
+        "zh": "虽然维修需要时间、楼梯仍无法通行，但升降机照常运行，能载货也能载人，让客人继续上楼。"
+      },
+      "evidenceDialogIds": [
+        "2102301-210230104",
+        "2102301-210230105",
+        "2102301-210230106",
+        "2102301-210230107"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What misunderstanding arises over who should deliver the guest's package?",
+        "zh": "谁应该替客人送包裹，这件事上出现了什么误会？"
+      },
+      "expectedAnswer": {
+        "en": "Huai'an assumes Zhen Qiang avoided the trip out of laziness, but Zhen Qiang says he must stay downstairs to receive goods, so the Traveler completes the delivery instead.",
+        "zh": "淮安以为振强偷懒不肯跑一趟；振强解释自己必须留在楼下收货，于是旅行者代为送包裹。"
+      },
+      "evidenceDialogIds": [
+        "2102301-210230108",
+        "2102301-210230111",
+        "2102301-210230112",
+        "2102302-210230205",
+        "2102302-210230206"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Huai'an give the Traveler the payment originally intended for Zhen Qiang?",
+        "zh": "淮安为什么把原本要给振强的报酬交给旅行者？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler carried the package up to Huai'an, so he says the delivery payment belongs to the person who did the work.",
+        "zh": "是旅行者把包裹送到淮安手里，所以他说报酬应给真正完成工作的人。"
+      },
+      "evidenceDialogIds": [
+        "2102302-210230204",
+        "2102302-210230208",
+        "2102302-210230209"
+      ]
+    }
+  ]
+}

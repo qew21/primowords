@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "questId": 22116,
+  "title": "A Novel Idea",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 117,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What is preventing Chang the Ninth from starting his new novel?",
+        "zh": "什么原因让第九代迟迟无法开始写新小说？"
+      },
+      "expectedAnswer": {
+        "en": "He cannot find a compelling idea for the introduction.",
+        "zh": "他想不出一个吸引人的开篇点子。"
+      },
+      "evidenceDialogIds": [
+        "2211601-221160103",
+        "2211601-221160104"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of story does Chang first consider after the Traveler suggests it?",
+        "zh": "旅行者提出建议后，第九代最先考虑写哪类故事？"
+      },
+      "expectedAnswer": {
+        "en": "He considers an epic battle story and looks for a way to witness a battle firsthand.",
+        "zh": "他考虑写史诗般的战斗故事，并打算亲眼见证一场战斗。"
+      },
+      "evidenceDialogIds": [
+        "2211603-221160301",
+        "2211603-221160302",
+        "2211603-221160306"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Chang ask the Traveler to bring back from people around Liyue?",
+        "zh": "第九代请旅行者从璃月周边的人们那里带回什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks for notes about potentially interesting personal stories, including the histories of Zhihua and Qiming, Sisi and Chaoxi, and the children by the harbor.",
+        "zh": "他请旅行者收集可能有趣的人物故事记录，包括志华与启明、思思与潮汐，以及港口孩子们的经历。"
+      },
+      "evidenceDialogIds": [
+        "2211607-221160701",
+        "2211607-221160702",
+        "2211608-221160802",
+        "2211608-221160803",
+        "2211609-221160902",
+        "2211609-221160903"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Chang consider romance promising material even though he has little experience with it?",
+        "zh": "尽管自己缺乏恋爱经验，第九代为什么仍觉得爱情题材有潜力？"
+      },
+      "expectedAnswer": {
+        "en": "He knows many people also lack romantic experience, so he sees a broad audience and an untapped market for such stories.",
+        "zh": "他认为世上有很多人也缺乏恋爱经验，因此觉得这类故事有广泛读者和开发空间。"
+      },
+      "evidenceDialogIds": [
+        "2211615-221161501",
+        "2211616-221161601",
+        "2211616-221161602"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Chang assess the three personal stories the Traveler brings back?",
+        "zh": "旅行者带回的三段人物故事，分别得到第九代怎样的评价？"
+      },
+      "expectedAnswer": {
+        "en": "He sees hidden tension in Zhihua and Qiming's exchange, views Sisi and Chaoxi's situation as a plot headed for trouble, and finds the children's story promising but short on romantic depth for now.",
+        "zh": "他从志华与启明的对话中看出隐秘张力，认为思思与潮汐的关系充满麻烦；孩子们的故事虽有潜力，目前却缺少足够的爱情深度。"
+      },
+      "evidenceDialogIds": [
+        "2211613-221161306",
+        "2211613-221161307",
+        "2211617-221161703",
+        "2211617-221161706",
+        "2211618-221161803",
+        "2211618-221161804"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Chang's search for firsthand battle material turn into a risky experience of his own?",
+        "zh": "第九代寻找亲历战斗素材的过程如何变成了自己的危险经历？"
+      },
+      "expectedAnswer": {
+        "en": "When no adventurers appeared and the monsters seemed ready to leave, he threw a stone to provoke them, accidentally hit one, and got caught in the resulting fight, though he gained the story he wanted.",
+        "zh": "迟迟没有冒险家出现、怪物又像要离开时，他便扔石头挑衅，意外砸中一只怪物并卷入战斗；虽然受了伤，却得到了想要的故事素材。"
+      },
+      "evidenceDialogIds": [
+        "2211605-221160501",
+        "2211605-221160503",
+        "2211605-221160504",
+        "2211605-221160505",
+        "2211605-221160506",
+        "2211605-221160507"
+      ]
+    }
+  ]
+}

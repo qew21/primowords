@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 2,
+  "questId": 41401,
+  "title": "Kurious Kamera",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 22,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What problem is Ji Tong having with his Kamera?",
+        "zh": "季同的留影机出了什么问题？"
+      },
+      "expectedAnswer": {
+        "en": "It will not print photos properly, though he is unsure whether he is using it incorrectly or it is faulty.",
+        "zh": "它无法正常打印照片，但他不确定是自己用错了还是机器有故障。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010107",
+        "4140101-414010108"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What special features did the seller claim the Kamera had?",
+        "zh": "卖家声称这台留影机有什么特别功能？"
+      },
+      "expectedAnswer": {
+        "en": "It was said to print photos in a special hue and add special effects.",
+        "zh": "据称它能打印特殊色调的照片，并添加特别效果。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010105",
+        "4140101-414010106"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What kind of subject does Ji Tong ask the Traveler to photograph?",
+        "zh": "季同请旅行者拍摄什么样的对象？"
+      },
+      "expectedAnswer": {
+        "en": "Something with a strong, bright color, such as a red Jueyun Chili or blue Mist Flower.",
+        "zh": "颜色鲜艳、醒目的东西，例如红色绝云椒椒或蓝色冰雾花。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010115",
+        "4140101-414010121"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How will a photo of a strongly colored subject help Ji Tong investigate the Kamera?",
+        "zh": "拍摄颜色鲜明的对象如何帮助季同检查留影机？"
+      },
+      "expectedAnswer": {
+        "en": "A vivid subject should make the special hue or printing effect easier to inspect, helping him isolate the source of the problem.",
+        "zh": "鲜艳的对象应能让特殊色调或打印效果更容易辨认，帮助他查明问题来源。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010106",
+        "4140101-414010115",
+        "4140101-414010116"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Ji Tong want the photos before confronting the seller?",
+        "zh": "季同为什么想先拿到照片，再去找卖家理论？"
+      },
+      "expectedAnswer": {
+        "en": "The photos could serve as concrete evidence of the printing problem and make it harder for the seller to dismiss his complaint.",
+        "zh": "照片能具体证明打印问题，让卖家更难否认他的投诉。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010116",
+        "4140101-414010117"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What two possible causes is Ji Tong trying to distinguish?",
+        "zh": "季同想区分哪两种可能原因？"
+      },
+      "expectedAnswer": {
+        "en": "He wants to find out whether the Kamera is faulty or whether he is using it incorrectly.",
+        "zh": "他想弄清楚究竟是留影机有故障，还是自己使用不当。"
+      },
+      "evidenceDialogIds": [
+        "4140101-414010107",
+        "4140101-414010108",
+        "4140101-414010116"
+      ]
+    }
+  ]
+}

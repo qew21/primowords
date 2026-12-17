@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "questId": 70824,
+  "title": "Cleanup At Dawn",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 27,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is the Dawn Winery still cleaning up?",
+        "zh": "为什么晨曦酒庄还在进行清理？"
+      },
+      "expectedAnswer": {
+        "en": "The storm has passed, but it left a mess at the Winery.",
+        "zh": "风暴虽然过去了，却给酒庄留下了一片狼藉。"
+      },
+      "evidenceDialogIds": [
+        "7082401-708240105"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why does Adelinde accept the Traveler's offer to help?",
+        "zh": "爱德琳为什么接受旅行者的帮忙？"
+      },
+      "expectedAnswer": {
+        "en": "The Winery is short-staffed and has extensive indoor cleaning to do as well.",
+        "zh": "酒庄人手不足，室内也有大量清洁工作。"
+      },
+      "evidenceDialogIds": [
+        "7082401-708240110",
+        "7082402-708240201",
+        "7082402-708240202",
+        "7082402-708240203"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does Adelinde promise about the Winery for the Traveler's next visit?",
+        "zh": "爱德琳承诺旅行者下次来时酒庄会是什么样子？"
+      },
+      "expectedAnswer": {
+        "en": "She promises that the Winery will be spotless.",
+        "zh": "她保证酒庄会一尘不染。"
+      },
+      "evidenceDialogIds": [
+        "7082404-708240406"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Adelinde doubt the staff can finish the cleanup efficiently?",
+        "zh": "爱德琳为什么怀疑员工无法高效完成清理？"
+      },
+      "expectedAnswer": {
+        "en": "Moco and Hillie keep apologizing instead of cleaning, work slowly, and might damage items if left to handle everything.",
+        "zh": "莫科和希莉一直道歉而没在清理，做事也慢；如果让他们独自处理所有物品，可能还会造成损坏。"
+      },
+      "evidenceDialogIds": [
+        "7082401-708240107",
+        "7082401-708240108",
+        "7082401-708240109",
+        "7082401-708240110",
+        "7082404-708240404"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does the Traveler change the scale of work Adelinde can complete?",
+        "zh": "旅行者如何扩大爱德琳能够完成的工作范围？"
+      },
+      "expectedAnswer": {
+        "en": "By helping indoors as well as relieving the understaffed crew, the Traveler turns a cleanup Adelinde feared doing alone into a task she can finish much sooner.",
+        "zh": "旅行者不仅帮忙处理室内工作，也分担了人手不足团队的任务，让原本爱德琳担心只能独自完成的清理能更快结束。"
+      },
+      "evidenceDialogIds": [
+        "7082401-708240110",
+        "7082402-708240202",
+        "7082402-708240203",
+        "7082404-708240403"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the cleanup reveal about the storm's lingering effects on the Winery?",
+        "zh": "清理工作体现了风暴对酒庄造成了哪些持续影响？"
+      },
+      "expectedAnswer": {
+        "en": "Even after the storm ends, the large Winery still needs extensive outdoor and indoor repairs and cleaning, stretching its limited staff.",
+        "zh": "风暴结束后，规模庞大的酒庄仍有大量室内外清理和修复工作，有限的人手因此不堪重负。"
+      },
+      "evidenceDialogIds": [
+        "7082401-708240105",
+        "7082401-708240110",
+        "7082406-708240601",
+        "7082406-708240602"
+      ]
+    }
+  ]
+}

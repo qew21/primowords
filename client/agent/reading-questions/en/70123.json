@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 70123,
+  "title": "Lost in the Snow",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 63,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Why is Joel waiting for his father at Dragonspine?",
+        "zh": "乔尔为什么在龙脊雪山等父亲？"
+      },
+      "expectedAnswer": {
+        "en": "His father promised to take him to see the snow but missed their arranged meeting time.",
+        "zh": "父亲答应带他看雪，却没有按约定时间赴约。"
+      },
+      "evidenceDialogIds": [
+        "7012301-701230104",
+        "7012301-701230109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which places did Joel's father plan to visit on Dragonspine?",
+        "zh": "乔尔的父亲计划在龙脊雪山游览哪些地方？"
+      },
+      "expectedAnswer": {
+        "en": "He planned to follow the Snow-Covered Path, visit the Outskirts of the Entombed City, and then try for the summit.",
+        "zh": "他计划沿覆雪之路前进、拜访雪葬之都近郊，最后再尝试登顶。"
+      },
+      "evidenceDialogIds": [
+        "7012301-701230114",
+        "7012301-701230115"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What favor does Joel's father request for the foxes?",
+        "zh": "乔尔的父亲请人帮忙为狐狸做什么？"
+      },
+      "expectedAnswer": {
+        "en": "He asks anyone who finds his notes to put food in the foxes' feeding bowl.",
+        "zh": "他请找到笔记的人在狐狸的食盆里放些食物。"
+      },
+      "evidenceDialogIds": [
+        "7012304-701230406",
+        "7012304-701230407"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How does Joel's father balance his ambition to reach the summit with caution?",
+        "zh": "乔尔的父亲如何兼顾登顶的愿望与谨慎？"
+      },
+      "expectedAnswer": {
+        "en": "Encouraged by good weather and luck, he considers trying the summit but promises himself he will turn back if anything goes wrong.",
+        "zh": "天气和运气不错让他考虑尝试登顶，但他答应自己一旦出状况就立刻返回。"
+      },
+      "evidenceDialogIds": [
+        "7012302-701230201",
+        "7012302-701230203",
+        "7012303-701230301",
+        "7012303-701230302",
+        "7012303-701230303"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the snowstorm leave Joel's father trapped in the cave?",
+        "zh": "暴风雪如何让乔尔的父亲困在洞穴里？"
+      },
+      "expectedAnswer": {
+        "en": "A sudden storm forced him into the cave, then falling rocks sealed its entrance while he lost half his supplies.",
+        "zh": "突来的暴风雪迫使他躲进洞穴，随后落石封住入口，他还损失了一半补给。"
+      },
+      "evidenceDialogIds": [
+        "7012304-701230401",
+        "7012304-701230402"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What keeps Joel's father focused on escaping despite his dwindling supplies?",
+        "zh": "尽管补给日渐减少，什么让乔尔的父亲仍专注于脱困？"
+      },
+      "expectedAnswer": {
+        "en": "He is determined to keep his promise to take Joel to see the snow and hopes to bring him back to meet the foxes that kept him company.",
+        "zh": "他决心履行带乔尔看雪的承诺，也希望带乔尔回来见见陪伴自己的狐狸。"
+      },
+      "evidenceDialogIds": [
+        "7012304-701230404",
+        "7012304-701230405",
+        "7012304-701230406",
+        "7012304-701230407"
+      ]
+    }
+  ]
+}

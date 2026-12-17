@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 2,
+  "questId": 71022,
+  "title": "No Restoring This Past Land of Beauty",
+  "version": "≤1.4.0",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "dialogueCount": 55,
+  "questions": [
+    {
+      "id": "q1",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What did the strong earthquake reveal at Tianqiu Valley?",
+        "zh": "强烈地震在天遒谷揭示了什么？"
+      },
+      "expectedAnswer": {
+        "en": "It caused part of the mountains and ruins to collapse, exposing a gigantic cavern.",
+        "zh": "地震使部分山体和遗迹坍塌，露出一个巨大的洞窟。"
+      },
+      "evidenceDialogIds": [
+        "7102201-710220108",
+        "7102201-710220109"
+      ]
+    },
+    {
+      "id": "q2",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "Which monsters does Zhiping suspect may have appeared?",
+        "zh": "志平怀疑可能出现了哪些怪物？"
+      },
+      "expectedAnswer": {
+        "en": "He suspects Geovishaps and Primo Geovishaps may be among them.",
+        "zh": "他怀疑岩龙蜥和古岩龙蜥都可能在附近出现。"
+      },
+      "evidenceDialogIds": [
+        "7102201-710220110"
+      ]
+    },
+    {
+      "id": "q3",
+      "difficultyLevel": 4,
+      "question": {
+        "en": "What does the Adventurers' Guild ask the Traveler to investigate?",
+        "zh": "冒险家协会请旅行者调查什么？"
+      },
+      "expectedAnswer": {
+        "en": "The Traveler should examine the cavern, assess the earthquake's environmental impact, and report on the monster threat.",
+        "zh": "旅行者要查看洞窟、评估地震对环境的影响，并汇报怪物威胁。"
+      },
+      "evidenceDialogIds": [
+        "7102201-710220112",
+        "7102201-710220113"
+      ]
+    },
+    {
+      "id": "q4",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "How did the situation at Tianqiu Valley escalate from a minor concern to an emergency?",
+        "zh": "天遒谷的情况如何从小问题升级成紧急事件？"
+      },
+      "expectedAnswer": {
+        "en": "Minor tremors became stronger earthquakes that collapsed ruins and exposed a cavern, while reports also described dangerous monsters in the area.",
+        "zh": "轻微震动逐渐变成强烈地震，导致遗迹坍塌并露出洞窟；同时还有危险怪物出没的报告。"
+      },
+      "evidenceDialogIds": [
+        "7102201-710220107",
+        "7102201-710220108",
+        "7102201-710220109",
+        "7102201-710220110"
+      ]
+    },
+    {
+      "id": "q5",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "What does the local legend claim about the ancient dragon king and its servants?",
+        "zh": "当地传说如何描述古代龙王和它的仆从？"
+      },
+      "expectedAnswer": {
+        "en": "It says Rex Lapis and the adepti imprisoned the dragon king, while its servants fled underground and fell into a deep slumber.",
+        "zh": "传说岩王帝君和仙人封印了龙王，而它的仆从逃入地下并陷入沉睡。"
+      },
+      "evidenceDialogIds": [
+        "7102202-710220220",
+        "7102202-710220221",
+        "7102202-710220222",
+        "7102202-710220223"
+      ]
+    },
+    {
+      "id": "q6",
+      "difficultyLevel": 6,
+      "question": {
+        "en": "Why does Zhiping demand action even though the dragon-king story is unverified?",
+        "zh": "即使龙王的故事未经证实，志平为什么仍要求采取行动？"
+      },
+      "expectedAnswer": {
+        "en": "He treats the legend as uncertain folklore, but the earthquakes, cavern collapse, and monster sightings are concrete dangers that still require an official response.",
+        "zh": "他承认传说未必可信，但地震、洞窟坍塌和怪物目击都是真实危险，仍需要官方应对。"
+      },
+      "evidenceDialogIds": [
+        "7102202-710220217",
+        "7102202-710220218",
+        "7102202-710220225",
+        "7102202-710220226"
+      ]
+    }
+  ]
+}
