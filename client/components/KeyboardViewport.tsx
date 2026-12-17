@@ -10,9 +10,9 @@ export function keyboardOverlap(top: number, height: number, keyboardTop: number
 export function KeyboardViewport({ children, ...props }: ViewProps) {
   const frame = useRef<View>(null);
   const [bottom, setBottom] = useState(0);
-  const sequence = useRef(0);
+  const measurements = useRef({ sequence: 0 });
   const update = useCallback(() => {
-    const request = ++sequence.current;
+    const request = ++measurements.current.sequence;
     if (Platform.OS === 'web') {
       const viewport = window.visualViewport;
       const target = document.activeElement;
@@ -24,7 +24,7 @@ export function KeyboardViewport({ children, ...props }: ViewProps) {
     const keyboard = Keyboard.metrics();
     if (!keyboard?.height) return setBottom(0);
     frame.current?.measureInWindow((_x, y, _width, height) => {
-      if (sequence.current === request) setBottom(keyboardOverlap(y, height, keyboard.screenY));
+      if (measurements.current.sequence === request) setBottom(keyboardOverlap(y, height, keyboard.screenY));
     });
   }, []);
   useEffect(() => {
@@ -41,10 +41,11 @@ export function KeyboardViewport({ children, ...props }: ViewProps) {
         document.removeEventListener('focusout', update);
       };
     }
-    update();
+    // onLayout handles the initial frame, including an already-visible keyboard.
+    const pending = measurements.current;
     const subscriptions = [Keyboard.addListener('keyboardDidShow', update), Keyboard.addListener('keyboardDidHide', update)];
     if (Platform.OS === 'ios') subscriptions.push(Keyboard.addListener('keyboardDidChangeFrame', update));
-    return () => { sequence.current++; subscriptions.forEach(sub => sub.remove()); };
+    return () => { pending.sequence++; subscriptions.forEach(sub => sub.remove()); };
   }, [update]);
   return <View ref={frame} collapsable={false} onLayout={update} style={{ flex: 1, minHeight: 0, paddingBottom: bottom }}>
     <View {...props}>{children}</View>

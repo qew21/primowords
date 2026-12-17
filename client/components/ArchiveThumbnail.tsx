@@ -16,6 +16,7 @@ export function ArchiveThumbnail({ id, size = 48 }: { id: string; size?: number 
       borderRadius: 12, backgroundColor: colors.muted,
     }}>
       <Image
+        alt=""
         accessible={false}
         source={thumbnailSheets[sheet]}
         resizeMode="stretch"

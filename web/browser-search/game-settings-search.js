@@ -126,7 +126,8 @@ export async function searchGameSettings(request, payload, combined) {
     total++;
   }
   const entries = exact.concat(rest).slice(start, start + pageSize).map(entry => {
-    const { contentByLanguage, ...summary } = entry;
+    const summary = { ...entry };
+    delete summary.contentByLanguage;
     return query ? { ...summary, searchMatch: buildSearchMatch(entry, query) } : summary;
   });
   return {
