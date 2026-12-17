@@ -4,7 +4,9 @@ import { oldestStoryModelCacheKeys, stableStoryModelCacheJson, STORY_MODEL_CACHE
 export { oldestStoryModelCacheKeys, STORY_MODEL_CACHE_LIMIT } from './model-response-cache';
 
 const DATABASE_NAME = 'primowords-story-model-cache';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
+const META = 'metadata';
+const GENERATION = 'generation';
 const STORE_NAME = 'responses';
 
 type CacheEntry = {
@@ -21,6 +23,7 @@ function openDatabase(): Promise<IDBDatabase> {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
     let settled = false;
     request.onupgradeneeded = () => {
+      request.result.createObjectStore(META).put('', GENERATION);
       if (!request.result.objectStoreNames.contains(STORE_NAME)) {
         request.result.createObjectStore(STORE_NAME, { keyPath: 'key' });
       }
@@ -83,26 +86,32 @@ export async function readStoryModelResponseCache(key: string): Promise<StoryMod
   });
 }
 
-export async function writeStoryModelResponseCache(key: string, response: StoryModelResponse): Promise<void> {
+export async function writeStoryModelResponseCache(key: string, response: StoryModelResponse): Promise<boolean> {
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    // Serialize the generation check and write with clear across all open tabs.
+    const transaction = database.transaction([META, STORE_NAME], 'readwrite');
     const store = transaction.objectStore(STORE_NAME);
-    store.put({ key, lastUsedAt: Date.now(), response } satisfies CacheEntry);
-    const request = store.getAll();
-    request.onsuccess = () => {
-      const entries = request.result as unknown[];
-      if (!entries.every(entry => entry && typeof entry === 'object'
-        && typeof (entry as Partial<CacheEntry>).key === 'string'
-        && isCacheEntry(entry, (entry as CacheEntry).key))) {
-        transaction.abort();
-        return;
-      }
-      const keys = oldestStoryModelCacheKeys(entries as CacheEntry[]);
-      for (const expiredKey of keys) store.delete(expiredKey);
+    const generation = transaction.objectStore(META).get(GENERATION);
+    let stored = false;
+    generation.onsuccess = () => {
+      if (typeof generation.result !== 'string') { transaction.abort(); return; }
+      if (key.slice(0, key.lastIndexOf(':') + 1) !== generation.result) return;
+      store.put({ key, lastUsedAt: Date.now(), response } satisfies CacheEntry);
+      stored = true;
+      const request = store.getAll();
+      request.onsuccess = () => {
+        const entries = request.result as unknown[];
+        if (!entries.every(entry => entry && typeof entry === 'object'
+          && typeof (entry as Partial<CacheEntry>).key === 'string'
+          && isCacheEntry(entry, (entry as CacheEntry).key))) {
+          transaction.abort();
+          return;
+        }
+        for (const expiredKey of oldestStoryModelCacheKeys(entries as CacheEntry[])) store.delete(expiredKey);
+      };
     };
-    request.onerror = () => { transaction.abort(); };
-    transaction.oncomplete = () => { database.close(); resolve(); };
+    transaction.oncomplete = () => { database.close(); resolve(stored); };
     transaction.onerror = () => failTransaction(database, reject, '保存本机模型缓存失败；当前回答已收到，但相同问题重试可能再次请求模型。');
     transaction.onabort = () => failTransaction(database, reject, '保存本机模型缓存失败；当前回答已收到，但相同问题重试可能再次请求模型。');
   });
@@ -122,7 +131,8 @@ export async function deleteStoryModelResponseCache(key: string): Promise<void> 
 export async function clearStoryModelResponseCache(): Promise<void> {
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE_NAME, 'readwrite');
+    const transaction = database.transaction([META, STORE_NAME], 'readwrite');
+    transaction.objectStore(META).put(crypto.randomUUID() + ':', GENERATION);
     transaction.objectStore(STORE_NAME).clear();
     transaction.oncomplete = () => { database.close(); resolve(); };
     transaction.onerror = () => failTransaction(database, reject, '清除本机模型缓存失败，请重试。');
@@ -138,10 +148,27 @@ async function sha256(value: string): Promise<string> {
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-export async function createStoryModelCacheKey({ endpoint, model, apiKey, body }: {
+async function hashStoryModelRequest({ endpoint, model, apiKey, body }: {
   endpoint: string; model: string; apiKey: string; body: unknown;
 }) {
   // Neither the prompt nor the raw API key is stored; only this digest is the IndexedDB key.
   const credentialFingerprint = await sha256(apiKey);
   return sha256(stableStoryModelCacheJson({ cacheVersion: 1, endpoint, model, credentialFingerprint, body }));
+}
+
+// The initial empty prefix preserves version 1 entries. A clear also separates
+// single-flight requests and late invalidations from the previous generation.
+export async function createStoryModelCacheKey(input: Parameters<typeof hashStoryModelRequest>[0]) {
+  const database = await openDatabase();
+  const prefix = await new Promise<string>((resolve, reject) => {
+    const transaction = database.transaction(META);
+    const request = transaction.objectStore(META).get(GENERATION);
+    transaction.oncomplete = () => {
+      database.close();
+      if (typeof request.result === 'string') resolve(request.result);
+      else reject(new Error('本机模型缓存版本损坏，请清除 AI 缓存后重试。'));
+    };
+    transaction.onabort = () => failTransaction(database, reject, '读取本机模型缓存版本失败，请重试。');
+  });
+  return prefix + await hashStoryModelRequest(input);
 }

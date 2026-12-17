@@ -1,11 +1,11 @@
 import { matchesQuestSearchText } from '../lib/quest-search';
-import { createStoryEvidence } from './story-evidence';
+import { createStoryEvidence, StaleStoryCitationError } from './story-evidence';
 import { STORY_ENGLISH_RESEARCH } from './story-language';
 import type { StorySession } from './story-model';
 import { ModelOutputError, readJson, readToolCalls } from './story-output';
 import type { StoryPlan } from './story-plan';
 import { ENGLISH_STORY_TOOLS, RESEARCH_PROMPT, STORY_TOOLS } from './story-prompts';
-import { storyKeywords, storyTaskFields } from './story-retrieval';
+import { literalStoryKeywords, storyKeywords, storyTaskFields } from './story-retrieval';
 import { createStorySearch, type OpenStoryScope } from './story-search';
 import { checkActive, type Message, type StorySource, type StoryToolTrace } from './story-turn';
 
@@ -51,12 +51,25 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
     : [];
   const priorPassages = [];
   for (const source of historySources) {
+    // A removed catalog entry is stale. Missing data for a listed quest is a storage error.
+    if (scope.kind === 'version' && session.dependencies.readQuestSummaries
+      && !scopedSummaries.some(quest => quest.id === source.questId)) continue;
     const quest = await loadQuest(source.questId);
-    priorPassages.push(referencedPassage(quest, source, terms));
+    try {
+      priorPassages.push(referencedPassage(quest, source, terms));
+    } catch (error) {
+      if (!(error instanceof StaleStoryCitationError)) throw error;
+    }
+  }
+  const staleReferences = historySources.length - priorPassages.length;
+  if (staleReferences && !terms.length && plot) {
+    terms.push(...storyKeywords(history.slice(-2).reverse().flatMap(turn => [
+      ...literalStoryKeywords(turn.question).terms, ...(turn.sources ?? []).map(source => source.title), turn.question,
+    ])));
   }
   // A quoted phrase in a follow-up can be a request about the previous line.
   // Skip a global search only when every literal already occurs in the reread evidence.
-  const priorCoversLiterals = priorPassages.length > 0 && !planning.focus && !plan.keywords.length && !recent
+  const priorCoversLiterals = !staleReferences && priorPassages.length > 0 && !planning.focus && !plan.keywords.length && !recent
     && !historicalExpansionRequired && !plan.research && literal.terms.every(term =>
       Array.from(sources.values()).some(source => matchesQuestSearchText(source.en, term) || matchesQuestSearchText(source.zh, term)));
   const attached = anchor && current ? passage(current, current.dialogue.findIndex(line => String(line.id) === anchor.itemId)) : null;
@@ -107,7 +120,7 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
         || initial.recall.rankedPassages > initial.passages.length,
     } : {}),
     ...('matchedInterestTitles' in initial ? { matchedInterestTitles: initial.matchedInterestTitles } : {}) };
-  const answerContext = { question, range, plan: planTrace, attached, priorPassages: project(priorPassages), initial: initialEvidence, namedTasks,
+  const answerContext = { question, range, staleReferences: staleReferences || undefined, plan: planTrace, attached, priorPassages: project(priorPassages), initial: initialEvidence, namedTasks,
     savedMemory, translationExercise: exercise, quickPractice: quickPractice || undefined,
     previousQuestions: plan.usePrevious ? previousTopics.map(topic => topic.question) : undefined,
     conversationHistory: plan.usePrevious ? conversationHistory : undefined, preference: preference || undefined };

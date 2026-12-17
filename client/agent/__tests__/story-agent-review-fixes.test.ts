@@ -108,7 +108,11 @@ test('long field evidence keeps a match beyond character 500, including when reo
   expect(followup.sources?.[0].en).toContain('旧蒙德在此出现');
   content.sceneSummary = undefined;
   requestModel.mockResolvedValueOnce(plan(['旧蒙德'], 'story', true));
-  await expect(runStoryTurn({ ...params('再次查看这段出处'), previous: [turn] }, dependencies)).rejects.toThrow('字段已更新或缺失');
+  content.description.zh = '旧蒙德的新介绍';
+  requestModel.mockResolvedValueOnce(answer(['d1']));
+  const refreshed = await runStoryTurn({ ...params('再次查看这段出处'), previous: [turn] }, dependencies);
+  expect(refreshed.sources?.[0].zh).toContain('旧蒙德的新介绍');
+  expect(JSON.parse(refreshed.requests[1][1].content!).priorPassages).toEqual([]);
 });
 
 test('missing citations trigger one correction and invalidate the malformed cached response', async () => {

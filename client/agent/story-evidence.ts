@@ -3,6 +3,8 @@ import type { QuestDetail } from '../types/genshin';
 import { rankStoryPassages, storyEvidenceText, storyTaskFields, type StoryTaskField } from './story-retrieval';
 import type { StorySource } from './story-turn';
 
+export class StaleStoryCitationError extends Error {}
+
 const MAX_EXCERPT_LINES = 12;
 const NAMED_QUEST_FULL_DIALOGUE_LIMIT = 80;
 
@@ -10,8 +12,9 @@ function readTaskField(quest: QuestDetail, source: StorySource) {
   if (!source.taskField) return undefined; // Explicit compatibility for saved pre-field task citations.
   const identity = source.taskField;
   const field = storyTaskFields(quest).find(candidate => candidate.field === identity.field && candidate.index === identity.index);
-  if (!field || ![field.en, field.zh, field.ja].some(text => text?.trim())) {
-    throw new Error('引用的本地任务字段已更新或缺失，请重新提问。');
+  if (!field || (field.field === 'step' && String(quest.steps[field.index!]?.id) !== source.itemId)
+    || ![field.en, field.zh, field.ja].some(text => text?.trim())) {
+    throw new StaleStoryCitationError('引用的本地任务字段已更新或缺失，请重新提问。');
   }
   return field;
 }
@@ -116,13 +119,13 @@ export function createStoryEvidence(sources: Map<string, StorySource>, allowed: 
     const radius = expand ? 5 : 2;
     if (source.section === 'task') return passage(quest, null, radius, readTaskField(quest, source), keywords, expand);
     const first = quest.dialogue.findIndex(line => String(line.id) === source.itemId);
-    if (first < 0) throw new Error('引用的本地对白已更新，请重新提问。');
+    if (first < 0) throw new StaleStoryCitationError('引用的本地对白已更新，请重新提问。');
     if (source.endItemId === undefined) return passage(quest, first, radius, undefined, keywords);
 
     const window = quest.dialogue.slice(first, first + MAX_EXCERPT_LINES);
     const last = window.findIndex(line => String(line.id) === source.endItemId);
     const sameTalk = (line: QuestDetail['dialogue'][number]) => line.talkId === window[0].talkId;
-    if (last < 0 || !sameTalk(window[last])) throw new Error('引用的本地对白片段已更新，请重新提问。');
+    if (last < 0 || !window.slice(0, last + 1).every(sameTalk)) throw new StaleStoryCitationError('引用的本地对白片段已更新，请重新提问。');
     const excerpt = registerExcerpt(quest, window.slice(0, last + 1).filter(sameTalk), keywords);
     const lines = [excerpt];
     if (expand) {

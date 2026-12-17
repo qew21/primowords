@@ -29,12 +29,14 @@ export function dialogueAiProvider(settings: DialogueAiSettings) {
   return host === 'api.deepseek.com' ? 'DeepSeek' : host;
 }
 
-export async function requestDialogueAi(settings: DialogueAiSettings, body: object, signal: AbortSignal) {
-  // A turn can make several calls. Recheck after a switch, deletion or provider change in another tab.
-  const active = await readDialogueAiSettings();
+function assertActiveSettings(active: DialogueAiSettings | null, settings: DialogueAiSettings) {
   if (!active || active.endpoint !== settings.endpoint || active.model !== settings.model || active.key !== settings.key) {
     throw new DeepSeekCredentialError('AI 已关闭或配置已更改，请到「我的 → AI」检查后重试。');
   }
+}
+
+export async function requestDialogueAi(settings: DialogueAiSettings, body: object, signal: AbortSignal) {
+  assertActiveSettings(await readDialogueAiSettings(), settings);
   const requestedMaxTokens = (body as { max_tokens?: unknown }).max_tokens;
   const maxTokens = typeof requestedMaxTokens === 'number' && Number.isSafeInteger(requestedMaxTokens)
     && requestedMaxTokens >= 1 && requestedMaxTokens <= 8192 ? requestedMaxTokens : 2048;
@@ -54,6 +56,8 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
   });
   const { value, deduplicated } = await runSingleFlight(cacheKey, signal, async (requestSignal) => {
     const cached = await readStoryModelResponseCache(cacheKey);
+    // Cache I/O may have yielded to a settings change in another tab.
+    assertActiveSettings(await readDialogueAiSettings(), settings);
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');
     if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey };
 
@@ -100,7 +104,8 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
     };
     const estimatedCost = pricedUsage && estimateStoryModelCost(settings.endpoint, settings.model, pricedUsage);
     try {
-      await writeStoryModelResponseCache(cacheKey, result);
+      const stored = await writeStoryModelResponseCache(cacheKey, result);
+      if (stored === false) return { ...result, estimatedCost, cacheStored: false };
       return { ...result, estimatedCost, cacheStored: true, cacheKey };
     } catch (error) {
       return {

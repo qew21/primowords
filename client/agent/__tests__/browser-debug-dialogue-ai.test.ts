@@ -244,3 +244,17 @@ test('a Radeon relay failure cannot trigger a second request or be written to th
     expect(cache.writeStoryModelResponseCache).not.toHaveBeenCalled();
   } finally { restore(); }
 });
+
+test('rechecks credentials after cache I/O before sending or returning cached data', async () => {
+  for (const cached of [null, { content: 'cached' }]) {
+    jest.mocked(readBrowserAiConfig).mockResolvedValueOnce({
+      enabled: true, baseUrl: 'https://api.deepseek.com/v1', model: settings.model, key: settings.key,
+    });
+    cache.readStoryModelResponseCache.mockImplementationOnce(async () => {
+      jest.mocked(readBrowserAiConfig).mockResolvedValue(null);
+      return cached;
+    });
+    await expect(requestDialogueAi(settings, body, new AbortController().signal)).rejects.toThrow('AI 已关闭');
+  }
+  expect(fetchMock).not.toHaveBeenCalled();
+});

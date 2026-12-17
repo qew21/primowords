@@ -185,7 +185,7 @@ test('follow-ups reread the whole cited exchange, and the context tool expands f
   expect(result.sources![0].endItemId).toBe('23-11');
 });
 
-test.each(['missing', '23-9', '23-12'])('rejects stale, cross-talk, or unbounded excerpt ends (%s)', async endItemId => {
+test.each(['missing', '23-9', '23-10', '23-12'])('re-searches after stale, cross-talk, or unbounded excerpt ends (%s)', async endItemId => {
   const quest = detail(23, '7.1.0', '夜间会面', Array.from({ length: 13 }, (_, i) => ['对白' + i, 'Line ' + i]));
   quest.dialogue[9].talkId = 2;
   readQuest.mockResolvedValue(quest);
@@ -193,9 +193,14 @@ test.each(['missing', '23-9', '23-12'])('rejects stale, cross-talk, or unbounded
   const prior = await runTurn({ ...parameters(), question: '《夜间会面》讲了什么？' },
     { ...dependencies, readQuestSummaries: async () => [quest] });
   prior.sources![0].endItemId = endItemId;
-  request.mockResolvedValueOnce(plan([], { usePrevious: true }));
-  await expect(runStoryTurn({ ...parameters(), question: '原句是什么？', previous: [prior] })).rejects.toThrow('对白片段已更新');
-  expect(request).toHaveBeenCalledTimes(3);
+  prior.sources![0].zh = 'STALE_TEXT';
+  searchEveryTerm([quest]);
+  request.mockResolvedValueOnce(plan(['对白'], { usePrevious: true })).mockResolvedValueOnce(answer(['d1']));
+  const turn = await runStoryTurn({ ...parameters(), question: '原句是什么？', previous: [prior] });
+  expect(search).toHaveBeenCalled();
+  expect(JSON.parse(turn.requests[1][1].content!)).toMatchObject({ priorPassages: [], staleReferences: 1 });
+  expect(JSON.stringify(turn.requests)).not.toContain('STALE_TEXT');
+  expect(turn.sources![0].zh).toContain('对白');
 });
 
 test('an explicit standalone practice question is presented without searching the game', async () => {
@@ -713,4 +718,35 @@ test('records invalid model citation IDs alongside the available local IDs', asy
   expect(citationTrace?.status).toBe('error');
   expect(citationTrace?.input).toContain('made-up');
   expect(citationTrace?.input).toContain('dialogId');
+});
+
+test('a removed quest and a missing line do not prevent fresh retrieval without new keywords', async () => {
+  searchEveryTerm([later]);
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['d1', 'd2']));
+  const prior = await runStoryTurn(parameters());
+  prior.sources![0].questId = 999;
+  prior.sources![1].itemId = 'removed';
+  readQuest.mockClear();
+  search.mockClear();
+  request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer(['d1']));
+  const result = await runTurn({ ...parameters(), previous: [prior], question: '原话呢？' },
+    { ...dependencies, readQuestSummaries: async () => [later] });
+  expect(readQuest).not.toHaveBeenCalledWith(999);
+  expect(search).toHaveBeenCalled();
+  expect(JSON.parse(result.requests[1][1].content!)).toMatchObject({ staleReferences: 2, priorPassages: [] });
+  expect(result.sources![0].questId).toBe(later.id);
+});
+
+test('a stale line keeps valid evidence and does not hide storage failures', async () => {
+  searchEveryTerm([later]);
+  request.mockResolvedValueOnce(plan(['若娜瓦'])).mockResolvedValueOnce(answer(['d1', 'd2']));
+  const prior = await runStoryTurn(parameters());
+  prior.sources![0].itemId = 'removed';
+  const input = { ...parameters(), question: '原话呢？', previous: [prior] };
+  request.mockResolvedValueOnce(plan([], { usePrevious: true })).mockResolvedValueOnce(answer(['d1']));
+  const turn = await runStoryTurn(input);
+  expect(JSON.parse(turn.requests[1][1].content!).priorPassages).toHaveLength(1);
+  request.mockResolvedValueOnce(plan([], { usePrevious: true }));
+  readQuest.mockResolvedValueOnce(null);
+  await expect(runStoryTurn(input)).rejects.toThrow('找不到本地任务正文');
 });

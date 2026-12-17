@@ -1,4 +1,7 @@
-import { createStoryModelCacheKey, oldestStoryModelCacheKeys, STORY_MODEL_CACHE_LIMIT } from '../browser-story-model-cache.web';
+import 'fake-indexeddb/auto';
+import {
+  clearStoryModelResponseCache, deleteStoryModelResponseCache, readStoryModelResponseCache, writeStoryModelResponseCache,
+  createStoryModelCacheKey, oldestStoryModelCacheKeys, STORY_MODEL_CACHE_LIMIT } from '../browser-story-model-cache.web';
 import { createStoryModelSingleFlight } from '../model-response-cache';
 
 test('keeps exactly the 500 most recently used response entries', () => {
@@ -59,4 +62,24 @@ test('starts a fresh request immediately after the last consumer cancels', async
   rejectCancelled?.(new Error('cancelled operation finally settled'));
 
   await expect(retry).resolves.toEqual({ value: 'fresh response', deduplicated: false });
+});
+
+test('clearing in another connection isolates late writes, deletions and single-flight keys', async () => {
+  const input = { endpoint: 'https://example.test', model: 'model', apiKey: 'test', body: {} };
+  const first = await createStoryModelCacheKey(input);
+  await writeStoryModelResponseCache(first, { content: 'first' });
+  await clearStoryModelResponseCache();
+  expect(await readStoryModelResponseCache(first)).toBeNull();
+  const second = await createStoryModelCacheKey(input);
+  expect(second).not.toBe(first);
+  await clearStoryModelResponseCache();
+  const current = await createStoryModelCacheKey(input);
+  expect(current).not.toBe(second);
+  expect(await writeStoryModelResponseCache(current, { content: 'new' })).toBe(true);
+  for (const key of [first, second]) {
+    expect(await writeStoryModelResponseCache(key, { content: 'late' })).toBe(false);
+    expect(await readStoryModelResponseCache(key)).toBeNull();
+    await deleteStoryModelResponseCache(key);
+  }
+  expect(await readStoryModelResponseCache(current)).toEqual({ content: 'new' });
 });
