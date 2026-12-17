@@ -140,6 +140,10 @@ export function useStoryRequest(session: ReturnType<typeof useStoryConversation>
   async function send(retry?: StoryTurn) {
     const prompt = retry ? retry.question : question.trim();
     if (busy || request.current || !prompt || !access || unsaved) return;
+    if (/\bsk-[A-Za-z0-9_-]{16,}/u.test(prompt)) {
+      setError('输入中可能包含 API Key。请删除密钥后再提问。');
+      return;
+    }
     const command = retry || practice ? null : readStoryMemoryCommand(prompt);
     if (command) {
       openPreferences(command);

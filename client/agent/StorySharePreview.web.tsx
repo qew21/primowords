@@ -14,7 +14,7 @@ const green = '#176457';
 export function StorySharePreview({ turn, english, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [include, setInclude] = useState(true);
+  const [include, setInclude] = useState(false);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(0);
   const [error, setError] = useState('');
@@ -39,7 +39,7 @@ export function StorySharePreview({ turn, english, onClose }: Props) {
     if (!canvas.current || !count) return;
     try {
       const title = turn.practice ? '读后练习' : 'AI对话';
-      downloadPoster(canvas.current, '原语单词-' + title + (count > 1 ? '-' + (page + 1) : '') + '.png');
+      downloadPoster(canvas.current, '原语单词-' + title + (count > 1 ? '-' + (page + 1) : '') + '.png', true);
       setError('');
     } catch {
       setError(english ? 'Could not save the image. Please try again.' : '图片保存失败，请重试。');
@@ -82,7 +82,7 @@ export function StorySharePreview({ turn, english, onClose }: Props) {
             <SettingToggle label={inputLabel} english={english} value={include}
               onChange={next => { setPage(0); setInclude(next); }} />
           </View>
-          <Pressable accessibilityRole="button" onPress={count ? download : () => setRetry(retry + 1)} style={s.save}>
+          <Pressable accessibilityRole="button" accessibilityLabel={count ? (english ? 'Download image' : '下载图片') : (english ? 'Retry' : '重试')} onPress={count ? download : () => setRetry(retry + 1)} style={s.save}>
             <Ionicons name={count ? 'download-outline' : 'refresh'} size={18} color="white" />
             <Text style={s.saveText}>{count ? (english ? 'Download image' : '下载图片') : (english ? 'Retry' : '重试')}</Text>
           </Pressable>

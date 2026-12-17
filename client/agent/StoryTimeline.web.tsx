@@ -1,3 +1,4 @@
+import { FeedbackModal } from '../components/FeedbackModal';
 import { ChatIcon, CopyMessage } from './ChatIcon';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
@@ -75,6 +76,7 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
   const { step, busy, unsaved, send } = request;
+  const [reporting, setReporting] = useState(false);
   const [preview, setPreview] = useState(false);
   function action(label: string, onPress: () => void, primary = false, disabled = false) {
     return <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled}
@@ -99,7 +101,7 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
       <View style={styles.assistantMeta}>
         <Ionicons aria-hidden name={item.status === 'failed' && failureKind !== 'stopped' ? 'alert-circle' : 'sparkles-outline'} size={17}
           color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
-        <Text style={styles.assistantLabel}>AI</Text>
+        <Text style={styles.assistantLabel}>{english ? 'AI-generated · DeepSeek' : 'AI 生成 · DeepSeek'}</Text>
         <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
         {!pending && <ChatIcon icon="pulse-outline" label={english ? 'Activity details' : '处理过程详情'}
           onPress={() => setTrace({ id: item.id, kind: 'tools' })} />}
@@ -113,19 +115,21 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
       {failed ? <>
         <Text accessibilityLiveRegion="polite" style={styles.answer}>{storyFailureMessage(failureKind, language)}</Text>
         <View style={styles.row}>
-          {failureKind === 'credential' || failureKind === 'configuration' || failureKind === 'radeon-preview' || failureKind === 'radeon-model'
+          {failureKind === 'credential' || failureKind === 'configuration'
             ? action(english ? 'AI settings' : '检查 AI 设置', () => router.push('/ai-settings')) : null}
-          {action(english ? 'Retry' : '重试', () => void send(item), true, busy || !!unsaved)}
+          {failureKind !== 'filtered' && action(english ? 'Retry' : '重试', () => void send(item), true, busy || !!unsaved)}
         </View>
       </> : pending ? null : <>
         <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
           onSource={sourceIndex => setTrace({ id: item.id, kind: 'sources', sourceIndex })} />
         <View style={styles.row}>
           <CopyMessage text={item.reply} english={english} answer />
+          <ChatIcon icon="flag-outline" label={english ? 'Report AI answer' : '举报 AI 回答'} onPress={() => setReporting(true)} />
           <ChatIcon icon="share-social-outline" label={english ? 'Share image' : '分享图片'} onPress={() => setPreview(true)} />
           {allSources.length > 0 && <ChatIcon icon="book-outline" label={sourcesLabel} count={allSources.length}
             onPress={() => setTrace({ id: item.id, kind: 'sources' })} />}
         </View>
+        {reporting && <FeedbackModal visible aiReport locale={english ? 'en' : 'zh'} onClose={() => setReporting(false)} />}
         {preview ? <StorySharePreview turn={item} english={english} onClose={() => setPreview(false)} /> : null}
       </>}
     </View>

@@ -1,15 +1,14 @@
+import { credentialId } from './ai-account';
 export * from './ai-config';
-import { BROWSER_AI_CHANGE_EVENT, DEFAULT_AI_BASE_URL, DEFAULT_AI_MODEL, BrowserAiConfigError, normalizeAiBaseUrl, validateAiConfig, type BrowserAiConfig, type BrowserAiPreview } from './ai-config';
+import { BROWSER_AI_CHANGE_EVENT, BrowserAiConfigError, validateAiConfig, type BrowserAiConfig, type BrowserAiPreview } from './ai-config';
 const DATABASE_NAME = 'primowords-browser-ai';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'credentials';
-// Retain the v1 record key so an upgrade never strands a saved credential.
-const CREDENTIAL_ID = 'deepseek';
 
 
 type StoredCredential = {
-  id: typeof CREDENTIAL_ID;
-  version: 1 | 2;
+  id: string;
+  version: 1;
   encryptionKey: CryptoKey;
   iv: number[];
   ciphertext: number[];
@@ -43,11 +42,11 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-async function readRecord(): Promise<StoredCredential | null> {
+async function readRecord(id = credentialId()): Promise<StoredCredential | null> {
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, 'readonly');
-    const request = transaction.objectStore(STORE_NAME).get(CREDENTIAL_ID);
+    const request = transaction.objectStore(STORE_NAME).get(id);
     let record: StoredCredential | null = null;
     request.onsuccess = () => { record = (request.result as StoredCredential | undefined) ?? null; };
     request.onerror = () => reject(new Error('无法读取浏览器中的 AI 配置。'));
@@ -62,7 +61,7 @@ function preview({ key, ...config }: BrowserAiConfig, revision: string): Browser
 }
 
 async function decryptConfig(record: StoredCredential): Promise<BrowserAiConfig> {
-  if (record.id !== CREDENTIAL_ID || (record.version !== 1 && record.version !== 2)
+  if (record.id !== credentialId() || record.version !== 1
     || record.encryptionKey?.algorithm?.name !== 'AES-GCM'
     || !Array.isArray(record.iv) || record.iv.length !== 12
     || !Array.isArray(record.ciphertext) || !record.ciphertext.length) {
@@ -75,10 +74,7 @@ async function decryptConfig(record: StoredCredential): Promise<BrowserAiConfig>
       new Uint8Array(record.ciphertext),
     );
     const value = new TextDecoder().decode(decrypted);
-    // v1 stored only a DeepSeek key. Require opt-in before using it again.
-    return validateAiConfig(record.version === 1
-      ? { baseUrl: DEFAULT_AI_BASE_URL, model: DEFAULT_AI_MODEL, enabled: false, key: value }
-      : JSON.parse(value));
+    return validateAiConfig(JSON.parse(value));
   } catch {
     throw new BrowserAiConfigError('无法解密本机 AI 配置，请清除后重新保存。');
   }
@@ -103,18 +99,17 @@ function notifyChange() {
 }
 
 export async function saveBrowserAiConfig(input: BrowserAiConfig, expectedRevision: string | undefined): Promise<BrowserAiPreview> {
-  const baseUrl = normalizeAiBaseUrl(input.baseUrl);
-  const previous = await readRecord();
+  const id = credentialId();
+  const previous = await readRecord(id);
   if (previous?.iv.join() !== expectedRevision) {
     throw new BrowserAiConfigError('其他页面已更改配置，请重新打开 AI 设置。');
   }
   let key = input.key.trim();
   if (!key && previous) {
     const saved = await decryptConfig(previous);
-    if (baseUrl !== saved.baseUrl) throw new BrowserAiConfigError('服务地址已更改，请重新输入该服务的 API Key。');
     key = saved.key;
   }
-  const config = validateAiConfig({ ...input, baseUrl, key });
+  const config = validateAiConfig({ ...input, key });
   const browserCrypto = webCrypto();
   const encryptionKey = await browserCrypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   const iv = browserCrypto.getRandomValues(new Uint8Array(12));
@@ -125,7 +120,7 @@ export async function saveBrowserAiConfig(input: BrowserAiConfig, expectedRevisi
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, 'readwrite');
     const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(CREDENTIAL_ID);
+    const request = store.get(id);
     let changed = false;
     request.onsuccess = () => {
       // An update or deletion in another tab during encryption takes precedence.
@@ -135,7 +130,7 @@ export async function saveBrowserAiConfig(input: BrowserAiConfig, expectedRevisi
         return;
       }
       store.put({
-        id: CREDENTIAL_ID, version: 2, encryptionKey, iv: Array.from(iv),
+        id, version: 1, encryptionKey, iv: Array.from(iv),
         ciphertext: Array.from(new Uint8Array(ciphertext)),
       } satisfies StoredCredential);
     };
@@ -150,11 +145,12 @@ export async function saveBrowserAiConfig(input: BrowserAiConfig, expectedRevisi
 }
 
 export async function clearBrowserAiConfig(expectedRevision: string | undefined): Promise<void> {
+  const id = credentialId();
   const database = await openDatabase();
   await new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(STORE_NAME, 'readwrite');
     const store = transaction.objectStore(STORE_NAME);
-    const request = store.get(CREDENTIAL_ID);
+    const request = store.get(id);
     request.onsuccess = () => {
       // A damaged record has no readable preview. Otherwise only clear the record shown.
       if (expectedRevision !== undefined && request.result?.iv.join() !== expectedRevision) {
@@ -162,7 +158,7 @@ export async function clearBrowserAiConfig(expectedRevision: string | undefined)
         transaction.abort();
         return;
       }
-      store.delete(CREDENTIAL_ID);
+      store.delete(id);
     };
     transaction.oncomplete = () => { database.close(); resolve(); };
     transaction.onabort = () => { database.close(); reject(new BrowserAiConfigError('无法清除本机 AI 配置，请重试。')); };

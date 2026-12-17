@@ -39,7 +39,7 @@ export function CopyMessage({text, english, answer = false}: {text:string; engli
     const id = ++sequence.current;
     clearTimeout(timer.current);
     try {
-      if (!await Clipboard.setStringAsync(text)) throw new Error('Clipboard unavailable');
+      if (!await Clipboard.setStringAsync(answer ? text + (english ? '\n\n[AI-generated · DeepSeek]' : '\n\n【AI 生成 · DeepSeek】') : text)) throw new Error('Clipboard unavailable');
       if (id !== sequence.current) return;
       setResult('done');
       if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(english ? 'Copied' : '已复制');

@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, BackHandler, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LEGAL_CONTACT_EMAIL, LEGAL_OPERATOR_NAME } from '../../shared/legal';
 import siteConfig from '../../shared/public-site-config.json';
 import { acceptCurrentPrivacyPolicy, hasCurrentPrivacyConsent } from '../lib/privacy-consent';
 import { borderRadius, spacing, typography, type ThemePalette } from '../theme';
@@ -68,12 +67,11 @@ export function PrivacyGate({ children, publicReadOnly = false }: { children: Re
         <Text style={styles.secondary}>正在读取本机隐私确认记录…</Text>
       </View> : <View accessibilityViewIsModal style={styles.card}>
         <Text accessibilityRole="header" style={styles.title}>隐私政策提示</Text>
-        <Text style={styles.paragraph}>欢迎使用{siteConfig.productNameZh}。开始使用前，请仔细阅读《隐私政策》，了解我们如何处理和保护你的个人信息。</Text>
+        <Text style={styles.paragraph}>请先阅读《隐私政策》，了解我们如何处理和保护你的个人信息。运营主体和联系方式见第一节。</Text>
         <TouchableOpacity accessibilityRole="link" onPress={() => setReading(true)} style={styles.policyLink}>
           <Text style={styles.linkText}>阅读《隐私政策》</Text><Text style={styles.linkText}>›</Text>
         </TouchableOpacity>
         <Text style={styles.paragraph}>账号服务需要邮箱和验证信息；学习同步会保存进度、收藏和偏好。任务文本与搜索使用本地资料，音频按需下载。</Text>
-        <Text style={styles.identity}>运营主体：{LEGAL_OPERATOR_NAME}{'\n'}联系邮箱：{LEGAL_CONTACT_EMAIL}</Text>
         {declined ? <Text accessibilityLiveRegion="polite" style={styles.notice}>你尚未同意隐私政策，应用不会开始登录、同步或检查更新。你仍可阅读政策，之后再决定是否继续。</Text> : null}
         {error ? <View style={styles.errorBox}>
           <Text accessibilityLiveRegion="assertive" style={styles.error}>{error}</Text>
@@ -101,7 +99,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   paragraph: { color: colors.foreground, fontSize: typography.sizes.base, lineHeight: 26 },
   policyLink: { minHeight: 48, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.primarySoft, borderRadius: borderRadius.md, paddingHorizontal: spacing.md },
   linkText: { color: colors.primaryDark, fontSize: typography.sizes.base, lineHeight: 24, fontWeight: typography.weights.semibold },
-  identity: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 23 },
   notice: { color: colors.foreground, backgroundColor: colors.muted, padding: spacing.md, borderRadius: borderRadius.md, fontSize: typography.sizes.sm, lineHeight: 23 },
   errorBox: { gap: spacing.sm },
   error: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 23 },

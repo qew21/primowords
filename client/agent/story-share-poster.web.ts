@@ -35,8 +35,7 @@ export function prepareStoryPoster(content: StoryShareContent) {
     c.fillText(siteConfig.productNameZh, margin + 52, 39);
     c.font = '15px Georgia, serif';
     c.fillText(siteConfig.productNameEn, margin + 124, 40);
-    const category = content.practice ? (content.english ? 'Reading practice' : '读后练习')
-      : content.sources.length ? (content.english ? 'Story Q&A' : '剧情问答') : (content.english ? 'AI chat' : 'AI 对话');
+    const category = content.english ? 'AI-generated · DeepSeek' : 'AI 生成 · DeepSeek';
     c.font = 'bold 14px ' + ui;
     c.textAlign = 'right';
     c.fillText(category + (pages.length > 1 ? '   ' + (index + 1) + ' / ' + pages.length : ''), posterWidth - margin, 40);

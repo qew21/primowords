@@ -52,7 +52,7 @@ async function fixture(runtime, item) {
   // evidence as well as the subset finally cited by the model.
   const inScope = source => source.version === runtime.through && (!anchor || source.questId === anchor.questId);
   return { expected, accepts, inScope, input: {
-    provider: 'AMD Radeon', model: runtime.RADEON_MODEL, scope, anchor, question: item.question,
+    provider: 'DeepSeek', model: runtime.DEEPSEEK_MODEL, scope, anchor, question: item.question,
     access: { archiveAccess: true, accessThroughVersion: runtime.through },
     previous, memory, practice, signal: new AbortController().signal,
   } };

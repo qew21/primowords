@@ -1,7 +1,7 @@
 import { open, readFile } from 'node:fs/promises';
 import { createRuntime } from './runtime.mjs';
 import { evaluate } from './evaluate.mjs';
-import { metrics, options, radeon, selectCases, suiteMetadata, trace, TransportError, validateReplay } from './transport.mjs';
+import { metrics, options, deepseek, selectCases, suiteMetadata, trace, TransportError, validateReplay } from './transport.mjs';
 
 function report(record, title) {
   const failures = record.checks?.filter(check => !check.ok) ?? [];
@@ -24,7 +24,7 @@ async function run() {
   const recorded = config.replay ? validateReplay(runtime, replay) : null;
   const items = recorded && !config.ids ? recorded : selected;
   if (recorded && items.some(item => !recorded.includes(item))) throw new Error('Case not present in recording.');
-  const live = config.live ? radeon(runtime, config.maxCalls, process.env.RADEON_API_KEY) : null;
+  const live = config.live ? deepseek(runtime, config.maxCalls, process.env.DEEPSEEK_API_KEY) : null;
   const mode = replay?.mode ?? (live ? 'live' : 'stub');
   const result = { ...suiteMetadata(runtime), mode, results: [] };
   const destination = config.save && await open(config.save, 'wx', 0o600);

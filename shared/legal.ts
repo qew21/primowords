@@ -1,7 +1,7 @@
 import type { AppLocale } from './preferences';
 import siteConfig from './public-site-config.json';
 
-export const CURRENT_LEGAL_VERSION = '2026-10-14';
+export const CURRENT_LEGAL_VERSION = '2026-12-17';
 // Public identity shared by the bundled document and the published HTML.
 export const APP_NAME = siteConfig.appName;
 export const LEGAL_PRODUCT_NAME_ZH = siteConfig.productNameZh;
@@ -26,7 +26,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
   zh: {
     terms: {
       title: '用户协议',
-      effectiveDate: '生效日期：2026 年 8 月 22 日',
+      effectiveDate: '生效日期：2026 年 12 月 17 日',
       sections: [
         {
           heading: '一、账号归属',
@@ -38,6 +38,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
         {
           heading: '二、使用规范',
           paragraphs: [
+            '如使用可选的 DeepSeek 问答与练习，请使用自己的密钥。本应用不收取 AI 费用，DeepSeek 可能按用量收费。回答由 AI 生成，可能有误，请核对原文。回答旁、复制文本及分享图片会注明 AI 生成，导出的 AI 图片还写入文件元数据标识。请保留标识，禁止恶意删除、篡改、伪造或隐匿标识。发现不当内容可使用回答旁的举报入口或通过“我的”反馈。',
             '用户应遵守法律法规，不得利用本 App 发布违法、有害、侮辱、骚扰、欺诈或侵害他人权益的内容。',
             '用户不得攻击服务、绕过访问限制、批量抓取数据、干扰其他用户使用，或以任何方式破坏 App 与服务的正常运行。',
           ],
@@ -53,7 +54,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
     },
     privacy: {
       title: '隐私政策',
-      effectiveDate: '更新日期及生效日期：2026 年 10 月 14 日',
+      effectiveDate: '更新日期及生效日期：2026 年 12 月 17 日',
       sections: [
         {
           heading: '一、适用范围与运营主体',
@@ -75,6 +76,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
         {
           heading: '三、权限与第三方处理',
           paragraphs: [
+            'AI 问答与练习默认关闭。单独同意后，你发起提问、练习或重试时，设备会通过加密连接向杭州深度求索人工智能基础技术研究有限公司（DeepSeek）发送用于鉴权的 API Key、问题或作答、相关历史、学习资料摘录和已启用的记忆与偏好，用于检索规划及生成回答。一次提问可能多次请求。请勿输入敏感信息。第三方处理规则见 https://cdn.deepseek.com/policies/zh-CN/deepseek-open-platform-privacy-policy.html 。密钥在当前设备按账号加密保存，不上传至我们的服务器。在“我的 → AI”关闭可撤回授权并停止新调用，清除配置可删除本机密钥。本机对话、记忆和回复缓存可单独管理。拒绝或撤回不影响普通学习。提交举报时请勿附上密钥。',
             'App 使用网络连接提供登录、账号同步、内容更新和音频下载，在应用沙箱中存储资料及缓存。音频播放不需要录音权限。我们不会为了任务搜索读取通讯录、位置或沙箱之外的个人文件。',
             '邮件验证码通过配置的邮件服务发送；如启用阿里云短信验证，会将手机号及验证请求交由阿里云短信服务处理，用于发送和校验短信。基础设施服务商按提供服务所需处理相应信息。我们不出售你的个人信息，不将学习记录用于第三方广告营销。',
             '如未来新增个人信息处理目的、信息种类、权限或第三方服务，我们将更新本政策并按适用要求告知和征求同意。',
@@ -116,7 +118,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
   en: {
     terms: {
       title: 'User Agreement',
-      effectiveDate: 'Effective: August 22, 2026',
+      effectiveDate: 'Effective: December 17, 2026',
       sections: [
         {
           heading: '1. Account ownership',
@@ -128,6 +130,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
         {
           heading: '2. Acceptable use',
           paragraphs: [
+            'Optional DeepSeek tutoring uses your own key. We do not charge for AI. DeepSeek may charge for usage. Verify AI-generated replies against the source. Replies, copied answers and shared images carry visible AI labels. Exported AI images also carry metadata. Preserve these labels and never remove, alter, forge or conceal them. Report harmful answers using the flag or the feedback form.',
             'Do not use the App for unlawful, harmful, abusive, fraudulent, or rights-infringing content or conduct.',
             'Do not attack the service, bypass access controls, scrape data in bulk, disrupt other users, or interfere with normal operation.',
           ],
@@ -143,7 +146,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
     },
     privacy: {
       title: 'Privacy Policy',
-      effectiveDate: 'Updated and effective: October 14, 2026',
+      effectiveDate: 'Updated and effective: December 17, 2026',
       sections: [
         {
           heading: '1. Scope and operator',
@@ -165,6 +168,7 @@ const documents: Record<AppLocale, Record<LegalDocumentType, LegalDocument>> = {
         {
           heading: '3. Permissions and service providers',
           paragraphs: [
+            'AI is off by default. With your separate consent, questions, exercises and retries send your API key for authentication and relevant inputs, conversation history, learning excerpts, enabled memories and preferences directly over HTTPS to Hangzhou DeepSeek Artificial Intelligence Basic Technology Research Co., Ltd. for retrieval planning and replies. A turn may involve several calls. Avoid sensitive data. See https://cdn.deepseek.com/policies/zh-CN/deepseek-open-platform-privacy-policy.html for processing details. Keys are encrypted locally per account and never sent to our servers. Turn AI off to withdraw consent and stop new calls, or clear settings to delete the key. Local conversations, memory and cached responses are managed separately. Regular study remains available. Never include keys in reports.',
             'Network access supports accounts, synchronization, content updates and audio downloads. Content and caches are stored in the App sandbox. Audio playback does not require microphone access. Quest search does not read contacts, location or personal files outside the sandbox.',
             'Verification emails are sent through the configured mail service. When Alibaba Cloud SMS verification is enabled, phone numbers and verification requests are processed by that service to send and verify codes. Infrastructure providers process information necessary to provide their services. We do not sell personal information or use study records for third-party advertising.',
             'New processing purposes, information types, permissions or service providers will be disclosed through policy updates and consent where required.',

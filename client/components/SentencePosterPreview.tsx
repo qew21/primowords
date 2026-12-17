@@ -30,7 +30,7 @@ const artwork = {
 type Artwork = keyof typeof artwork;
 
 function category(source: SavedSentenceSource | null, language: SentenceContext['aiExcerptLanguage']) {
-  if (language) return language === 'en' ? 'AI excerpt' : 'AI 摘句';
+  if (language) return language === 'en' ? 'AI-generated' : 'AI 生成';
   if (!source) return '例句摘录';
   if (source.kind === 'gameText') return '设定摘录';
   if (source.kind === 'quest') return source.section === 'dialogue' ? '剧情原句' : '任务摘录';
@@ -132,7 +132,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     setBusy(true);
     setExportError('');
     try {
-      await exportSentencePoster(poster.current);
+      await exportSentencePoster(poster.current, Boolean(sentence.aiExcerptLanguage));
     } catch (error: unknown) {
       setExportError(error instanceof Error ? error.message : '图片生成失败，请重试。');
     } finally {

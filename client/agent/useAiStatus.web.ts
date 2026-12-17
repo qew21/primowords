@@ -1,11 +1,14 @@
+import { useSyncExternalStore } from 'react';
+import { getReadingProgressSnapshot, subscribeReadingProgress } from '../lib/reading-progress';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { BROWSER_AI_CHANGE_EVENT, readBrowserAiEnabled } from './browser-ai-credential';
 
 export function useAiStatus(available: boolean) {
+  const account = useSyncExternalStore(subscribeReadingProgress, getReadingProgressSnapshot).account;
   const [status, setStatus] = useState<'loading' | 'enabled' | 'disabled' | 'error'>('loading');
   useFocusEffect(useCallback(() => {
-    if (!available) return;
+    if (!available || !account) return;
     let revision = 0;
     const refresh = () => {
       const request = ++revision;
@@ -25,6 +28,6 @@ export function useAiStatus(available: boolean) {
       globalThis.removeEventListener?.(BROWSER_AI_CHANGE_EVENT, refresh);
       globalThis.removeEventListener?.('focus', refresh);
     };
-  }, [available]));
-  return available ? status : 'disabled';
+  }, [available, account]));
+  return available && account ? status : 'disabled';
 }

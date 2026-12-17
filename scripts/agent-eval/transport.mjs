@@ -33,10 +33,10 @@ export class TransportError extends Error {}
 
 // Only this adapter can contact a provider. Ignore arbitrary URLs, cache
 // settings, custom models and extra headers from the environment/recording.
-export function radeon(runtime, maxCalls, apiKey, send = fetch) {
-  if (runtime.RADEON_ENDPOINT !== 'https://developer.amd.com.cn/radeon/api/v1/chat/completions'
-    || runtime.RADEON_MODEL !== 'DeepSeek-V4.1-Flash') throw new TransportError('Unexpected baseline provider or model.');
-  if (!apiKey?.trim()) throw new TransportError('Set RADEON_API_KEY explicitly in the environment for --live.');
+export function deepseek(runtime, maxCalls, apiKey, send = fetch) {
+  if (runtime.DEEPSEEK_ENDPOINT !== 'https://api.deepseek.com/v1/chat/completions'
+    || runtime.DEEPSEEK_MODEL !== 'deepseek-flash') throw new TransportError('Unexpected baseline provider or model.');
+  if (!apiKey?.trim()) throw new TransportError('Set DEEPSEEK_API_KEY explicitly in the environment for --live.');
   if (!Number.isSafeInteger(maxCalls) || maxCalls < 1 || maxCalls > 30) throw new TransportError('Invalid request limit.');
   const key = apiKey.trim();
   let count = 0;
@@ -45,21 +45,21 @@ export function radeon(runtime, maxCalls, apiKey, send = fetch) {
     async request(body, signal) {
       if (count >= maxCalls) throw new TransportError('Live budget exhausted before sending another request.');
       const { thinking, ...common } = body;
-      const wire = { ...common, model: runtime.RADEON_MODEL, stream: false, max_tokens: body.max_tokens ?? 2048,
-        ...(thinking?.type === 'disabled' ? { chat_template_kwargs: { thinking: false } } : {}) };
+      const wire = { ...common, model: runtime.DEEPSEEK_MODEL, stream: false, max_tokens: body.max_tokens ?? 2048,
+        ...(thinking ? { thinking } : {}) };
       count++;
       let response;
       try {
-        response = await send(runtime.RADEON_ENDPOINT, {
+        response = await send(runtime.DEEPSEEK_ENDPOINT, {
           method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
           headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(wire),
         });
-      } catch { throw new TransportError('Radeon request failed or timed out.'); }
-      if (!response.ok) throw new TransportError('Radeon returned HTTP ' + response.status + '.');
-      const payload = await response.json().catch(() => { throw new TransportError('Invalid Radeon JSON.'); });
+      } catch { throw new TransportError('DeepSeek request failed or timed out.'); }
+      if (!response.ok) throw new TransportError('DeepSeek returned HTTP ' + response.status + '.');
+      const payload = await response.json().catch(() => { throw new TransportError('Invalid DeepSeek JSON.'); });
       const choice = payload?.choices?.[0];
       const message = choice?.message;
-      if (!message || typeof message !== 'object') throw new TransportError('Radeon did not return a message.');
+      if (!message || typeof message !== 'object') throw new TransportError('DeepSeek did not return a message.');
       const priced = runtime.normalizeStoryModelUsage(payload.usage, true);
       const output = {
         content: typeof message.content === 'string' ? message.content : null,
@@ -70,7 +70,7 @@ export function radeon(runtime, maxCalls, apiKey, send = fetch) {
         refusal: Boolean(message.refusal),
         finish_reason: typeof choice.finish_reason === 'string' ? choice.finish_reason : null,
         usage: priced ?? runtime.normalizeStoryModelUsage(payload.usage),
-        estimatedCost: priced && runtime.estimateStoryModelCost(runtime.RADEON_ENDPOINT, runtime.RADEON_MODEL, priced),
+        estimatedCost: priced && runtime.estimateStoryModelCost(runtime.DEEPSEEK_ENDPOINT, runtime.DEEPSEEK_MODEL, priced),
       };
       if (JSON.stringify(output).includes(JSON.stringify(key).slice(1, -1))) throw new TransportError('Refused a response containing credentials.');
       return output;
@@ -79,7 +79,7 @@ export function radeon(runtime, maxCalls, apiKey, send = fetch) {
 }
 
 export function suiteMetadata(runtime) {
-  return { schema: 1, model: runtime.RADEON_MODEL, endpoint: runtime.RADEON_ENDPOINT,
+  return { schema: 1, model: runtime.DEEPSEEK_MODEL, endpoint: runtime.DEEPSEEK_ENDPOINT,
     revision: runtime.revision, questionRevision: runtime.questionRevision };
 }
 
@@ -122,6 +122,7 @@ export function metrics(calls) {
     cached: usage.reduce((n, item) => n + item.cacheHitInputTokens, 0),
     output: usage.reduce((n, item) => n + item.outputTokens, 0),
     priced: costs.length,
-    estimatedPts: costs.length ? Number(costs.reduce((n, item) => n + item.minimum, 0).toFixed(12)) : null,
+    minimumCny: costs.length ? Number(costs.reduce((n, item) => n + item.minimum, 0).toFixed(12)) : null,
+    maximumCny: costs.length ? Number(costs.reduce((n, item) => n + item.maximum, 0).toFixed(12)) : null,
   };
 }

@@ -58,6 +58,7 @@ function loadRuntime(revision, catalog, questionRevision, asset, read) {
     ['client/agent/browser-debug-dialogue-ai.web', {}],
     ['client/agent/browser-story-model-cache.web', {}],
     ['client/lib/browser-content-search.web', { searchBrowserContent: async (scope, payload) => {
+      if (scope === 'settings') return load('browser-search/game-settings-search.js').searchGameSettings(null, payload);
       assert.equal(scope, 'quests');
       const { loadQuestDataset, readQuestDetail } = load('browser-search/quest-data.js');
       return load('browser-search/quest-search.js').searchQuestCatalog({
@@ -67,6 +68,8 @@ function loadRuntime(revision, catalog, questionRevision, asset, read) {
   ]);
   function load(file) {
     if (modules.has(file)) return modules.get(file);
+    if (file === 'client/lib/archive-links.json') return { default: requireWeb('../' + file) };
+    if (file === 'shared/archive-categories.json') return { default: requireWeb('../' + file) };
     if (file.startsWith('shared/') || file === 'client/agent/reading-question-schema') return requireWeb('../' + file);
     const worker = file.startsWith('browser-search/');
     const source = worker ? asset(file).replaceAll('import.meta.url', 'assetURL')

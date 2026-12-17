@@ -3,7 +3,7 @@ import test, { before } from 'node:test';
 import { cases } from './cases.mjs';
 import { evaluate } from './evaluate.mjs';
 import { createRuntime } from './runtime.mjs';
-import { metrics, options, radeon, selectCases, suiteMetadata, trace, validateReplay } from './transport.mjs';
+import { metrics, options, deepseek, selectCases, suiteMetadata, trace, validateReplay } from './transport.mjs';
 
 let runtime;
 before(async () => { runtime = await createRuntime(); });
@@ -32,22 +32,22 @@ test('default is offline, ID and live budget must be explicit, unique and bounde
   }
   assert.throws(() => selectCases(['amber.en', 'amber.en']));
   assert.throws(() => selectCases(['unlisted']));
-  assert.throws(() => radeon(runtime, 1, ' '));
-  assert.throws(() => radeon({ ...runtime, RADEON_ENDPOINT: 'https://other.invalid' }, 1, fakeKey));
+  assert.throws(() => deepseek(runtime, 1, ' '));
+  assert.throws(() => deepseek({ ...runtime, DEEPSEEK_ENDPOINT: 'https://other.invalid' }, 1, fakeKey));
 });
 
 test('a real agent validation retry cannot bypass the per-run request cap', async () => {
   let sends = 0;
-  const live = radeon(runtime, 1, fakeKey, async (url, request) => {
+  const live = deepseek(runtime, 1, fakeKey, async (url, request) => {
     sends++;
-    assert.equal(url, runtime.RADEON_ENDPOINT);
+    assert.equal(url, runtime.DEEPSEEK_ENDPOINT);
     assert.equal(request.redirect, 'error');
     assert.equal(request.headers.Authorization, 'Bearer ' + fakeKey);
     const wire = JSON.parse(request.body);
     assert.equal(wire.max_tokens, 1024);
-    assert.equal(wire.model, 'DeepSeek-V4.1-Flash');
-    assert.equal(wire.chat_template_kwargs.thinking, false);
-    assert.ok(!wire.thinking && !wire.stream && !wire.tools);
+    assert.equal(wire.model, 'deepseek-flash');
+    assert.equal(wire.thinking.type, 'disabled');
+    assert.ok(!wire.chat_template_kwargs && !wire.stream && !wire.tools);
     return sample('broken tutor JSON');
   });
   const calls = [];
@@ -55,7 +55,7 @@ test('a real agent validation retry cannot bypass the per-run request cap', asyn
   assert.equal(live.count, 1);
   assert.equal(sends, 1);
   assert.equal(calls.length, 1);
-  assert.deepEqual(metrics(calls), { reported: 1, input: 100, output: 25, cached: 10, priced: 1, estimatedPts: 0.000039256 });
+  assert.deepEqual(metrics(calls), { reported: 1, input: 100, output: 25, cached: 10, priced: 1, minimumCny: 0.0001902, maximumCny: 0.0003804 });
   assert.ok(!JSON.stringify(calls).includes(fakeKey));
   assert.ok(!JSON.stringify(calls).includes('private-field'));
   assert.ok(!JSON.stringify(calls).includes('learnerMessage'));
@@ -67,7 +67,7 @@ test('a failed attempt consumes the budget, without persisting error bodies or a
     [async () => { throw new Error(fakeKey); }, /failed or timed out/],
     [async () => sample(fakeKey), /credentials/],
   ]) {
-    const live = radeon(runtime, 1, fakeKey, send);
+    const live = deepseek(runtime, 1, fakeKey, send);
     const calls = [];
     await assert.rejects(evaluate(runtime, choose('hint.zh'), trace(calls, live).request, 'live'), error =>
       pattern.test(error.message) && !error.message.includes(fakeKey));
@@ -113,7 +113,7 @@ test('an out-of-scope passage fails even when the answer only cites allowed evid
 
 test('a live-format response can be rescored offline without contacting the provider again', async () => {
   const item = choose('wrong-fact.en');
-  const live = radeon(runtime, 1, fakeKey, async () => sample(JSON.stringify({ reply: 'Jean was the one who gave that instruction.' })));
+  const live = deepseek(runtime, 1, fakeKey, async () => sample(JSON.stringify({ reply: 'Jean was the one who gave that instruction.' })));
   const result = { id: item.id, calls: [] };
   const first = await evaluate(runtime, item, trace(result.calls, live).request, 'live');
   assert.ok(first.checks.every(check => check.ok));

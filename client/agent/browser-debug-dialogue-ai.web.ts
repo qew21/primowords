@@ -1,7 +1,6 @@
 import { readBrowserAiConfig } from './browser-ai-credential';
 import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelResponseCache } from './browser-story-model-cache';
-import { DEEPSEEK_MODEL, RADEON_ENDPOINT, RADEON_MODEL, WEB_MODEL_SERVICES } from './model-services';
-import { isLocalRadeonPreview, RADEON_PREVIEW_PATH } from './radeon-preview.web';
+import { DEEPSEEK_ENDPOINT, DEEPSEEK_MODEL } from './model-services';
 import { createStoryModelSingleFlight } from './model-response-cache';
 import { MAX_DIALOGUE_AI_QUESTION } from './story-agent';
 import { normalizeStoryModelUsage, type StoryModelResponse } from './story-agent';
@@ -14,19 +13,20 @@ const runSingleFlight = createStoryModelSingleFlight<StoryModelResponse>();
 export type DialogueAiSettings = { endpoint: string; model: string; key: string };
 export class DeepSeekCredentialError extends Error {}
 export class DeepSeekRequestError extends Error {
-  constructor(readonly kind: 'network' | 'timeout' | 'rate-limit' | 'configuration' | 'radeon-preview' | 'radeon-model', message: string) { super(message); }
+  constructor(readonly kind: 'network' | 'timeout' | 'rate-limit' | 'configuration' | 'filtered' | 'balance', message: string) { super(message); }
 }
 
 export async function readDialogueAiSettings(): Promise<DialogueAiSettings | null> {
   const config = await readBrowserAiConfig();
   if (!config?.enabled) return null;
-  return { endpoint: config.baseUrl + '/chat/completions', model: config.model, key: config.key };
+  if (config.baseUrl + '/chat/completions' !== DEEPSEEK_ENDPOINT || config.model !== DEEPSEEK_MODEL) {
+    throw new DeepSeekCredentialError('AI 已关闭或配置已更改，请重新设置 DeepSeek API Key。');
+  }
+  return { endpoint: DEEPSEEK_ENDPOINT, model: DEEPSEEK_MODEL, key: config.key };
 }
 
-export function dialogueAiProvider(settings: DialogueAiSettings) {
-  if (settings.endpoint === RADEON_ENDPOINT) return 'AMD Radeon';
-  const host = new URL(settings.endpoint).host;
-  return WEB_MODEL_SERVICES.find(service => settings.endpoint === service.baseUrl + '/chat/completions')?.label ?? host;
+export function dialogueAiProvider(_settings: DialogueAiSettings) {
+  return 'DeepSeek';
 }
 
 function assertActiveSettings(active: DialogueAiSettings | null, settings: DialogueAiSettings) {
@@ -40,22 +40,7 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
   const requestedMaxTokens = (body as { max_tokens?: unknown }).max_tokens;
   const maxTokens = typeof requestedMaxTokens === 'number' && Number.isSafeInteger(requestedMaxTokens)
     && requestedMaxTokens >= 1 && requestedMaxTokens <= 8192 ? requestedMaxTokens : 2048;
-  const radeon = settings.endpoint === RADEON_ENDPOINT;
-  if (radeon && settings.model === DEEPSEEK_MODEL) {
-    throw new DeepSeekRequestError('radeon-model', '请在 AI 设置中选择 AMD Radeon 对应的模型。');
-  }
-  const { thinking, ...common } = body as { thinking?: { type?: string } };
-  const preset = WEB_MODEL_SERVICES.find(service => settings.endpoint === service.baseUrl + '/chat/completions'
-    && settings.model === service.model);
-  const requestBody = {
-    ...common, model: settings.model, stream: false, max_tokens: maxTokens,
-    ...(radeon && settings.model === RADEON_MODEL && thinking?.type === 'disabled'
-      ? { chat_template_kwargs: { thinking: false } } : {}),
-    ...(thinking?.type === 'disabled' && preset && preset.thinkingFormat !== 'native'
-      ? preset.thinkingFormat === 'boolean' ? { enable_thinking: false } : { thinking }
-      : {}),
-    ...(thinking && new URL(settings.endpoint).origin === 'https://api.deepseek.com' ? { thinking } : {}),
-  };
+  const requestBody = { ...body, model: DEEPSEEK_MODEL, stream: false, max_tokens: maxTokens };
   const cacheKey = await createStoryModelCacheKey({
     endpoint: settings.endpoint, model: settings.model, apiKey: settings.key, body: requestBody,
   });
@@ -66,14 +51,10 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');
     if (cached) return { ...cached, cacheHit: true, cacheStored: true, cacheKey };
 
-    // Resolve transport only after a cache miss. Never retry a billed call via another route.
-    if (radeon && !isLocalRadeonPreview()) {
-      throw new DeepSeekRequestError('radeon-preview', '请用本机预览连接 AMD Radeon。');
-    }
     let response: Response;
     try {
-      response = await fetch(radeon ? RADEON_PREVIEW_PATH : settings.endpoint, {
-        ...(radeon ? { mode: 'same-origin' as const, cache: 'no-store' as const } : {}),
+      response = await fetch(DEEPSEEK_ENDPOINT, {
+        cache: 'no-store',
         method: 'POST',
         credentials: 'omit',
         redirect: 'error',
@@ -83,11 +64,11 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       });
     } catch {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');
-      throw new DeepSeekRequestError('network', '无法连接模型服务，请检查网络和服务地址，并确认服务商允许客户端直连。');
+      throw new DeepSeekRequestError('network', '无法连接 DeepSeek，请检查网络后重试。');
     }
-    if (radeon && response.status === 502) throw new DeepSeekRequestError('network', '本机预览暂时无法连接 Radeon。');
     if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('模型服务拒绝访问，请检查 API Key 和模型权限。');
-    if (response.status === 404 || response.status === 405) throw new DeepSeekRequestError('configuration', '请检查模型服务地址和模型名称。');
+    if (response.status === 402) throw new DeepSeekRequestError('balance', 'DeepSeek 账户可用额度不足。');
+    if (response.status === 404 || response.status === 405) throw new DeepSeekRequestError('configuration', 'DeepSeek 服务暂不可用，请稍后重试。');
     if (response.status === 429) throw new DeepSeekRequestError('rate-limit', '模型服务请求受限，请检查额度或稍后重试。');
     if (response.status === 408 || response.status === 504) throw new DeepSeekRequestError('timeout', '模型服务返回 HTTP ' + response.status);
     if (!response.ok) throw new Error(`模型服务返回 HTTP ${response.status}，请检查额度或服务状态。`);
@@ -96,6 +77,9 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       throw new Error('模型服务返回的内容不是有效 JSON。');
     });
     const choice = payload?.choices?.[0];
+    if (choice?.finish_reason === 'content_filter' || choice?.message?.refusal) {
+      throw new DeepSeekRequestError('filtered', '此次回复已被安全策略拦截。');
+    }
     const message = choice?.message;
     if (!message || typeof message !== 'object') throw new Error('模型服务没有返回有效的对话消息。');
     if (requestSignal.aborted) throw new Error('已停止本轮请求。');

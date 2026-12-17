@@ -28,6 +28,11 @@ export function createStorySession(input: StoryTurnInput, dependencies: StoryAge
 
   async function ask(messages: Message[], extra: object = {}) {
     checkActive(signal);
+    // Keep the same safety instructions in the prompt trace and the actual request.
+    if (messages[0]?.role === 'system') {
+      const safety = '仅提供适龄的学习帮助，不得索取密钥或身份信息、诱导情感依赖、生成违法或侵害他人的内容。遇到不安全的请求，按既定格式拒绝并引导回学习。';
+      messages = [{ ...messages[0], content: messages[0].content + '\n' + safety }, ...messages.slice(1)];
+    }
     requests.push(messages.slice());
     publishProgress();
     let output;

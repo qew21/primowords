@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleRadeonPreview, isLoopbackHost, RADEON_PREVIEW_PATH } from './radeon-preview.mjs';
 import { configureLocalStudyLevels, handleLocalApi } from './local-api.mjs';
 import { getWebEnvironment, loadWebEnvironment } from './web-environment.mjs';
 import { verifyExportedReadingQuestions } from '../web/prepare-reading-questions.mjs';
@@ -81,9 +80,6 @@ if (webEnvironment.localMode) {
   }
 }
 
-// The shipped static site and network-bound previews have no local relay.
-const previewMeta = webEnvironment.localMode && isLoopbackHost(host)
-  ? '<meta name="primowords-radeon-preview" content="local">' : '';
 const offlineRegistration = `<script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('${offlineWorkerPath}').then(registration => {
@@ -110,7 +106,7 @@ async function offlinePreviewWorker() {
   ).filter(parts =>
     ['_expo', 'assets', 'local-content', 'local-study-audio', 'favicon.ico'].includes(parts[0]) && !parts.at(-1).endsWith('.map')
   ).map(parts => '/' + parts.map(encodeURIComponent).join('/')).sort()];
-  const revision = createHash('sha256').update(worker).update(html).update(previewMeta)
+  const revision = createHash('sha256').update(worker).update(html)
     .update(JSON.stringify([webEnvironment.contentRevision, urls])).digest('hex').slice(0, 20);
   return `const offlinePreview = ${JSON.stringify({ revision, urls })};\n${worker}`;
 }
@@ -119,7 +115,7 @@ const workerSource = webEnvironment.localMode ? await offlinePreviewWorker() : n
 async function sendFile(response, filename, requestPath) {
   let body = await fs.readFile(filename);
   if (workerSource && filename === indexPath) {
-    body = Buffer.from(body.toString('utf8').replace('</head>', previewMeta + '</head>').replace('</body>', `${offlineRegistration}</body>`));
+    body = Buffer.from(body.toString('utf8').replace('</body>', `${offlineRegistration}</body>`));
   }
   response.writeHead(200, {
     'Cache-Control': 'no-cache',
@@ -147,10 +143,6 @@ const server = createServer(async (request, response) => {
     if (!webEnvironment.localMode) {
       response.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
       response.end(JSON.stringify({ error: '本地预览没有启用本地 API。' }));
-      return;
-    }
-    if (pathname === RADEON_PREVIEW_PATH) {
-      await handleRadeonPreview(request, response, { host, port });
       return;
     }
     const handled = await handleLocalApi(request, response, requestUrl);
