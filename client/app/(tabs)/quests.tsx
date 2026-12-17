@@ -118,6 +118,7 @@ import { questSearchTermVariants } from '../../lib/quest-search';
 import { readReaderLanguagePreference, saveReaderLanguagePreference, subscribeReaderLanguage, readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../../lib/reader-language';
 import { useContinuousProgress } from '../../hooks/useReadingProgress';
 import { saveReadingProgress } from '../../lib/reading-progress';
+import { ReadingPractice } from '../../reading/ReadingPractice';
 import { ReadingProgressIndicator } from '../../components/ReadingProgressIndicator';
 import { useQuestVersions } from '../../hooks/useQuestVersions';
 import { useReadingFilter } from '../../hooks/useReadingFilter';
@@ -3362,7 +3363,8 @@ function QuestsContent() {
               onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
             />
           </View>)}
-        </View> : undefined}
+          <ReadingPractice.Entry />
+        </View> : taskLanguage !== 'none' ? <ReadingPractice.Entry /> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>{english ? 'No dialogue matches the filters.' : '没有符合筛选条件的台词'}</Text>}
       />}
       </Animated.View>
@@ -3522,6 +3524,11 @@ function QuestsContent() {
       /> : null}
       </View>
     </View>;
+    readerView = <ReadingPractice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
+      language={taskLanguage} fontSize={readerFontSize}
+      heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>
+      {readerView}
+    </ReadingPractice.Session>;
   }
 
   const settingsView = <GameSettingsPanel
