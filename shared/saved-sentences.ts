@@ -1,6 +1,7 @@
+import archive from './archive-categories.json';
 export type GameTextSentenceSource = {
   kind: 'gameText';
-  category: 'books' | 'documents' | 'sceneTexts';
+  category: keyof typeof archive | 'skills' | 'equipment' | 'books' | 'documents' | 'sceneTexts';
   entryId: string;
   paragraphIndex: number;
   paragraphHash: string;
@@ -44,7 +45,7 @@ export function normalizeSavedSentenceSource(value: unknown): SavedSentenceSourc
   if (!value || typeof value !== 'object') return null;
   const source = value as Record<string, unknown>;
   if (source.kind === 'gameText'
-    && typeof source.category === 'string' && ['books', 'documents', 'sceneTexts'].includes(source.category)
+    && typeof source.category === 'string' && (['books', 'documents', 'sceneTexts', 'skills', 'equipment'].includes(source.category) || Object.prototype.hasOwnProperty.call(archive,source.category))
     && typeof source.entryId === 'string' && source.entryId.startsWith(`${source.category}:`) && source.entryId.length > source.category.length + 1 && source.entryId.length <= 200
     && Number.isSafeInteger(source.paragraphIndex) && Number(source.paragraphIndex) >= 0
     && Number(source.paragraphIndex) <= 1_000_000

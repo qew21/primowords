@@ -189,7 +189,9 @@ export type CompletedVocabularyResponse = {
   entries: Array<Extract<CompletedVocabularyEntry, { phraseId: string }>>;
 };
 
+import type archive from '../../shared/archive-categories.json';
 export type GameSettingCategoryCode =
+  | keyof typeof archive
   | 'characters'
   | 'npcs'
   | 'skills'
@@ -200,7 +202,7 @@ export type GameSettingCategoryCode =
   | 'interactions'
   | 'system';
 
-export type GameSettingTextLanguage = 'CHS' | 'EN' | 'JP';
+export type GameSettingTextLanguage = 'CHS' | 'EN' | 'JP' | 'KR';
 
 export type GameSettingText = {
   language: GameSettingTextLanguage;
@@ -213,7 +215,7 @@ export type LocalGameSettingText = {
   texts: GameSettingText[];
 };
 
-export type GameSettingReaderCategoryCode = Extract<GameSettingCategoryCode, 'books' | 'documents' | 'sceneTexts'>;
+export type GameSettingReaderCategoryCode = Exclude<GameSettingCategoryCode, 'characters' | 'npcs' | 'interactions' | 'system'>;
 
 export type GameSettingCategory = {
   code: GameSettingCategoryCode;

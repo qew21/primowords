@@ -1,3 +1,4 @@
+import { ArchiveLinks } from '../../components/ArchiveDirectory';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { StackActions, useIsFocused } from '@react-navigation/native';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
@@ -3306,6 +3307,7 @@ function QuestsContent() {
           <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'both' || taskLanguage === 'none' ? voiceLanguageOption(voiceLanguage).text : taskLanguage} />
           {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text>{korean.error}</Text></TouchableOpacity> : null}
           <LocalizedBlock value={detail.description} mode={taskLanguage} voiceLanguage={voiceLanguage} searchQuery={selectedSearchQuery} primaryStyle={styles.descriptionText} />
+          <ArchiveLinks key={detail.id} owner="quests" id={detail.id} />
           {taskLanguage !== 'none' && readerSearchMetadataMatch ? <SearchMatchSnippet match={readerSearchMetadataMatch} /> : null}
         </View>}
         renderItem={({ item, index }) => <QuestReaderRow

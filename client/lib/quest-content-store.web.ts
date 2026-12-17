@@ -1,3 +1,4 @@
+import { archiveBucket } from '../../shared/archive-bucket';
 import { searchBrowserContent } from './browser-content-search.web';
 import type {
   GameSettingsResponse,
@@ -359,7 +360,7 @@ export async function lookupLocalGenshinTerm(query: string): Promise<LocalGenshi
 export async function cacheQuestDetail(detail: QuestDetail) { void detail; }
 export async function syncLocalGameSettings(force?: boolean) {
   void force;
-  await readSettingsPayload();
+  await readSettingsCatalog();
   return true;
 }
 export async function searchLocalGameSettings(options: LocalGameSettingsOptions = {}): Promise<GameSettingsResponse | null> {
@@ -377,8 +378,13 @@ export async function searchLocalGameSettings(options: LocalGameSettingsOptions 
   });
 }
 export async function readLocalGameSettingText(id: string, category: GameSettingReaderCategoryCode): Promise<LocalGameSettingText | null> {
-  const payload = await readSettingsPayload();
-  const entry = payload.entries[category]?.find((item) => item.id === id);
+  const catalog = await readSettingsCatalog();
+  // The standalone public demo still ships the original, unsharded book pack.
+  const legacy = publicClientConfig.localMode && !catalog.entries.profiles;
+  if (legacy) console.info('[archive] Reading standalone v1 text pack');
+  const shard = legacy ? null : await readJson<{generatedAt:string;entries:Record<string,GameSettingsResponse['entries'][number]>}>(contentPath(archiveBucket(id)), '设定正文');
+  if (!legacy && (shard?.generatedAt !== catalog.generatedAt || shard?.entries?.[id]?.category !== category || !shard?.entries?.[id]?.contentByLanguage)) throw new Error('设定正文与目录不一致，请刷新后重试。');
+  const entry = legacy ? (await readSettingsPayload()).entries[category]?.find((item) => item.id === id) : shard?.entries[id];
   if (!entry) return null;
   const texts = Object.entries(entry.contentByLanguage ?? {}).map(([language, localized]) => ({
     language: language as LocalGameSettingText['texts'][number]['language'],

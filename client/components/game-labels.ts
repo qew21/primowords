@@ -1,3 +1,4 @@
+import archive from '../../shared/archive-categories.json';
 import type { GameSettingCategoryCode, QuestTaskType } from '../types/genshin';
 import { GAME_SETTING_LABELS } from '../lib/game-content-search';
 
@@ -14,7 +15,8 @@ export const questTypeLabels: Record<QuestTaskType | 'all', { zh: string; en: st
 export const gameSettingLabels = {
   zh: GAME_SETTING_LABELS,
   en: {
-    characters: 'Character voices', npcs: 'NPCs', skills: 'Skills and talents', equipment: 'Equipment',
+    characters: 'Character voices', npcs: 'NPCs', skills: 'Skills and talents', equipment: 'Weapons',
+    ...Object.fromEntries(Object.entries(archive).map(([k,v])=>[k,v[1]])) as Record<keyof typeof archive,string>,
     books: 'Books', documents: 'Documents', sceneTexts: 'Scene text', interactions: 'World interactions', system: 'System UI',
   } satisfies Record<GameSettingCategoryCode, string>,
 };
