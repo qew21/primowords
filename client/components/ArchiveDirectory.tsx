@@ -23,14 +23,14 @@ const sections = [
   ['其他','More','grid',['npcs','interactions','system','achievements','tutorials','tips']],
 ] as const;
 
-export function ArchiveDirectory({categories, battleCount, battleError, onOpen}: {
+export function ArchiveDirectory({active,setActive,categories, battleCount, battleError, onOpen}: {
+  active:string; setActive:(section:string)=>void;
   categories:GameSettingCategory[]; battleCount:number|null; battleError?:string|null;
   onOpen:(category:GameSettingCategoryCode|'battle')=>void;
 }) {
   const {colors}=useAppTheme();
   const styles=useThemeStyles(makeStyles);
   const en=useAppPreferences().locale==='en';
-  const [active,setActive]=useState('');
   return <View style={{gap:spacing.sm}}>{sections.map(([zh,title,icon,codes])=>{
     const expanded=active===zh;
     const items=codes.flatMap<{code:GameSettingCategoryCode|'battle';label:string;count:string}>(code=>{
@@ -60,7 +60,7 @@ export function ArchiveDirectory({categories, battleCount, battleError, onOpen}:
   })}</View>;
 }
 
-type Link=[string,string,string];
+type Link=string[];
 export function ArchiveLinks({owner, id}: {owner:'quests'|'characters';id:string|number}) {
   const rows=(index[owner] as Record<string,Link[]>)[id];
   const en=useAppPreferences().locale==='en';

@@ -74,6 +74,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const english = useAppPreferences().locale === 'en';
 
   const requestId = useRef(0);
+  const [archiveSection, setArchiveSection] = useState('');
   const [categories, setCategories] = useState<GameSettingCategory[]>([]);
   const [entries, setEntries] = useState<GameSettingEntry[]>([]);
   const [page, setPage] = useState(1);
@@ -220,7 +221,8 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
           <Text style={styles.resultCount}>{total.toLocaleString()} {english ? 'items' : '项'}</Text>
         </View>
         {error ? <TouchableOpacity onPress={()=>void load(1,false)}><Text style={styles.emptyText}>{error} · {english?"Retry":"重试"}</Text></TouchableOpacity> : null}
-        <ArchiveDirectory categories={categories} battleCount={battleVoiceCount} battleError={battleVoiceError}
+        {loading && !categories.length ? <ActivityIndicator color={colors.primary}/> : null}
+        <ArchiveDirectory active={archiveSection} setActive={setArchiveSection} categories={categories} battleCount={battleVoiceCount} battleError={battleVoiceError}
           onOpen={code=>code==="battle"?setView({kind:"battle-roster"}):setCategory(code)} />
       </View>
     )}
