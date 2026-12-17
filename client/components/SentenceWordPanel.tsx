@@ -308,7 +308,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
 
   const follow = useFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
   useLayoutEffect(() => { setHidden(Boolean(follow.hideModal)); }, [setHidden, follow.hideModal]);
-  const closePanel = posterOpen ? () => setPosterOpen(false) : follow.back;
+  const closePanel = useMemo(() => posterOpen ? () => setPosterOpen(false) : follow.back, [posterOpen, follow.back]);
   useLayoutEffect(() => {
     requestClose.current = closePanel;
     return () => { requestClose.current = onClose; };

@@ -35,7 +35,7 @@ export const ReadingPractice = {
     // Standalone exports without a reading bank do not offer practice.
     if (revision === undefined) return props.children;
     if ([40064, 40065, 40066, 40067, 40068, 40069, 40070, 40071, 40072, 40073, 40074, 40075, 40076, 40077, 79035].includes(props.quest.id)) return <EntryContext.Provider value={<Text style={{padding:16,color:'#778899'}}>{props.english ? 'Reading questions are unavailable for this quest.' : '本任务暂无阅读题。'}</Text>}>{props.children}</EntryContext.Provider>;
-    return hasReadingQuestions(props.quest) ? <PracticeSession {...props} /> : props.children;
+    return hasReadingQuestions(props.quest) ? <PracticeSession key={props.quest.id} {...props} /> : props.children;
   },
   Entry() {
     return useContext(EntryContext);
@@ -45,9 +45,10 @@ export const ReadingPractice = {
 function PracticeSession({ children, heading, quest, english, language, fontSize, discussion }: PracticeProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
-  const [questions, setQuestions] = useState<ReadingQuestion[]>();
-  const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<{ quest: QuestDetail; retry: number; items: ReadingQuestion[] | null }>();
+  const questions = result?.quest === quest && result.retry === retry ? result.items : undefined;
+  const loadError = questions === null;
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [quotes, setQuotes] = useState<Record<string, boolean>>({});
   const { primaryLineHeight, translationFontSize, translationLineHeight } = getQuestReaderTextMetrics(fontSize);
@@ -56,14 +57,12 @@ function PracticeSession({ children, heading, quest, english, language, fontSize
 
   useEffect(() => {
     let active = true;
-    setLoadError(false);
-    setQuestions(undefined);
     void readReadingQuestions(quest).then(items => {
-      if (active) setQuestions(items);
+      if (active) setResult({ quest, retry, items });
     }).catch(error => {
       if (!active) return;
       console.warn('[reading-practice] Failed to load questions', error);
-      setLoadError(true);
+      setResult({ quest, retry, items: null });
     });
     return () => { active = false; };
   }, [quest, retry]);

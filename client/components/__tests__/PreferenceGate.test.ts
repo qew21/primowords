@@ -20,6 +20,11 @@ jest.mock('react-native', () => ({
   View: 'View', Text: 'Text', ActivityIndicator: 'ActivityIndicator', ScrollView: 'ScrollView',
   TouchableOpacity: 'TouchableOpacity', Pressable: 'Pressable', Modal: 'Modal',
 }));
+const mockChoices = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: async (key: string) => mockChoices.get(key) ?? null,
+  setItem: async (key: string, value: string) => { mockChoices.set(key, value); },
+}));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('../AppThemeProvider', () => ({ useAppTheme: () => ({ colors: {} }), useThemeStyles: () => ({}) }));
@@ -57,6 +62,7 @@ const levels = () => view.root.findAllByProps({ accessibilityRole: 'checkbox' })
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   jest.resetAllMocks();
+  mockChoices.clear();
   mockPath = '/main';
   jest.mocked(loadStudyLevelCounts).mockResolvedValue(Object.fromEntries(
     STUDY_LEVELS.map((level, index) => [level, index + 1])
@@ -158,4 +164,14 @@ test('old cache without completion information fetches the actual preference ins
   await mount();
   expect(fetchStudyPreferences).toHaveBeenCalledTimes(1);
   expect(tabs()).toEqual(['Study', 'Game', 'Stats', 'Me']);
+});
+
+test('legacy accounts use only their own saved reading choice offline', async () => {
+  mockChoices.set('studySetup:v1:a', 'off');
+  mockChoices.set('studySetup:v1:b', 'on');
+  jest.mocked(readStudyPreferencesCache).mockResolvedValue({ value: { locale: 'en' } as StudyPreferences, cachedAt: Date.now() });
+  mockPath = '/quests';
+  await mount();
+  expect(fetchStudyPreferences).not.toHaveBeenCalled();
+  expect(tabs()).toEqual(['Game', 'Me']);
 });
