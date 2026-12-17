@@ -16,6 +16,7 @@ import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
 import { clearNativeQuestCaches } from '../lib/quest-cache';
 import { pruneStaleStudyClozeReceipts } from '../lib/study-sync-queue';
+import { extraScreens } from '../extensions/navigation';
 import { SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
 import { webQuestLoginReturn } from '../lib/web-quest-link';
 
@@ -78,7 +79,9 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
   const pathname = usePathname();
   const [webAuthenticated, setWebAuthenticated] = useState(() =>
     Platform.OS !== 'web' || hasStoredWebAuthToken());
-  const [webSessionReady, setWebSessionReady] = useState(!usesWebCookieSession);
+  // A stored token alone does not identify the owner of reading progress
+  // or playback history. Restore the local account before mounting a deep link.
+  const [webSessionReady, setWebSessionReady] = useState(Platform.OS !== 'web' || (!usesWebCookieSession && !webAuthenticated));
   const [webSessionError, setWebSessionError] = useState<string | null>(null);
   const [webSessionAttempt, setWebSessionAttempt] = useState(0);
   const startupFinished = pathname !== '/' && pathname !== '/index';
@@ -111,16 +114,11 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
         if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
       });
     };
-    if (usesWebCookieSession && !publicReadOnly) check();
+    if (!publicReadOnly && (usesWebCookieSession || hasStoredWebAuthToken())) check();
     const onStorage = (event: StorageEvent) => {
-      if (usesWebCookieSession) {
-        // Recreate the page and study stores when another tab changes the account.
-        if (event.key === WEB_AUTH_CHANGE_KEY || event.key === getWebAuthTokenStorageKey() || event.key === null) window.location.reload();
-        return;
-      }
-      if (event.key === getWebAuthTokenStorageKey() || event.key === null) {
-        window.location.reload();
-      }
+      // Recreate account-bound stores when another tab changes the account.
+      if ((usesWebCookieSession && event.key === WEB_AUTH_CHANGE_KEY)
+        || event.key === getWebAuthTokenStorageKey() || event.key === null) window.location.reload();
     };
     window.addEventListener('storage', onStorage);
     return () => {
@@ -194,6 +192,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
             <Stack.Screen name="vocabulary" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="help" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="history" options={PUSHED_SCREEN_OPTIONS} />
+            {extraScreens.map(name => <Stack.Screen key={name} name={name} options={PUSHED_SCREEN_OPTIONS} />)}
             <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
           </Stack.Protected>
         </Stack>

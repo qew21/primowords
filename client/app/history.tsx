@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type AppLocale } from '../../shared/preferences';
+import { useReadingProgress } from '../hooks/useReadingProgress';
 import { readPlaybackHistory, type PlaybackHistoryEntry } from '../lib/playback-history';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { createQuestOpenRequestId } from '../lib/navigation';
@@ -23,11 +24,16 @@ export default function HistoryScreen() {
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
   const { locale } = useAppPreferences();
-  const [items, setItems] = useState<PlaybackHistoryEntry[]>([]);
+  const { account } = useReadingProgress();
+  const [history, setHistory] = useState<{ owner: string; entries: PlaybackHistoryEntry[] }>();
+  const items = history?.owner === account ? history.entries : [];
 
   useFocusEffect(useCallback(() => {
-    void readPlaybackHistory().then(setItems);
-  }, []));
+    if (!account) return;
+    let active = true;
+    void readPlaybackHistory(account).then(entries => { if (active) setHistory({ owner: account, entries }); });
+    return () => { active = false; };
+  }, [account]));
 
   const openEntry = (entry: PlaybackHistoryEntry) => {
     if (entry.kind === 'quest' && entry.questId && entry.itemId) {

@@ -1,3 +1,4 @@
+import { useFollowPanel, type FollowTarget } from '../extensions/speech';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
@@ -40,6 +41,8 @@ export type SentenceContext = {
   quest?: { questId: number; version: string; questTitle: string; section: 'dialogue' | 'steps'; itemId: string; dialogId?: number | null } | null;
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
+  excerptLabel?: string;
+  follow?: FollowTarget;
   initialWordOffset?: number;
 };
 
@@ -57,18 +60,19 @@ export function SentenceWordPanel(props: SentencePanelProps) {
   const { sentence, navigation, onClose } = props;
   const { wordStudyEnabled } = useAppPreferences();
   const requestClose = useRef(onClose);
+  const [hidden, setHidden] = useState(false);
   // Keep the native modal open, but dispose of the old selection, scroll position
   // and audio player together whenever the reader changes lines.
   const lineKey = navigation && sentence.quest ? sentence.quest.questId + ':' + sentence.quest.itemId : undefined;
-  const panel = <Modal visible transparent animationType="none" onRequestClose={() => requestClose.current()}>
-    <SentenceWordPanelContent key={lineKey} {...props} requestClose={requestClose} />
+  const panel = <Modal visible={!hidden} transparent animationType="none" onRequestClose={() => requestClose.current()}>
+    <SentenceWordPanelContent key={lineKey} {...props} requestClose={requestClose} setHidden={setHidden} />
   </Modal>;
   return presentSentence(sentence, sentence.presentation).language === 'en'
     ? <WebContentDataGate scope={wordStudyEnabled ? 'word-knowledge' : 'lexical'}>{panel}</WebContentDataGate> : panel;
 }
 
-function SentenceWordPanelContent({ sentence, navigation, title, favorites = {}, definitions = {}, onFavoriteChange, onClose, requestClose }:
-  SentencePanelProps & { requestClose: { current: () => void } }) {
+function SentenceWordPanelContent({ sentence, navigation, title, favorites = {}, definitions = {}, onFavoriteChange, onClose, requestClose, setHidden }:
+  SentencePanelProps & { requestClose: { current: () => void }; setHidden: (hidden: boolean) => void }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
@@ -302,7 +306,9 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{english ? 'Select a word to see its definition.' : oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
-  const closePanel = posterOpen ? () => setPosterOpen(false) : close;
+  const follow = useFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
+  useLayoutEffect(() => { setHidden(Boolean(follow.hideModal)); }, [setHidden, follow.hideModal]);
+  const closePanel = posterOpen ? () => setPosterOpen(false) : follow.back;
   useLayoutEffect(() => {
     requestClose.current = closePanel;
     return () => { requestClose.current = onClose; };
@@ -325,7 +331,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
   return <View style={styles.backdrop}>
       <Pressable accessibilityLabel={english ? (posterOpen ? 'Close preview' : 'Close word lookup') : posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
-        {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : <>
+        {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : follow.view ?? <>
         <View style={styles.row}>
           <Text style={styles.title}>{title ?? (english ? (englishSelection ? 'Lookup' : 'Text') : englishSelection ? '例句选词' : '原句')}</Text>
           <View style={styles.actions}>
@@ -374,6 +380,9 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
           <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>{english ? 'Retry' : '重试'}</Text></TouchableOpacity>
         </View>}
         <View style={styles.footer}>
+          {follow.open ? <TouchableOpacity accessibilityRole="button" disabled={busy} style={[styles.batchSave, busy && styles.disabled]} onPress={follow.open}>
+            <Text style={styles.saveText}>{english ? 'Speaking score' : '跟读评分'}</Text>
+          </TouchableOpacity> : null}
           {wordStudyEnabled && !genshinTerm && collectableSelectedWords.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? (busy ? 'Saving words…' : pendingSelectedWords.length ? `Save ${pendingSelectedWords.length} selected words` : 'All words saved') : busy ? '正在收藏所选单词' : pendingSelectedWords.length ? `收藏所选 ${pendingSelectedWords.length} 个未收藏的单词` : '所选单词已全部收藏'} accessibilityState={{ selected: !pendingSelectedWords.length, disabled: busy || !pendingSelectedWords.length }} disabled={busy || !pendingSelectedWords.length} onPress={() => void favoriteSelected()} style={[styles.batchSave, busy && styles.disabled]}>
             <FavoriteIcon selected={!pendingSelectedWords.length} loading={busy} size={20} />
             {pendingSelectedWords.length > 0 && <Text style={styles.saveText}>{pendingSelectedWords.length}</Text>}

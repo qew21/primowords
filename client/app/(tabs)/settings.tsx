@@ -20,6 +20,7 @@ import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
 import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
+import { useSettingsTool } from '../../extensions/navigation';
 import {
   signOutSession,
   changePassword,
@@ -82,6 +83,7 @@ function SettingRow({
 
 export default function SettingsScreen() {
   const { preferences, wordStudyEnabled, locale, saving, updateAppPreferences } = useAppPreferences();
+  const settingsTool = useSettingsTool(locale === 'en');
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const zh = locale === 'zh';
   const { schedulerVersion, capabilities: { favorites: favoritesAccess } } = preferences;
@@ -611,6 +613,10 @@ export default function SettingsScreen() {
             </View>
           </View>
         </TouchableOpacity>
+
+        {settingsTool ? <View style={styles.group}>
+          <SettingRow title={settingsTool.title} last onPress={settingsTool.open} detail={settingsTool.detail} />
+        </View> : null}
 
         <View style={styles.section}>
           <View style={styles.sectionHeading}>

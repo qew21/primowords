@@ -66,18 +66,20 @@ function wait(milliseconds: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
 
-async function openLegacyDatabase(databaseName: string): Promise<SQLiteDatabase> {
+export class LegacyDatabaseBusyError extends Error {}
+
+async function openLegacyDatabase(databaseName: string, attempts = 30): Promise<SQLiteDatabase> {
   let lastError: unknown;
-  for (let attempt = 0; attempt < 30; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     try {
       return await openDatabaseAsync(databaseName, LEGACY_OPTIONS as SQLiteOpenOptions);
     } catch (error) {
       if (!isLegacyHandleConflict(error)) throw error;
       lastError = error;
-      await wait(1000);
+      if (attempt + 1 < attempts) await wait(1000);
     }
   }
-  throw new Error(
+  throw new LegacyDatabaseBusyError(
     `旧版本机数据库仍被其他页面占用，迁移已安全暂停，原记录未修改。${lastError instanceof Error ? ` ${lastError.message}` : ''}`,
   );
 }
@@ -266,4 +268,42 @@ export async function openAppDatabaseAsync(databaseName: string): Promise<SQLite
   }
   await ensureMultiTabDatabasesReady();
   return openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS as SQLiteOpenOptions);
+}
+
+// Optional stores have their own migration marker; do not replay the shared migration.
+export async function openMigratedDatabase(databaseName: string, legacyName: string): Promise<SQLiteDatabase> {
+  return getLockManager().request(MIGRATION_LOCK, async () => {
+    const db = await openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS);
+    try {
+      const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+      if (version?.user_version === 1) return db;
+      const schema = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM sqlite_master');
+      if (version?.user_version !== 0 || schema?.count !== 0) {
+        throw new Error('本机历史版本或结构异常，已保留现有数据。');
+      }
+
+      const name = legacyName;
+      const legacy = await openLegacyDatabase(name, 3);
+      try {
+        const snapshot = await snapshotLegacyDatabase(legacy, name);
+        if (snapshot.userVersion !== 0) throw new Error('旧版历史版本异常，已停止迁移。');
+        await db.withTransactionAsync(async () => {
+          await restoreLegacySnapshot(db, snapshot);
+          const check = await db.getFirstAsync<{ integrity_check: string }>('PRAGMA integrity_check');
+          if (check?.integrity_check !== 'ok') throw new Error('迁移后的历史校验失败，已保留旧版数据。');
+          for (const table of snapshot.tables) {
+            const rows = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM ' + quoteIdentifier(table.name));
+            if (rows?.count !== table.rows.length) throw new Error('迁移后的历史记录数量不一致，已保留旧版数据。');
+          }
+          await db.execAsync('PRAGMA user_version = 1');
+        });
+      } finally {
+        await legacy.closeAsync();
+      }
+      return db;
+    } catch (error) {
+      await db.closeAsync();
+      throw error;
+    }
+  });
 }

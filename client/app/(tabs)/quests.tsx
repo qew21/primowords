@@ -31,6 +31,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import publicSiteConfig from '../../../shared/public-site-config.json';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { addKoreanQuestText, prefetchKoreanQuest, useKoreanReaderLocales } from '../../lib/reader-locales';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
@@ -76,8 +77,8 @@ import { FavoriteIcon } from '../../components/FavoriteIcon';
 import { GameSettingsPanel } from '../../components/GameSettingsPanel';
 import { DisclosureChevron } from '../../components/DisclosureChevron';
 import { SelectionSheet, SelectionOption } from '../../components/SelectionSheet';
-import { useSearchKeyboard } from '../../components/KeyboardViewport';
 import { GameContentSearchField } from '../../components/GameContentSearchField';
+import { useSearchKeyboard } from '../../components/KeyboardViewport';
 import { GameContentSearchResults, type GameContentSearchSession } from '../../components/GameContentSearchResults';
 import type { GameContentFilterKey } from '../../lib/game-content-search-results.types';
 import { borderRadius, layoutSpacing, shadows, spacing, surfaceRadius, typography, type ThemePalette } from '../../theme';
@@ -98,6 +99,8 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestR
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
+import { Practice, useReaderTool } from '../../extensions/navigation';
+import { QuestStep } from '../../components/QuestStep';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
@@ -118,7 +121,6 @@ import { questSearchTermVariants } from '../../lib/quest-search';
 import { readReaderLanguagePreference, saveReaderLanguagePreference, subscribeReaderLanguage, readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../../lib/reader-language';
 import { useContinuousProgress } from '../../hooks/useReadingProgress';
 import { saveReadingProgress } from '../../lib/reading-progress';
-import { ReadingPractice } from '../../reading/ReadingPractice';
 import { ReadingProgressIndicator } from '../../components/ReadingProgressIndicator';
 import { useQuestVersions } from '../../hooks/useQuestVersions';
 import { useReadingFilter } from '../../hooks/useReadingFilter';
@@ -476,8 +478,9 @@ const QuestReaderRow = memo(function QuestReaderRow({ item, index, language, voi
     </Pressable>;
   }
   const itemId = String(item.id);
-  return <View
-    style={[styles.stepRow, selectedItemId === itemId && styles.stepHighlighted]}><View style={styles.stepNumber}><Text style={styles.stepNumberText}>{index + 1}</Text></View><View style={styles.stepBody}><LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('steps', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} /></View></View>;
+  return <QuestStep index={index} highlighted={selectedItemId === itemId}>
+    <LocalizedBlock value={item.text} mode={language} voiceLanguage={voiceLanguage} selectedWord={selectedItemId === itemId ? selectedWord : null} searchQuery={selectedItemId === itemId ? selectedSearchQuery : null} studyWords={studyWords} onStudyWordPress={(offset) => handleStudyWordPress('steps', itemId, offset)} primaryStyle={styles.dialogueText} readerFontSize={readerFontSize} />
+  </QuestStep>;
 
 });
 
@@ -507,6 +510,7 @@ function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef,
 }
 
 function QuestsContent() {
+  const readerTool = useReaderTool();
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const desktop = useDesktopWeb();
@@ -517,7 +521,7 @@ function QuestsContent() {
   const { preferences, wordStudyEnabled, locale } = useAppPreferences();
   const english = locale === 'en';
   const favoriteSnapshot = useFavorites(wordStudyEnabled);
-  const params = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
+  const params = useLocalSearchParams<{ q?: string; questId?: string; questVersion?: string; citationLanguage?: string; section?: string; showStep?: string; itemId?: string; word?: string; targetText?: string; openRequestId?: string; audioPositionSeconds?: string; audioFinished?: string; autoPlayExample?: string; continueToStudy?: string; returnToStudy?: string; returnToHistory?: string; characterId?: string; voiceKind?: string; voiceIndex?: string; voiceLineId?: string }>();
   // Old study links may still open the reader after the account opted out.
   // Preserve playback history navigation even when Study is hidden.
   const routeParams = wordStudyEnabled ? params : { ...params, returnToStudy: undefined };
@@ -656,7 +660,6 @@ function QuestsContent() {
     return () => { unsubscribe(); };
   }, [voicePlayer]);
   const catalogQueryFromUrl = Platform.OS === 'web' && typeof routeParams.q === 'string' ? routeParams.q : '';
-  const searchKeyboard = useSearchKeyboard();
   const [query, setQuery] = useState(catalogQueryFromUrl);
   const setCatalogQuery = useCallback((nextQuery: string) => {
     setQuery(nextQuery);
@@ -674,6 +677,7 @@ function QuestsContent() {
   const [contentMode, setContentMode] = useState<ContentMode>('quests');
   const [settingsCategory, setSettingsCategory] = useState<GameSettingCategoryCode | null>(null);
   const [directoryRevision, setDirectoryRevision] = useState(0);
+  const searchKeyboard = useSearchKeyboard();
   const [settingsCatalogVisible, setSettingsCatalogVisible] = useState(true);
   const [version, setVersion] = useState<string | null>(null);
   const [versionHydrated, setVersionHydrated] = useState(false);
@@ -704,7 +708,10 @@ function QuestsContent() {
   [detail, savedPosition]);
   const restoredProgressRef = useRef('');
   const [detailLoading, setDetailLoading] = useState(false);
-  const [language, setLanguage] = useState<LanguageMode>('both');
+  const [readerPreference, setLanguage] = useState<LanguageMode>('both');
+  const [dismissedCitationLanguage, setDismissedCitationLanguage] = useState<string>();
+  const citationLanguageRequest = routeParams.citationLanguage === 'en' ? routeParams.openRequestId : undefined;
+  const language = citationLanguageRequest && citationLanguageRequest !== dismissedCitationLanguage ? 'en' : readerPreference;
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
   const localeRef = useRef(locale);
@@ -1551,6 +1558,7 @@ function QuestsContent() {
           readingFilter: readingFilter.filter,
         });
         if (currentRequest !== requestId.current) return;
+        if (!edgeCatalog) throw new Error('任务目录读取失败，请重试。');
         perfLog(`catalog:content:done rows=${edgeCatalog.quests.length}`, catalogStartedAt);
         const latestAvailableVersion = edgeCatalog.versions.some((item) => item.version === edgeCatalog.latestSnapshot)
           ? edgeCatalog.latestSnapshot
@@ -2289,13 +2297,14 @@ function QuestsContent() {
     if (nextLanguage === 'zh' || nextLanguage === 'none') closeSentenceWordLookup();
     perfLog(`reader:language-switch:apply from=${language} to=${nextLanguage} index=${anchorIndex}`);
     readerLanguageRevisionRef.current += 1;
+    setDismissedCitationLanguage(citationLanguageRequest);
     setLanguage(nextLanguage);
     if (detail?.dialogue[anchorIndex]) setPendingWordTarget({ section: 'dialogue', index: anchorIndex });
     void saveReaderLanguagePreference(nextLanguage).catch((caught) => {
       recordAppLog('error', ['[reader-language] 无法保存阅读语言', caught]);
       Alert.alert((localeRef.current === 'en' ? 'Could not save reading language' : '阅读语言未能保存'), (localeRef.current === 'en' ? 'The reading language changed for this session. Select it again to save it on this device.' : '本次阅读已切换，但偏好未能写入本机。请重新选择语言后重试。'));
     });
-  }, [cancelScrollCorrection, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
+  }, [cancelScrollCorrection, citationLanguageRequest, closeSentenceWordLookup, detail, language, pendingWordTarget, readerLanguageHydrated, readerTargetOpacity]);
 
 
   useEffect(() => {
@@ -2469,6 +2478,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${target.index + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[target.index]?.id ?? ''),
@@ -2653,7 +2663,8 @@ function QuestsContent() {
       void recordPlaybackHistory({
         id: `quest:${quest.id}`, kind: 'quest', title: quest.title.zh || quest.title.en,
         subtitle: `${quest.version} · ${questTypeLabels[quest.type]?.[localeRef.current] ?? quest.type} · ${line.index + 1}`,
-        playedAt: Date.now(), questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
+        playedAt: Date.now(), accountId: progressAccount ?? undefined,
+        questId: quest.id, version: quest.version, itemId: line.itemId, dialogueIndex: line.index,
       });
     } else if (line.questId === detail?.id) {
       rememberPlaybackDialogue(line.index);
@@ -2868,6 +2879,7 @@ function QuestsContent() {
             title: detail.title.zh || detail.title.en,
             subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${dialogueIndex + 1}`,
             playedAt: Date.now(),
+            accountId: progressAccount ?? undefined,
             questId: detail.id,
             version: detail.version,
             itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
@@ -2895,6 +2907,7 @@ function QuestsContent() {
           title: detail.title.zh || detail.title.en,
           subtitle: `${detail.version} · ${questTypeLabels[detail.type]?.[localeRef.current] ?? detail.type} · ${dialogueIndex + 1}`,
           playedAt: Date.now(),
+          accountId: progressAccount ?? undefined,
           questId: detail.id,
           version: detail.version,
           itemId: String(detail.dialogue[dialogueIndex]?.id ?? ''),
@@ -2908,7 +2921,7 @@ function QuestsContent() {
       setPlayingAudioId(null);
       setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
     }
-  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
+  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
   const playFromDialogue = useCallback((dialogueIndex: number) => {
     const sourceDialogId = detail?.dialogue[dialogueIndex] ? getQuestDialogId(detail.dialogue[dialogueIndex]) : null;
@@ -3201,6 +3214,11 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
+      {readerTool ? <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel={readerTool.title} onPress={readerTool.open} style={styles.readerToolLink}>
+        <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
+        <Text style={styles.readerToolLinkText}>{readerTool.title}</Text>
+      </TouchableOpacity> : null}
     </View>
   );
 
@@ -3350,8 +3368,8 @@ function QuestsContent() {
         updateCellsBatchingPeriod={40}
         windowSize={11}
         removeClippedSubviews={false}
-        ListFooterComponent={Platform.OS === 'web' && taskLanguage !== 'none' && detail.steps.length > 0 ? <View>
-          <Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '任务步骤' : 'Quest steps'}</Text>
+        ListFooterComponent={Platform.OS === 'web' && taskLanguage !== 'none' ? <View>
+          {detail.steps.length > 0 ? <Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '任务步骤' : 'Quest steps'}</Text> : null}
           {detail.steps.map((step, index) => <View key={step.id} style={styles.webReaderStep}>
             <QuestReaderRow
               item={step} index={index} language={taskLanguage} voiceLanguage={voiceLanguage}
@@ -3363,8 +3381,8 @@ function QuestsContent() {
               onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
             />
           </View>)}
-          <ReadingPractice.Entry />
-        </View> : taskLanguage !== 'none' ? <ReadingPractice.Entry /> : undefined}
+          <Practice.Entry />
+        </View> : taskLanguage !== 'none' ? <Practice.Entry /> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>{english ? 'No dialogue matches the filters.' : '没有符合筛选条件的台词'}</Text>}
       />}
       </Animated.View>
@@ -3524,11 +3542,9 @@ function QuestsContent() {
       /> : null}
       </View>
     </View>;
-    readerView = <ReadingPractice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
-      language={taskLanguage} fontSize={readerFontSize}
-      heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>
-      {readerView}
-    </ReadingPractice.Session>;
+    readerView = <Practice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
+        account={progressAccount} language={taskLanguage} fontSize={readerFontSize} discussionEnabled={Boolean(readerTool)} onStart={stopQuestAudio}
+        heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>{readerView}</Practice.Session>;
   }
 
   const settingsView = <GameSettingsPanel
@@ -3841,8 +3857,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   filterGlyphBarNarrow: { width: 7 },
   filterBadge: { position: 'absolute', right: -4, top: -5, minWidth: 18, height: 18, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
   filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: typography.weights.bold },
-  filterRow: { paddingTop: spacing.md },
-  versionSelect: { minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  filterRow: { paddingTop: spacing.md, flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+  readerToolLink: { width: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  readerToolLinkText: { color: colors.primaryDark, fontSize: 10, lineHeight: 12, fontWeight: typography.weights.bold },
+  versionSelect: { flex: 1, minWidth: 0, minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   filterLabel: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.medium },
   versionSelectText: { marginTop: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
   selectChevron: { color: colors.mutedForeground, fontSize: typography.sizes.xl },
@@ -3998,11 +4016,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   selectableWord: { textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.primary },
   selectedSelectableWord: { backgroundColor: colors.primarySoft, color: colors.primaryDark, fontWeight: typography.weights.bold },
   webReaderStep: { marginTop: spacing.sm },
-  stepRow: { flexDirection: 'row', gap: layoutSpacing.card, padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  stepHighlighted: { backgroundColor: colors.warningLight, borderColor: colors.warning },
-  stepNumber: { width: 32, height: 32, borderRadius: borderRadius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  stepNumberText: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
-  stepBody: { flex: 1, paddingTop: spacing.xs },
   readerDock: { minHeight: 58, flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   readerFollowBar: { alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   readerLanguage: { flexDirection: 'row', padding: 3, borderRadius: borderRadius.lg, backgroundColor: colors.muted },

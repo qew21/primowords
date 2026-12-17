@@ -3,6 +3,7 @@ import type { GameContentSearchOptions, GameContentSearchResponse } from './game
 import type { LocalGameSettingsOptions, LocalQuestCatalogOptions } from './quest-content-store.types';
 import { publicClientConfig } from './public-client-config';
 
+type StorySearchPage = { hits: { questId: number; version: string; titleMatch: boolean }[]; totalHits: number };
 type Query = { query: string; page: number; pageSize: number };
 type SearchRequests = {
   all: Query & Pick<GameContentSearchOptions, 'filters' | 'audioOnly'>;
@@ -55,14 +56,18 @@ function getWorker() {
 }
 
 /** Shared local search entry point for Web UI and other browser clients. */
-export async function searchBrowserContent<Scope extends keyof SearchRequests>(
+export function searchBrowserContent(scope: 'quests', payload: SearchRequests['quests'] & {
+  storyCandidates: { versions: string[]; offset: number; limit: number };
+}): Promise<{ storyCandidates: StorySearchPage } | QuestCatalogResponse>;
+export function searchBrowserContent<Scope extends keyof SearchRequests>(
   scope: Scope,
   payload: SearchRequests[Scope],
-): Promise<SearchResults[Scope]> {
+): Promise<SearchResults[Scope]>;
+export async function searchBrowserContent(scope: keyof SearchRequests, payload: SearchRequests[keyof SearchRequests]): Promise<unknown> {
   const instance = getWorker();
   const id = ++nextId;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve: (value) => resolve(value as SearchResults[Scope]), reject });
+    pending.set(id, { resolve, reject });
     try {
       instance.postMessage({ id, scope, payload });
     } catch (error) {
