@@ -1,24 +1,8 @@
 import type { QuestDetail } from '../types/genshin';
 import { formatQuestDisplayText } from '../lib/quest-text-format';
 import { isReadingPracticeContext, type ReadingPracticeContext } from './reading-tutor';
-import { readQuestionRecord } from './question-record';
-import { validateReadingQuestions, type ReadingQuestion } from './reading-question-schema';
-
-export type { ReadingQuestion } from './reading-question-schema';
-
-export function hasReadingQuestions(quest: QuestDetail): boolean {
-  let count = 0;
-  for (const line of quest.dialogue) {
-    if (line.text.en.trim()) count += 1;
-    if (count > 10) return true;
-  }
-  return false;
-}
-
-export async function readReadingQuestions(quest: QuestDetail): Promise<ReadingQuestion[]> {
-  if (!Number.isSafeInteger(quest.id) || !hasReadingQuestions(quest)) throw new Error('当前任务没有匹配的阅读题包。');
-  return validateReadingQuestions(await readQuestionRecord(quest.id), quest);
-}
+import { readReadingQuestions } from '../reading/reading-bank';
+export * from '../reading/reading-bank';
 
 export async function readPracticeContext(quest: QuestDetail, questionId: string): Promise<ReadingPracticeContext> {
   const item = (await readReadingQuestions(quest)).find(question => question.id === questionId);

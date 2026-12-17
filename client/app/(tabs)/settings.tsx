@@ -20,8 +20,7 @@ import { OneHandedModeSetting } from '../../components/OneHandedModeSetting';
 import { SelectionOption, SelectionSheet } from '../../components/SelectionSheet';
 import { PERF_DEBUG_ENABLED } from '../../lib/app-logger';
 import { publicClientConfig } from '../../lib/public-client-config';
-import { isDialogueAiDebug } from '../../agent/story-agent-host';
-import { useAiStatus } from '../../agent/useAiStatus';
+import { useSettingsTool } from '../../extensions/navigation';
 import {
   signOutSession,
   changePassword,
@@ -84,6 +83,7 @@ function SettingRow({
 
 export default function SettingsScreen() {
   const { preferences, wordStudyEnabled, locale, saving, updateAppPreferences } = useAppPreferences();
+  const settingsTool = useSettingsTool(locale === 'en');
   const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const zh = locale === 'zh';
   const { schedulerVersion, capabilities: { favorites: favoritesAccess } } = preferences;
@@ -96,8 +96,6 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isLocalWebDemo = Platform.OS === 'web' && publicClientConfig.localMode;
-  const aiAvailable = isDialogueAiDebug();
-  const aiStatus = useAiStatus(aiAvailable);
   const { appearance, setAppearance } = useAppTheme();
   const {
     versionInfo,
@@ -616,11 +614,8 @@ export default function SettingsScreen() {
           </View>
         </TouchableOpacity>
 
-        {aiAvailable ? <View style={styles.group}>
-          <SettingRow title="AI" last onPress={() => router.push('/ai-settings')}
-            detail={aiStatus === 'loading' ? undefined
-              : aiStatus === 'error' ? (locale === 'zh' ? '检查设置' : 'Check settings')
-                : aiStatus === 'enabled' ? (locale === 'zh' ? '已开启' : 'On') : (locale === 'zh' ? '已关闭' : 'Off')} />
+        {settingsTool ? <View style={styles.group}>
+          <SettingRow title={settingsTool.title} last onPress={settingsTool.open} detail={settingsTool.detail} />
         </View> : null}
 
         <View style={styles.section}>

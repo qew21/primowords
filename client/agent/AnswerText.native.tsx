@@ -21,6 +21,6 @@ export function AnswerText({text,sources,english,onSource,style}: {
         style={{color:colors.primaryDark,textDecorationLine:'underline'}} onPress={()=>onSource(index)}>{part}</Text> : part;
       return <Text key={i} onLongPress={()=>select(answerWordSelection(text,sources.length,start))}>{part}</Text>;
     })}</Text>
-    {selection && <SentenceWordPanel sentence={{...selection, aiExcerptLanguage: english?'en':'zh'}} title={english?'AI · Word lookup':'AI · 选词'} onClose={()=>select(null)}/>}
+    {selection && <SentenceWordPanel sentence={{...selection, excerptLabel: english ? 'AI-generated' : 'AI 生成'}} title={english?'AI · Word lookup':'AI · 选词'} onClose={()=>select(null)}/>}
   </>;
 }

@@ -18,6 +18,7 @@ import { voiceLanguageOption, type VoiceLanguagePreference } from '../lib/voice-
 import { publicClientConfig } from '../lib/public-client-config';
 import { addKoreanVoiceText, useBundledVoiceAudioIds, useKoreanReaderLocales } from '../lib/reader-locales';
 import { readerAudioLanguage, voiceReaderLanguageOptions, voiceReaderDisplayLanguage, type ReaderLanguageMode } from '../lib/reader-language';
+import { getReadingProgressSnapshot } from '../lib/reading-progress';
 import { recordPlaybackHistory } from '../lib/playback-history';
 import type { CharacterVoice } from '../types/genshin';
 import { SentenceWordPanel, type SentenceContext } from './SentenceWordPanel';
@@ -595,6 +596,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       player.play();
       if (!voiceUserScrollRef.current) scrollToVoice(index);
       void recordPlaybackHistory({
+        accountId: getReadingProgressSnapshot().account ?? undefined,
         id: `${voiceKind === 'battle' ? 'battle' : 'character'}:${characterId}`,
         kind: 'character',
         title: localizedCharacterName(character, language, foreignVoiceLanguage),

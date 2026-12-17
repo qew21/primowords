@@ -1,6 +1,6 @@
 import { File } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
-import { markGeneratedImage } from '../agent/generated-image';
+import { markGeneratedImage } from '../extensions/image';
 import type { View } from 'react-native';
 import { captureRef, releaseCapture } from 'react-native-view-shot';
 import { isAvailableAsync, shareAsync } from 'expo-sharing';

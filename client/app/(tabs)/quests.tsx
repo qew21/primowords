@@ -99,9 +99,8 @@ import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestR
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
-import { agentScreens, isDialogueAiDebug } from '../../agent/story-agent-host';
+import { Practice, useReaderTool } from '../../extensions/navigation';
 import { QuestStep } from '../../components/QuestStep';
-import { useAiStatus } from '../../agent/useAiStatus';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../../lib/audio-focus';
 import { releaseQuestPlaybackAudioSession, setContinuousPlaybackAudioMode } from '../../lib/playback-audio-mode';
 import { startAutoplaySleepTimer, subscribeAutoplaySleepTimer } from '../../lib/autoplay-sleep-timer';
@@ -511,8 +510,7 @@ function QuestReaderList({ ref, startIndex, estimateLayout, estimatedOffsetsRef,
 }
 
 function QuestsContent() {
-  const aiEnabled = useAiStatus(isDialogueAiDebug()) === 'enabled';
-  const Practice = agentScreens?.practice;
+  const readerTool = useReaderTool();
   const styles = useThemeStyles(createStyles);
   const tabletLayout = useTabletLayout();
   const desktop = useDesktopWeb();
@@ -3216,10 +3214,10 @@ function QuestsContent() {
         </View>
         <DisclosureChevron color={colors.primaryDark} />
       </TouchableOpacity>
-      {aiEnabled ? <TouchableOpacity accessibilityRole="button"
-        accessibilityLabel="AI" onPress={() => router.push('/story-companion')} style={styles.storyAgentLink}>
+      {readerTool ? <TouchableOpacity accessibilityRole="button"
+        accessibilityLabel={readerTool.title} onPress={readerTool.open} style={styles.readerToolLink}>
         <Ionicons name="sparkles-outline" size={21} color={colors.primaryDark} accessible={false} />
-        <Text style={styles.storyAgentLinkText}>AI</Text>
+        <Text style={styles.readerToolLinkText}>{readerTool.title}</Text>
       </TouchableOpacity> : null}
     </View>
   );
@@ -3383,8 +3381,8 @@ function QuestsContent() {
               onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
             />
           </View>)}
-          {Practice ? <Practice.Entry /> : null}
-        </View> : Practice && taskLanguage !== 'none' ? <Practice.Entry /> : undefined}
+          <Practice.Entry />
+        </View> : taskLanguage !== 'none' ? <Practice.Entry /> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>{english ? 'No dialogue matches the filters.' : '没有符合筛选条件的台词'}</Text>}
       />}
       </Animated.View>
@@ -3544,11 +3542,9 @@ function QuestsContent() {
       /> : null}
       </View>
     </View>;
-    if (Practice) {
-      readerView = <Practice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
-        account={progressAccount} language={taskLanguage} fontSize={readerFontSize} aiEnabled={aiEnabled} onStart={stopQuestAudio}
+    readerView = <Practice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
+        account={progressAccount} language={taskLanguage} fontSize={readerFontSize} discussionEnabled={Boolean(readerTool)} onStart={stopQuestAudio}
         heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>{readerView}</Practice.Session>;
-    }
   }
 
   const settingsView = <GameSettingsPanel
@@ -3862,8 +3858,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   filterBadge: { position: 'absolute', right: -4, top: -5, minWidth: 18, height: 18, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
   filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: typography.weights.bold },
   filterRow: { paddingTop: spacing.md, flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
-  storyAgentLink: { width: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  storyAgentLinkText: { color: colors.primaryDark, fontSize: 10, lineHeight: 12, fontWeight: typography.weights.bold },
+  readerToolLink: { width: 58, minHeight: 58, alignItems: 'center', justifyContent: 'center', gap: 1, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  readerToolLinkText: { color: colors.primaryDark, fontSize: 10, lineHeight: 12, fontWeight: typography.weights.bold },
   versionSelect: { flex: 1, minWidth: 0, minHeight: 58, paddingHorizontal: spacing.lg, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   filterLabel: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.medium },
   versionSelectText: { marginTop: 2, color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },

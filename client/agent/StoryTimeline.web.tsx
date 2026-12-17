@@ -129,7 +129,7 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
           {allSources.length > 0 && <ChatIcon icon="book-outline" label={sourcesLabel} count={allSources.length}
             onPress={() => setTrace({ id: item.id, kind: 'sources' })} />}
         </View>
-        {reporting && <FeedbackModal visible aiReport locale={english ? 'en' : 'zh'} onClose={() => setReporting(false)} />}
+        {reporting && <FeedbackModal visible reportTitle={english ? 'Report DeepSeek AI answer' : '举报 DeepSeek 生成内容'} locale={english ? 'en' : 'zh'} onClose={() => setReporting(false)} />}
         {preview ? <StorySharePreview turn={item} english={english} onClose={() => setPreview(false)} /> : null}
       </>}
     </View>

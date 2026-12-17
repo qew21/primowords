@@ -270,31 +270,30 @@ export async function openAppDatabaseAsync(databaseName: string): Promise<SQLite
   return openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS as SQLiteOpenOptions);
 }
 
-// AI history was added after the study/reading migration. Its marker belongs
-// in its own target transaction, so upgrading it never replays that migration.
-export async function openStoryDatabaseAsync(): Promise<SQLiteDatabase> {
+// Optional stores have their own migration marker; do not replay the shared migration.
+export async function openMigratedDatabase(databaseName: string, legacyName: string): Promise<SQLiteDatabase> {
   return getLockManager().request(MIGRATION_LOCK, async () => {
-    const db = await openDatabaseAsync('story-ai-v2.db', MULTI_TAB_OPTIONS);
+    const db = await openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS);
     try {
       const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
       if (version?.user_version === 1) return db;
       const schema = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM sqlite_master');
       if (version?.user_version !== 0 || schema?.count !== 0) {
-        throw new Error('本机 AI 历史版本或结构异常，已保留现有数据。');
+        throw new Error('本机历史版本或结构异常，已保留现有数据。');
       }
 
-      const name = 'debug-story-ai-v1.db';
+      const name = legacyName;
       const legacy = await openLegacyDatabase(name, 3);
       try {
         const snapshot = await snapshotLegacyDatabase(legacy, name);
-        if (snapshot.userVersion !== 0) throw new Error('旧版 AI 历史版本异常，已停止迁移。');
+        if (snapshot.userVersion !== 0) throw new Error('旧版历史版本异常，已停止迁移。');
         await db.withTransactionAsync(async () => {
           await restoreLegacySnapshot(db, snapshot);
           const check = await db.getFirstAsync<{ integrity_check: string }>('PRAGMA integrity_check');
-          if (check?.integrity_check !== 'ok') throw new Error('迁移后的 AI 历史校验失败，已保留旧版数据。');
+          if (check?.integrity_check !== 'ok') throw new Error('迁移后的历史校验失败，已保留旧版数据。');
           for (const table of snapshot.tables) {
             const rows = await db.getFirstAsync<{ count: number }>('SELECT COUNT(*) AS count FROM ' + quoteIdentifier(table.name));
-            if (rows?.count !== table.rows.length) throw new Error('迁移后的 AI 历史记录数量不一致，已保留旧版数据。');
+            if (rows?.count !== table.rows.length) throw new Error('迁移后的历史记录数量不一致，已保留旧版数据。');
           }
           await db.execAsync('PRAGMA user_version = 1');
         });

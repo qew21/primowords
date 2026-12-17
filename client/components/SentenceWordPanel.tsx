@@ -1,4 +1,4 @@
-import { useAgentFollowPanel } from '../agent/story-agent-host';
+import { useFollowPanel, type FollowTarget } from '../extensions/speech';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
@@ -41,8 +41,8 @@ export type SentenceContext = {
   quest?: { questId: number; version: string; questTitle: string; section: 'dialogue' | 'steps'; itemId: string; dialogId?: number | null } | null;
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
-  aiExcerptLanguage?: 'zh' | 'en';
-  follow?: import('../agent/story-agent-types').FollowTarget;
+  excerptLabel?: string;
+  follow?: FollowTarget;
   initialWordOffset?: number;
 };
 
@@ -306,7 +306,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     </ScrollView>
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{english ? 'Select a word to see its definition.' : oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
-  const follow = useAgentFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
+  const follow = useFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
   useLayoutEffect(() => { setHidden(Boolean(follow.hideModal)); }, [setHidden, follow.hideModal]);
   const closePanel = posterOpen ? () => setPosterOpen(false) : follow.back;
   useLayoutEffect(() => {

@@ -1,5 +1,5 @@
 import type { QuestDetail } from '../../types/genshin';
-import { validateReadingQuestions } from '../reading-question-schema';
+import { validateReadingQuestions } from '../../reading/reading-question-schema';
 
 const quest: QuestDetail = {
   id: 42, version: '≤1.4.0', type: 'AQ', title: { en: 'A meeting', zh: '会面' },

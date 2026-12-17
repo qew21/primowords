@@ -1,4 +1,4 @@
-import { markGeneratedImage } from '../agent/generated-image';
+import { markGeneratedImage } from '../extensions/image';
 
 export function downloadPoster(canvas: HTMLCanvasElement, filename: string, generated = false) {
   const data = canvas.toDataURL('image/png');

@@ -82,20 +82,20 @@ async function readFeedbackAttachmentHeader(attachment: FeedbackAttachment) {
 
 export function FeedbackModal({
   visible,
-  aiReport = false,
+  reportTitle,
   locale,
   onClose,
 }: {
   visible: boolean;
-  aiReport?: boolean;
+  reportTitle?: string;
   locale: AppLocale;
   onClose: () => void;
 }) {
   const styles = useThemeStyles(createStyles);
 
-  const [type, setType] = useState<(typeof FEEDBACK_TYPES)[number]['value']>(aiReport ? 'other' : 'suggestion');
+  const [type, setType] = useState<(typeof FEEDBACK_TYPES)[number]['value']>(reportTitle ? 'other' : 'suggestion');
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
-  const [title, setTitle] = useState(() => getTranslation(locale, 'feedback.defaultTitle'));
+  const [title, setTitle] = useState(() => reportTitle ?? getTranslation(locale, 'feedback.defaultTitle'));
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [picking, setPicking] = useState(false);
@@ -109,7 +109,7 @@ export function FeedbackModal({
   const { versionInfo } = useUpdateManager();
   const insets = useSafeAreaInsets();
   const t = (key: string) => getTranslation(locale, key);
-  const defaultTitle = aiReport ? (locale === 'en' ? 'Report DeepSeek AI answer' : '举报 DeepSeek 生成内容') : t('feedback.defaultTitle');
+  const defaultTitle = reportTitle ?? t('feedback.defaultTitle');
   const selectedFeedbackType = FEEDBACK_TYPES.find((item) => item.value === type) ?? FEEDBACK_TYPES[2];
 
   // Email attachments keep the same short window in every build. Debug builds

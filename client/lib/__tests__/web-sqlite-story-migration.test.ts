@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
-import { openStoryDatabaseAsync } from '../web-sqlite';
+import { openStoryDatabaseAsync } from '../../agent/story-database.web';
 
 jest.mock('react-native', () => ({ Platform: { OS: 'web' } }), { virtual: true });
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }), { virtual: true });

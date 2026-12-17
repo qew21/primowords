@@ -1,7 +1,7 @@
 import { publicClientConfig } from '../lib/public-client-config';
 import { webContentUrl } from '../lib/web-content-url.web';
+export const revision = process.env.EXPO_PUBLIC_READING_QUESTION_REVISION;
 export async function readQuestionRecord(id: number) {
-  const revision = process.env.EXPO_PUBLIC_READING_QUESTION_REVISION;
   if (!revision || !/^[a-f0-9]{20}$/.test(revision)) {
     throw new Error('当前任务没有匹配的阅读题包，请检查本地内容。');
   }

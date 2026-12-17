@@ -70,7 +70,7 @@ function loadRuntime(revision, catalog, questionRevision, asset, read) {
     if (modules.has(file)) return modules.get(file);
     if (file === 'client/lib/archive-links.json') return { default: requireWeb('../' + file) };
     if (file === 'shared/archive-categories.json') return { default: requireWeb('../' + file) };
-    if (file.startsWith('shared/') || file === 'client/agent/reading-question-schema') return requireWeb('../' + file);
+    if (file.startsWith('shared/') || file === 'client/reading/reading-question-schema') return requireWeb('../' + file);
     const worker = file.startsWith('browser-search/');
     const source = worker ? asset(file).replaceAll('import.meta.url', 'assetURL')
       : readFileSync(new URL(file + '.ts', root), 'utf8');

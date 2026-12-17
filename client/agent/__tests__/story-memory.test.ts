@@ -3,7 +3,7 @@ jest.mock('../../lib/web-sqlite', () => {
   // Use SQLite itself for migrations, uniqueness, account scoping and transactions.
   const { DatabaseSync } = jest.requireActual('node:sqlite');
   const database = new DatabaseSync(':memory:');
-  return { openStoryDatabaseAsync: async () => ({
+  return { openMigratedDatabase: async () => ({
     execAsync: async (sql: string) => database.exec(sql),
     getFirstAsync: async (sql: string, ...parameters: unknown[]) => database.prepare(sql).get(...parameters) ?? null,
     getAllAsync: async (sql: string, ...parameters: unknown[]) => database.prepare(sql).all(...parameters),

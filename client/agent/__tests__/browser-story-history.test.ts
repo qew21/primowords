@@ -10,7 +10,7 @@ jest.mock('../../lib/web-sqlite', () => {
       throw new Error('withExclusiveTransactionAsync is not supported on web');
     }),
   };
-  return { openStoryDatabaseAsync: jest.fn(async () => database), __testDatabase: database };
+  return { openMigratedDatabase: jest.fn(async () => database), __testDatabase: database };
 });
 
 import { memoryErrorMessage, StoryMemoryValidationError, appendStoryTurn, listPracticeQuestionsWithHistory, readStoryScopePreference, readStoryThread, removeStoryThread, saveStoryScopePreference } from '../browser-story-history.web';

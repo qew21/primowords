@@ -29,8 +29,8 @@ const artwork = {
 /* eslint-enable @typescript-eslint/no-require-imports */
 type Artwork = keyof typeof artwork;
 
-function category(source: SavedSentenceSource | null, language: SentenceContext['aiExcerptLanguage']) {
-  if (language) return language === 'en' ? 'AI-generated' : 'AI 生成';
+function category(source: SavedSentenceSource | null, label: SentenceContext['excerptLabel']) {
+  if (label) return label;
   if (!source) return '例句摘录';
   if (source.kind === 'gameText') return '设定摘录';
   if (source.kind === 'quest') return source.section === 'dialogue' ? '剧情原句' : '任务摘录';
@@ -132,7 +132,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     setBusy(true);
     setExportError('');
     try {
-      await exportSentencePoster(poster.current, Boolean(sentence.aiExcerptLanguage));
+      await exportSentencePoster(poster.current, Boolean(sentence.excerptLabel));
     } catch (error: unknown) {
       setExportError(error instanceof Error ? error.message : '图片生成失败，请重试。');
     } finally {
@@ -165,7 +165,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
           {decoration('book')}
           <Text style={[styles.brand, narrow && styles.smallBrand]}>{siteConfig.productNameZh}</Text>
           <Text style={[styles.brandEn, narrow && styles.smallLabel]}>{siteConfig.productNameEn}</Text>
-          <Text style={[styles.category, narrow && styles.smallLabel]}>{category(source, sentence.aiExcerptLanguage)}</Text>
+          <Text style={[styles.category, narrow && styles.smallLabel]}>{category(source, sentence.excerptLabel)}</Text>
         </View>
         <View style={[styles.divider, inset]}>
           <View style={styles.rule} />{decoration('star')}<View style={styles.rule} />

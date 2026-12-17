@@ -1,9 +1,9 @@
 import type { GameSettingsResponse, QuestCatalogResponse } from '../types/genshin';
-import type { StorySearchPage } from '../agent/story-turn';
 import type { GameContentSearchOptions, GameContentSearchResponse } from './game-content-search-results.types';
 import type { LocalGameSettingsOptions, LocalQuestCatalogOptions } from './quest-content-store.types';
 import { publicClientConfig } from './public-client-config';
 
+type StorySearchPage = { hits: { questId: number; version: string; titleMatch: boolean }[]; totalHits: number };
 type Query = { query: string; page: number; pageSize: number };
 type SearchRequests = {
   all: Query & Pick<GameContentSearchOptions, 'filters' | 'audioOnly'>;

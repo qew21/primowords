@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { validateReadingQuestions } from '../client/agent/reading-question-schema.js';
+import { validateReadingQuestions } from '../client/reading/reading-question-schema.js';
 
 const sourceRoot = new URL('../client/agent/reading-questions/', import.meta.url);
 

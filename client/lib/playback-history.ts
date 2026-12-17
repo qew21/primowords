@@ -20,14 +20,14 @@ export type PlaybackHistoryEntry = {
   voiceKind?: 'character' | 'battle';
 };
 
-export async function readPlaybackHistory() {
+export async function readPlaybackHistory(accountId?: string) {
   const raw = await AsyncStorage.getItem(PLAYBACK_HISTORY_KEY).catch(() => null);
   if (!raw) return [] as PlaybackHistoryEntry[];
   try {
     const value = JSON.parse(raw);
     if (!Array.isArray(value)) return [];
     return value.filter((item): item is PlaybackHistoryEntry => (
-      item && typeof item.id === 'string' && (item.kind === 'quest' || item.kind === 'character')
+      item && (accountId === undefined || item.accountId === accountId) && typeof item.id === 'string' && (item.kind === 'quest' || item.kind === 'character')
       && typeof item.title === 'string' && typeof item.subtitle === 'string'
       && Number.isFinite(item.playedAt)
     )).slice(0, MAX_HISTORY_ITEMS);
