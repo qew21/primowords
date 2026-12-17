@@ -76,6 +76,7 @@ import { FavoriteIcon } from '../../components/FavoriteIcon';
 import { GameSettingsPanel } from '../../components/GameSettingsPanel';
 import { DisclosureChevron } from '../../components/DisclosureChevron';
 import { SelectionSheet, SelectionOption } from '../../components/SelectionSheet';
+import { useSearchKeyboard } from '../../components/KeyboardViewport';
 import { GameContentSearchField } from '../../components/GameContentSearchField';
 import { GameContentSearchResults, type GameContentSearchSession } from '../../components/GameContentSearchResults';
 import type { GameContentFilterKey } from '../../lib/game-content-search-results.types';
@@ -654,6 +655,7 @@ function QuestsContent() {
     return () => { unsubscribe(); };
   }, [voicePlayer]);
   const catalogQueryFromUrl = Platform.OS === 'web' && typeof routeParams.q === 'string' ? routeParams.q : '';
+  const searchKeyboard = useSearchKeyboard();
   const [query, setQuery] = useState(catalogQueryFromUrl);
   const setCatalogQuery = useCallback((nextQuery: string) => {
     setQuery(nextQuery);
@@ -3552,9 +3554,10 @@ function QuestsContent() {
     {!readerView ? <View style={{ flex: 1 }} pointerEvents={readerView ? 'none' : 'auto'} accessibilityElementsHidden={Boolean(readerView)} importantForAccessibility={readerView ? 'no-hide-descendants' : 'auto'}>
     <View style={{ flex: 1 }}>
     <View style={styles.commonCatalogControls}>
-      {contentSelector}
+      {!searchKeyboard.open && contentSelector}
       {!showSettings || settingsCatalogVisible ? <View style={styles.searchFilterRow}>
-        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery} />
+        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery}
+          onFocus={searchKeyboard.onFocus} onBlur={searchKeyboard.onBlur} />
         {!showSettings ? <TouchableOpacity accessibilityLabel={english ? 'Filter quests' : '筛选任务'} onPress={() => setFilterOpen(true)} activeOpacity={0.85} style={[styles.catalogFilterButton, (taskTypeFilter !== 'all' || seriesFilters.length > 0) && styles.catalogFilterButtonActive]}>
           <FilterGlyph active={taskTypeFilter !== 'all' || seriesFilters.length > 0} />
           {taskTypeFilter !== 'all' || seriesFilters.length > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{(taskTypeFilter !== 'all' ? 1 : 0) + seriesFilters.length}</Text></View> : null}

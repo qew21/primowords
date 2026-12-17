@@ -6,6 +6,7 @@ export type PreferenceUpdate = Parameters<typeof saveStudyPreferences>[0];
 export type AppPreferences = {
   preferences: StudyPreferences;
   wordStudyEnabled: boolean;
+  needsSetup?: boolean;
   locale: StudyPreferences['locale'];
   saving: boolean;
   updateAppPreferences: (change: PreferenceUpdate) => Promise<void>;

@@ -1,8 +1,10 @@
+import { SettingToggle } from '../../components/SettingsControls';
+import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Alert, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppLanguageSwitch } from '../../components/AppLanguageSwitch';
 import { StudyLevelPicker, studyLevelSummary } from '../../components/StudyLevelPicker';
 import { Link, useFocusEffect, useRouter } from 'expo-router';
@@ -581,7 +583,8 @@ export default function SettingsScreen() {
   const showLevelPicker = wordStudyEnabled && levelOpen;
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <ScrollView contentContainerStyle={[styles.content, tabletLayout && styles.contentTablet]} showsVerticalScrollIndicator={false}>
+      <KeyboardViewport style={{ flex: 1 }}>
+      <FormScrollView contentContainerStyle={[styles.content, tabletLayout && styles.contentTablet]} showsVerticalScrollIndicator={false}>
         <View style={styles.pageHeading}>
           <Text style={styles.pageTitle}>{locale === 'zh' ? '我的' : 'My account'}</Text>
           <Text style={styles.pageSubtitle}>{locale === 'zh' ? '管理账户、界面和阅读偏好' : 'Manage your account and reading preferences'}</Text>
@@ -633,22 +636,8 @@ export default function SettingsScreen() {
               <View style={styles.dailyCopy}>
                 <Text style={styles.settingTitle}>{zh ? '单词模式' : 'Vocabulary mode'}</Text>
               </View>
-              <View style={styles.segment}>
-                {[false, true].map(enabled => (
-                  <TouchableOpacity
-                    key={String(enabled)}
-                    accessibilityRole="button"
-                    accessibilityLabel={zh ? `${enabled ? '开启' : '关闭'}单词模式` : `${enabled ? 'Enable' : 'Disable'} vocabulary mode`}
-                    aria-selected={wordStudyEnabled === enabled}
-                    accessibilityState={{ selected: wordStudyEnabled === enabled, disabled: saving }}
-                    disabled={saving}
-                    onPress={() => { if (enabled !== wordStudyEnabled) void updatePreferences({ wordStudyEnabled: enabled }); }}
-                    style={[styles.segmentButton, wordStudyEnabled === enabled && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, wordStudyEnabled === enabled && styles.segmentTextActive]}>{enabled ? (zh ? '开' : 'On') : (zh ? '关' : 'Off')}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '单词模式' : 'Vocabulary mode'} english={!zh}
+                value={wordStudyEnabled} disabled={saving} onChange={value => void updatePreferences({wordStudyEnabled: value})} />
             </View>
           </View>
           {!!preferenceError && !showLevelPicker && <Text accessibilityRole="alert" style={styles.settingErrorText}>{preferenceError}</Text>}
@@ -677,7 +666,7 @@ export default function SettingsScreen() {
                 </Text>
               </View>
               <View style={styles.dailyControls}>
-                <TextInput
+                <FormInput
                   value={dailyNewCards}
                   accessibilityLabel={zh ? '每日新学数量' : 'Daily new items'}
                   editable={!saving}
@@ -699,21 +688,8 @@ export default function SettingsScreen() {
               <View style={styles.dailyCopy}>
                 <Text style={styles.settingTitle}>{locale === 'zh' ? '过滤非原神例句' : 'Filter non-Genshin examples'}</Text>
               </View>
-              <View style={styles.segment}>
-                {[false, true].map((value) => (
-                  <TouchableOpacity
-                    key={String(value)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: filterNonGenshinExamples === value }}
-                    onPress={() => updateGenshinExampleFilter(value)}
-                    style={[styles.segmentButton, filterNonGenshinExamples === value && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, filterNonGenshinExamples === value && styles.segmentTextActive]}>
-                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '过滤非原神例句' : 'Filter non-Genshin examples'} english={!zh}
+                value={filterNonGenshinExamples} onChange={value => void updateGenshinExampleFilter(value)} />
             </View>
             <SettingRow
               title={locale === 'zh' ? '浏览词库' : 'Browse vocabulary'}
@@ -734,30 +710,13 @@ export default function SettingsScreen() {
               <View style={styles.dailyCopy}>
                 <Text style={styles.settingTitle}>{locale === 'zh' ? '例句自动播放' : 'Autoplay examples'}</Text>
               </View>
-              <View style={styles.segment}>
-                {[false, true].map((value) => (
-                  <TouchableOpacity key={String(value)} onPress={() => void updateExampleAudioAutoplay(value)} style={[styles.segmentButton, exampleAudioAutoplay === value && styles.segmentButtonActive]}>
-                    <Text style={[styles.segmentText, exampleAudioAutoplay === value && styles.segmentTextActive]}>{value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '例句自动播放' : 'Autoplay examples'} english={!zh}
+                value={exampleAudioAutoplay} onChange={value => void updateExampleAudioAutoplay(value)} />
             </View>
             <View style={styles.settingRow}>
               <Text style={styles.settingTitle}>{locale === 'zh' ? '剧情中标记可学词' : 'Mark learnable words in quests'}</Text>
-              <View style={styles.segment}>
-                {[false, true].map((enabled) => (
-                  <TouchableOpacity
-                    key={String(enabled)}
-                    disabled={!questStudyWordHighlightsReady || savingQuestStudyWordHighlights}
-                    onPress={() => void updateQuestStudyWordHighlights(enabled)}
-                    style={[styles.segmentButton, questStudyWordHighlights === enabled && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, questStudyWordHighlights === enabled && styles.segmentTextActive]}>
-                      {enabled ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '剧情中标记可学词' : 'Mark learnable words in quests'} english={!zh}
+                value={questStudyWordHighlights} disabled={!questStudyWordHighlightsReady || savingQuestStudyWordHighlights} onChange={value => void updateQuestStudyWordHighlights(value)} />
             </View>
             {questStudyWordHighlightsError ? <View style={styles.studyWordHighlightRecovery}>
               <Text style={styles.settingErrorText}>{locale === 'zh' ? questStudyWordHighlightsError : 'Could not read the saved setting. Restore the default to continue.'}</Text>
@@ -772,42 +731,16 @@ export default function SettingsScreen() {
                   {locale === 'zh' ? '仅自己可见' : 'Notes stay private'}
                 </Text>
               </View>
-              <View style={styles.segment}>
-                {[false, true].map((value) => (
-                  <TouchableOpacity
-                    key={String(value)}
-                    disabled={saving}
-                    onPress={() => { if (memoryNotesEnabled !== value) void updatePreferences({ memoryNotesEnabled: value }); }}
-                    style={[styles.segmentButton, memoryNotesEnabled === value && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, memoryNotesEnabled === value && styles.segmentTextActive]}>
-                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '单词笔记' : 'Word notes'} english={!zh}
+                value={memoryNotesEnabled} disabled={saving} onChange={value => void updatePreferences({memoryNotesEnabled: value})} />
             </View>
             <View style={[styles.settingRow, styles.settingRowLast]}>
               <View style={styles.dailyCopy}>
                 <Text style={styles.settingTitle}>{locale === 'zh' ? '牛津释义' : 'Oxford definitions'}</Text>
                 <Text style={styles.optionCaption}>{locale === 'zh' ? '替换学习卡主释义' : 'Replaces the study card definition'}</Text>
               </View>
-              <View style={styles.segment}>
-                {[false, true].map((value) => (
-                  <TouchableOpacity
-                    key={String(value)}
-                    disabled={savingOxfordDefinitions}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: oxfordDefinitionsEnabled === value }}
-                    onPress={() => { if (oxfordDefinitionsEnabled !== value) void updateOxfordDefinitions(value); }}
-                    style={[styles.segmentButton, oxfordDefinitionsEnabled === value && styles.segmentButtonActive]}
-                  >
-                    <Text style={[styles.segmentText, oxfordDefinitionsEnabled === value && styles.segmentTextActive]}>
-                      {value ? (locale === 'zh' ? '开' : 'On') : (locale === 'zh' ? '关' : 'Off')}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
+              <SettingToggle label={zh ? '牛津释义' : 'Oxford definitions'} english={!zh}
+                value={oxfordDefinitionsEnabled} disabled={savingOxfordDefinitions} onChange={value => void updateOxfordDefinitions(value)} />
             </View>
           </View>
           <Text style={styles.subsectionLabel}>{locale === 'zh' ? '复习方式' : 'REVIEW'}</Text>
@@ -917,7 +850,7 @@ export default function SettingsScreen() {
                 })}
               </View>
               <View style={styles.sleepTimerCustomRow}>
-                <TextInput
+                <FormInput
                   value={customSleepMinutes}
                   onChangeText={setCustomSleepMinutes}
                   keyboardType="number-pad"
@@ -1037,7 +970,8 @@ export default function SettingsScreen() {
             ? '《原神》及相关角色、素材、文本等知识产权归米哈游及相关权利人所有。本应用为玩家制作的非官方学习工具，与米哈游 / HoYoverse 无关联。'
             : 'Genshin Impact and its characters, assets, text, and related intellectual property belong to miHoYo and their respective rights holders. This is an unofficial study tool made by a player and is not affiliated with miHoYo / HoYoverse.'}
         </Text>
-      </ScrollView>
+      </FormScrollView>
+      </KeyboardViewport>
       {wordStudyEnabled && <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
         <SelectionSheet title={locale === 'zh' ? '新词顺序' : 'New word order'} onClose={() => setNewWordOrderOpen(false)}>
           <Text style={styles.levelPickerSubtitle}>{locale === 'zh'
@@ -1089,10 +1023,11 @@ export default function SettingsScreen() {
         </View>
       </AccountMenu>
       <Modal visible={editingName} transparent animationType="fade" onRequestClose={() => setEditingName(false)}>
-        <View style={styles.modalBackdrop}>
+        <KeyboardViewport style={styles.formBackdrop}>
+          <FormScrollView contentContainerStyle={styles.formCenter}>
           <View style={styles.nameDialog}>
             <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '修改昵称' : 'Edit nickname'}</Text>
-            <TextInput
+            <FormInput
               autoFocus
               value={nameDraft}
               onChangeText={(value) => setNameDraft(value.slice(0, 40))}
@@ -1112,7 +1047,8 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+          </FormScrollView>
+        </KeyboardViewport>
       </Modal>
       <Modal
         visible={passwordDialogOpen}
@@ -1120,10 +1056,11 @@ export default function SettingsScreen() {
         animationType="fade"
         onRequestClose={() => { if (!changingPassword) setPasswordDialogOpen(false); }}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardViewport style={styles.formBackdrop}>
+          <FormScrollView contentContainerStyle={styles.formCenter}>
           <View style={styles.nameDialog}>
             <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '修改密码' : 'Change password'}</Text>
-            <TextInput
+            <FormInput
               autoFocus
               value={currentPassword}
               editable={!changingPassword}
@@ -1138,7 +1075,7 @@ export default function SettingsScreen() {
               returnKeyType="next"
               style={styles.nameInput}
             />
-            <TextInput
+            <FormInput
               value={newPassword}
               editable={!changingPassword}
               onChangeText={setNewPassword}
@@ -1152,7 +1089,7 @@ export default function SettingsScreen() {
               returnKeyType="next"
               style={styles.nameInput}
             />
-            <TextInput
+            <FormInput
               value={confirmNewPassword}
               editable={!changingPassword}
               onChangeText={setConfirmNewPassword}
@@ -1180,7 +1117,8 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+          </FormScrollView>
+        </KeyboardViewport>
       </Modal>
       <Modal
         visible={deleteDialogOpen}
@@ -1188,7 +1126,8 @@ export default function SettingsScreen() {
         animationType="fade"
         onRequestClose={() => { if (!deletingAccount) setDeleteDialogOpen(false); }}
       >
-        <View style={styles.modalBackdrop}>
+        <KeyboardViewport style={styles.formBackdrop}>
+          <FormScrollView contentContainerStyle={styles.formCenter}>
           <View style={styles.nameDialog}>
             <Text style={styles.deleteDialogTitle}>{locale === 'zh' ? '删除账号？' : 'Delete account?'}</Text>
             <Text style={styles.deleteWarning}>
@@ -1196,7 +1135,7 @@ export default function SettingsScreen() {
                 ? '这是第一次确认。删除后，账号及云端学习记录将无法恢复。请输入当前密码继续。'
                 : 'This is the first confirmation. Your account and cloud learning records cannot be recovered. Enter your current password to continue.'}
             </Text>
-            <TextInput
+            <FormInput
               autoFocus
               value={deletePassword}
               editable={!deletingAccount}
@@ -1224,7 +1163,8 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+          </FormScrollView>
+        </KeyboardViewport>
       </Modal>
       <FeedbackModal visible={showFeedback} locale={locale} onClose={() => setShowFeedback(false)} />
     </View>
@@ -1309,6 +1249,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   saveButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   ...createSegmentedControlStyles(colors),
   levelPickerSubtitle: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  formBackdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
+  formCenter: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg },
   modalBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: 'rgba(15, 23, 42, 0.45)' },
   nameDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.surface, ...shadows.lg },
   accountDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.background, ...shadows.lg },
@@ -1316,7 +1258,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   accountActions: { marginTop: spacing.lg, gap: spacing.md },
   accountCloseButton: { marginTop: spacing.md, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   nameDialogTitle: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
-  nameInput: { marginTop: spacing.lg, height: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, color: colors.foreground, fontSize: typography.sizes.base },
+  nameInput: { marginTop: spacing.lg, minHeight: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, color: colors.foreground, fontSize: typography.sizes.base },
   nameDialogActions: { marginTop: spacing.lg, flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm },
   nameCancelButton: { minWidth: 72, alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   nameCancelText: { color: colors.mutedForeground, fontWeight: typography.weights.semibold },

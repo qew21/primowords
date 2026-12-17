@@ -1,3 +1,4 @@
+import { SheetCloseButton } from './SettingsControls';
 import { useOptionalAppPreferences } from '../lib/app-preferences';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -8,7 +9,6 @@ import { borderRadius, shadows, spacing, surfaceRadius, typography, type ThemePa
 
 export function SelectionSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const styles = useThemeStyles(createStyles);
-  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const closeLabel = useOptionalAppPreferences()?.locale === 'en' ? `Close ${title}` : `关闭${title}`;
   return <View style={styles.root}>
@@ -17,9 +17,7 @@ export function SelectionSheet({ title, onClose, children }: { title: string; on
       <View style={styles.handle} />
       <View style={styles.heading}>
         <Text style={styles.title}>{title}</Text>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} style={styles.close}>
-          <Feather name="x" size={21} color={colors.mutedForeground} />
-        </TouchableOpacity>
+        <SheetCloseButton label={closeLabel} onPress={onClose} />
       </View>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>{children}</ScrollView>
     </View>
@@ -47,7 +45,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   handle: { width: 38, height: 4, alignSelf: 'center', marginBottom: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.border },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingBottom: spacing.md },
   title: { flex: 1, color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
-  close: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
   scroll: { flexShrink: 1 },
   content: { gap: spacing.sm, paddingBottom: spacing.md },
   option: { minHeight: 64, padding: spacing.md, gap: spacing.xs, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.background },

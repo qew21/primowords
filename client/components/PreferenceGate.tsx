@@ -10,6 +10,17 @@ import { clearStudyWidgetCard } from '../lib/study-widget-native';
 import { flushStudySyncQueue } from '../lib/study-sync-queue';
 import { publicClientConfig } from '../lib/public-client-config';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// The original API stores language and levels, but has no mode or setup marker.
+// Keep its explicit confirmation separate from the evictable preference cache.
+const choiceKey = (id: string) => 'studySetup:v1:' + encodeURIComponent(id);
+function parseChoice(value: string | null) {
+  if (value === null) return null;
+  if (value !== 'on' && value !== 'off') throw new Error('单词模式记录无效，请检查本地存储。');
+  return value === 'on';
+}
+
 const GateContext = createContext<{ error: string | null; retry: () => void }>({ error: null, retry: () => {} });
 const publicScreens = new Set(['index', 'login', 'legal', 'shared-sentence', '+not-found']);
 
@@ -19,6 +30,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
   const [account, setAccount] = useState<{ id: string; preferences: StudyPreferences } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [choice, setChoice] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const writing = useRef(false);
   const session = useRef(0);
@@ -30,6 +42,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     session.current++;
     signedIn.current = authenticated;
     setAccount(null);
+    setChoice(null);
     setError(null);
     setSaving(false);
     writing.current = false;
@@ -53,8 +66,13 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
       // A saved plan is usable offline. A legacy cache cannot distinguish an
       // unconfigured account from an existing one and needs one online check.
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      const configured = cached?.value.hasStudyPreferences === true;
-      if (configured && (offline || (!signedIn.current && !publicClientConfig.localMode))) {
+      const key = choiceKey(user.id);
+      const localChoice = parseChoice(Platform.OS === 'web' ? window.localStorage.getItem(key) : await AsyncStorage.getItem(key));
+      if (!validSession()) return;
+      setChoice(localChoice);
+      const configured = cached?.value.hasStudyPreferences === true ||
+        (cached?.value.hasStudyPreferences === undefined && localChoice !== null && !!cached);
+      if (cached && configured && (offline || (!signedIn.current && !publicClientConfig.localMode))) {
         setAccount({ id: user.id, preferences: cached.value });
         if (offline || Date.now() - cached.cachedAt < 60_000) return;
       }
@@ -72,9 +90,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
       }
       if (!validSession()) return;
       if (preferences.hasStudyPreferences === undefined) {
-        // Pre-onboarding server: retain its existing layout until it can
-        // acknowledge the switch. Never infer a first login from TOEFL defaults.
-        console.warn('[preferences] Legacy server: update the study preferences API to enable setup.');
+        console.warn('[preferences] Legacy API: Vocabulary mode is stored per account on this device.');
       }
       signedIn.current = false;
       setError(null);
@@ -97,6 +113,10 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
       if (id === accountId && !writing.current) setAccount(previous => previous?.id === id ? { id, preferences } : previous);
     });
     const onStorage = (event: StorageEvent) => {
+      if (event.key === choiceKey(accountId)) {
+        try { setChoice(parseChoice(event.newValue)); } catch (caught) { setError(String(caught)); }
+        return;
+      }
       if (event.key !== STUDY_PREFS_CACHE_KEY_PREFIX + encodeURIComponent(accountId) || !event.newValue) return;
       invalidateStudyPreferencesCache();
       void readStudyPreferencesCache(accountId).then(value => {
@@ -110,7 +130,8 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     };
   }, [accountId]);
 
-  const enabled = account?.preferences.wordStudyEnabled;
+  const legacyApi = account?.preferences.hasStudyPreferences === undefined;
+  const enabled = legacyApi ? choice ?? true : account?.preferences.wordStudyEnabled;
   useEffect(() => {
     if (enabled !== false) return;
     // Hiding Study must not strand reviews queued before the switch.
@@ -127,21 +148,32 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     writing.current = true;
     setSaving(true);
     try {
-      await saveStudyPreferences(change);
+      const { wordStudyEnabled, ...serverFields } = change;
+      if (!legacyApi || Object.keys(serverFields).length) {
+        await saveStudyPreferences(legacyApi ? serverFields : change);
+      }
       const saved = await readStudyPreferencesCache(accountId);
       if (session.current !== current) return;
       if (!saved) throw new Error('未能读取已保存的偏好，请重试。 / Please retry saving your preferences.');
+      if (legacyApi && wordStudyEnabled !== undefined) {
+        const mode = wordStudyEnabled ? 'on' : 'off';
+        if (Platform.OS === 'web') window.localStorage.setItem(choiceKey(accountId), mode);
+        else await AsyncStorage.setItem(choiceKey(accountId), mode);
+        if (session.current !== current) return;
+        setChoice(wordStudyEnabled);
+      }
       setAccount({ id: accountId, preferences: saved.value });
       setError(null);
     } finally {
       if (session.current === current) { writing.current = false; setSaving(false); }
     }
-  }, [accountId, enabled]);
+  }, [accountId, enabled, legacyApi]);
 
   const value = useMemo(() => account && ({
-    preferences: account.preferences, wordStudyEnabled: account.preferences.wordStudyEnabled !== false,
+    preferences: account.preferences, wordStudyEnabled: enabled !== false,
+    needsSetup: account.preferences.hasStudyPreferences === false || (legacyApi && choice === null),
     locale: account.preferences.locale, saving, updateAppPreferences,
-  }), [account, saving, updateAppPreferences]);
+  }), [account, saving, updateAppPreferences, legacyApi, enabled, choice]);
 
   useEffect(() => {
     if (Platform.OS === 'web') document.documentElement.lang = value?.locale === 'en' ? 'en' : 'zh-CN';
@@ -175,7 +207,7 @@ export function PreferenceGate({ name, children }: PropsWithChildren<{ name: str
       </TouchableOpacity>
     </>}
   </View>;
-  if (app.preferences.hasStudyPreferences === false) return <StudySetup />;
+  if (app.needsSetup) return <StudySetup />;
   return <>
     {error ? <TouchableOpacity accessibilityRole="button" onPress={retry} style={{ backgroundColor: colors.errorLight, padding: 12 }}>
       <Text style={{ color: colors.foreground }}>{app.locale === 'zh' ? '偏好同步失败，点此重试' : 'Could not sync preferences. Tap to retry.'} · {error}</Text>

@@ -1,6 +1,7 @@
+import { KeyboardViewport, FormScrollView, FormInput } from '../components/KeyboardViewport';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
-import { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Keyboard, KeyboardAvoidingView, Platform, Animated, ScrollView, Image, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Keyboard, Platform, Animated, ScrollView, Image, useWindowDimensions } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appIcon from '../assets/icon.png';
@@ -51,47 +52,15 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [pressedField, setPressedField] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
-  const scrollOffsetRef = useRef(0);
   const passwordTooShort = (isSignUp || isResetPassword) && password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
-
-  const scrollToFocusedInput = () => {
-    // The keyboard-driven focus/scroll APIs below are native-only. On Web the
-    // browser manages input scrolling, and React Native Web does not implement
-    // TextInput.State.currentlyFocusedInput().
-    if (Platform.OS === 'web') return;
-    const focusedInput = TextInput.State.currentlyFocusedInput();
-    const scrollView = scrollRef.current;
-    if (!Keyboard.isVisible() || !focusedInput || !scrollView) return;
-    scrollView.getNativeScrollRef()?.measureInWindow((_x, viewportY, _width, viewportHeight) => {
-      focusedInput.measureInWindow((_inputX, inputY, _inputWidth, inputHeight) => {
-        if (!Keyboard.isVisible() || TextInput.State.currentlyFocusedInput() !== focusedInput) return;
-        const visibleBottom = Math.min(viewportY + viewportHeight, Keyboard.metrics()?.screenY ?? viewportY + viewportHeight) - spacing.md;
-        const visibleTop = viewportY + spacing.sm;
-        const delta = inputY + inputHeight > visibleBottom
-          ? inputY + inputHeight - visibleBottom
-          : inputY < visibleTop ? inputY - visibleTop : 0;
-        if (delta !== 0) scrollView.scrollTo({ y: Math.max(0, scrollOffsetRef.current + delta), animated: true });
-      });
-    });
-  };
 
   const handleFieldFocus = (field: string) => {
     setPressedField(field);
-    requestAnimationFrame(scrollToFocusedInput);
   };
 
   const dismissFormKeyboard = () => {
     Keyboard.dismiss();
     setPressedField(null);
-  };
-
-  const handleViewportLayout = () => {
-    if (Keyboard.isVisible()) requestAnimationFrame(scrollToFocusedInput);
-    else {
-      scrollOffsetRef.current = 0;
-      scrollRef.current?.scrollTo({ y: 0, animated: false });
-    }
   };
 
   // Animation values
@@ -254,7 +223,7 @@ export default function Login() {
 
   if (Platform.OS === 'web' && publicClientConfig.localMode) {
     return (
-      <KeyboardAvoidingView style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      <KeyboardViewport style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         <ScrollView contentContainerStyle={styles.localScrollContent} showsVerticalScrollIndicator={false}>
           <View style={styles.content}>
             <View style={styles.brand}>
@@ -273,21 +242,15 @@ export default function Login() {
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardViewport>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+    <KeyboardViewport
       style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
     >
-      <ScrollView
-        ref={scrollRef}
-        onLayout={handleViewportLayout}
-        onContentSizeChange={() => { if (Keyboard.isVisible()) requestAnimationFrame(scrollToFocusedInput); }}
-        onScroll={(event) => { scrollOffsetRef.current = event.nativeEvent.contentOffset.y; }}
-        scrollEventThrottle={16}
+      <FormScrollView
         contentContainerStyle={[styles.scrollContent, compactLayout && styles.compactScrollContent, tightLayout && styles.tightScrollContent]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -328,7 +291,7 @@ export default function Login() {
           {isSignUp && (
             <View style={[styles.field, tightLayout && styles.tightField]}>
               <Text style={styles.label}>{t('auth.name')}</Text>
-              <TextInput
+              <FormInput
                 style={[
                   styles.input,
                   compactLayout && styles.compactInput,
@@ -363,7 +326,7 @@ export default function Login() {
                 <Text style={styles.verificationFallbackLink}>{accountType === 'email' ? '改用手机号注册' : '改用邮箱注册'}</Text>
               </TouchableOpacity> : null}
             </View>
-            <TextInput
+            <FormInput
               style={[
                 styles.input,
                 compactLayout && styles.compactInput,
@@ -385,7 +348,7 @@ export default function Login() {
 
           {(isSignUp || isResetPassword) && (
             <View style={[styles.field, tightLayout && styles.tightField]}>
-              {isSignUp && verificationChannel === 'sms' && accountType === 'email' ? <TextInput
+              {isSignUp && verificationChannel === 'sms' && accountType === 'email' ? <FormInput
                 style={[styles.input, compactLayout && styles.compactInput, pressedField === 'verificationPhone' && styles.inputFocused]}
                 placeholder="中国大陆手机号"
                 placeholderTextColor={colors.mutedForeground}
@@ -399,7 +362,7 @@ export default function Login() {
               /> : null}
               <Text style={styles.label}>{isResetPassword ? '验证码' : verificationChannel === 'sms' ? '短信验证码' : '邮箱验证码'}</Text>
               <View style={styles.codeRow}>
-                <TextInput
+                <FormInput
                   style={[
                     styles.input,
                     styles.codeInput,
@@ -455,7 +418,7 @@ export default function Login() {
                 setError(null); setNotice(null); setVerificationCode(''); setPassword(''); setCodeCooldown(0); setIsResetPassword(true);
               }}><Text style={styles.verificationFallbackLink}>忘记密码？</Text></TouchableOpacity> : null}
             </View>
-            <TextInput
+            <FormInput
               style={[
                 styles.input,
                 compactLayout && styles.compactInput,
@@ -552,8 +515,8 @@ export default function Login() {
           </TouchableOpacity>
         </View>
       </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </FormScrollView>
+    </KeyboardViewport>
   );
 }
 

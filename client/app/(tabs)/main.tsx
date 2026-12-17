@@ -1,3 +1,4 @@
+import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useIsFocused } from '@react-navigation/native';
 import { ensureShortPlaybackAudioMode } from '../../lib/playback-audio-mode';
@@ -13,8 +14,6 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  TextInput,
-  KeyboardAvoidingView,
   Modal,
   Alert,
   AppState,
@@ -2518,18 +2517,18 @@ function MainContent() {
 
       <AppBottomNav active="study" />
       {memoryEditorOpen ? <Modal visible transparent animationType="fade" onRequestClose={() => { if (!savingMemory) setMemoryEditorOpen(false); }}>
-        <KeyboardAvoidingView style={styles.memoryEditorBackdrop} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-          <ScrollView style={styles.memoryEditor} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.memoryEditorContent}>
+        <KeyboardViewport style={styles.memoryEditorBackdrop}>
+          <FormScrollView style={styles.memoryEditor} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.memoryEditorContent}>
             <Text style={styles.blockLabel}>{t('study.memoryNoteTitle')}</Text>
-            <TextInput autoFocus value={memoryDraft} onChangeText={setMemoryDraft} multiline editable={!savingMemory}
+            <FormInput autoFocus value={memoryDraft} onChangeText={setMemoryDraft} multiline editable={!savingMemory}
               style={styles.memoryInput} placeholder={t('study.memoryNotePlaceholder')} accessibilityLabel={t('study.memoryNoteTitle')} textAlignVertical="top" />
             {memoryMessage ? <Text accessibilityLiveRegion="polite" style={styles.memoryMessage}>{memoryMessage}</Text> : null}
             <View style={styles.memoryFooterRow}>
               <PressableButton variant="secondary" disabled={savingMemory} onPress={() => setMemoryEditorOpen(false)}>{t('feedback.close')}</PressableButton>
               <PressableButton onPress={() => void handleSaveMemory()} disabled={savingMemory || !memoryDraft.trim()}>{t(savingMemory ? 'study.savingMemoryNote' : 'study.saveMemoryNote')}</PressableButton>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
+          </FormScrollView>
+        </KeyboardViewport>
       </Modal> : null}
       {sentenceContext ? <SentenceWordPanel
         sentence={sentenceContext}

@@ -1,4 +1,5 @@
 import { useAppPreferences } from '../lib/app-preferences';
+import { useSearchKeyboard } from '../components/KeyboardViewport';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -156,6 +157,7 @@ function VocabularyContent() {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [initialLetter, setInitialLetter] = useState<string | null>(null);
   const searchInputRef = useRef<TextInput | null>(null);
+  const searchKeyboard = useSearchKeyboard();
   const rememberBrowsePosition = !debouncedQuery.trim() && initialLetter === null;
   const displayedWords = useMemo(() => words.map((item) => ({
     ...item,
@@ -778,7 +780,7 @@ function VocabularyContent() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <View style={styles.header}>
+      <View style={[styles.header, searchKeyboard.open && { display: 'none' }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Go back'} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
         <View style={styles.headerCopy}>
           <Text style={styles.title}>{locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '词库浏览') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
@@ -794,7 +796,7 @@ function VocabularyContent() {
           ><Text style={[styles.kindOptionText, kind === value && styles.kindOptionTextActive]}>{locale === 'zh' ? (value === 'word' ? '单词' : '词组') : (value === 'word' ? 'Words' : 'Phrases')}</Text></TouchableOpacity>)}
         </View>
       </View>
-      {!isFavoritesPage && <View style={styles.tabs}>
+      {!isFavoritesPage && !searchKeyboard.open && <View style={styles.tabs}>
         <TouchableOpacity onPress={() => switchScope('selected')} style={[styles.tab, scope === 'selected' && styles.tabActive]}>
           <Text style={[styles.tabText, scope === 'selected' && styles.tabTextActive]}>{locale === 'zh' ? `所选${kind === 'word' ? '单词' : '词组'}` : 'Selected'}</Text>
         </TouchableOpacity>
@@ -808,6 +810,8 @@ function VocabularyContent() {
       <View style={styles.searchBox}>
         <TextInput
           ref={searchInputRef}
+          onFocus={searchKeyboard.onFocus}
+          onBlur={searchKeyboard.onBlur}
           value={query}
           onChangeText={value => {
             setQuery(value);

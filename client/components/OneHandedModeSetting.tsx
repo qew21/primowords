@@ -1,7 +1,8 @@
+import { SettingToggle } from './SettingsControls';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { readOneHandedMode, saveOneHandedMode } from '../lib/one-handed-mode';
-import { createSegmentedControlStyles, spacing, typography, type ThemePalette } from '../theme';
+import { spacing, typography, type ThemePalette } from '../theme';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 
 export function OneHandedModeSetting({ locale }: { locale: 'zh' | 'en' }) {
@@ -49,17 +50,8 @@ export function OneHandedModeSetting({ locale }: { locale: 'zh' | 'en' }) {
         <Text style={styles.title}>{zh ? '单手模式' : 'One-handed mode'}</Text>
       </View>
       {loading || saving ? <ActivityIndicator style={styles.indicator} size="small" color={colors.primary} accessibilityLabel={zh ? (saving ? '正在保存单手模式' : '正在读取单手模式') : (saving ? 'Saving one-handed mode' : 'Loading one-handed mode')} /> : null}
-      <View style={styles.segment}>
-        {[false, true].map((value) => <TouchableOpacity
-          key={String(value)}
-          accessibilityRole="button"
-          accessibilityLabel={zh ? `${value ? '开启' : '关闭'}单手模式` : `${value ? 'Enable' : 'Disable'} one-handed mode`}
-          accessibilityState={{ selected: enabled === value, disabled: loading || saving }}
-          disabled={loading || saving}
-          onPress={() => void save(value)}
-          style={[styles.segmentButton, enabled === value && styles.segmentButtonActive]}
-        ><Text style={[styles.segmentText, enabled === value && styles.segmentTextActive]}>{value ? (zh ? '开' : 'On') : (zh ? '关' : 'Off')}</Text></TouchableOpacity>)}
-      </View>
+      <SettingToggle label={zh ? '单手模式' : 'one-handed mode'} english={!zh} value={enabled}
+        disabled={loading || saving} retrySelected={!!error} onChange={value => void save(value)} />
     </View>
     {!!error && <View style={styles.errorRow}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error === 'read'
@@ -76,7 +68,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   copy: { flex: 1, paddingRight: spacing.sm },
   title: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.medium },
   indicator: { marginRight: spacing.sm },
-  ...createSegmentedControlStyles(colors),
   errorRow: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   error: { flex: 1, color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
   retry: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
