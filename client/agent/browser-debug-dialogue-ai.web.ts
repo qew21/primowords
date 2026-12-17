@@ -1,6 +1,6 @@
-import { readBrowserAiConfig } from './browser-ai-credential.web';
-import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelResponseCache } from './browser-story-model-cache.web';
-import { DEEPSEEK_MODEL, RADEON_ENDPOINT, RADEON_MODEL } from './model-services';
+import { readBrowserAiConfig } from './browser-ai-credential';
+import { createStoryModelCacheKey, readStoryModelResponseCache, writeStoryModelResponseCache } from './browser-story-model-cache';
+import { DEEPSEEK_MODEL, RADEON_ENDPOINT, RADEON_MODEL, WEB_MODEL_SERVICES } from './model-services';
 import { isLocalRadeonPreview, RADEON_PREVIEW_PATH } from './radeon-preview.web';
 import { createStoryModelSingleFlight } from './model-response-cache';
 import { MAX_DIALOGUE_AI_QUESTION } from './story-agent';
@@ -26,7 +26,7 @@ export async function readDialogueAiSettings(): Promise<DialogueAiSettings | nul
 export function dialogueAiProvider(settings: DialogueAiSettings) {
   if (settings.endpoint === RADEON_ENDPOINT) return 'AMD Radeon';
   const host = new URL(settings.endpoint).host;
-  return host === 'api.deepseek.com' ? 'DeepSeek' : host;
+  return WEB_MODEL_SERVICES.find(service => settings.endpoint === service.baseUrl + '/chat/completions')?.label ?? host;
 }
 
 function assertActiveSettings(active: DialogueAiSettings | null, settings: DialogueAiSettings) {
@@ -45,10 +45,15 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
     throw new DeepSeekRequestError('radeon-model', '请在 AI 设置中选择 AMD Radeon 对应的模型。');
   }
   const { thinking, ...common } = body as { thinking?: { type?: string } };
+  const preset = WEB_MODEL_SERVICES.find(service => settings.endpoint === service.baseUrl + '/chat/completions'
+    && settings.model === service.model);
   const requestBody = {
     ...common, model: settings.model, stream: false, max_tokens: maxTokens,
     ...(radeon && settings.model === RADEON_MODEL && thinking?.type === 'disabled'
       ? { chat_template_kwargs: { thinking: false } } : {}),
+    ...(thinking?.type === 'disabled' && preset && preset.thinkingFormat !== 'native'
+      ? preset.thinkingFormat === 'boolean' ? { enable_thinking: false } : { thinking }
+      : {}),
     ...(thinking && new URL(settings.endpoint).origin === 'https://api.deepseek.com' ? { thinking } : {}),
   };
   const cacheKey = await createStoryModelCacheKey({
@@ -78,7 +83,7 @@ export async function requestDialogueAi(settings: DialogueAiSettings, body: obje
       });
     } catch {
       if (requestSignal.aborted) throw new Error('已停止本轮请求。');
-      throw new DeepSeekRequestError('network', '无法连接模型服务，请检查网络和服务地址，并确认服务商允许浏览器直连。');
+      throw new DeepSeekRequestError('network', '无法连接模型服务，请检查网络和服务地址，并确认服务商允许客户端直连。');
     }
     if (radeon && response.status === 502) throw new DeepSeekRequestError('network', '本机预览暂时无法连接 Radeon。');
     if (response.status === 401 || response.status === 403) throw new DeepSeekCredentialError('模型服务拒绝访问，请检查 API Key 和模型权限。');

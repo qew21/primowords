@@ -1,6 +1,7 @@
+import { SettingToggle, SheetCloseButton } from '../components/SettingsControls';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { downloadPoster } from '../lib/download-poster.web';
 import type { StoryTurn } from './story-agent';
@@ -51,13 +52,11 @@ export function StorySharePreview({ turn, english, onClose }: Props) {
   const chromeHeight = insets.top + insets.bottom + 24 + 54 + 68 + 28 + (count > 1 ? 45 : 0);
   return <Modal transparent visible animationType="fade" onRequestClose={onClose}>
     <View style={[s.backdrop, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]}>
-      <Pressable accessibilityLabel={close} style={StyleSheet.absoluteFill} onPress={onClose} />
+      <div aria-hidden="true" style={{position: 'absolute', inset: 0}} onClick={onClose} />
       <View style={s.panel}>
         <View style={s.bar}>
           <Text accessibilityRole="header" style={s.heading}>{title}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={close} onPress={onClose} style={s.icon}>
-            <Ionicons name="close" size={22} color="#34564e" />
-          </Pressable>
+          <SheetCloseButton label={close} onPress={onClose} />
         </View>
         <div key={page} style={{ minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', background: '#ebece5', padding: 14 }}>
           <canvas ref={canvas} role="img" aria-label={english ? 'Image preview' : '分享图片预览'}
@@ -79,9 +78,9 @@ export function StorySharePreview({ turn, english, onClose }: Props) {
         {error ? <Text accessibilityRole="alert" style={s.error}>{error}</Text> : null}
         <View style={[s.bar, s.actions]}>
           <View style={s.option}>
-            <Switch accessibilityLabel={inputLabel} value={include} thumbColor="#fff" trackColor={{ false: '#9baea8', true: green }}
-              onValueChange={next => { setPage(0); setInclude(next); }} />
             <Text style={s.text}>{inputLabel}</Text>
+            <SettingToggle label={inputLabel} english={english} value={include}
+              onChange={next => { setPage(0); setInclude(next); }} />
           </View>
           <Pressable accessibilityRole="button" onPress={count ? download : () => setRetry(retry + 1)} style={s.save}>
             <Ionicons name={count ? 'download-outline' : 'refresh'} size={18} color="white" />

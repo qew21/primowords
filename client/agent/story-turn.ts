@@ -95,6 +95,7 @@ export function formatStoryTurnCacheStatus(usage?: StoryTurnUsage): string | und
 }
 
 export type StoryAgentDependencies = {
+  archive?: import('./story-archive').ArchiveHost;
   readVersions: (access: StoryAccess) => Promise<ReadonlyArray<{ version: string }>>;
   readQuest: (id: number) => Promise<QuestDetail | null>;
   readQuestSummaries?: () => Promise<ReadonlyArray<QuestSummary>>;
@@ -107,7 +108,8 @@ export type StoryAgentDependencies = {
 
 export type StoryAccess = { archiveAccess: boolean; accessThroughVersion: string };
 export type StorySource = {
-  id: string; questId: number; itemId: string; version: string; title: string;
+  archiveCategory?: import('../types/genshin').GameSettingReaderCategoryCode;
+  id: string; questId: number | null; itemId: string; version: string; title: string;
   speaker: string; en: string; zh: string; dialogId: number | null; section?: 'dialogue' | 'task';
   /** Inclusive end of a dialogue excerpt. Older citations only identify the first line. */
   endItemId?: string;

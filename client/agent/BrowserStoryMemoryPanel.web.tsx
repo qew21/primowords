@@ -1,8 +1,11 @@
+import { SettingToggle } from '../components/SettingsControls';
+import { FormInput } from '../components/KeyboardViewport';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ChatIcon } from './ChatIcon';
 import { randomUUID } from 'expo-crypto';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
-import { lookupLocalGenshinTerm } from '../lib/quest-content-store.web';
+import { lookupLocalGenshinTerm } from '../lib/quest-content-store';
 import { borderRadius, spacing, type ThemePalette } from '../theme';
 import { memoryErrorMessage, readStoryMemory, removeStoryMemoryEntry, saveStoryMemoryEntry, setStoryMemoryEnabled } from './browser-story-history.web';
 import { normalizeStoryMemoryText, STORY_MEMORY_TEXT_LIMIT, storyInterestTopic, storyMemoryTextKey, type StoryMemory, type StoryMemoryCommand, type StoryMemoryEntry, type StoryMemoryKind } from './story-memory';
@@ -78,6 +81,7 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
   function remove(id: string, undo = false) {
     void change(() => removeStoryMemoryEntry(account, id), () => {
       setDeleteId(null);
+      if (draft?.id === id) setDraft(null);
       setAddedId(null);
     }, undo ? '已撤销保存。' : '已删除这条记忆。');
   }
@@ -98,39 +102,46 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
       : <ActivityIndicator accessibilityLabel="正在读取跨会话记忆" color={colors.primary} />
       : <>
         <View style={styles.row}>
-          <Text style={styles.hint}>跨会话记忆{memory.enabled ? '已启用' : '已暂停'}</Text>
-          {action(memory.enabled ? '暂停使用' : '恢复使用', () => void change(
-            () => setStoryMemoryEnabled(account, !memory.enabled), () => setAddedId(null),
-            memory.enabled ? '已暂停使用跨会话记忆。' : '已恢复使用跨会话记忆。',
-          ), false, changing)}
+          <Text style={styles.label}>跨会话记忆</Text>
+          <SettingToggle label="跨会话记忆" value={memory.enabled} disabled={changing}
+            onChange={enabled => void change(
+              () => setStoryMemoryEnabled(account, enabled), () => setAddedId(null),
+              enabled ? '已恢复使用跨会话记忆。' : '已暂停使用跨会话记忆。',
+            )} />
           {addedId ? action('撤销保存', () => remove(addedId, true), false, changing) : null}
         </View>
         {kinds.map(kind => <View key={kind} style={styles.group}>
           <View style={styles.row}>
             <Text accessibilityRole="header" style={styles.label}>{labels[kind]}</Text>
-            {action(`添加${labels[kind]}`, () => edit({ kind, text: '' }), false, changing || draft !== null)}
+            <ChatIcon icon="create-outline" label={`编辑${labels[kind]}`} onPress={() => edit({ kind, text: '' })} disabled={changing || draft !== null || deleteId !== null} />
           </View>
           {draft?.kind === kind ? <View style={styles.item}>
-            <TextInput accessibilityLabel={`${labels[kind]}内容`} placeholder={placeholders[kind]} placeholderTextColor={colors.mutedForeground}
-              multiline value={draft.text} editable={!changing} maxLength={STORY_MEMORY_TEXT_LIMIT}
+            <FormInput accessibilityLabel={`${labels[kind]}内容`} placeholder={placeholders[kind]} placeholderTextColor={colors.mutedForeground}
+              multiline value={draft.text} editable={!changing && !deleteId} maxLength={STORY_MEMORY_TEXT_LIMIT}
               style={styles.input} onChangeText={value => setDraft({ ...draft, text: value })} />
             <View style={styles.row}>
-              {action('确认保存记忆', save, true, changing || !draft.text.trim() || draft.text.length > STORY_MEMORY_TEXT_LIMIT)}
-              {action('取消编辑', () => { setDraft(null); setError(''); }, false, changing)}
-            </View>
-          </View> : null}
-          {memory.entries.filter(entry => entry.kind === kind).map(entry => <View key={entry.id} style={styles.item}>
-            <Text style={styles.text}>{entry.text}</Text>
-            <View style={styles.row}>
-              {deleteId === entry.id ? <>
-                {action('确认删除记忆', () => remove(entry.id), true, changing)}
+              {draft.id && deleteId === draft.id ? <>
+                {action('确认删除记忆', () => remove(deleteId), true, changing)}
                 {action('取消删除', () => setDeleteId(null), false, changing)}
               </> : <>
-                {action('编辑记忆', () => edit(entry), false, changing || draft !== null)}
-                {action('删除记忆', () => { setDeleteId(entry.id); setNotice(''); }, false, changing || draft !== null)}
+                {action('保存', save, true, changing || !draft.text.trim() || draft.text.length > STORY_MEMORY_TEXT_LIMIT)}
+                {action('取消编辑', () => { setDraft(null); setError(''); }, false, changing)}
+                {draft.id ? action('删除', () => setDeleteId(draft.id ?? null), false, changing) : null}
               </>}
             </View>
-          </View>)}
+          </View> : null}
+          {memory.entries.filter(entry => entry.kind === kind && (entry.id === deleteId || (draft?.kind === kind && !draft.id)) && entry.id !== draft?.id).map(entry =>
+            <View key={entry.id} style={styles.item}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`编辑记忆：${entry.text}`}
+                disabled={changing || !!draft?.text || deleteId !== null} onPress={() => edit(entry)}
+                style={styles.entry}>
+                <Text style={styles.text}>{entry.text}</Text>
+              </TouchableOpacity>
+              {deleteId === entry.id ? <View style={styles.row}>
+                {action('确认删除记忆', () => remove(entry.id), true, changing)}
+                {action('取消删除', () => setDeleteId(null), false, changing)}
+              </View> : null}
+            </View>)}
         </View>)}
       </>}
   </View>;
@@ -139,6 +150,7 @@ export function BrowserStoryMemoryPanel({ account, command, changing, setChangin
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   group: { gap: spacing.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm },
+  entry: {minHeight: 36, justifyContent: 'center'},
   item: { padding: spacing.sm, gap: spacing.xs, borderRadius: borderRadius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   label: { color: colors.foreground, fontSize: 16, fontWeight: '600', marginRight: 'auto' },
   text: { color: colors.foreground, fontSize: 15, lineHeight: 22 },

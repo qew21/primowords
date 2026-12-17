@@ -7,9 +7,9 @@ import { QuestStep } from '../components/QuestStep';
 import { getQuestReaderTextMetrics } from '../lib/quest-reader';
 import { formatQuestDisplayText } from '../lib/quest-text-format';
 import { spacing, type ThemePalette } from '../theme';
-import { LegacyDatabaseBusyError } from '../lib/web-sqlite';
+import { LegacyDatabaseBusyError } from './story-database';
 import { listPracticeQuestionsWithHistory } from './browser-story-history.web';
-import { hasReadingQuestions, readReadingQuestions, type ReadingQuestion } from './reading-question-bank.web';
+import { hasReadingQuestions, readReadingQuestions, type ReadingQuestion } from './reading-question-bank';
 import type { ReadingPracticeProps } from './story-agent-types';
 
 // Width, language and font changes remount the reader list. Keep the loaded
@@ -18,6 +18,7 @@ const EntryContext = createContext<ReactNode>(null);
 
 export const ReadingPractice = {
   Session(props: ReadingPracticeProps) {
+    if ([40064, 40065, 40066, 40067, 40068, 40069, 40070, 40071, 40072, 40073, 40074, 40075, 40076, 40077, 79035].includes(props.quest.id)) return <EntryContext.Provider value={<Text style={{padding:16,color:'#778899'}}>{props.english ? 'Reading questions are unavailable for this quest.' : '本任务暂无阅读题。'}</Text>}>{props.children}</EntryContext.Provider>;
     return hasReadingQuestions(props.quest) ? <PracticeSession {...props} /> : props.children;
   },
   Entry() {

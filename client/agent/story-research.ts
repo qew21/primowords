@@ -34,7 +34,7 @@ function evidenceView(english: boolean) {
   });
 }
 
-export async function collectStoryEvidence(session: StorySession, local: OpenStoryScope, planning: StoryPlan, sources: Map<string, StorySource>) {
+export async function collectStoryEvidence(session: StorySession, local: OpenStoryScope, planning: StoryPlan, sources: Map<string, StorySource>, archive: Omit<StorySource, 'id'>[] = []) {
   const { input: { question, scope, anchor, onStep, preference }, recordTool, english } = session;
   const { allowed, current, loadQuest, range } = local;
   const {
@@ -47,10 +47,11 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
 
   const historySources = plan.usePrevious
     ? history.slice(-2).flatMap(turn => turn.sources ?? []).filter(source =>
-      allowed.includes(source.version) && (scope.kind === 'version' || source.questId === anchor?.questId)).slice(-2)
+      !source.archiveCategory && allowed.includes(source.version) && (scope.kind === 'version' || source.questId === anchor?.questId)).slice(-2)
     : [];
   const priorPassages = [];
   for (const source of historySources) {
+    if (source.questId === null) continue;
     // A removed catalog entry is stale. Missing data for a listed quest is a storage error.
     if (scope.kind === 'version' && session.dependencies.readQuestSummaries
       && !scopedSummaries.some(quest => quest.id === source.questId)) continue;
@@ -107,7 +108,7 @@ export async function collectStoryEvidence(session: StorySession, local: OpenSto
     onStep?.('search_dialogue');
     initial = await lookup.search(terms, 6, historicalExpansionRequired);
     recordTool({ name: 'search_dialogue', status: 'ok', input: JSON.stringify({ keywords: terms, range, recent }), output: JSON.stringify(initial) });
-  } else if (plot && !attached && !priorPassages.length) {
+  } else if (plot && !attached && !priorPassages.length && !archive.length) {
     return null;
   }
 
@@ -186,7 +187,7 @@ export async function runStoryResearch(session: StorySession, context: ResearchC
         let result;
         if (name === 'read_dialogue_context') {
           const source = typeof args.sourceId === 'string' && sources.get(args.sourceId);
-          if (!source) throw new StoryToolInputError('请选择本轮已返回的出处 ID。');
+          if (!source || source.questId === null) throw new StoryToolInputError('请选择本轮已返回的剧情出处 ID。');
           const quest = await loadQuest(source.questId);
           result = referencedPassage(quest, source, terms, true);
           modelResult = result;

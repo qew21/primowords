@@ -1,3 +1,4 @@
+import { archiveHost } from './archive-host';
 import { searchBrowserContent } from '../lib/browser-content-search.web';
 import { lookupLocalGenshinTerm, readLocalQuestDetail, readLocalQuestSummaries, readLocalQuestVersions } from '../lib/quest-content-store.web';
 import type { StoryAgentDependencies } from './story-agent';
@@ -7,6 +8,7 @@ import { deleteStoryModelResponseCache } from './browser-story-model-cache.web';
 let reportedLegacySearch = false;
 
 export const browserStoryAgent: StoryAgentDependencies = {
+  archive: archiveHost,
   readVersions: async () => (await readLocalQuestVersions()).slice().sort((a, b) =>
     b.version.localeCompare(a.version, undefined, { numeric: true })),
   readQuest: readLocalQuestDetail,

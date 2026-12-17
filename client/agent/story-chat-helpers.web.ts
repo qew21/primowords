@@ -1,4 +1,4 @@
-import { LegacyDatabaseBusyError } from '../lib/web-sqlite';
+import { LegacyDatabaseBusyError } from './story-database';
 import { StoryHistoryConflictError, StoryPreferenceConflictError } from './browser-story-history.web';
 import { StoryLinkError } from './reading-conversations';
 import type { StoryTurn } from './story-agent';
@@ -17,14 +17,14 @@ export function replaceTurn(turns: StoryTurn[], next: StoryTurn) {
 }
 
 const toolNames: Record<string, string> = {
-  reading_tutor: '英语表达辅导', plan_search: '分析关键词', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
+  reading_tutor: '英语表达辅导', plan_search: '分析关键词', search_archive: '搜索游戏设定', search_dialogue: '搜索本地剧情', read_dialogue_context: '展开原文',
   validate_citations: '校验出处引用', compose: '整理本轮回答',
   model_format_retry: '修正模型输出格式', model_cache: '本机模型缓存',
   saved_memory: '本轮使用的跨会话记忆', read_named_tasks: '读取点名任务和相邻剧情',
   research: '判断是否需要补查', request_model: '请求模型', turn_failure: '本轮异常',
 };
 const englishToolNames: Record<string, string> = {
-  reading_tutor: 'Review English', plan_search: 'Plan local search', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
+  reading_tutor: 'Review English', plan_search: 'Plan local search', search_archive: 'Search game archive', search_dialogue: 'Search local quests', read_dialogue_context: 'Read source passage',
   validate_citations: 'Verify citations', compose: 'Prepare answer',
   model_format_retry: 'Retry response validation', model_cache: 'Reuse local response',
   saved_memory: 'Load saved preferences', read_named_tasks: 'Read named and neighboring quests',

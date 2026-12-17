@@ -1,6 +1,11 @@
+import { GameSettingTextReaderPanel } from '../components/GameSettingTextReaderPanel';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { SheetCloseButton } from '../components/SettingsControls';
+import { ChatIcon } from './ChatIcon';
+import { KeyboardViewport, FormScrollView, FormInput } from '../components/KeyboardViewport';
 import { useEffect, useRef, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { ActivityIndicator, type FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, type FlatList, Keyboard, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
@@ -102,7 +107,14 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
   const [memoryCommand, setMemoryCommand] = useState<StoryMemoryCommand | null>(null);
   const scopeLabel = storyScopeLabel(scope, !!anchor);
 
+  const [archiveSource, setArchiveSource] = useState<StorySource | null>(null);
+  const [archiveLanguage, setArchiveLanguage] = useState<'zh' | 'en' | 'both' | 'ja'>('both');
   function openSource(source: StorySource, english: boolean) {
+    if (source.archiveCategory) {
+      setArchiveLanguage(english ? 'en' : 'both');
+      setArchiveSource(source);
+      return;
+    }
     router.push({ pathname: '/quests', params: {
       questId: String(source.questId), questVersion: source.version,
       ...(source.itemId ? { itemId: source.itemId, section: source.taskField?.field === 'step' ? 'steps' : 'dialogue' } : {}),
@@ -144,8 +156,8 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     void retryReadingProgress().catch(() => undefined).finally(() => setRetryingProgress(false));
   };
   const empty = <View style={styles.welcome}>
-    <Text style={styles.title}>最近对哪段剧情感兴趣？</Text>
-    <Text style={styles.hint}>{demoMode ? '选一条最近的对白继续聊，也可以直接提问。' : '选一条最近的对白继续聊，或先确认跨任务检索的范围。'}</Text>
+    <Text style={styles.title}>想聊哪段剧情？</Text>
+    <Text style={styles.hint}>{demoMode ? '选一条最近的对白继续聊，也可以直接提问。' : '选择最近对白，或在顶部设置剧情范围。'}</Text>
     {recent.map(item => <Pressable accessibilityRole="button" key={item.anchor.origin} style={styles.card} onPress={() => {
       selectAnchor(item);
       if (!question.trim()) setQuestion('从这段剧情里挑一句日常能用的英语，带我练一下。');
@@ -157,7 +169,6 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
       <Text style={[styles.error, styles.flex]}>暂时无法读取听读记录，请重试。</Text>
       {action(retryingProgress ? '正在重试…' : '重试读取', retryProgress, false, retryingProgress)}
     </View> : null}
-    {!demoMode ? action('设置剧情范围', () => showPanel('scope')) : null}
   </View>;
 
   const traceTurn = trace && turns.find(item => item.id === trace.id);
@@ -167,16 +178,25 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
     : trace?.kind === 'tools' ? (traceEnglish ? 'Activity' : '处理过程')
       : (traceEnglish ? 'Model context' : '本轮上下文');
 
-  return <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+  return <KeyboardViewport style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={styles.header}>
       <View style={styles.headerContent}>
-        {action('返回', back)}
-        <Text accessibilityRole="header" style={styles.title}>AI</Text>
-        {action('历史', () => void openHistory(), false, busy || !access || !!unsaved)}
-        {action('＋新对话', () => startNew(), false, busy || !access || !!unsaved)}
+        <ChatIcon icon="arrow-back" label="返回" onPress={back} />
+        <View style={styles.flex}>
+          {demoMode ? <Text accessibilityRole="header" style={styles.title}>AI</Text> :
+            <Pressable accessibilityRole="button" accessibilityLabel={'剧情范围，' + scopeLabel}
+              disabled={busy || !access || !!unsaved} onPress={() => { Keyboard.dismiss(); showPanel('scope'); }}
+              style={styles.scope}>
+              <Text numberOfLines={1} style={[styles.link, {flexShrink:1}]}>{scopeLabel}</Text>
+              <Ionicons name="chevron-down" size={14} color={colors.primaryDark} />
+            </Pressable>}
+        </View>
+        <ChatIcon icon="time-outline" label="历史对话" onPress={() => { Keyboard.dismiss(); void openHistory(); }} disabled={busy || !access || !!unsaved} />
+        <ChatIcon icon="create-outline" label="新对话" onPress={() => startNew()} disabled={busy || !access || !!unsaved} />
+        <ChatIcon icon="options-outline" label="记忆与偏好" onPress={() => { Keyboard.dismiss(); openPreferences(); }} disabled={busy || !access} />
       </View>
     </View>
-    <View style={styles.toolbar}>
+    {practice && <View style={styles.toolbar}>
       <View style={styles.toolbarContent}>
         {practice ? <Pressable accessibilityRole="button" accessibilityLabel={'回看题目 · ' + practiceLabel(practice)}
           style={[styles.flex, styles.promptLink]} onPress={() => {
@@ -188,12 +208,10 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
           <Ionicons name="arrow-up" size={14} color={colors.primaryDark} />
         </Pressable> : null}
         {practice && turns.length ? action('再练一次', () => startNew(practice), false, busy || !!unsaved) : null}
-        {!demoMode ? action(scopeLabel, () => showPanel('scope'), false, busy || !access || !!unsaved) : null}
-        {action('偏好', () => openPreferences(), false, busy || !access)}
       </View>
-    </View>
+    </View>}
     <StoryTimeline key={thread} session={session} request={request} list={list} setTrace={setTrace} empty={empty} />
-    {error ? <View style={styles.errorBar}><View style={styles.contentWidth}>
+    {error ? <ScrollView keyboardShouldPersistTaps="handled" style={styles.errorBar}><View style={styles.contentWidth}>
       <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
       {!access && !loading ? <View style={styles.row}>
         {action('重新读取', retryLoad)}
@@ -204,25 +222,26 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         <Text style={styles.hint}>本轮仅在此页显示。返回历史将放弃本轮未保存的内容。</Text>
         {action('放弃本轮并返回历史', discardUnsaved, false, busy)}
       </> : unsaved ? action('重试保存', () => void retrySave(), true, busy) : null}
-    </View></View> : null}
+    </View></ScrollView> : null}
     {anchor ? <View style={styles.anchor}><View style={[styles.contentWidth, styles.anchorContent]}>
-      <Text style={[styles.hint, styles.flex]}>引用 · {anchor.title}</Text>
-      {action('移除', () => selectAnchor(null), false, busy || !!unsaved)}
+      <Text numberOfLines={1} style={[styles.hint, styles.flex]}>引用 · {anchor.title}</Text>
+      <ChatIcon icon="close" label="移除引用" onPress={() => selectAnchor(null)} disabled={busy || !!unsaved} />
     </View></View> : null}
     <View style={styles.composer}><View style={styles.composerContent}>
       <TextInput accessibilityLabel={practice ? '练习回答或追问' : '剧情问题'} multiline value={question} onChangeText={setQuestion} maxLength={MAX_DIALOGUE_AI_QUESTION}
         onKeyPress={event => {
+          if (Platform.OS !== 'web') return;
           const key = event.nativeEvent as typeof event.nativeEvent & KeyboardEvent;
           if (key.key !== 'Enter' || key.shiftKey || key.altKey || key.metaKey || key.ctrlKey
             || key.isComposing || key.keyCode === 229) return;
           event.preventDefault();
           if (!key.repeat) void send();
         }}
-        style={[styles.input, styles.flex]} placeholderTextColor={colors.mutedForeground} placeholder={practice ? (turns.length ? '试着改写，或继续提问…' : '输入你的回答，可以中英混用…') : '想聊哪段剧情？'}
+        scrollEnabled {...(Platform.OS === 'web' ? { rows: 1 } : {})} style={[styles.input, styles.flex, styles.draft]} placeholderTextColor={colors.mutedForeground} placeholder={practice ? (turns.length ? '试着改写，或继续提问…' : '输入你的回答，可以中英混用…') : '想聊哪段剧情？'}
         editable={!busy && !!access && !unsaved} />
       {activeId
-        ? action('停止', stop)
-        : action('发送', () => void send(), true, busy || !question.trim() || !access || !!unsaved)}
+        ? <ChatIcon icon="stop" label="停止生成" onPress={stop} primary />
+        : <ChatIcon icon="arrow-up" label="发送" onPress={() => void send()} primary disabled={busy || !question.trim() || !access || !!unsaved} />}
     </View>
     </View>
     <Modal visible={panel !== null || trace !== null} transparent animationType="fade"
@@ -231,16 +250,16 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
         if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
         else { setPanel(null); setTrace(null); }
       }}>
-      <View style={styles.backdrop}>
+      <KeyboardViewport style={styles.backdrop}>
         <View style={[styles.sheet, trace && styles.detailsSheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]} accessibilityViewIsModal>
           <View style={styles.sheetHeader}>
             <Text style={styles.title}>{trace ? traceTitle : panel === 'history' ? '历史对话' : panel === 'scope' ? '剧情范围' : panel === 'scope-update' ? '发现新剧情范围' : '跨会话记忆与偏好'}</Text>
-            {action(panel === 'scope-update' ? '本次不更新' : traceEnglish ? 'Close' : '关闭', () => {
-              if (panel === 'scope-update') void acknowledgeScopeUpdate(false);
-              else { setPanel(null); setTrace(null); }
-            }, false, changing)}
+            {panel === 'scope-update'
+              ? action('本次不更新', () => void acknowledgeScopeUpdate(false), false, changing)
+              : <SheetCloseButton label={traceEnglish ? 'Close' : '关闭'} disabled={changing}
+                  onPress={() => { setPanel(null); setTrace(null); }} />}
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
+          <FormScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
             {trace?.kind === 'sources' ? traceSources.map((source, index) =>
               (trace.sourceIndex === undefined || trace.sourceIndex === index) ? <View key={index} style={styles.sourceEntry}>
                 <Text style={styles.label}>[{index + 1}] {source.title} · {source.version}</Text>
@@ -285,7 +304,7 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
               <BrowserStoryMemoryPanel account={account} command={memoryCommand} changing={changing} setChanging={setChanging} action={action} />
               {editingPreference ? <>
                 <Text style={styles.hint}>清空后保存即可删除通用对话偏好。</Text>
-                <TextInput accessibilityLabel="通用对话偏好"
+                <FormInput accessibilityLabel="通用对话偏好"
                   multiline value={preferenceDraft} editable={!changing} maxLength={240} style={styles.input} onChangeText={setPreferenceDraft} />
                 {action('保存通用偏好', () => {
                   setChanging(true);
@@ -294,12 +313,22 @@ function StoryWorkspace({ account, reading }: { account: string; reading: Return
                   void saveStoryPreference(account, next, preference).then(() => { setPreference(next); setEditingPreference(false); })
                     .catch(error => setPanelError(reportStoryUiError(error, '保存偏好失败。'))).finally(() => setChanging(false));
                 }, true, changing)}
-              </> : action('编辑通用对话偏好', () => void editPreference(), false, changing)}
+              </> : <View style={styles.preferenceRow}>
+                <Text style={[styles.label, {fontSize: 16}]}>通用对话偏好</Text>
+                <ChatIcon icon="create-outline" label="编辑通用对话偏好" onPress={() => void editPreference()} disabled={changing} />
+              </View>}
             </> : null}
             {panelError ? <Text accessibilityLiveRegion="polite" style={styles.error}>{panelError}</Text> : null}
-          </ScrollView>
+          </FormScrollView>
         </View>
-      </View>
+      </KeyboardViewport>
     </Modal>
-  </KeyboardAvoidingView>;
+    {archiveSource?.archiveCategory && <Modal visible animationType="slide" onRequestClose={() => setArchiveSource(null)}>
+      <SafeAreaView style={styles.screen}>
+        <GameSettingTextReaderPanel header={<></>} entryId={archiveSource.itemId} category={archiveSource.archiveCategory}
+          language={archiveLanguage} onLanguageChange={setArchiveLanguage} japaneseEnabled={archiveLanguage === 'ja'}
+          onBack={() => { setArchiveSource(null); return true; }} />
+      </SafeAreaView>
+    </Modal>}
+  </KeyboardViewport>;
 }

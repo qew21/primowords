@@ -1,4 +1,4 @@
-import { openStoryDatabaseAsync } from '../lib/web-sqlite';
+import { openStoryDatabaseAsync } from './story-database';
 import type { StoryAnchor, StoryScope, StoryTurn } from './story-agent';
 import type { StoryScopePreference } from './story-scope';
 import { withPlatformTransactionAsync } from '../lib/sqlite-transaction';

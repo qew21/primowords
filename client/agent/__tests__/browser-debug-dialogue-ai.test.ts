@@ -1,5 +1,5 @@
 import { readDialogueAiSettings, requestDialogueAi, type DialogueAiSettings } from '../browser-debug-dialogue-ai.web';
-import { RADEON_BASE_URL, RADEON_ENDPOINT, RADEON_MODEL } from '../model-services';
+import { RADEON_BASE_URL, RADEON_ENDPOINT, RADEON_MODEL, WEB_MODEL_SERVICES } from '../model-services';
 import { suggestedModel } from '../radeon-preview.web';
 import type { StoryModelResponse } from '../story-agent';
 import { estimateStoryModelCost } from '../story-model-cost';
@@ -243,6 +243,17 @@ test('a Radeon relay failure cannot trigger a second request or be written to th
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(cache.writeStoryModelResponseCache).not.toHaveBeenCalled();
   } finally { restore(); }
+});
+
+test.each([...WEB_MODEL_SERVICES])('uses the selected $label endpoint and its thinking format', async service => {
+  const { baseUrl, model } = service;
+  jest.mocked(readBrowserAiConfig).mockResolvedValue({ enabled: true, baseUrl, model, key: settings.key });
+  const endpoint = baseUrl + '/chat/completions';
+  await requestDialogueAi({ ...settings, endpoint, model }, { ...body, thinking: { type: 'disabled' } }, new AbortController().signal);
+  expect(fetchMock.mock.calls[0][0]).toEqual(endpoint);
+  const payload = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+  const flag = ['硅基流动', '通义千问'].includes(service.label) ? { enable_thinking: false } : { thinking: { type: 'disabled' } };
+  expect(payload).toEqual({ ...body, ...flag, model, stream: false, max_tokens: 2048 });
 });
 
 test('rechecks credentials after cache I/O before sending or returning cached data', async () => {

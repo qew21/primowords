@@ -1,3 +1,4 @@
+import { ArchiveLinks } from '../../components/ArchiveDirectory';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { StackActions, useIsFocused } from '@react-navigation/native';
 import { DesktopWordPreview } from '../../components/DesktopWordPreview';
@@ -68,7 +69,8 @@ import { PlaybackIcon } from '../../components/PlaybackIcon';
 import { DialoguePlaybackButton } from '../../components/DialoguePlaybackButton';
 import { PlaybackFollowButton } from '../../components/PlaybackFollowButton';
 import { playbackFollowOffset, PLAYBACK_FOLLOW_POSITION, PLAYBACK_FOLLOW_TOLERANCE } from '../../lib/playback-follow';
-import { SentenceWordPanel, type SentenceContext } from '../../components/SentenceWordPanel';
+import { adjacentQuestSentence, questSentenceAt, type QuestSentencePosition } from '../../lib/quest-sentence';
+import { SentenceWordPanel } from '../../components/SentenceWordPanel';
 import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { lookupQuestVocabularyDefinition } from '../../lib/sentence-tools';
 import { FavoriteIcon } from '../../components/FavoriteIcon';
@@ -76,6 +78,7 @@ import { GameSettingsPanel } from '../../components/GameSettingsPanel';
 import { DisclosureChevron } from '../../components/DisclosureChevron';
 import { SelectionSheet, SelectionOption } from '../../components/SelectionSheet';
 import { GameContentSearchField } from '../../components/GameContentSearchField';
+import { useSearchKeyboard } from '../../components/KeyboardViewport';
 import { GameContentSearchResults, type GameContentSearchSession } from '../../components/GameContentSearchResults';
 import type { GameContentFilterKey } from '../../lib/game-content-search-results.types';
 import { borderRadius, layoutSpacing, shadows, spacing, surfaceRadius, typography, type ThemePalette } from '../../theme';
@@ -88,7 +91,7 @@ import { getAvailableQuestAudioIds, initializeQuestAudioAvailability } from '../
 import { useAppPreferences } from '../../lib/app-preferences';
 import { shouldCloseQuestDetailBeforeNavigation } from '../../lib/navigation';
 import { clearWebQuestLinkParams } from '../../lib/web-quest-link';
-import { readerSentencePresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
+import { presentSentence, readerSentencePresentation, sentenceVoiceLanguage } from '../../lib/sentence-presentation';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
@@ -676,6 +679,7 @@ function QuestsContent() {
   const [contentMode, setContentMode] = useState<ContentMode>('quests');
   const [settingsCategory, setSettingsCategory] = useState<GameSettingCategoryCode | null>(null);
   const [directoryRevision, setDirectoryRevision] = useState(0);
+  const searchKeyboard = useSearchKeyboard();
   const [settingsCatalogVisible, setSettingsCatalogVisible] = useState(true);
   const [version, setVersion] = useState<string | null>(null);
   const [versionHydrated, setVersionHydrated] = useState(false);
@@ -708,7 +712,7 @@ function QuestsContent() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [readerPreference, setLanguage] = useState<LanguageMode>('both');
   const [dismissedCitationLanguage, setDismissedCitationLanguage] = useState<string>();
-  const citationLanguageRequest = webQuestRoute && routeParams.citationLanguage === 'en' ? routeParams.openRequestId : undefined;
+  const citationLanguageRequest = routeParams.citationLanguage === 'en' ? routeParams.openRequestId : undefined;
   const language = citationLanguageRequest && citationLanguageRequest !== dismissedCitationLanguage ? 'en' : readerPreference;
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
@@ -748,7 +752,19 @@ function QuestsContent() {
   const [wordStudyError, setWordStudyError] = useState<string | null>(null);
   const [activeStepIndex, setActiveStepIndex] = useState(0);
   const [hoveredAddWord, setHoveredAddWord] = useState<string | null>(null);
-  const [sentenceContext, setSentenceContext] = useState<SentenceContext | null>(null);
+  const [sentencePosition, setSentencePosition] = useState<QuestSentencePosition | null>(null);
+  const sentenceContext = useMemo(() => detail && sentencePosition
+    ? questSentenceAt(detail, sentencePosition) : null, [detail, sentencePosition]);
+  const sentenceNavigation = useMemo(() => {
+    if (!detail || !sentencePosition || sentencePosition.section !== 'dialogue') return undefined;
+    const previous = adjacentQuestSentence(detail, sentencePosition, -1);
+    const next = adjacentQuestSentence(detail, sentencePosition, 1);
+    // Moving within the panel must not change the reader's pause/resume session.
+    return {
+      previous: previous ? () => setSentencePosition(previous) : undefined,
+      next: next ? () => setSentencePosition(next) : undefined,
+    };
+  }, [detail, sentencePosition]);
   const sentenceWordPanelOpenRef = useRef(false);
   const resumeQuestAudioAfterWordLookupRef = useRef(false);
   const [questAudioAvailability, setQuestAudioAvailability] = useState<{
@@ -891,7 +907,7 @@ function QuestsContent() {
     setDetailLoading(false);
     sentenceWordPanelOpenRef.current = false;
     resumeQuestAudioAfterWordLookupRef.current = false;
-    setSentenceContext(null);
+    setSentencePosition(null);
     stopQuestAudio();
     try {
       voicePlayer.clearLockScreenControls();
@@ -902,7 +918,7 @@ function QuestsContent() {
   stopQuestAudioRef.current = stopQuestAudioOnBlur;
 
   const closeSentenceWordLookup = useCallback(async () => {
-    setSentenceContext(null);
+    setSentencePosition(null);
     const shouldResume = resumeQuestAudioAfterWordLookupRef.current;
     resumeQuestAudioAfterWordLookupRef.current = false;
     sentenceWordPanelOpenRef.current = false;
@@ -948,7 +964,8 @@ function QuestsContent() {
   const sentenceDialogId = sentenceContext?.quest?.dialogId;
   const sentencePlayback = sentenceDialogId && sentenceContext?.presentation
     && sentenceVoiceLanguage(sentenceContext.presentation) === audioLanguage && availableAudioIds.has(sentenceDialogId)
-    ? { dialogue: { id: sentenceDialogId, language: audioLanguage } } : undefined;
+    ? { dialogue: { id: sentenceDialogId, language: audioLanguage,
+      speechText: usesLocalSpeech ? presentSentence(sentenceContext, sentenceContext.presentation).primary : undefined } } : undefined;
   const playableDialogue = useMemo(() => (detail?.dialogue ?? []).flatMap((item, index) => {
     const dialogId = getQuestDialogId(item);
     return dialogId && availableAudioIds.has(dialogId) ? [{ dialogId, index }] : [];
@@ -1507,7 +1524,7 @@ function QuestsContent() {
       setWordsOpen(false);
       sentenceWordPanelOpenRef.current = false;
       resumeQuestAudioAfterWordLookupRef.current = false;
-      setSentenceContext(null);
+      setSentencePosition(null);
     }
     setCatalogFilters(response.filters ?? { types: [], series: [] });
     setQuests((current) => append ? [...current, ...response.quests] : response.quests);
@@ -1543,6 +1560,7 @@ function QuestsContent() {
           readingFilter: readingFilter.filter,
         });
         if (currentRequest !== requestId.current) return;
+        if (!edgeCatalog) throw new Error('任务目录读取失败，请重试。');
         perfLog(`catalog:content:done rows=${edgeCatalog.quests.length}`, catalogStartedAt);
         const latestAvailableVersion = edgeCatalog.versions.some((item) => item.version === edgeCatalog.latestSnapshot)
           ? edgeCatalog.latestSnapshot
@@ -1660,7 +1678,7 @@ function QuestsContent() {
     setPendingWordTarget(null);
     sentenceWordPanelOpenRef.current = false;
     resumeQuestAudioAfterWordLookupRef.current = false;
-    setSentenceContext(null);
+    setSentencePosition(null);
     setActiveStepIndex(0);
     setPlaybackStartDialogueIndex(0);
     setSection('dialogue');
@@ -3028,9 +3046,9 @@ function QuestsContent() {
   }, [detail, favoritesAccess, voicedDialogueIndexes, wordStudy, wordStudyEnabled, wordStudyLoading]);
 
   const openQuestTextWordPanel = useCallback((section: 'dialogue' | 'steps', itemId: string, initialWordOffset?: number) => {
-    const items = section === 'dialogue' ? detail?.dialogue : detail?.steps;
-    const item = items?.find((line) => String(line.id) === itemId);
-    if (!detail || !item) return;
+    if (!detail) return;
+    const index = detail[section].findIndex((line) => String(line.id) === itemId);
+    if (index < 0) return;
     sentenceWordPanelOpenRef.current = true;
     const shouldResume = voiceStatus.playing
       || (playingAudioId !== null && (autoPlayIndex === null || !autoPlayPaused))
@@ -3039,18 +3057,8 @@ function QuestsContent() {
       || pendingRouteAutoplayRef.current !== null;
     resumeQuestAudioAfterWordLookupRef.current = shouldResume;
     if (shouldResume) resetVoicePlayer('pause-for-word-lookup', false, true);
-    const dialogId = isDialogue(item) ? getQuestDialogId(item) : null;
-    setSentenceContext({
-      en: formatQuestDisplayText(item.text.en, 'en'), zh: formatQuestDisplayText(item.text.zh, 'zh'),
-      ja: item.text.ja && formatQuestDisplayText(item.text.ja, 'ja'),
-      ko: item.text.ko && formatQuestDisplayText(item.text.ko, 'ko'),
-      presentation: readerSentencePresentation(taskLanguage, voiceLanguage),
-      quest: { questId: detail.id, version: detail.version, questTitle: detail.title.zh || detail.title.en, section, itemId, dialogId },
-      ...(initialWordOffset === undefined ? {} : { initialWordOffset }),
-      ...(section === 'dialogue' && initialWordOffset === undefined
-        ? { follow: { audioTarget: dialogId ? { type: 'quest', dialogId } : null } }
-        : {}),
-    });
+    setSentencePosition({ questId: detail.id, section, index, initialWordOffset,
+      presentation: readerSentencePresentation(taskLanguage, voiceLanguage) });
   }, [autoPlayIndex, autoPlayPaused, detail, playingAudioId, resetVoicePlayer, taskLanguage, versionPlayback?.status, voiceLanguage, voiceStatus.playing]);
   const handleDialogueLongPress = useCallback((itemId: string) => {
     openQuestTextWordPanel('dialogue', itemId);
@@ -3322,6 +3330,7 @@ function QuestsContent() {
           <HighlightedText text={readerPrimaryValue(detail.title, taskLanguage, voiceLanguage)} word={selectedSearchQuery} style={styles.detailTitle} language={taskLanguage === 'both' || taskLanguage === 'none' ? voiceLanguageOption(voiceLanguage).text : taskLanguage} />
           {korean.error ? <TouchableOpacity accessibilityRole="button" onPress={korean.retry}><Text>{korean.error}</Text></TouchableOpacity> : null}
           <LocalizedBlock value={detail.description} mode={taskLanguage} voiceLanguage={voiceLanguage} searchQuery={selectedSearchQuery} primaryStyle={styles.descriptionText} />
+          <ArchiveLinks key={detail.id} owner="quests" id={detail.id} />
           {taskLanguage !== 'none' && readerSearchMetadataMatch ? <SearchMatchSnippet match={readerSearchMetadataMatch} /> : null}
         </View>}
         renderItem={({ item, index }) => <QuestReaderRow
@@ -3374,8 +3383,8 @@ function QuestsContent() {
               onToggleBlindText={toggleBlindLineText} playFromDialogue={playFromDialogue} playDialogueAudio={playDialogueAudio}
             />
           </View>)}
-          {Practice && publicClientConfig.localMode ? <Practice.Entry /> : null}
-        </View> : undefined}
+          {Practice ? <Practice.Entry /> : null}
+        </View> : Practice && taskLanguage !== 'none' ? <Practice.Entry /> : undefined}
         ListEmptyComponent={<Text style={styles.emptyText}>{english ? 'No dialogue matches the filters.' : '没有符合筛选条件的台词'}</Text>}
       />}
       </Animated.View>
@@ -3401,6 +3410,7 @@ function QuestsContent() {
       </View>
       {sentenceContext ? <SentenceWordPanel
         sentence={{ ...sentenceContext, playback: sentencePlayback }}
+        navigation={sentenceNavigation}
         favorites={Object.fromEntries(Object.entries(wordStudy).map(([word, status]) => [word, status === 'queued']))}
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}
@@ -3534,7 +3544,7 @@ function QuestsContent() {
       /> : null}
       </View>
     </View>;
-    if (Practice && publicClientConfig.localMode) {
+    if (Practice) {
       readerView = <Practice.Session key={detail.id} quest={detail} english={locale !== 'zh'}
         account={progressAccount} language={taskLanguage} fontSize={readerFontSize} aiEnabled={aiEnabled} onStart={stopQuestAudio}
         heading={<Text accessibilityRole="header" style={styles.detailTitle}>{locale === 'zh' ? '读后练习' : 'Reading practice'}</Text>}>{readerView}</Practice.Session>;
@@ -3571,9 +3581,10 @@ function QuestsContent() {
     {!readerView ? <View style={{ flex: 1 }} pointerEvents={readerView ? 'none' : 'auto'} accessibilityElementsHidden={Boolean(readerView)} importantForAccessibility={readerView ? 'no-hide-descendants' : 'auto'}>
     <View style={{ flex: 1 }}>
     <View style={styles.commonCatalogControls}>
-      {contentSelector}
+      {!searchKeyboard.open && contentSelector}
       {!showSettings || settingsCatalogVisible ? <View style={styles.searchFilterRow}>
-        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery} />
+        <GameContentSearchField key={directoryRevision} query={query} onSubmit={setCatalogQuery}
+          onFocus={searchKeyboard.onFocus} onBlur={searchKeyboard.onBlur} />
         {!showSettings ? <TouchableOpacity accessibilityLabel={english ? 'Filter quests' : '筛选任务'} onPress={() => setFilterOpen(true)} activeOpacity={0.85} style={[styles.catalogFilterButton, (taskTypeFilter !== 'all' || seriesFilters.length > 0) && styles.catalogFilterButtonActive]}>
           <FilterGlyph active={taskTypeFilter !== 'all' || seriesFilters.length > 0} />
           {taskTypeFilter !== 'all' || seriesFilters.length > 0 ? <View style={styles.filterBadge}><Text style={styles.filterBadgeText}>{(taskTypeFilter !== 'all' ? 1 : 0) + seriesFilters.length}</Text></View> : null}

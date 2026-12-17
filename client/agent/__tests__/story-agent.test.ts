@@ -750,3 +750,53 @@ test('a stale line keeps valid evidence and does not hide storage failures', asy
   readQuest.mockResolvedValueOnce(null);
   await expect(runStoryTurn(input)).rejects.toThrow('找不到本地任务正文');
 });
+
+function localArchive() {
+  const entry = { id: 'relics:1', category: 'relics' as const, zh: '恩典之华', en: 'Blossom of Grace' };
+  return {
+    latest: async () => '7.2.0',
+    search: jest.fn(async () => [entry]),
+    read: jest.fn(async () => ({ entry, texts: [{ language: 'CHS' as const, title: entry.zh, content: '晨星的长女曾是领航者。' }] })),
+    linked: () => [],
+  } satisfies NonNullable<StoryAgentDependencies['archive']>;
+}
+
+test('retrieves and cites a local artifact without creating a quest target', async () => {
+  const archive = localArchive();
+  request.mockResolvedValueOnce(plan(['恩典之华'])).mockResolvedValueOnce(answer(['d1'], '文中提到晨星的长女曾是领航者。'));
+  const result = await runTurn({ ...parameters(), question: '圣遗物「恩典之华」的故事说了什么？' }, { ...dependencies, archive });
+  expect(archive.search).toHaveBeenCalledWith('恩典之华');
+  expect(JSON.stringify(result.requests.at(-1))).toContain('晨星的长女曾是领航者');
+  expect(result.sources).toMatchObject([{ questId: null, archiveCategory: 'relics', itemId: 'relics:1' }]);
+});
+
+test.each(['older', 'restricted', 'disabled'])('excludes undated archive evidence when %s', async mode => {
+  const archive = localArchive();
+  const input = { ...parameters(), question: '圣遗物「恩典之华」的故事说了什么？' };
+  if (mode === 'older') input.scope.through = '7.1.0';
+  if (mode === 'restricted') input.access.accessThroughVersion = '7.1.0';
+  if (mode === 'disabled') input.access.archiveAccess = false;
+  request.mockResolvedValueOnce(plan(['恩典之华'])).mockResolvedValue(answer([], '没有找到相关资料。', 'insufficient'));
+  await runTurn(input, { ...dependencies, archive });
+  expect(archive.search).not.toHaveBeenCalled();
+});
+
+test('limits attached archive reads to links from the current quest', async () => {
+  const archive = localArchive();
+  const linked = jest.fn(() => ['relics:1']);
+  request.mockResolvedValueOnce(plan(['恩典之华'])).mockResolvedValue(answer(['d1'], '文中提到晨星的长女曾是领航者。'));
+  await runTurn({
+    ...parameters(), question: '圣遗物「恩典之华」的故事说了什么？',
+    scope: { kind: 'attached' }, anchor: { questId: 11, itemId: '11-0', origin: 'read' },
+  }, { ...dependencies, archive: { ...archive, linked } });
+  expect(linked).toHaveBeenCalledWith(11);
+  expect(archive.read).toHaveBeenCalledWith('relics:1', 'relics');
+  expect(archive.search).not.toHaveBeenCalled();
+});
+
+test('fails visibly on a mismatched archive shard', async () => {
+  const archive = localArchive();
+  request.mockResolvedValueOnce(plan(['恩典之华']));
+  await expect(runTurn({ ...parameters(), question: '圣遗物「恩典之华」的故事说了什么？' },
+    { ...dependencies, archive: { ...archive, read: async () => null } })).rejects.toThrow('游戏设定目录与正文不一致');
+});

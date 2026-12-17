@@ -54,7 +54,7 @@ function DesktopShortcuts() {
   const pathname = usePathname();
   const desktop = useDesktopWeb();
   const preferences = useOptionalAppPreferences();
-  const configured = preferences && preferences.preferences.hasStudyPreferences !== false;
+  const configured = preferences && !preferences.needsSetup;
   const studyEnabled = preferences?.wordStudyEnabled;
   useEffect(() => {
     if (!desktop || !configured) return;

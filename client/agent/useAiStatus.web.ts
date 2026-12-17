@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { BROWSER_AI_CHANGE_EVENT, readBrowserAiEnabled } from './browser-ai-credential.web';
+import { BROWSER_AI_CHANGE_EVENT, readBrowserAiEnabled } from './browser-ai-credential';
 
 export function useAiStatus(available: boolean) {
   const [status, setStatus] = useState<'loading' | 'enabled' | 'disabled' | 'error'>('loading');
@@ -18,12 +18,12 @@ export function useAiStatus(available: boolean) {
       });
     };
     refresh();
-    window.addEventListener(BROWSER_AI_CHANGE_EVENT, refresh);
-    window.addEventListener('focus', refresh);
+    globalThis.addEventListener?.(BROWSER_AI_CHANGE_EVENT, refresh);
+    globalThis.addEventListener?.('focus', refresh);
     return () => {
       revision++;
-      window.removeEventListener(BROWSER_AI_CHANGE_EVENT, refresh);
-      window.removeEventListener('focus', refresh);
+      globalThis.removeEventListener?.(BROWSER_AI_CHANGE_EVENT, refresh);
+      globalThis.removeEventListener?.('focus', refresh);
     };
   }, [available]));
   return available ? status : 'disabled';

@@ -1,10 +1,10 @@
-import { normalizeAiBaseUrl } from './browser-ai-credential.web';
+import { normalizeAiBaseUrl } from './browser-ai-credential';
 import { DEEPSEEK_MODEL, RADEON_BASE_URL, RADEON_MODEL } from './model-services';
 
 export const RADEON_PREVIEW_PATH = '/api/local/radeon/chat/completions';
 
 export function isLocalRadeonPreview() {
-  return typeof window !== 'undefined' && window.location.protocol === 'http:'
+  return typeof window !== 'undefined' && window.location?.protocol === 'http:'
     && ['127.0.0.1', 'localhost', '[::1]'].includes(window.location.hostname)
     && Boolean(window.document.head.querySelector('meta[name="primowords-radeon-preview"][content="local"]'));
 }

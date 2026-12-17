@@ -1,10 +1,11 @@
+import { ChatIcon, CopyMessage } from './ChatIcon';
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAppTheme, useThemeStyles } from '../components/AppThemeProvider';
-import { AnswerText } from './AnswerText.web';
-import { StorySharePreview } from './StorySharePreview.web';
+import { AnswerText } from './AnswerText';
+import { StorySharePreview } from './StorySharePreview';
 import type { StoryTrace } from './StoryActivity.web';
 import { STORY_TURN_PAGE_SIZE } from './browser-story-history.web';
 import { storyReplyLanguage } from './story-language';
@@ -92,7 +93,7 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
   const failed = item.status === 'failed';
   const sourcesLabel = (english ? 'Sources' : '剧情出处') + ' (' + allSources.length + ')';
   return <View style={styles.turn}>
-    <View style={styles.questionMeta}><Text style={styles.hint}>你</Text><Text style={styles.hint}>{formatTurnTime(item.createdAt)}</Text></View>
+    <View style={styles.questionMeta}><Text style={styles.hint}>{formatTurnTime(item.createdAt)}</Text><CopyMessage text={item.question} english={english} /></View>
     <Text selectable style={styles.question}>{item.question}</Text>
     <View style={styles.assistant}>
       <View style={styles.assistantMeta}>
@@ -100,31 +101,14 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
           color={item.status === 'failed' && failureKind !== 'stopped' ? colors.error : colors.primaryDark} />
         <Text style={styles.assistantLabel}>AI</Text>
         <Text style={styles.hint}>{formatTurnTime(item.updatedAt ?? item.createdAt)}</Text>
-        {!pending && !failed ? <Pressable accessibilityRole="button" accessibilityLabel={english ? 'Share image' : '分享图片'}
-          style={styles.shareIcon} onPress={() => setPreview(true)}>
-          <Ionicons aria-hidden name="share-social-outline" size={18} color={colors.primaryDark} />
-        </Pressable> : null}
+        {!pending && <ChatIcon icon="pulse-outline" label={english ? 'Activity details' : '处理过程详情'}
+          onPress={() => setTrace({ id: item.id, kind: 'tools' })} />}
       </View>
-      <View style={styles.row}>
-        <Pressable accessibilityRole="button"
-          accessibilityLabel={english ? 'Activity details' : '处理过程详情'}
-          onPress={() => setTrace({ id: item.id, kind: 'tools' })} style={styles.detailButton}>
-          {pending ? <ActivityIndicator size="small" color={colors.primary} />
-            : <Ionicons aria-hidden name="time-outline" size={15} color={colors.mutedForeground} />}
-          <Text accessibilityLiveRegion={pending ? 'polite' : undefined} style={styles.detailText}>
-            {pending ? step : (english ? 'Activity' : '处理过程')}
-          </Text>
-          <Ionicons aria-hidden name="chevron-forward" size={13} color={colors.mutedForeground} />
-        </Pressable>
-        {!pending && !failed && allSources.length > 0
-          ? <Pressable accessibilityRole="button" accessibilityLabel={sourcesLabel}
-            onPress={() => setTrace({ id: item.id, kind: 'sources' })}
-            style={styles.detailButton}>
-            <Ionicons aria-hidden name="book-outline" size={15} color={colors.mutedForeground} />
-            <Text style={styles.detailText}>{sourcesLabel}</Text>
-            <Ionicons aria-hidden name="chevron-forward" size={13} color={colors.mutedForeground} />
-          </Pressable> : null}
-      </View>
+      {pending && <Pressable accessibilityRole="button" accessibilityLabel={english ? 'Activity details' : '处理过程详情'}
+        onPress={() => setTrace({ id: item.id, kind: 'tools' })} style={styles.detailButton}>
+        <ActivityIndicator size="small" color={colors.primary} />
+        <Text accessibilityLiveRegion="polite" style={styles.detailText}>{step}</Text>
+      </Pressable>}
       {item === unsaved?.turn ? <Text style={styles.error}>本轮消息尚未保存到本地历史。</Text> : null}
       {failed ? <>
         <Text accessibilityLiveRegion="polite" style={styles.answer}>{storyFailureMessage(failureKind, language)}</Text>
@@ -136,6 +120,12 @@ function ConversationTurn({ item, request, setTrace }: Pick<Props, 'request' | '
       </> : pending ? null : <>
         <AnswerText text={item.reply} sources={allSources} english={english} style={styles.answer}
           onSource={sourceIndex => setTrace({ id: item.id, kind: 'sources', sourceIndex })} />
+        <View style={styles.row}>
+          <CopyMessage text={item.reply} english={english} answer />
+          <ChatIcon icon="share-social-outline" label={english ? 'Share image' : '分享图片'} onPress={() => setPreview(true)} />
+          {allSources.length > 0 && <ChatIcon icon="book-outline" label={sourcesLabel} count={allSources.length}
+            onPress={() => setTrace({ id: item.id, kind: 'sources' })} />}
+        </View>
         {preview ? <StorySharePreview turn={item} english={english} onClose={() => setPreview(false)} /> : null}
       </>}
     </View>

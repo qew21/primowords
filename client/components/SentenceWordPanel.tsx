@@ -1,7 +1,8 @@
+import { useAgentFollowPanel } from '../agent/story-agent-host';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { WebContentDataGate } from './WebContentDataGate';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -23,8 +24,6 @@ import { FavoriteIcon } from './FavoriteIcon';
 import { readOneHandedMode } from '../lib/one-handed-mode';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { lookupLocalGenshinTerm, type LocalGenshinTerm } from '../lib/quest-content-store';
-import { useAgentFollowPanel } from '../agent/story-agent-host';
-import type { FollowTarget } from '../agent/story-agent-types';
 import { canExportSentencePoster } from '../lib/export-sentence-poster';
 import { SHARED_SENTENCE_PATH, sharedSentenceParams, sharedSentenceReaderHref } from '../lib/shared-sentence';
 import { DEFAULT_SENTENCE_PRESENTATION, presentSentence, type SentencePresentation } from '../lib/sentence-presentation';
@@ -43,31 +42,37 @@ export type SentenceContext = {
   savedSource?: SavedSentenceSource | null;
   studyCard?: { id: string; word: string };
   aiExcerptLanguage?: 'zh' | 'en';
+  follow?: import('../agent/story-agent-types').FollowTarget;
   initialWordOffset?: number;
-  follow?: FollowTarget;
 };
 
-export function SentenceWordPanel({ sentence, title, favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
+type SentencePanelProps = {
   sentence: SentenceContext;
+  navigation?: { previous?: () => void; next?: () => void };
   title?: string;
   favorites?: Record<string, boolean>;
   definitions?: Record<string, string | null | undefined>;
   onFavoriteChange?: (word: string, favorite: boolean) => void;
   onClose: () => void;
-}) {
+};
+
+export function SentenceWordPanel(props: SentencePanelProps) {
+  const { sentence, navigation, onClose } = props;
   const { wordStudyEnabled } = useAppPreferences();
-  const panel = <SentenceWordPanelContent sentence={sentence} title={title} favorites={favorites} definitions={definitions} onFavoriteChange={onFavoriteChange} onClose={onClose} />;
-  return presentSentence(sentence, sentence.presentation).language === 'en' ? <WebContentDataGate scope={wordStudyEnabled ? 'word-knowledge' : 'lexical'}>{panel}</WebContentDataGate> : panel;
+  const requestClose = useRef(onClose);
+  const [hidden, setHidden] = useState(false);
+  // Keep the native modal open, but dispose of the old selection, scroll position
+  // and audio player together whenever the reader changes lines.
+  const lineKey = navigation && sentence.quest ? sentence.quest.questId + ':' + sentence.quest.itemId : undefined;
+  const panel = <Modal visible={!hidden} transparent animationType="none" onRequestClose={() => requestClose.current()}>
+    <SentenceWordPanelContent key={lineKey} {...props} requestClose={requestClose} setHidden={setHidden} />
+  </Modal>;
+  return presentSentence(sentence, sentence.presentation).language === 'en'
+    ? <WebContentDataGate scope={wordStudyEnabled ? 'word-knowledge' : 'lexical'}>{panel}</WebContentDataGate> : panel;
 }
 
-function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions = {}, onFavoriteChange, onClose }: {
-  sentence: SentenceContext;
-  title?: string;
-  favorites?: Record<string, boolean>;
-  definitions?: Record<string, string | null | undefined>;
-  onFavoriteChange?: (word: string, favorite: boolean) => void;
-  onClose: () => void;
-}) {
+function SentenceWordPanelContent({ sentence, navigation, title, favorites = {}, definitions = {}, onFavoriteChange, onClose, requestClose, setHidden }:
+  SentencePanelProps & { requestClose: { current: () => void }; setHidden: (hidden: boolean) => void }) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 
@@ -269,6 +274,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
         : <Text accessibilityRole="alert" style={styles.error}>{english ? 'This line is unavailable in the selected language.' : `本地未收录这句的${display.label}文本。`}</Text>}
       {!!display.translation && <Text selectable style={styles.translation}>{display.translation}</Text>}
     </ScrollView>
+    {sentence.playback && <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />}
   </View>;
   const wordDetail = word ? <View key="definition" testID="sentence-panel-definition" style={styles.wordCard}>
     <View style={styles.wordHeader}>
@@ -301,10 +307,29 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
   </View> : <View key="definition" testID="sentence-panel-definition" style={styles.emptyDetail}><Text style={styles.hint}>{english ? 'Select a word to see its definition.' : oneHanded ? '点下方句子中的单词，在这里查看释义' : '选中单词后，释义将显示在这里'}</Text></View>;
 
   const follow = useAgentFollowPanel(sentence.en, sentence.follow, close, pronunciation.stop);
+  useLayoutEffect(() => { setHidden(Boolean(follow.hideModal)); }, [setHidden, follow.hideModal]);
   const closePanel = posterOpen ? () => setPosterOpen(false) : follow.back;
-  return <Modal visible={!follow.hideModal} transparent animationType="none" onRequestClose={closePanel}>
-    <View style={styles.backdrop}>
-      <Pressable accessibilityLabel={english ? (posterOpen ? 'Close preview' : follow.view ? 'Back to word lookup' : 'Close word lookup') : posterOpen ? '关闭分享预览' : follow.view ? '返回选词' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
+  useLayoutEffect(() => {
+    requestClose.current = closePanel;
+    return () => { requestClose.current = onClose; };
+  }, [requestClose, closePanel, onClose]);
+  function lineButton(direction: 'previous' | 'next') {
+    const previous = direction === 'previous';
+    const move = navigation?.[direction];
+    const disabled = busy || !move;
+    const label = english ? (previous ? 'Previous sentence' : 'Next sentence') : previous ? '上一句' : '下一句';
+    return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label}
+      accessibilityState={{ disabled }} disabled={disabled} style={[styles.lineButton, disabled && styles.disabled]}
+      onPress={() => {
+        if (busyRef.current || !move) return;
+        pronunciation.stop();
+        move();
+      }}>
+      <Text style={[styles.lineLabel, disabled && styles.lineDisabled]}>{english ? (previous ? 'Previous' : 'Next') : label}</Text>
+    </TouchableOpacity>;
+  }
+  return <View style={styles.backdrop}>
+      <Pressable accessibilityLabel={english ? (posterOpen ? 'Close preview' : 'Close word lookup') : posterOpen ? '关闭分享预览' : '关闭选词面板'} style={StyleSheet.absoluteFill} onPress={closePanel} />
       <View testID="sentence-word-panel" accessibilityViewIsModal style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.md) }]}>
         {posterOpen ? <SentencePosterPreview sentence={sentence} source={savedSentenceSource} onBack={closePanel} /> : follow.view ?? <>
         <View style={styles.row}>
@@ -338,9 +363,12 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close word lookup' : '关闭选词面板'} onPress={close} disabled={busy} style={[styles.iconButton, busy && styles.disabled]}><Ionicons name="close" size={24} color={colors.mutedForeground} /></TouchableOpacity>
           </View>
         </View>
-        {englishSelection ? <Text style={styles.hint}>{english ? 'Tap a word to look it up, or select adjacent words for a phrase.' : oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text> : null}
-        {sentence.playback ? <View style={styles.actions}>
-          <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />
+        {englishSelection || navigation ? <View style={styles.lookupRow}>
+          {englishSelection && <Text style={[styles.hint, styles.lookupHint]}>{english ? 'Tap a word to look it up, or select adjacent words for a phrase.' : oneHanded ? '点下方句子查义，连续选词识别短语' : '点词查义，连续选词识别短语'}</Text>}
+          {navigation && <View style={styles.lineControls}>
+            {lineButton('previous')}
+            {lineButton('next')}
+          </View>}
         </View> : null}
         <View style={styles.content} onLayout={({ nativeEvent }) => setContentHeight(nativeEvent.layout.height)}>
           {!englishSelection ? sentenceView : layoutLoading ? <View style={styles.emptyDetail}><ActivityIndicator color={colors.primary} accessibilityLabel={english ? 'Loading one-handed mode' : '正在读取单手模式设置'} /></View>
@@ -364,8 +392,7 @@ function SentenceWordPanelContent({ sentence, title, favorites = {}, definitions
         {!!message && <View pointerEvents="none" style={[styles.feedbackToast, { bottom: Math.max(insets.bottom, spacing.md) + 52 + spacing.sm }]}><Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text></View>}
         </>}
       </View>
-    </View>
-  </Modal>;
+    </View>;
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
@@ -376,15 +403,21 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   hint: { fontSize: 13, color: colors.mutedForeground },
   content: { flex: 1, minHeight: 0, gap: spacing.md },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
-  sentenceArea: { flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  sentenceArea: { flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
-  sentenceTextScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
+  sentenceTextScroll: { flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch' },
   sentenceTextContent: { gap: spacing.sm },
   punctuation: { color: colors.foreground, fontWeight: '400' },
   word: { textDecorationLine: 'underline', textDecorationColor: colors.border },
   selected: { backgroundColor: colors.primarySoft, color: colors.foreground },
   current: { color: colors.foreground, fontWeight: '700' },
   translation: { fontSize: 15, lineHeight: 23, color: colors.mutedForeground },
+  lookupRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  lookupHint: { flex: 1, lineHeight: 19 },
+  lineControls: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  lineButton: { minHeight: 36, minWidth: 44, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center' },
+  lineLabel: { fontSize: 14, fontWeight: '500', color: colors.primary },
+  lineDisabled: { color: colors.mutedForeground },
   actions: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   wordCard: { flex: 1, minHeight: 0, borderRadius: surfaceRadius.card, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, backgroundColor: colors.background },
@@ -398,7 +431,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   genshinTermAttribution: { gap: spacing.xs, paddingTop: spacing.xs },
   batchSave: { minWidth: 64, height: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
   saveText: { color: colors.primary, fontWeight: '600' },
-  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
   doneButton: { marginLeft: 'auto', minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.lg },
   layoutError: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.45 },

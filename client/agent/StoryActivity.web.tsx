@@ -32,10 +32,10 @@ function useActivity(account: string, thread: string, turn: StoryTurn, live: boo
       if (active) setState({ status: 'error' });
     });
     // A different tab may have cleared this account's diagnostic history.
-    window.addEventListener('focus', retry);
+    globalThis.addEventListener?.('focus', retry);
     return () => {
       active = false;
-      window.removeEventListener('focus', retry);
+      globalThis.removeEventListener?.('focus', retry);
     };
   }, [account, thread, id, revision, live]);
   const details = live ? turn : state.status === 'ready' ? state.details : undefined;
