@@ -108,8 +108,10 @@ export async function searchGameSettings(request, payload, combined) {
   const query = normalizeSearch(payload.query);
   const { generatedAt, categories, searchableEntries } = await loadSettingsSearchIndex(request);
   const start = (page - 1) * pageSize;
+  const exact = [];
+  const rest = [];
+  const title = payload.query.trim().toLowerCase();
   let total = 0;
-  const entries = [];
   for (const indexed of searchableEntries) {
     const { entry } = indexed;
     if (payload.category && entry.category !== payload.category) continue;
@@ -119,13 +121,14 @@ export async function searchGameSettings(request, payload, combined) {
       combined.facetCounts[key] = (combined.facetCounts[key] ?? 0) + 1;
       if (!combined.includes('setting', entry.category)) continue;
     }
-    if (total >= start && entries.length < pageSize) {
-      const summary = { ...entry };
-      delete summary.contentByLanguage;
-      entries.push({ ...summary, ...(query ? { searchMatch: buildSearchMatch(entry, query) } : {}) });
-    }
+    const batch = title && (entry.zh.trim().toLowerCase() === title || entry.en.trim().toLowerCase() === title) ? exact : rest;
+    if (batch.length < start + pageSize) batch.push(entry);
     total++;
   }
+  const entries = exact.concat(rest).slice(start, start + pageSize).map(entry => {
+    const { contentByLanguage, ...summary } = entry;
+    return query ? { ...summary, searchMatch: buildSearchMatch(entry, query) } : summary;
+  });
   return {
     generatedAt,
     game: 'Genshin',

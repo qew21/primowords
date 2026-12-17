@@ -169,6 +169,11 @@ export async function searchQuestCatalog({ request, payload, catalog, searchInde
     quests = priority.concat(remaining);
   }
 
+  if (combined && query) {
+    const title = payload.query.trim().toLowerCase();
+    const exact = quest => quest.title.en.trim().toLowerCase() === title || quest.title.zh.trim().toLowerCase() === title;
+    quests = quests.filter(exact).concat(quests.filter(quest => !exact(quest)));
+  }
   const versionCounts = new Map();
   for (const quest of catalog.quests) versionCounts.set(quest.version, (versionCounts.get(quest.version) ?? 0) + 1);
   const versionMetadata = new Map(catalog.versions.map((item) => [item.version, item]));

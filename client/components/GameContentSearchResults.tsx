@@ -104,16 +104,24 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       // Both data sources rank quests before paging. Give the first three
       // voiced story quests room at the top, then alternate sources.
       const featured = nextPage === 1
-        ? quests.quests.slice(0, 3).filter((quest) => quest.hasAudio && (quest.type === 'AQ' || quest.type === 'LQ'))
+        ? quests.quests.filter((quest) => quest.hasAudio && (quest.type === 'AQ' || quest.type === 'LQ')).slice(0, 3)
         : [];
       for (const quest of featured) merged.push({ kind: 'quest', value: quest });
-      const remainingQuests = quests.quests.slice(featured.length);
+      const remainingQuests = quests.quests.filter(quest => !featured.includes(quest));
       for (let i = 0; i < Math.max(remainingQuests.length, settings.entries.length, voices.items.length); i++) {
         if (settings.entries[i]) merged.push({ kind: 'setting', value: settings.entries[i] });
         if (voices.items[i]) merged.push({ kind: 'voice', value: voices.items[i] });
         if (remainingQuests[i]) merged.push({ kind: 'quest', value: remainingQuests[i] });
       }
-      const nextResults = nextPage === 1 ? merged : [...resultsRef.current, ...merged];
+      const title = query.trim().toLowerCase();
+      const exact: SearchResult[] = [];
+      const rest: SearchResult[] = [];
+      for (const item of merged) {
+        const labels = item.kind === 'quest' ? item.value.title : item.kind === 'setting' ? item.value : null;
+        const matches = labels && [labels.zh, labels.en].some(value => value.trim().toLowerCase() === title);
+        (matches ? exact : rest).push(item);
+      }
+      const nextResults = nextPage === 1 ? [...exact, ...rest] : [...resultsRef.current, ...exact, ...rest];
       const nextCounts = { quests: quests.pagination.total, settings: settings.pagination.total + voices.total };
       const nextFacets = facetCounts ?? {};
       const nextHasMore = nextPage < Math.max(quests.pagination.totalPages, settings.pagination.totalPages, voices.totalPages);
