@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
+import { startLocalQuestSpeech } from '../lib/local-quest-speech';
 import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import { DialoguePlaybackButton } from './DialoguePlaybackButton';
 import type { SentencePlaybackButtonProps } from '../lib/sentence-playback';
@@ -8,12 +9,15 @@ import type { SentencePlaybackButtonProps } from '../lib/sentence-playback';
 export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: SentencePlaybackButtonProps) {
   const owner = useRef(Symbol('saved-sentence-audio'));
   const requestId = useRef(0);
+  const cancelSpeech = useRef<(() => void) | null>(null);
   const player = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const stop = useCallback(() => {
     requestId.current += 1;
+    cancelSpeech.current?.();
+    cancelSpeech.current = null;
     const audio = player.current;
     player.current = null;
     if (audio) {
@@ -49,6 +53,15 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     setLoading(true);
     const fallbackError = locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio';
     try {
+      if (dialogue?.speechText !== undefined) {
+        if (!dialogue.speechText.trim()) throw new Error(fallbackError);
+        cancelSpeech.current = startLocalQuestSpeech(dialogue.speechText, dialogue.language, 1, {
+          onDone: () => { if (request === requestId.current) { cancelSpeech.current = null; stop(); } },
+          onError: error => { if (request === requestId.current) { cancelSpeech.current = null; stop(); onErrorChange(error.message); } },
+        });
+        setPlaying(true);
+        return;
+      }
       const source = dialogue ? await getCachedQuestAudioUri(dialogue.id, dialogue.language) : uri;
       if (request !== requestId.current) return;
       if (!source) throw new Error(locale === 'zh' ? '这句配音的地址缺失。' : 'Voice audio is unavailable.');
@@ -72,6 +85,7 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
   }, [dialogue, loading, locale, onErrorChange, playing, stop, uri]);
 
   return <DialoguePlaybackButton
+    source={dialogue?.speechText !== undefined ? 'speech' : 'recording'}
     isPlaying={playing}
     loading={loading}
     accessibilityLabel={locale === 'zh' ? (playing ? '停止语音' : '播放语音') : (playing ? 'Stop voice audio' : 'Play voice audio')}

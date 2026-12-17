@@ -1,8 +1,10 @@
+import { ArchiveThumbnail } from './ArchiveThumbnail';
 import { useAppPreferences } from '../lib/app-preferences';
 import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
+import { ArchiveDirectory, ArchiveLinks } from './ArchiveDirectory';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -26,19 +28,8 @@ import type {
   GameSettingEntry,
   GameVoiceSearchMatch,
 } from '../types/genshin';
-import { borderRadius, layoutSpacing, shadows, spacing, surfaceRadius, typography, type ThemePalette } from '../theme';
+import { borderRadius, layoutSpacing, spacing, surfaceRadius, typography, type ThemePalette } from '../theme';
 
-const categoryGlyphs: Record<GameSettingCategoryCode, string> = {
-  characters: '角',
-  npcs: '人',
-  skills: '技',
-  equipment: '装',
-  books: '书',
-  documents: '文',
-  sceneTexts: '浮',
-  interactions: '交',
-  system: '界',
-};
 
 function categoryCountUnit(code: GameSettingCategoryCode) {
   if (code === 'characters') return '位角色';
@@ -84,6 +75,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const english = useAppPreferences().locale === 'en';
 
   const requestId = useRef(0);
+  const [archiveSection, setArchiveSection] = useState('');
   const [categories, setCategories] = useState<GameSettingCategory[]>([]);
   const [entries, setEntries] = useState<GameSettingEntry[]>([]);
   const [page, setPage] = useState(1);
@@ -182,7 +174,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   if (view.kind === 'entry') return <GameSettingNameReader key={view.entry.id} header={header} entry={view.entry} japaneseEnabled={japaneseEnabled} onBack={onBack} />;
 
   if (view.kind === 'voice') {
-    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={header} language={language} languageReady={languageReady} foreignVoiceLanguage={foreignVoiceLanguage} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
+    return <CharacterVoicePanel key={`${view.voiceKind}:${view.characterId}`} voiceKind={view.voiceKind} characterId={view.characterId} header={<>{header}<ArchiveLinks key={view.characterId} owner="characters" id={view.characterId}/></>} language={language} languageReady={languageReady} foreignVoiceLanguage={foreignVoiceLanguage} initialIndex={view.fromSearch ? undefined : initialVoiceIndex} initialLineId={view.lineId ?? initialVoiceLineId} initialWord={initialWord} onLanguageChange={onLanguageChange} onBack={onBack} />;
   }
 
   if (view.kind === 'battle-roster') {
@@ -204,18 +196,13 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
 
   if (query.trim() && renderSearchResults) return renderSearchResults(<>{header}{!hideSearchField ? <View style={styles.globalSearch}><GameContentSearchField query={query} onSubmit={setQuery} /></View> : null}</>, openEntry, (match) => setView({ kind: 'voice', characterId: match.characterId, voiceKind: match.voiceKind, lineId: match.lineId, fromSearch: true }));
 
-  const listHeader = <>
-    {header}
-    {!hideSearchField ? <View style={styles.hero}>
-      <View style={styles.globalSearch}><GameContentSearchField query={query} onSubmit={setQuery} /></View>
-    </View> : null}
-    {showEntries ? (
-      <View style={styles.resultHeader}>
+  const categoryBar = (
+      <View style={[styles.resultHeader, styles.stickyCategory]}>
         <View style={styles.resultTitleRow}>
-          <TouchableOpacity accessibilityLabel={english ? 'Back to game archive' : '返回游戏设定'} onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
-          <View>
-            <Text style={styles.resultTitle}>{selectedCategory ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : english ? 'Search results' : '搜索结果'}</Text>
-            <Text style={styles.resultSubtitle}>{selectedCategory ? secondaryCategoryLabel(selectedCategory) : japaneseEnabled ? '検索結果' : 'Search results'}</Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Back to game archive' : '返回游戏设定'} onPress={onBack} style={styles.backButton}><ReaderControlIcon kind="back" size={22} color={colors.foreground} /></TouchableOpacity>
+          <View style={{flexShrink:1}}>
+            <Text style={styles.resultTitle}>{selectedCategory ? english ? primaryCategoryLabel(selectedCategory, japaneseEnabled) : secondaryCategoryLabel(selectedCategory) : english ? 'Search results' : '搜索结果'}</Text>
+            <Text style={styles.resultSubtitle}>{selectedCategory ? english ? secondaryCategoryLabel(selectedCategory) : primaryCategoryLabel(selectedCategory, japaneseEnabled) : japaneseEnabled ? '検索結果' : 'Search results'}</Text>
           </View>
         </View>
         <View style={styles.resultActions}>
@@ -223,50 +210,37 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
           {category ? <TouchableOpacity onPress={() => { setQuery(''); setCategory(null); }}><Text style={styles.allCategories}>{english ? 'All categories' : '全部分类'}</Text></TouchableOpacity> : null}
         </View>
       </View>
-    ) : (
+
+  );
+  const listHeader = <>
+    {header}
+    {!hideSearchField ? <View style={styles.hero}>
+      <View style={styles.globalSearch}><GameContentSearchField query={query} onSubmit={setQuery} /></View>
+    </View> : null}
+    {!showEntries && (
       <View style={styles.categorySection}>
         <View style={styles.resultHeader}>
           <Text style={styles.resultTitle}>{english ? 'Game archive' : '游戏设定'}</Text>
           <Text style={styles.resultCount}>{total.toLocaleString()} {english ? 'items' : '项'}</Text>
         </View>
-        <View style={styles.categoryGrid}>
-          {categories.map((item) => (
-            <Fragment key={item.code}>
-            <TouchableOpacity
-              onPress={() => setCategory(item.code)}
-              activeOpacity={0.84}
-              style={styles.categoryCard}
-            >
-              <View style={styles.categoryGlyph}><Text style={styles.categoryGlyphText}>{categoryGlyphs[item.code]}</Text></View>
-              <Text style={styles.categoryTitle}>{primaryCategoryLabel(item, japaneseEnabled)}</Text>
-              <Text style={styles.categorySecondary}>{secondaryCategoryLabel(item)}</Text>
-              <Text style={styles.categoryCount}>{item.count.toLocaleString()} {english ? 'items' : categoryCountUnit(item.code)}</Text>
-            </TouchableOpacity>
-            {item.code === 'characters' ? <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setView({ kind: 'battle-roster' })}
-              activeOpacity={0.84}
-              style={styles.categoryCard}
-            >
-              <View style={styles.categoryGlyph}><Text style={styles.categoryGlyphText}>战</Text></View>
-              <Text style={styles.categoryTitle}>{japaneseEnabled ? '战斗语音' : 'Battle Voices'}</Text>
-              <Text style={styles.categorySecondary}>{japaneseEnabled ? '戦闘ボイス' : '战斗语音'}</Text>
-              <Text style={styles.categoryCount}>{battleVoiceError || (english ? (battleVoiceCount === null ? 'Loading…' : `${battleVoiceCount.toLocaleString()} characters`) : battleVoiceCount === null ? '战斗语音目录加载中…' : `${battleVoiceCount.toLocaleString()} 位角色`)}</Text>
-            </TouchableOpacity> : null}
-            </Fragment>
-          ))}
-        </View>
+        {error ? <TouchableOpacity onPress={()=>void load(1,false)}><Text style={styles.emptyText}>{error} · {english?"Retry":"重试"}</Text></TouchableOpacity> : null}
+        {loading && !categories.length ? <ActivityIndicator color={colors.primary}/> : null}
+        <ArchiveDirectory active={archiveSection} setActive={setArchiveSection} categories={categories} battleCount={battleVoiceCount} battleError={battleVoiceError}
+          onOpen={code=>code==="battle"?setView({kind:"battle-roster"}):setCategory(code)} />
       </View>
     )}
   </>;
 
   return <FlatList
-    data={showEntries ? entries : []}
-    keyExtractor={(item) => item.id}
+    key={category ?? 'directory'}
+    data={showEntries ? [null, ...entries] : []}
+    stickyHeaderIndices={showEntries ? [1] : undefined}
+    keyExtractor={(item) => item?.id ?? 'category-bar'}
     contentContainerStyle={styles.content}
     ListHeaderComponent={listHeader}
-    renderItem={({ item }) => (
+    renderItem={({ item }) => item === null ? categoryBar : (
       <TouchableOpacity accessibilityRole="button" activeOpacity={0.84} onPress={() => openEntry(item)} style={styles.entryCard}>
+        <ArchiveThumbnail id={item.id} />
         <View style={styles.entryCopy}>
           <Text style={styles.entryPrimary}>{japaneseEnabled ? item.ja || '日本語名称未収録' : item.en}</Text>
           <Text style={styles.entrySecondary}>{item.zh}</Text>
@@ -274,13 +248,12 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
         </View>
       </TouchableOpacity>
     )}
-    ListEmptyComponent={showEntries ? (
+    ListFooterComponent={showEntries && entries.length === 0 ? (
       <View style={styles.empty}>
         {loading ? <ActivityIndicator color={colors.primary} /> : null}
         <Text style={styles.emptyText}>{english ? (loading ? 'Loading game archive…' : error || 'No matches') : loading ? '正在读取最新游戏设定…' : error || '没有找到匹配的内容'}</Text>
       </View>
-    ) : null}
-    ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
+    ) : loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
     onEndReached={() => {
       if (showEntries && !loading && !loadingMore && page < totalPages) void load(page + 1, true);
     }}
@@ -301,13 +274,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   searchGlyph: { marginRight: spacing.sm, color: colors.mutedForeground, fontSize: 25 },
   searchInput: { flex: 1, height: '100%', color: colors.foreground, fontSize: typography.sizes.sm },
   categorySection: { gap: layoutSpacing.group },
-  categoryGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: layoutSpacing.card },
-  categoryCard: { width: '47.8%', minHeight: 154, padding: spacing.lg, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
-  categoryGlyph: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
-  categoryGlyphText: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold },
-  categoryTitle: { marginTop: spacing.md, color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold },
-  categorySecondary: { marginTop: 2, color: colors.mutedForeground, fontSize: 10 },
-  categoryCount: { marginTop: spacing.md, color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  stickyCategory: { backgroundColor: colors.background, paddingVertical: spacing.sm, marginBottom: 0 },
   resultHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xs, marginBottom: spacing.sm },
   resultTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   backButton: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },

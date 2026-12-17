@@ -1,11 +1,13 @@
+import archive from '../../shared/archive-categories.json';
 import type { GameSettingCategoryCode, GameSettingEntry, GameSettingText } from '../types/genshin';
 import { isCjkSearchTerm, questSearchTermVariants } from './quest-search';
 import { normalizeVocabularyWord } from '../../shared/study-word-forms.js';
 import { stripQuestRuby } from './quest-text-format';
 
 export const GAME_SETTING_LABELS: Record<GameSettingCategoryCode, string> = {
-  characters: '角色语音', npcs: 'NPC', skills: '技能与天赋', equipment: '装备',
-  books: '图书', documents: '文书', sceneTexts: '场景文本', interactions: '世界交互', system: '系统界面',
+  characters: '角色语音', npcs: 'NPC', skills: '技能与天赋', equipment: '武器',
+  ...Object.fromEntries(Object.entries(archive).map(([k,v])=>[k,v[0]])) as Record<keyof typeof archive,string>,
+    books: '图书', documents: '文书', sceneTexts: '场景文本', interactions: '世界交互', system: '系统界面',
 };
 
 export function normalizeContentSearch(value: string) {

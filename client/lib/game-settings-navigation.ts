@@ -1,14 +1,15 @@
+import archive from '../../shared/archive-categories.json';
 import type { GameSettingEntry, GameSettingReaderCategoryCode } from '../types/genshin';
 
 export type GameSettingsView =
   | { kind: 'catalog' }
   | { kind: 'battle-roster' }
-  | { kind: 'reader'; entryId: string; category: 'books' | 'documents' | 'sceneTexts' }
+  | { kind: 'reader'; entryId: string; category: GameSettingReaderCategoryCode }
   | { kind: 'entry'; entry: GameSettingEntry }
   | { kind: 'voice'; characterId: string; voiceKind: 'character' | 'battle'; lineId?: string; fromSearch?: boolean };
 
 export function isGameSettingReaderCategory(code: string): code is GameSettingReaderCategoryCode {
-  return code === 'books' || code === 'documents' || code === 'sceneTexts';
+  return code === 'books' || code === 'documents' || code === 'sceneTexts' || code === 'skills' || code === 'equipment' || Object.prototype.hasOwnProperty.call(archive, code);
 }
 
 // These avatar records have game entries but no standalone friendship voice profile.

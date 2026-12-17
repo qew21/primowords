@@ -1,0 +1,147 @@
+{
+  "profiles": [
+    "角色资料",
+    "Profiles",
+    "プロフィール"
+  ],
+  "stories": [
+    "角色故事",
+    "Character stories",
+    "キャラクターストーリー"
+  ],
+  "constellations": [
+    "命之座",
+    "Constellations",
+    "命ノ星座"
+  ],
+  "outfits": [
+    "角色衣装",
+    "Outfits",
+    "コスチューム"
+  ],
+  "wings": [
+    "风之翼",
+    "Wind gliders",
+    "風の翼"
+  ],
+  "skins": [
+    "武器外观",
+    "Weapon skins",
+    "武器外観"
+  ],
+  "relics": [
+    "圣遗物",
+    "Artifacts",
+    "聖遺物"
+  ],
+  "places": [
+    "地理志",
+    "Geography",
+    "地理誌"
+  ],
+  "monsters": [
+    "魔物",
+    "Enemies",
+    "魔物"
+  ],
+  "wildlife": [
+    "野生动物",
+    "Wildlife",
+    "野生生物"
+  ],
+  "domains": [
+    "秘境",
+    "Domains",
+    "秘境"
+  ],
+  "materials": [
+    "材料",
+    "Materials",
+    "素材"
+  ],
+  "recipes": [
+    "料理与食谱",
+    "Recipes",
+    "料理"
+  ],
+  "specialties": [
+    "特色料理",
+    "Special dishes",
+    "オリジナル料理"
+  ],
+  "questItems": [
+    "任务道具",
+    "Quest items",
+    "任務アイテム"
+  ],
+  "gadgets": [
+    "小道具",
+    "Gadgets",
+    "便利アイテム"
+  ],
+  "music": [
+    "旋曜玉帛",
+    "Spincrystals",
+    "旋曜玉帛"
+  ],
+  "fishing": [
+    "钓鱼",
+    "Fishing",
+    "釣り"
+  ],
+  "cards": [
+    "七圣召唤",
+    "Genius Invokation TCG",
+    "七聖召喚"
+  ],
+  "namecards": [
+    "名片",
+    "Namecards",
+    "名刺"
+  ],
+  "furniture": [
+    "摆设",
+    "Furnishings",
+    "調度品"
+  ],
+  "suites": [
+    "摆设套装",
+    "Furnishing sets",
+    "調度品セット"
+  ],
+  "cinematics": [
+    "任务过场",
+    "Quest cutscenes",
+    "任務ムービー"
+  ],
+  "subtitles": [
+    "其他过场",
+    "Other cutscenes",
+    "その他のムービー"
+  ],
+  "hangouts": [
+    "邀约事件",
+    "Hangouts",
+    "デートイベント"
+  ],
+  "commissions": [
+    "每日委托",
+    "Commissions",
+    "デイリー依頼"
+  ],
+  "achievements": [
+    "成就",
+    "Achievements",
+    "アチーブメント"
+  ],
+  "tips": [
+    "旅途提示",
+    "Travel tips",
+    "旅のヒント"
+  ],
+  "tutorials": [
+    "教程",
+    "Tutorials",
+    "チュートリアル"
+  ]
+}

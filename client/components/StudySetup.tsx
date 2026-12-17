@@ -37,16 +37,16 @@ function ModePreview({ study }: { study: boolean }) {
 }
 
 export function StudySetup() {
-  const { locale: accountLocale, saving, updateAppPreferences } = useAppPreferences();
-  // Saving even a single preference completes setup on the server.
+  const { preferences, wordStudyEnabled, locale: accountLocale, saving, updateAppPreferences } = useAppPreferences();
   // Keep every choice local until the user explicitly gets started.
   const [locale, setLocale] = useState(accountLocale);
   const [pickerOpen, setPickerOpen] = useState(false);
   const zh = locale === 'zh';
   const { colors } = useAppTheme();
   const styles = useThemeStyles(createStyles);
-  const [study, setStudy] = useState(true);
-  const [levels, setLevels] = useState<StudyLevel[]>(initialLevels);
+  const [study, setStudy] = useState(wordStudyEnabled);
+  const [levels, setLevels] = useState<StudyLevel[]>(() =>
+    preferences.hasStudyPreferences === false ? initialLevels : preferences.studyLevels ?? preferences.wordLevels);
   const [error, setError] = useState('');
   const insets = useSafeAreaInsets();
   const { width, fontScale } = useWindowDimensions();
@@ -119,6 +119,11 @@ export function StudySetup() {
         </Pressable>
         {publicClientConfig.localMode && <Text style={styles.detail}>{zh ? '本地演示包仅含初中、高中样例词，可勾选体验。' : 'Select Junior high or Senior high to try the sample words in this demo.'}</Text>}
       </View>}
+      {preferences.hasStudyPreferences === undefined && <Text style={[styles.detail, { marginTop: 10 }]}>
+        {Platform.OS === 'web'
+          ? (zh ? '学习范围和语言随账号同步，单词模式保存在当前浏览器。' : 'Levels and language sync with your account. Vocabulary mode is saved in this browser.')
+          : (zh ? '学习范围和语言随账号同步，单词模式保存在当前设备。' : 'Levels and language sync with your account. Vocabulary mode is saved on this device.')}
+      </Text>}
       {!!error && <Text accessibilityRole="alert" style={styles.error}>
         {zh ? '保存失败，请重试。' : 'Could not save. Please try again.'} {error}
       </Text>}

@@ -1,6 +1,7 @@
+import { KeyboardViewport, FormScrollView, FormInput } from './KeyboardViewport';
 import { useThemeStyles } from './AppThemeProvider';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { File as ExpoFile } from 'expo-file-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { launchImageLibraryAsync, type ImagePickerAsset } from 'expo-image-picker';
@@ -245,15 +246,11 @@ export function FeedbackModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        style={styles.keyboard}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
-      >
+      <KeyboardViewport style={styles.keyboard}>
         <View style={styles.backdrop}>
           <View style={[styles.card, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
             <Text style={styles.title}>{t('feedback.title')}</Text>
-            <ScrollView
+            <FormScrollView
               style={styles.formScroll}
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
@@ -290,7 +287,7 @@ export function FeedbackModal({
                 })}
               </View> : null}
               <Text style={styles.fieldLabel}>{t('feedback.titleLabel')}</Text>
-              <TextInput
+              <FormInput
                 value={title}
                 onChangeText={setTitle}
                 style={styles.input}
@@ -300,7 +297,7 @@ export function FeedbackModal({
                 maxLength={200}
               />
               <Text style={styles.fieldLabel}>{t('feedback.contentLabel')}</Text>
-              <TextInput
+              <FormInput
                 value={content}
                 onChangeText={setContent}
                 style={[styles.input, styles.textarea]}
@@ -378,7 +375,7 @@ export function FeedbackModal({
               >
                 <Text style={styles.secondaryButtonText}>{t(exportingLogs ? 'feedback.exportingLogs' : logExported ? 'feedback.logsExported' : 'feedback.exportLogs')}</Text>
               </TouchableOpacity> : null}
-            </ScrollView>
+            </FormScrollView>
             {notice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text> : null}
             {!!error && <Text accessibilityLiveRegion="assertive" style={styles.error}>{error}</Text>}
             <View style={styles.actions}>
@@ -391,7 +388,7 @@ export function FeedbackModal({
             </View>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardViewport>
     </Modal>
   );
 }

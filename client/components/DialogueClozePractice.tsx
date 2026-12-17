@@ -1,5 +1,6 @@
+import { KeyboardViewport, FormScrollView, FormInput } from './KeyboardViewport';
 import { useMemo, useRef, useState } from 'react';
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useThemeStyles } from './AppThemeProvider';
 import { borderRadius, spacing, typography, type ThemePalette } from '../theme';
@@ -117,8 +118,8 @@ export function DialogueClozePractice({ questions, dateKey, choiceMode = false, 
   const matchLabel = zh ? '与原句一致' : 'Matches the original';
   const isVoice = current.example.audioTarget?.type === 'character';
 
-  return <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+  return <KeyboardViewport style={styles.flex}>
+    <FormScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
       {complete ? <>
         <Text style={styles.heading}>{zh ? '这一轮练习完成' : 'Round complete'}</Text>
         <View style={styles.stats}>
@@ -147,7 +148,7 @@ export function DialogueClozePractice({ questions, dateKey, choiceMode = false, 
         </> : null}
         {!result && !choiceMode ? <>
           <Text style={styles.inputLabel}>{zh ? '填入原句中的单词（使用句中形式）' : 'Type the missing word as it appears in the original line.'}</Text>
-          <TextInput accessibilityLabel={zh ? '填入原句中的单词' : 'Fill in the missing word'} style={styles.input} value={input} onChangeText={setInput} placeholder={zh ? '输入英文单词' : 'Enter an English word'} placeholderTextColor={styles.muted.color} autoCapitalize="none" autoCorrect={false} spellCheck={false} autoComplete="off" importantForAutofill="no" returnKeyType="done" onSubmitEditing={() => answer()} />
+          <FormInput accessibilityLabel={zh ? '填入原句中的单词' : 'Fill in the missing word'} style={styles.input} value={input} onChangeText={setInput} placeholder={zh ? '输入英文单词' : 'Enter an English word'} placeholderTextColor={styles.muted.color} autoCapitalize="none" autoCorrect={false} spellCheck={false} autoComplete="off" importantForAutofill="no" returnKeyType="done" onSubmitEditing={() => answer()} />
           <View style={styles.helperRow}>
             <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: firstLetterShown }} disabled={firstLetterShown} onPress={showFirstLetter} style={styles.helperButton}><Text style={styles.link}>{firstLetterShown ? (zh ? `首字母：${current.answer.charAt(0)}` : `Starts with ${current.answer.charAt(0)}`) : (zh ? '提示首字母' : 'First letter')}</Text></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" onPress={() => answer(true)} style={styles.helperButton}><Text style={styles.link}>{zh ? '查看原句' : 'Show original'}</Text></TouchableOpacity>
@@ -166,8 +167,8 @@ export function DialogueClozePractice({ questions, dateKey, choiceMode = false, 
           <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !input.trim() }} disabled={!input.trim()} onPress={() => answer()} style={[styles.primary, (!input.trim()) && styles.disabled]}><Text style={styles.primaryText}>{zh ? '提交答案' : 'Check answer'}</Text></TouchableOpacity>
         </> : null}
       </>}
-    </ScrollView>
-  </KeyboardAvoidingView>;
+    </FormScrollView>
+  </KeyboardViewport>;
 }
 
 const createStyles = (colors: ThemePalette) => StyleSheet.create({

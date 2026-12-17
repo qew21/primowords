@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "source": {
     "snapshot": "≤1.4.0",
-    "revision": "6d1b2eda95a04debee70",
+    "revision": "9c8413fc45bcd53e8dc0",
     "archive": "data/local-content-1.4.0.zip",
     "language": "en",
     "englishDialogueCountRule": "Count source dialogue rows whose text.en is non-empty."

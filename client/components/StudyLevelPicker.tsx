@@ -1,3 +1,4 @@
+import { SheetCloseButton } from './SettingsControls';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -54,10 +55,7 @@ export function StudyLevelPicker({ locale, levels, saving, error, onClose, onCon
             <Text style={styles.levelPickerEyebrow}>{zh ? '学习计划' : 'YOUR STUDY PLAN'}</Text>
             <Text accessibilityRole="header" style={styles.levelPickerTitle}>{zh ? '选择学习范围' : 'Choose study levels'}</Text>
           </View>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={closeLabel} disabled={saving}
-            onPress={onClose} style={styles.levelPickerClose}>
-            <Ionicons name="close" size={21} color={colors.mutedForeground} />
-          </TouchableOpacity>
+          <SheetCloseButton label={closeLabel} onPress={onClose} disabled={saving} />
         </View>
         <ScrollView style={styles.levelPickerScroll} contentContainerStyle={styles.levelPickerContent}>
           <Text style={styles.levelPickerSubtitle}>
@@ -148,7 +146,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   levelPickerEyebrow: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold, letterSpacing: 1 },
   levelPickerTitle: { marginTop: spacing.xs, color: colors.foreground, fontSize: typography.sizes['2xl'], lineHeight: 30, fontWeight: typography.weights.bold },
   levelPickerSubtitle: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
-  levelPickerClose: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.muted },
   levelSummaryCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md, padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
   levelSummaryIcon: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
   levelSummaryCopy: { flex: 1, minWidth: 0 },

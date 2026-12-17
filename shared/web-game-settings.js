@@ -1,6 +1,7 @@
 const VALID_CATEGORIES = new Set([
   'characters', 'npcs', 'skills', 'equipment', 'books', 'documents',
   'sceneTexts', 'interactions', 'system',
+  'profiles', 'stories', 'constellations', 'outfits', 'wings', 'skins', 'relics', 'places', 'monsters', 'wildlife', 'domains', 'materials', 'recipes', 'specialties', 'questItems', 'gadgets', 'music', 'fishing', 'cards', 'namecards', 'furniture', 'suites', 'cinematics', 'subtitles', 'hangouts', 'commissions', 'achievements', 'tips', 'tutorials',
 ]);
 
 function validateSettingsCatalog(settings) {
