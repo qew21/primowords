@@ -1,3 +1,4 @@
+import { ArchiveThumbnail } from './ArchiveThumbnail';
 import { SavedVoiceAudioButton } from './SavedVoiceAudioButton';
 import { gameSettingLabels } from './game-labels';
 import archiveIndex from '../lib/archive-links.json';
@@ -222,6 +223,7 @@ export function GameSettingTextReaderPanel({
         {alternateTitle && alternateTitle !== currentTitle ? <Text numberOfLines={2} style={styles.subtitle}>{alternateTitle}</Text> : null}
         {settingText?.entry.meta ? <Text style={styles.meta}>{japaneseEnabled && settingText.entry.metaJa ? settingText.entry.metaJa : settingText.entry.meta}</Text> : null}
       </View>
+      <ArchiveThumbnail id={entryId} size={56} />
     </View>
     <ScrollView ref={scrollRef} style={styles.readerScroll} onContentSizeChange={(_,height)=>{scrollToMatch();position.onSize(height);}} onLayout={e=>position.onViewport(e.nativeEvent.layout.height)} onScroll={position.onScroll} scrollEventThrottle={160} showsVerticalScrollIndicator={false}><View key={`${contentKey}:${selectedLanguage}:${loading}`} ref={contentRef} collapsable={false} style={styles.content}>
 

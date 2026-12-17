@@ -1,3 +1,4 @@
+import { ArchiveThumbnail } from './ArchiveThumbnail';
 import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
@@ -181,6 +182,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
         : setting ? gameSettingLabels[locale][setting.category]
         : voice!.voiceKind === 'battle' ? (english ? 'Battle voices' : '战斗语音') : (english ? 'Character voices' : '角色语音');
       return <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label}，${title}`} activeOpacity={0.82} onPress={() => quest ? onOpenQuest(quest) : setting ? onOpenSetting(setting) : onOpenVoice(voice!)} style={styles.card}>
+        {setting && <ArchiveThumbnail id={setting.id} />}
         <View style={styles.cardCopy}>
         <View style={styles.top}><View style={styles.source}><Feather name={quest ? 'flag' : voice || action === 'voice' ? 'volume-2' : 'book-open'} size={13} color={colors.primaryDark} /><Text style={styles.sourceText}>{label}</Text></View>{quest ? <View style={styles.questMeta}>{quest.hasAudio ? <Text style={styles.audioBadge}>{english ? '♪ Voiced' : '♪ 有配音'}</Text> : null}<Text style={styles.version}>v{quest.version}</Text></View> : setting?.category === 'sceneTexts' ? <Text style={styles.version}>{setting.meta}</Text> : null}</View>
         <ContentSearchText text={title} query={query} style={styles.cardTitle} numberOfLines={2} />
@@ -301,8 +303,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   filterButtonTextActive: { color: colors.primaryDark },
   filterBadge: { minWidth: 17, height: 17, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primary },
   filterBadgeText: { color: '#fff', fontSize: 9, fontWeight: '700' },
-  cardCopy: { minWidth: 0, gap: spacing.sm },
-  card: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: surfaceRadius.card, padding: spacing.lg },
+  cardCopy: { flex: 1, minWidth: 0, gap: spacing.sm },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: surfaceRadius.card, padding: spacing.lg },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   questMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   audioBadge: { color: colors.primaryDark, fontSize: 10, fontWeight: '700' },

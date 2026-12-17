@@ -1,3 +1,4 @@
+import { ArchiveThumbnail } from './ArchiveThumbnail';
 import { useAppPreferences } from '../lib/app-preferences';
 import type { VoiceLanguagePreference } from '../lib/voice-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
@@ -235,6 +236,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
     ListHeaderComponent={listHeader}
     renderItem={({ item }) => (
       <TouchableOpacity accessibilityRole="button" activeOpacity={0.84} onPress={() => openEntry(item)} style={styles.entryCard}>
+        <ArchiveThumbnail id={item.id} />
         <View style={styles.entryCopy}>
           <Text style={styles.entryPrimary}>{japaneseEnabled ? item.ja || '日本語名称未収録' : item.en}</Text>
           <Text style={styles.entrySecondary}>{item.zh}</Text>
