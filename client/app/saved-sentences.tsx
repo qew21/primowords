@@ -88,7 +88,8 @@ export default function SavedSentencesScreen() {
       setError(null);
     } catch (caught) {
       if (currentRequest !== requestId.current) return;
-      setError(caught instanceof Error ? caught.message : (locale === 'zh' ? '收藏句子加载失败' : 'Could not load saved sentences'));
+      console.warn('[saved-sentences]', caught);
+      setError((locale === 'zh' ? '收藏句子加载失败' : 'Could not load saved sentences'));
       if (page === 1) {
         setSentences(Object.values(savedSentenceState.getSnapshot().sentences).sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
         restoreListPosition(savedPosition);
@@ -117,7 +118,8 @@ export default function SavedSentencesScreen() {
       setSentences((current) => current.filter((sentence) => savedSentenceSourceKey(sentence.source) !== key));
       setResponse((current) => current ? { ...current, total: Math.max(0, current.total - 1) } : current);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : (locale === 'zh' ? '取消收藏失败，请重试' : 'Could not remove saved sentence'));
+      console.warn('[saved-sentences]', caught);
+      setError((locale === 'zh' ? '取消收藏失败，请重试' : 'Could not remove saved sentence'));
     } finally {
       setRemoving(null);
     }
@@ -137,7 +139,7 @@ export default function SavedSentencesScreen() {
         </View>
       </View>
 
-      {(error || listPosition.positionError) && sentences.length > 0 ? <Text style={styles.errorBanner}>{error || listPosition.positionError}</Text> : null}
+      {error && sentences.length > 0 ? <Text style={styles.errorBanner}>{error}</Text> : null}
 
       {!favoritesAccess ? <View style={styles.accessState}>
           <Text style={styles.accessText}>{error || (locale === 'zh' ? '当前账号无法访问收藏内容' : 'Favorites are unavailable for this account.')}</Text>
@@ -181,8 +183,8 @@ export default function SavedSentencesScreen() {
           ListEmptyComponent={<View style={styles.emptyState}>
             <View style={styles.emptyIcon}><FavoriteIcon selected={false} size={27} diameter={64} /></View>
             <Text style={styles.emptyTitle}>{locale === 'zh' ? '还没有收藏句子' : 'No saved sentences yet'}</Text>
-            <Text style={styles.emptyText}>{error || listPosition.positionError || (locale === 'zh' ? '在对白、语音或图书等正文的选词面板中收藏句子或片段，它们就会保存在这里。' : 'Save a dialogue, voice line or reading passage and it will appear here.')}</Text>
-            {!(error || listPosition.positionError) ? <TouchableOpacity onPress={() => router.push('/quests')} style={styles.actionButton}>
+            <Text style={styles.emptyText}>{error || (locale === 'zh' ? '在对白、语音或图书等正文的选词面板中收藏句子或片段，它们就会保存在这里。' : 'Save a dialogue, voice line or reading passage and it will appear here.')}</Text>
+            {!error ? <TouchableOpacity onPress={() => router.push('/quests')} style={styles.actionButton}>
               <Text style={styles.actionButtonText}>{locale === 'zh' ? '去浏览任务' : 'Browse quests'}</Text>
               <Ionicons name="arrow-forward" size={16} color={colors.primaryForeground} />
             </TouchableOpacity> : <TouchableOpacity onPress={() => void load(1, true)} style={styles.retryButton}>
@@ -201,7 +203,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   headerCopy: { flex: 1, marginLeft: spacing.md },
   title: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
   subtitle: { marginTop: 3, color: colors.mutedForeground, fontSize: typography.sizes.sm },
-  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
+  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { flexGrow: 1, padding: spacing.md, paddingBottom: spacing['2xl'], gap: spacing.sm },
   footer: { paddingVertical: spacing.md },

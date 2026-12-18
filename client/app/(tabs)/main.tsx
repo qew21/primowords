@@ -1,3 +1,4 @@
+import { MasteryDialog } from '../../components/MasteryDialog';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useIsFocused } from '@react-navigation/native';
@@ -15,7 +16,6 @@ import {
   ScrollView,
   ActivityIndicator,
   Modal,
-  Alert,
   AppState,
   Platform,
   Pressable,
@@ -112,7 +112,7 @@ import {
 } from '../../../shared/study-navigation';
 import { MEMORY_METHODS_ENABLED } from '../../../shared/features';
 import { createStudyReviewEventId } from '../../../shared/study-review';
-import { PHRASE_LEVELS, STUDY_LEVEL_LABELS, normalizeStudyLevels, wordLevelsFromStudyLevels } from '../../../shared/preferences';
+import { PHRASE_LEVELS, STUDY_LEVEL_LABELS, normalizeStudyLevels } from '../../../shared/preferences';
 import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, getNewWordOrder, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
 import { createQuestOpenRequestId } from '../../lib/navigation';
 import { filterLocalStudyQueue, isLocalStudyCardEligible, prepareLocalStudyCard, prepareLocalStudyVocabulary, summarizeLocalStudyExclusions } from '../../lib/study-word-content';
@@ -614,7 +614,6 @@ function MainContent() {
   const audioPlayer = useAudioPlayer(null, { downloadFirst: false });
   const wordAudioPlayer = useAudioPlayer(null, { downloadFirst: false });
   const audioStatus = useAudioPlayerStatus(audioPlayer);
-  const [wordAudioNotice, setWordAudioNotice] = useState<string | null>(null);
   const [wordAudioError, setWordAudioError] = useState<string | null>(null);
   const [missingWordRecording, setMissingWordRecording] = useState<string | null>(null);
   const wordAudioVisitRef = useRef<{ key: number; completion: Promise<WordAudioResult> } | null>(null);
@@ -650,13 +649,8 @@ function MainContent() {
     }) : undefined,
     report: ({ word }, event) => {
       console[event.error ? 'error' : 'info']('[study-word-audio]', { word, ...event });
-      if (event.phase === 'loading') { setWordAudioNotice(null); setWordAudioError(null); }
-      if (event.phase === 'speech') {
-        setWordAudioNotice(event.reason === 'slow-recording' ? '录音加载较慢，使用设备语音' : '使用设备语音');
-        if (event.error) setWordAudioError(`单词录音暂不可用，已改用设备语音；可点击发音按钮重试。${event.error instanceof Error ? event.error.message : ''}`);
-      }
+      if (event.phase === 'loading') { setWordAudioError(null); }
       if (event.phase === 'failed') {
-        setWordAudioNotice(null);
         if (!deviceSpeechEnabled && event.reason === 'no-recording') setMissingWordRecording(word);
         else setWordAudioError(deviceSpeechEnabled ? '单词发音失败，请检查设备英语语音设置，或点击发音按钮重试。' : '单词录音播放失败，请点击发音按钮重试。');
       }
@@ -727,6 +721,7 @@ function MainContent() {
   const [loadingExtraCards, setLoadingExtraCards] = useState(false);
   const [extraStudyMessage, setExtraStudyMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useEffect(() => { if (error) recordAppLog('error', ['[study]', error]); }, [error]);
   const [startupRetryAttempt, setStartupRetryAttempt] = useState(0);
   const [playingExampleDialogId, setPlayingExampleDialogId] = useState<number | null>(null);
   const [loadingExampleDialogId, setLoadingExampleDialogId] = useState<number | null>(null);
@@ -800,6 +795,14 @@ function MainContent() {
     }
   }, [currentCard, finishPreparation, loadingDecks]);
   const currentRating = currentVisit?.rating || null;
+  const [masteryTarget, setMasteryTarget] = useState<typeof currentVisit>(null);
+  const [ratingError, setRatingError] = useState<string | null>(null);
+  const canMarkMastered = focused && !currentRating && !savingRating && (answerMode !== 'after-answer' || showBack);
+  const confirmingMastery = canMarkMastered && !!masteryTarget && masteryTarget.key === currentVisit?.key
+    && masteryTarget.card.id === currentCard?.id;
+  useEffect(() => {
+    if (!confirmingMastery) setMasteryTarget(null);
+  }, [confirmingMastery]);
   const currentMastered = Boolean(currentVisit?.mastered);
   const currentFavorite = currentCard ? updateStudyFavorite(currentCard, favoriteSnapshot).study.isFavorite : false;
   const currentFavoriteKnown = currentCard?.study.kind !== 'phrase'
@@ -893,7 +896,7 @@ function MainContent() {
         revealed: false,
       });
     })().catch(caught => {
-      if (active) setError(`桌面学习卡更新失败：${caught instanceof Error ? caught.message : String(caught)}`);
+      if (active) recordAppLog('warn', ['[study-widget] refresh failed', caught]);
     });
     return () => { active = false; };
   }, [answerMode, deck, difficultyMode, loadingDecks, nextQueueItem, todayStudy]);
@@ -963,7 +966,8 @@ function MainContent() {
       const initialIndex = findNextStudyQueueIndex(visibleCards, fullQueue.answeredCount);
       setStudyNavigation(createStudyNavigation(initialIndex >= 0 ? visibleCards[initialIndex].card : null));
     }).catch((caught) => {
-      setError(caught instanceof Error ? caught.message : '无法读取例句筛选设置。');
+      recordAppLog('warn', ['[study] filter preference', caught]);
+      setError('无法读取例句筛选设置。');
     });
     if (appStateRef.current === 'active' && cardActiveSinceRef.current === null) {
       cardActiveSinceRef.current = Date.now();
@@ -1174,7 +1178,6 @@ function MainContent() {
     const visibleCards = filtered.visibleCards;
     const addedNewCount = visibleCards.filter(item => item.phase === 'new' && !savedCardIds.has(item.card.id)).length;
     if (extraNewCards > 0) {
-      const selectedNames = (response.studyLevels ?? []).map(level => STUDY_LEVEL_LABELS[level].zh).join('、');
       recordAppLog('info', ['[study-extra] candidates', {
         requested: extraNewCards, selectedLevels: response.studyLevels, wordNewCount: response.newCount,
         eligibleWordCount: extraWordCards.length, phraseNewCount: phraseQueue.newCount, addedNewCount,
@@ -1182,16 +1185,7 @@ function MainContent() {
       }]);
       if (addedNewCount === 0) {
         const unqueuedWords = normalizedCards.filter(card => card.study.queuePhase === 'new' && !savedCardIds.has(card.id));
-        if (filterNonGenshinExamples && unqueuedWords.length > 0) {
-          throw new Error('本次返回的新单词均不符合原神例句筛选。可到“我的”关闭“过滤非原神例句”，或调整学习范围后重试；并非全部词库已学完。');
-        }
-        if (normalizedCards.some(card => card.study.queuePhase === 'new' && savedCardIds.has(card.id))) {
-          throw new Error('本次返回的新单词已在今日队列中，没有重复添加。请检查例句筛选或调整学习范围后重试。');
-        }
-        if (response.phraseStudy && wordLevelsFromStudyLevels(response.studyLevels).length === 0) {
-          throw new Error(`所选范围（${selectedNames}）没有可追加的未学词组：已学过或已在今日队列中的项目不会重复加入。可调整学习范围；这不代表全部词库已学完。`);
-        }
-        throw new Error(`本次未获取到所选范围（${selectedNames}）可追加的新内容，请检查学习范围或切换级别后重试；这不代表全部词库已学完。`);
+        return { addedNewCount, filteredOut: filterNonGenshinExamples && unqueuedWords.length > 0 };
       }
     }
     timing?.add('queuePreparation', queueStarted);
@@ -1385,14 +1379,18 @@ function MainContent() {
       const prepared = await prepareStudyResponse(deck.id, { extraNewCards: 10, excludedCardIds });
       const result = await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
         true, prepared.resetPreviewQueue ? 0 : 10, undefined, undefined, prepared);
-      if (result && !prepared.resetPreviewQueue && result.addedNewCount < 10) setExtraStudyMessage(`本次追加了 ${result.addedNewCount} 个新内容，当前所选范围未返回更多符合条件的项目。`);
+      if (result && !prepared.resetPreviewQueue && result.addedNewCount === 0) {
+        setExtraStudyMessage('filteredOut' in result && result.filteredOut
+          ? (en ? 'No more items match your example filter.' : '暂无符合例句筛选条件的新内容。')
+          : (en ? 'No more new items in your selection.' : '当前学习范围内暂无可追加的新内容。'));
+      }
     } catch (caught) {
       recordAppLog('warn', ['[study-extra] failed', caught instanceof Error ? caught.message : String(caught)]);
-      setExtraStudyMessage(caught instanceof Error ? caught.message : '暂时无法追加学习内容，请重试。');
+      setExtraStudyMessage(en ? 'Could not add more. Try again.' : '暂时无法追加，请重试。');
     } finally {
       setLoadingExtraCards(false);
     }
-  }, [applyStudyResponse, deck, loadingExtraCards]);
+  }, [applyStudyResponse, deck, en, loadingExtraCards]);
 
   useEffect(() => {
     const timing = beginPreparation('open');
@@ -1471,7 +1469,7 @@ function MainContent() {
               const syncStarted = PERF_DEBUG_ENABLED ? performance.now() : 0;
               const elapsed: { studySync?: number; favoriteSync?: number } = {};
               const studySyncPromise = flushStudySyncQueue(true).catch(error => {
-                  if (active) setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。');
+                  if (active) recordAppLog('warn', ['[study] sync deferred', error]);
                   throw error;
                 }).finally(() => {
                   if (PERF_DEBUG_ENABLED) elapsed.studySync = Math.round(performance.now() - syncStarted);
@@ -1492,7 +1490,6 @@ function MainContent() {
                   recordAppLog('warn', ['[offline-study] server does not expose offline bootstrap; keeping the current queue']);
                   return;
                 }
-                if (active) setError(`离线学习资料暂未更新：${error instanceof Error ? error.message : String(error)}`);
                 recordAppLog('warn', ['[offline-study] background snapshot refresh failed', error]);
               });
               void Promise.allSettled([studySyncPromise, favoriteSyncPromise, offlinePreparationPromise]).then(results => {
@@ -1562,6 +1559,8 @@ function MainContent() {
     setMemoryMessage(null);
     setMemoryEditorOpen(false);
     setFavoriteError(null);
+    setRatingError(null);
+    setWordAudioError(null);
     unloadAudio();
   }, [currentVisit?.key, unloadAudio]);
 
@@ -1578,7 +1577,7 @@ function MainContent() {
 
   useEffect(() => {
     const retrySync = (force = false) => {
-      void flushStudySyncQueue(force).catch(error => setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。'));
+      void flushStudySyncQueue(force).catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
       void flushStudyActivityQueue().catch(error => console.warn('[study-activity] deferred sync', error));
       void flushFavoriteMutations().catch(() => undefined);
     };
@@ -1598,7 +1597,7 @@ function MainContent() {
       appStateRef.current = state;
       if (state === 'active') retrySync();
       else if (state === 'background') {
-        void flushStudySyncQueue().catch(error => setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。'));
+        void flushStudySyncQueue().catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
         void flushStudyActivityQueue().catch(error => console.warn('[study-activity] background sync deferred', error));
         void flushFavoriteMutations().catch(error => console.warn('[favorites] background sync deferred', error));
       }
@@ -1640,11 +1639,12 @@ function MainContent() {
           : { action: 'remove', word: favoriteWord, ...(currentCard.study.cardId.startsWith('bw1~') ? { studyCardId: currentCard.study.cardId } : {}) });
       }
     } catch (caught) {
-      setFavoriteError(caught instanceof Error ? caught.message : '收藏状态保存失败，请重试');
+      recordAppLog('warn', ['[study] favorite failed', caught]);
+      setFavoriteError(en ? 'Could not update favorite. Try again.' : '收藏未更新，请重试。');
     } finally {
       setFavoriteUpdating(false);
     }
-  }, [currentCard, currentFavorite, currentFavoriteKnown, favoriteUpdating]);
+  }, [currentCard, currentFavorite, currentFavoriteKnown, en, favoriteUpdating]);
 
   useFocusEffect(useCallback(() => {
     if (pronunciationVisitKey === undefined || currentCard?.study.kind === 'phrase') return;
@@ -1662,7 +1662,7 @@ function MainContent() {
     if (Platform.OS === 'android') {
       const pendingWidgetEvent = await getPendingStudyWidgetRatingEventId();
       if (pendingWidgetEvent) {
-        setError('桌面评分尚未完成，请稍后再评当前卡片。');
+        setRatingError(en ? 'Your widget rating is being saved. Please wait.' : '正在保存桌面卡片的评分，请稍候。');
         return;
       }
       const latestWidgetEvent = await getLastStudyWidgetRatingEventId();
@@ -1676,6 +1676,7 @@ function MainContent() {
     if (!deck || !currentCard || !currentQueueItem || currentRating || !todayStudy || currentQueueIndex < 0 || reviewActionRef.current) return;
     if (answerMode === 'after-answer' && !showBack) return;
     reviewActionRef.current = true;
+    setRatingError(null);
     setSavingRating(true);
     const ratedVisitKey = currentVisit?.key;
 
@@ -1801,7 +1802,7 @@ function MainContent() {
         ...todayStudy, cards: cachedCards, reviewCount: fullCounts.reviewCount, newCount: fullCounts.newCount,
       }, updatedWordProgress, updatedPhraseProgress, currentQueueItem.phase === 'new');
       setTodayStudy(updatedTodayStudy);
-      void writeTodayStudyCache(updatedTodayStudy).catch(error => setError(`评分已保存在同步队列，但学习缓存更新失败：${error instanceof Error ? error.message : String(error)}`));
+      void writeTodayStudyCache(updatedTodayStudy).catch(error => recordAppLog('error', ['[study] post-rating cache update failed', error]));
       const savedQueueSnapshot = {
         version: 2 as const,
         deckId: deck.id,
@@ -1831,14 +1832,17 @@ function MainContent() {
               await updateCompletedVocabularyCacheAfterReview({ kind: 'word', word: completedWord, userId: ratedByUserId, ...common });
             }
           } catch (error) {
-            setError(`评分已保存，但本机完成记录更新失败：${error instanceof Error ? error.message : String(error)}`);
+            recordAppLog('error', ['[study] post-rating cache update failed', error]);
           }
         })
-        .catch(error => setError(`评分已保存，但今日队列缓存更新失败：${error instanceof Error ? error.message : String(error)}`));
-      void flushStudySyncQueue().catch(error => setError(error instanceof Error ? error.message : '学习同步失败，本机记录已保留。'));
+        .catch(error => recordAppLog('error', ['[study] post-rating cache update failed', error]));
+      void flushStudySyncQueue().catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
       void flushFavoriteMutations().catch(() => undefined);
     } catch (err) {
-      Alert.alert('Could not queue review', err instanceof Error ? err.message : 'The review could not be saved on this device.');
+      recordAppLog('error', ['[study] rating failed', err]);
+      setRatingError(String(err).includes('其他窗口')
+        ? (en ? 'Another tab changed this card. Refresh before trying again.' : '其他页面更新了学习记录，请刷新后重试。')
+        : (en ? 'Rating not saved. Please try again.' : '评分未保存，请重试。'));
     } finally {
       reviewActionRef.current = false;
       setSavingRating(false);
@@ -1861,7 +1865,7 @@ function MainContent() {
   nextActionRef.current = showNextCard;
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !focused || !currentCard || memoryEditorOpen) return;
+    if (Platform.OS !== 'web' || !focused || !currentCard || memoryEditorOpen || confirmingMastery) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       const action = desktopShortcut(event, ['flip', 'previous', 'next', 'again', 'hard', 'good', 'easy']);
       if (!action || savingRating) return;
@@ -1875,7 +1879,7 @@ function MainContent() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentCard, currentRating, difficultyMode, focused, memoryEditorOpen, savingRating, showBack]);
+  }, [confirmingMastery, currentCard, currentRating, difficultyMode, focused, memoryEditorOpen, savingRating, showBack]);
 
   const handleSaveMemory = async () => {
     if (currentCard?.study.kind === 'phrase') return;
@@ -1898,7 +1902,8 @@ function MainContent() {
         };
       }
     } catch (err) {
-      setMemoryMessage(err instanceof Error ? err.message : 'Failed to save');
+      recordAppLog('warn', ['[study] note save failed', err]);
+      setMemoryMessage(en ? 'Note not saved. Try again.' : '笔记未保存，请重试。');
     } finally {
       setSavingMemory(false);
     }
@@ -1999,7 +2004,7 @@ function MainContent() {
       try {
         if (!await startAutoplaySleepTimer()) return;
       } catch (caught) {
-        Alert.alert('自动播放未开始', caught instanceof Error ? caught.message : '读取定时设置失败，请到“我的 → 设置”重试。');
+        recordAppLog('warn', ['[study] autoplay timer unavailable', caught]);
         return;
       }
     }
@@ -2036,7 +2041,8 @@ function MainContent() {
       if (ownsRequest()) {
         setLoadingExampleDialogId(null);
         setIsExampleAudioLoading(false);
-        setExampleAudioProblem(caught instanceof Error ? caught.message : '无法停止上一段发音，请重试');
+        recordAppLog('warn', ['[study] playback unavailable', caught]);
+        setExampleAudioProblem('暂时无法播放');
       }
       return;
     }
@@ -2122,7 +2128,7 @@ function MainContent() {
         () => !cancelled && studyFocusedRef.current && exampleAutoplayVisitKeyRef.current !== visitKey, async () => {
         exampleAutoplayVisitKeyRef.current = visitKey;
         await playExampleAudio(true);
-      }).catch(caught => { if (!cancelled) setError(caught instanceof Error ? caught.message : '例句自动播放失败，请重试。'); });
+      }).catch(caught => { if (!cancelled) recordAppLog('warn', ['[study] autoplay failed', caught]); });
     }, 450);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [canPlayExample, canPlayWord, visibleSelectedExample?.audioTarget, currentVisit?.key, exampleAudioAutoplay, exampleAudioKey, exampleEn, isPhraseCard, playExampleAudio]);
@@ -2134,7 +2140,7 @@ function MainContent() {
       const pronunciation = wordAudioVisitRef.current;
       void afterStudyWordAudio(!isPhraseCard && canPlayWord ? pronunciation?.completion : undefined,
         () => !cancelled && studyFocusedRef.current, () => playExampleAudio(true))
-        .catch(caught => { if (!cancelled) setError(caught instanceof Error ? caught.message : '例句自动播放失败，请重试。'); });
+        .catch(caught => { if (!cancelled) recordAppLog('warn', ['[study] autoplay failed', caught]); });
     }, 250);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [canPlayWord, isPhraseCard, playExampleAudio]));
@@ -2221,7 +2227,7 @@ function MainContent() {
           <View style={styles.centerCard}><Text style={styles.centerText}>{en ? 'No deck available. Check your study settings in Me.' : '还没有可用词库，请在“我的”中检查学习偏好。'}</Text></View>
         )}
 
-        {!!error && <View style={styles.errorCard}><Text style={styles.errorText}>{error}</Text><PressableButton onPress={() => {
+        {!!error && <View style={styles.errorCard}><Text style={styles.errorText}>{en ? 'Could not load your study session. Try again.' : '学习内容暂时无法加载，请重试。'}</Text><PressableButton onPress={() => {
           if (deck) void (sessionDateRef.current !== studyDateKey(new Date()) ? refreshStudyDay() : reloadDeck());
           else setStartupRetryAttempt(attempt => attempt + 1);
         }} disabled={loadingDecks}>{en ? 'Retry' : '重试'}</PressableButton></View>}
@@ -2278,45 +2284,40 @@ function MainContent() {
               </TouchableOpacity>}
               <View style={styles.wordRow}>
                 <View style={styles.wordTextWrap}>
-                  <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={[styles.wordText, { fontSize: studyWordFontSize(word), lineHeight: studyWordFontSize(word) + 7 }]}>{word}</Text>
+                  <Text style={[styles.wordText, { fontSize: studyWordFontSize(word), lineHeight: studyWordFontSize(word) + 7 }]}>{word}</Text>
                   {!!phraseLevelLabel && <Text style={styles.frequencyText}>{phraseLevelLabel}</Text>}
                   {!isPhraseCard && <View style={styles.pronunciationPill}><Text style={styles.phoneticText}>{phonetic ?? (en ? 'No IPA' : '暂无音标')}</Text></View>}
                   {!isPhraseCard && !!word && <Text style={styles.frequencyText}>{wordFrequencyLabel}</Text>}
                 </View>
-                <View style={styles.wordActions}>
-                  {!currentRating && <TouchableOpacity
+                <View style={styles.wordTools}>
+                  <View style={styles.wordActions}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
+                      accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
+                      disabled={favoriteUpdating || !currentFavoriteKnown}
+                      onPress={() => void toggleCurrentFavorite()}
+                      style={styles.favoriteButton}
+                    >
+                      <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || (!currentFavoriteKnown && !favoriteReadError)} />
+                    </TouchableOpacity>
+                    {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio()} />}
+                  </View>
+                  {canMarkMastered && <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={savingRating ? (en ? 'Saving rating' : '正在保存评分') : answerMode === 'after-answer' && !showBack ? (en ? 'Reveal the answer to mark as mastered' : '显示答案后可标记为已掌握') : (en ? 'Mark as mastered' : '标记为已掌握')}
-                    accessibilityState={{ disabled: savingRating || (answerMode === 'after-answer' && !showBack) }}
-                    disabled={savingRating || (answerMode === 'after-answer' && !showBack)}
-                    onPress={() => void handleDifficultySelect('easy', true)}
-                    style={[styles.masteredIconButton, (savingRating || (answerMode === 'after-answer' && !showBack)) && styles.masteredIconButtonDisabled]}
-                  >
-                    <Ionicons name="checkmark-done-circle-outline" size={21} color={savingRating || (answerMode === 'after-answer' && !showBack) ? colors.mutedForeground : colors.success} />
+                    accessibilityLabel={en ? 'Mark as mastered' : '标为已掌握'}
+                    onPress={() => setMasteryTarget(currentVisit)}
+                    style={styles.masteryButton}>
+                    <Text style={styles.masteryLabel}>{en ? 'Mark as mastered' : '标为已掌握'}</Text>
                   </TouchableOpacity>}
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
-                    accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
-                    disabled={favoriteUpdating || !currentFavoriteKnown}
-                    onPress={() => void toggleCurrentFavorite()}
-                    style={styles.favoriteButton}
-                  >
-                    <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || (!currentFavoriteKnown && !favoriteReadError)} />
-                  </TouchableOpacity>
-                  {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio()} />}
                 </View>
               </View>
-              {savingRating
-                ? <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Saving…' : '正在保存评分…'}</Text>
-                : !currentRating && answerMode === 'after-answer' && !showBack
-                  ? <Text style={styles.actionHint}>{en ? 'Show the answer to mark as mastered' : '显示答案后可标记熟词'}</Text>
-                  : null}
-              {!!(favoriteError || favoriteSnapshot.syncError) && <Text style={styles.favoriteError}>{favoriteError || favoriteSnapshot.syncError}</Text>}
-              {!!favoriteReadError && <TouchableOpacity accessibilityRole="button" onPress={() => void readStudyFavorites()}><Text style={styles.favoriteError}>{favoriteReadError}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
-              {!isPhraseCard && wordAudioNotice && <Text style={styles.actionHint}>{wordAudioNotice}</Text>}
+              {savingRating && <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Saving…' : '正在保存评分…'}</Text>}
+              {ratingError && <Text accessibilityRole="alert" style={styles.favoriteError}>{ratingError}</Text>}
+              {!!favoriteError && <Text style={styles.favoriteError}>{favoriteError}</Text>}
+              {!currentFavoriteKnown && !!favoriteReadError && <TouchableOpacity accessibilityRole="button" onPress={() => void readStudyFavorites()}><Text style={styles.favoriteError}>{en ? 'Favorites unavailable' : '收藏暂时不可用'}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
               {!isPhraseCard && wordAudioError && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{wordAudioError}</Text>}
-              {autoplaySleepEnded && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{en ? 'Sleep timer ended. Playback paused.' : '自动播放定时结束，已暂停播放。'}</Text>}
+              {autoplaySleepEnded && <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Sleep timer ended. Playback paused.' : '自动播放定时结束，已暂停播放。'}</Text>}
 
               {!showBack ? (
                 <>
@@ -2502,7 +2503,7 @@ function MainContent() {
             <PressableButton onPress={() => setShowBack((value) => !value)} disabled={savingRating} variant="secondary" containerStyle={styles.answerToggleButton}>{showBack ? t('study.hideAnswer') : t('study.showAnswer')}</PressableButton>
             <PressableButton onPress={showNextCard} disabled={savingRating} variant="secondary" containerStyle={styles.navigationButton}>{en ? 'Skip ›' : '跳过 ›'}</PressableButton>
           </View>}
-          {currentRating ? <Text style={styles.ratingRecorded}>{currentMastered ? (en ? 'Mastered. No further reviews scheduled.' : '已标记为熟练，不再安排复习。') : en ? `Rated: ${difficultyLabel(currentRating, difficultyMode, locale)}.` : `已记录：${difficultyLabel(currentRating, difficultyMode, locale)}。`}{en ? ' You can keep reading or move to the next word.' : '你可以继续查看，或手动前往下一词。'}</Text> : answerMode === 'after-answer' && !showBack ? null : <View style={styles.difficultyGrid}>
+          {currentRating ? <Text style={styles.ratingRecorded}>{currentMastered ? (en ? 'Mastered. No further reviews scheduled.' : '已掌握，不再安排复习。') : en ? `Rated: ${difficultyLabel(currentRating, difficultyMode, locale)}.` : `已记录：${difficultyLabel(currentRating, difficultyMode, locale)}。`}{en ? ' You can keep reading or move to the next word.' : '你可以继续查看，或手动前往下一词。'}</Text> : answerMode === 'after-answer' && !showBack ? null : <View style={styles.difficultyGrid}>
             {difficultyMode === 'two' ? <>
               <DifficultyButton difficulty="again" label={en ? 'Unfamiliar' : '不熟悉'} nextReview={reviewPreview.again} disabled={savingRating} onPress={() => void handleDifficultySelect('again')} />
               <DifficultyButton difficulty="good" label={en ? 'Familiar' : '熟悉'} nextReview={reviewPreview.good} disabled={savingRating} onPress={() => void handleDifficultySelect('good')} />
@@ -2516,6 +2517,12 @@ function MainContent() {
         </View>
       )}
 
+      {confirmingMastery && <MasteryDialog word={word} en={en}
+        onCancel={() => setMasteryTarget(null)}
+        onConfirm={() => {
+          setMasteryTarget(null);
+          if (studyFocusedRef.current && currentVisitKeyRef.current === masteryTarget.key) void handleDifficultySelect('easy', true);
+        }} />}
       <AppBottomNav active="study" />
       {memoryEditorOpen ? <Modal visible transparent animationType="fade" onRequestClose={() => { if (!savingMemory) setMemoryEditorOpen(false); }}>
         <KeyboardViewport style={styles.memoryEditorBackdrop}>
@@ -2565,7 +2572,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   reviewActions: { width: '100%', flexDirection: 'row', gap: spacing.sm },
   reviewAction: { flex: 1 },
   completedAction: { flex: 1 },
-  extraStudyMessage: { color: colors.error, fontSize: typography.sizes.sm, textAlign: 'center' },
+  extraStudyMessage: { color: colors.mutedForeground, fontSize: typography.sizes.sm, textAlign: 'center' },
   errorCard: { backgroundColor: colors.errorLight, borderRadius: borderRadius.lg, padding: spacing.lg },
   errorText: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 20 },
   deckCard: { backgroundColor: colors.surface, borderRadius: surfaceRadius.emphasis, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
@@ -2610,18 +2617,19 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   originQuestTitle: { marginTop: 2, color: colors.foreground, fontSize: typography.sizes.xs },
   originQuestAction: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   originQuestPhraseAction: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
-  wordRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: spacing.xs },
-  wordTextWrap: { flex: 1, minWidth: 0 },
+  wordRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: spacing.sm, paddingVertical: spacing.xs },
+  wordTextWrap: { flexGrow: 1, flexShrink: 1, flexBasis: 155, minWidth: 0 },
   wordText: { letterSpacing: -0.5, fontWeight: '700', color: colors.foreground },
   pronunciationPill: { marginTop: spacing.xs, alignSelf: 'flex-start' },
   phoneticText: { fontSize: typography.sizes.sm, lineHeight: 19, color: colors.mutedForeground },
   frequencyText: { marginTop: 2, fontSize: typography.sizes.xs, lineHeight: 16, color: colors.mutedForeground },
   wordActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   favoriteButton: { width: 30, height: 30, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  masteredIconButton: { width: 30, height: 30, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  masteredIconButtonDisabled: { opacity: 0.55 },
+  wordTools: { marginLeft: 'auto', alignItems: 'flex-end', gap: spacing.xs },
+  masteryButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
+  masteryLabel: { fontSize: typography.sizes.xs, fontWeight: '600', color: colors.primary },
   actionHint: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs },
-  favoriteError: { marginBottom: spacing.sm, color: colors.error, fontSize: typography.sizes.xs },
+  favoriteError: { marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   answerStack: { marginTop: spacing.md, gap: 0 },
   blockCard: { borderBottomWidth: 1, borderColor: colors.border, backgroundColor: 'transparent', paddingHorizontal: 0, paddingVertical: spacing.md },
   blockLabel: { marginBottom: spacing.xs, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, color: colors.mutedForeground, textTransform: 'uppercase' },

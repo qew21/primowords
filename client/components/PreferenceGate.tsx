@@ -135,7 +135,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
   useEffect(() => {
     if (enabled !== false) return;
     // Hiding Study must not strand reviews queued before the switch.
-    void clearStudyWidgetCard().catch(caught => setError(String(caught)));
+    void clearStudyWidgetCard().catch(caught => console.warn('[study-widget] clear', caught));
     void flushStudySyncQueue(true).catch(caught => console.warn('[preferences] Pending reviews retained for retry', caught));
   }, [enabled, accountId, attempt]);
 
@@ -200,7 +200,7 @@ export function PreferenceGate({ name, children }: PropsWithChildren<{ name: str
   if (!app) return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
     {!error ? <ActivityIndicator color={colors.primary} accessibilityLabel="正在读取偏好" /> : <>
       <Text style={{ color: colors.foreground, fontWeight: '600' }}>无法读取账号偏好</Text>
-      <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError || error}</Text>
+      <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError ? '暂时无法退出，请重试。' : '请检查网络后重试。'}</Text>
       <TouchableOpacity accessibilityRole="button" onPress={retry}><Text style={{ padding: 12, color: colors.primary }}>重试</Text></TouchableOpacity>
       <TouchableOpacity accessibilityRole="button" onPress={() => void signOutSession().then(() => router.replace('/login')).catch(e => setLogoutError(String(e)))}>
         <Text style={{ padding: 12, color: colors.primary }}>重新登录</Text>
@@ -209,8 +209,8 @@ export function PreferenceGate({ name, children }: PropsWithChildren<{ name: str
   </View>;
   if (app.needsSetup) return <StudySetup />;
   return <>
-    {error ? <TouchableOpacity accessibilityRole="button" onPress={retry} style={{ backgroundColor: colors.errorLight, padding: 12 }}>
-      <Text style={{ color: colors.foreground }}>{app.locale === 'zh' ? '偏好同步失败，点此重试' : 'Could not sync preferences. Tap to retry.'} · {error}</Text>
+    {error ? <TouchableOpacity accessibilityRole="button" onPress={retry} style={{ backgroundColor: colors.primarySoft, padding: 12 }}>
+      <Text style={{ color: colors.foreground }}>{app.locale === 'zh' ? '偏好同步失败，点此重试' : 'Could not sync preferences. Tap to retry.'}</Text>
     </TouchableOpacity> : null}
     {children}
   </>;

@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useOptionalAppPreferences } from '../lib/app-preferences';
 import siteConfig from '../../shared/public-site-config.json';
 import { useLocalSearchParams } from 'expo-router';
@@ -55,11 +56,11 @@ function SharedSentence({ source, presentation }: { source: SavedSentenceSource;
         const url = await resolveSharedSentenceAudioUrl(source, result, presentation);
         if (current) setAudioUrl(url);
       } catch (error: unknown) {
-        if (current) setAudioError(error instanceof Error ? error.message : english ? 'Could not load audio. Try again.' : '无法读取原声，请重试。');
+        if (current) setAudioError(actionFailure(error, english ? 'Could not load audio. Try again.' : '无法读取原声，请重试。'));
       }
     }).catch((error: unknown) => {
       if (current) {
-        setContentError(error instanceof Error ? error.message : english ? 'Could not load this line. Try again.' : '台词加载失败，请重试。');
+        setContentError(actionFailure(error, english ? 'Could not load this line. Try again.' : '台词加载失败，请重试。'));
         setLoading(false);
       }
     });
@@ -83,7 +84,7 @@ function SharedSentence({ source, presentation }: { source: SavedSentenceSource;
         setSaved(true);
       }
     } catch (error: unknown) {
-      setActionError(error instanceof Error ? error.message : english ? 'Could not complete this action. Try again.' : '操作失败，请重试。');
+      setActionError(actionFailure(error, english ? 'Could not complete this action. Try again.' : '操作失败，请重试。'));
     } finally {
       actionPending.current = false;
       setBusy(false);

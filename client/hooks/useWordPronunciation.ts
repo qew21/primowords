@@ -112,7 +112,7 @@ export function useWordPronunciation(
       if (!speechEnabled) {
         if (Platform.OS === 'web') {
           recordAppLog('warn', ['[word-pronunciation] levelled word audio unavailable; browser speech is restricted to unlevelled word selections', { word: text }, failure]);
-          onErrorRef.current('此级别单词的录音暂不可用，请检查随包音频或服务器录音索引后重试。');
+          onErrorRef.current('暂时无法播放，请稍后再试。');
           finished();
           return;
         }
@@ -126,9 +126,7 @@ export function useWordPronunciation(
         return;
       }
       if (failure) {
-        recordAppLog('error', ['[word-pronunciation] recording unavailable; using device speech', { word: text }, failure]);
-        const detail = failure instanceof Error ? failure.message : String(failure);
-        onErrorRef.current(`单词音频暂不可用，已改用系统发音：${detail}。可再次点击重试。`);
+        recordAppLog('warn', ['[word-pronunciation] recording unavailable; using device speech', { word: text }, failure]);
       }
       setSource('speech');
       setLoading(false);

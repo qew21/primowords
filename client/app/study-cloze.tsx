@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -64,7 +65,7 @@ export default function StudyClozeScreen() {
     })().catch(caught => {
       if (active) {
         setQuestions([]);
-        setError(caught instanceof Error ? caught.message : (zh ? '原神例句读取失败，请重试。' : 'Could not load Genshin examples. Try again.'));
+        setError(actionFailure(caught, (zh ? '原神例句读取失败，请重试。' : 'Could not load Genshin examples. Try again.')));
       }
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

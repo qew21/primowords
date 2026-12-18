@@ -145,7 +145,7 @@ export default function StudyReviewScreen() {
       if (event.phase === 'loading' || event.phase === 'recording' || event.phase === 'speech') setPronunciationError(null);
       if (event.phase === 'failed') {
         if (!deviceSpeechEnabled && event.reason === 'no-recording') setMissingWordRecording(word);
-        else setPronunciationError(event.error instanceof Error ? event.error.message : (zh ? '发音失败，请重试。' : 'Could not play the pronunciation. Try again.'));
+        else setPronunciationError((zh ? '发音失败，请重试。' : 'Could not play the pronunciation. Try again.'));
       }
     },
   }), [pronunciationPlayer, stopAudio, zh]);
@@ -181,7 +181,7 @@ export default function StudyReviewScreen() {
       setHistory(items);
       setQuizHistory(eligible);
     })().catch(caught => {
-      if (active) { setHistory([]); setError(caught instanceof Error ? caught.message : (zh ? '今日学习记录读取失败，请重试。' : 'Could not load today’s activity. Try again.')); }
+      if (active) { console.warn('[study-review]', caught); setHistory([]); setError((zh ? '今日学习记录读取失败，请重试。' : 'Could not load today’s activity. Try again.')); }
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [deckId, dateKey, attempt, zh]);
@@ -412,7 +412,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   disabled: { opacity: 0.5 },
   errorBox: { padding: spacing.lg, gap: spacing.md },
   errorText: { color: colors.error, fontSize: typography.sizes.sm, lineHeight: 21 },
-  audioError: { marginHorizontal: spacing.md, marginTop: spacing.sm, color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
+  audioError: { marginHorizontal: spacing.md, marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   list: { padding: spacing.md, paddingBottom: spacing['2xl'] },
   sectionTitle: { marginTop: spacing.sm, marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   wordCard: { minHeight: 66, marginBottom: spacing.sm, paddingHorizontal: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, ...shadows.sm },

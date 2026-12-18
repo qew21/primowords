@@ -196,10 +196,8 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
         setActivityRecovery(result.activityRecovery);
       } catch (caught) {
         if (request.current === id) {
-          const networkMessage = zh ? '暂时无法连接服务器，请检查网络后重试。' : 'Could not reach the server. Check your connection and try again.';
-          setError(caught instanceof Error
-            ? (caught.message.includes('[Network request failed]') ? networkMessage : caught.message)
-            : (zh ? '学习数据读取失败，请重试。' : 'Could not load statistics. Try again.'));
+          console.warn('[statistics] load failed', caught);
+          setError(zh ? '请检查网络后重试。' : 'Check your connection and try again.');
         }
       } finally {
         if (request.current === id) { setLoading(false); setRefreshing(false); }
@@ -238,14 +236,14 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
       ? (zh ? '学习记录已保存在本机。登录原账号即可继续同步。' : 'Your records are saved on this device. Sign in to the original account to sync.')
       : syncStatus.failedCount > 0
         ? (zh ? `${syncStatus.failedCount}条记录未能同步，云端统计可能尚未包含这些记录` : `Failed to sync ${syncStatus.failedCount} ${syncStatus.failedCount === 1 ? 'record' : 'records'}. Statistics may be incomplete.`)
-        : syncError || (zh ? '同步未完成，学习记录已保存在本机。' : 'Sync is incomplete. Records are saved on this device.');
+        : (zh ? '同步未完成，学习记录已保存在本机。' : 'Sync is incomplete. Records are saved on this device.');
   const today = data?.insights.today;
   const progress = today && today.dailyNewGoal > 0 ? Math.min(100, today.newCards / today.dailyNewGoal * 100) : null;
   return <View style={[styles.screen, mode === 'modal' && styles.modalSurface]}>
     {mode === 'modal' && onClose ? <View style={styles.modalToolbar}><TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '关闭学习数据' : 'Close statistics'} onPress={onClose} style={styles.iconButton}><Feather name="x" size={22} color={colors.foreground} /></TouchableOpacity></View> : null}
     {loading ? <View style={styles.centerState}><ActivityIndicator color={colors.primary} /><Text style={styles.smallLabel}>{zh ? '正在读取学习数据…' : 'Loading statistics…'}</Text></View> : !data ? <View style={styles.centerState}><Feather name="alert-circle" size={30} color={colors.mutedForeground} /><Text style={styles.sectionTitle}>{zh ? '学习数据暂时无法读取' : 'Could not load statistics'}</Text><Text style={styles.stateMessage}>{error}</Text><TouchableOpacity accessibilityRole="button" disabled={refreshing} onPress={() => void loadStats(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{refreshing ? (zh ? '正在重试…' : 'Retrying…') : (zh ? '重新加载' : 'Reload')}</Text></TouchableOpacity></View> : <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadStats(true)} colors={[colors.primary]} tintColor={colors.primary} />}>
       <View style={styles.pageHeader}><Text style={styles.pageTitle}>{zh ? '学习数据' : 'Study stats'}</Text><View style={styles.headerMeta}><Text style={styles.smallLabel}>{shortDate(data.insights.today.date)} · {localDate(data.insights.today.date).toLocaleDateString(region, { weekday: 'short' })}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '刷新学习数据' : 'Refresh statistics'} disabled={refreshing} onPress={() => void loadStats(true)} style={styles.syncButton}>{refreshing ? <ActivityIndicator size="small" color={colors.primary} /> : <Feather name={pending ? 'alert-circle' : 'check-circle'} size={13} color={pending ? colors.warning : colors.primary} />}<Text style={[styles.syncText, pending && styles.warningText]}>{refreshing ? (zh ? '更新中' : 'Updating…') : syncLabel}</Text>{!refreshing ? <Feather name="refresh-cw" size={12} color={colors.mutedForeground} /> : null}</TouchableOpacity></View></View>
-      {error ? <View style={styles.errorCard}><Text style={styles.errorText}>{zh ? '更新失败，当前显示上次加载的数据。' : 'Refresh failed. Showing the previous data. '}{error}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void loadStats(true)}><Text style={styles.linkText}>{zh ? '重新加载' : 'Reload'}</Text></TouchableOpacity></View> : null}
+      {error ? <View style={styles.errorCard}><Text style={styles.errorText}>{zh ? '暂时无法更新，以下是上次的学习数据。' : 'Showing the last update.'}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void loadStats(true)}><Text style={styles.linkText}>{zh ? '重新加载' : 'Reload'}</Text></TouchableOpacity></View> : null}
       {updatedAt ? <Text style={styles.smallLabel}>{zh ? '数据更新于' : 'Last updated'} {new Date(updatedAt).toLocaleString(region, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</Text> : null}
       {pending ? <View style={styles.notice}><Feather name="cloud-off" size={17} color={colors.warning} /><View style={styles.noticeCopy}><Text style={styles.noticeText}>{syncNotice}</Text>{!needsRecovery && syncStatus.authRequired && <TouchableOpacity onPress={() => router.push('/login')}><Text style={styles.linkText}>{zh ? '重新登录' : 'Sign in again'}</Text></TouchableOpacity>}{!needsRecovery && !syncStatus.authRequired ? <View style={styles.noticeActions}><TouchableOpacity disabled={syncAction} onPress={() => void retrySync()}><Text style={styles.linkText}>{syncAction ? (zh ? '重试中…' : 'Retrying…') : (zh ? '重试同步' : 'Retry sync')}</Text></TouchableOpacity>{syncStatus.failedCount > 0 ? <TouchableOpacity disabled={syncAction} onPress={discardSync}><Text style={styles.smallLabel}>{zh ? '丢弃记录' : 'Discard records'}</Text></TouchableOpacity> : null}</View> : null}</View></View> : null}
       <View style={styles.todayCard}>
@@ -367,8 +365,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   noticeCopy: { flex: 1, gap: spacing.sm },
   noticeText: { color: colors.foreground, fontSize: typography.sizes.xs, lineHeight: 19 },
   noticeActions: { flexWrap: 'wrap', flexDirection: 'row', gap: spacing.xl, alignItems: 'center' },
-  errorCard: { padding: spacing.md, backgroundColor: colors.errorLight, borderRadius: borderRadius.md, gap: spacing.sm },
-  errorText: { color: colors.error, fontSize: typography.sizes.xs, lineHeight: 19 },
+  errorCard: { padding: spacing.md, backgroundColor: colors.primarySoft, borderRadius: borderRadius.md, gap: spacing.sm },
+  errorText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 19 },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
   stateMessage: { color: colors.mutedForeground, fontSize: typography.sizes.sm, textAlign: 'center', lineHeight: 22 },
   primaryButton: { paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primary },

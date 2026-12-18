@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -24,7 +25,7 @@ export function WebContentDataGate({ children, scope = 'word-knowledge' }: { chi
     void initializeWebContentStudyData(scope).then(() => {
       if (active) setResult({ attempt, scope, error: null });
     }).catch((error: unknown) => {
-      if (active) setResult({ attempt, scope, error: error instanceof Error ? error.message : String(error) });
+      if (active) setResult({ attempt, scope, error: actionFailure(error, 'web study content') });
     });
     return () => { active = false; window.clearTimeout(loadingTimer); };
   }, [attempt, scope]);
@@ -34,7 +35,7 @@ export function WebContentDataGate({ children, scope = 'word-knowledge' }: { chi
   const error = currentResult?.error;
   if (!error && loadingAttempt !== attempt) return <View style={styles.container} />;
   const message = error
-    ? (english ? `Could not load content. ${error}` : `内容准备失败：${error}`)
+    ? (english ? 'Could not load study materials. Try again.' : '学习资料暂时无法加载，请重试。')
     : scope === 'lexical'
       ? (english ? 'Loading words and phrases…' : '正在准备任务释义和词组数据…')
       : (english ? 'Loading vocabulary and examples…' : '正在准备词典、例句和学习资料…');

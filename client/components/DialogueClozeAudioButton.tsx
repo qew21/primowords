@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import { AppState } from 'react-native';
@@ -129,16 +130,14 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
           onDone: finished, onStopped: finished,
           onError: caught => {
             if (request !== requestId.current) return;
-            finished(); setError(caught.message || (zh ? '系统朗读失败，请重试。' : 'Text to speech failed. Try again.'));
+            finished(); setError(actionFailure(caught, zh ? '朗读失败，请重试。' : 'Text to speech failed. Try again.'));
           },
         });
       }
     } catch (caught) {
       if (request === requestId.current) {
         playingRef.current = false; setPlaying(false); releaseAudioFocus(owner.current);
-        setError(zh
-          ? `配音播放失败：${caught instanceof Error ? caught.message : '请重试'}`
-          : `Could not play audio. ${caught instanceof Error ? caught.message + ' ' : ''}Tap play to retry.`);
+        setError(actionFailure(caught, zh ? '暂时无法播放，请点击播放键重试。' : 'Tap play to retry.'));
       }
     } finally {
       if (request === requestId.current) { loadingRef.current = false; setLoading(false); }

@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useFollowPanel, type FollowTarget } from '../extensions/speech';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
@@ -122,7 +123,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     void readOneHandedMode().then((enabled) => {
       if (active) setOneHanded(enabled);
     }).catch((caught) => {
-      if (active) setLayoutError(english ? 'Could not load one-handed mode. Try again or change it in Me.' : `${caught instanceof Error ? caught.message : '读取单手模式设置失败'}。请重试，或到“我的”重新设置。`);
+      if (active) setLayoutError(english ? 'Could not load one-handed mode. Try again or change it in Me.' : actionFailure(caught, '无法读取单手模式，请重试。'));
     }).finally(() => { if (active) setLayoutLoading(false); });
     return () => { active = false; };
   }, [english, layoutReadAttempt]);
@@ -201,7 +202,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
       const favorite = !favoriteFor(word);
       await save(word, favorite);
       feedback(english ? (favorite ? 'Word saved' : 'Word removed') : (favorite ? '已收藏' : '已取消收藏'));
-    } catch (caught) { setError(caught instanceof Error ? caught.message : english ? 'Could not save. Try again.' : '收藏失败，请重试'); }
+    } catch (caught) { console.warn('[favorites]', caught); setError(english ? 'Could not save. Try again.' : '收藏失败，请重试'); }
     finally { busyRef.current = false; setBusy(false); }
   };
   const favoriteSelected = async () => {
@@ -231,7 +232,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
       await updateSavedSentence(isSentenceSaved ? 'remove' : 'add', savedSentenceSource);
       feedback(english ? (isSentenceSaved ? 'Removed from favorites' : 'Saved to favorites') : isSentenceSaved ? `已取消收藏${savedContentNoun}` : `已收藏${savedContentNoun}`);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : english ? 'Could not save. Try again.' : `收藏${savedContentNoun}失败，请重试`);
+      console.warn('[favorites]', caught); setError(english ? 'Could not save. Try again.' : `收藏${savedContentNoun}失败，请重试`);
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -253,7 +254,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     void lookupLocalGenshinTerm(termLookupQuery).then((term) => {
       if (active) setGenshinTerm(term);
     }).catch((caught) => {
-      if (active) setGenshinTermError(caught instanceof Error ? caught.message : english ? 'Could not read game terms. Update local content and retry.' : '专有名词词典读取失败，请更新内容后重试。');
+      if (active) setGenshinTermError(actionFailure(caught, english ? 'Could not read game terms. Update local content and retry.' : '暂时无法查询专有名词，请重试。'));
     }).finally(() => {
       if (active) setGenshinTermLoading(false);
     });
@@ -437,5 +438,5 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   disabled: { opacity: 0.45 },
   feedbackToast: { position: 'absolute', alignSelf: 'center', maxWidth: '90%', borderRadius: borderRadius.full, backgroundColor: colors.foreground, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   feedback: { color: colors.background, textAlign: 'center', fontSize: 13 },
-  error: { color: colors.error, fontSize: 13 },
+  error: { color: colors.mutedForeground, fontSize: 13 },
 });

@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,7 +69,7 @@ export function StudySetup() {
     try {
       await updateAppPreferences({ wordStudyEnabled: study, studyLevels: levels, locale });
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : String(caught));
+      setError(actionFailure(caught, zh ? '设置未保存，请重试。' : 'Could not save settings. Try again.'));
     }
   }
 
@@ -125,7 +126,7 @@ export function StudySetup() {
           : (zh ? '学习范围和语言随账号同步，单词模式保存在当前设备。' : 'Levels and language sync with your account. Vocabulary mode is saved on this device.')}
       </Text>}
       {!!error && <Text accessibilityRole="alert" style={styles.error}>
-        {zh ? '保存失败，请重试。' : 'Could not save. Please try again.'} {error}
+        {error}
       </Text>}
       <Pressable accessibilityRole="button" accessibilityLabel={startLabel} accessibilityState={{ disabled: saving, busy: saving }}
         disabled={saving} onPress={() => void save()}

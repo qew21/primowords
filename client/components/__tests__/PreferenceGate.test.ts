@@ -89,7 +89,7 @@ test('first login uses every study level, starts with both CET levels and reject
   expect(saveStudyPreferences).not.toHaveBeenCalled();
   jest.mocked(saveStudyPreferences).mockRejectedValueOnce(new Error('offline'));
   await press('开始使用');
-  expect(view.root.findByProps({ accessibilityRole: 'alert' }).props.children).toContain('offline');
+  expect(view.root.findByProps({ accessibilityRole: 'alert' }).props.children).toBe('设置未保存，请重试。');
   await press('学习范围');
   expect(selected()).toEqual(['高中']);
   await press('原神词组一');
@@ -130,7 +130,7 @@ test('the picker retries missing counts without resetting the draft or saving', 
   await mount();
   await press('English');
   await press('Study levels');
-  expect(view.root.findByProps({ accessibilityRole: 'alert' }).props.children).toContain('catalog unavailable');
+  expect(view.root.findByProps({ accessibilityRole: 'alert' }).props.children).toBe('Could not load study levels');
   expect(view.root.findByProps({ accessibilityLabel: 'Apply' }).props.disabled).toBe(true);
   await press('Retry');
   expect(selected()).toEqual(['CET-4', 'CET-6']);

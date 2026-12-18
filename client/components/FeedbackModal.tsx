@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { KeyboardViewport, FormScrollView, FormInput } from './KeyboardViewport';
 import { useThemeStyles } from './AppThemeProvider';
 import { useEffect, useState } from 'react';
@@ -134,7 +135,7 @@ export function FeedbackModal({
       const uri = await exportPersistentAppLogs();
       if (uri) setLogExported(true);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Failed to export logs');
+      setError(actionFailure(caught, locale === 'zh' ? '日志导出失败，请重试。' : 'Could not export logs. Try again.'));
     } finally {
       setExportingLogs(false);
     }
@@ -204,7 +205,10 @@ export function FeedbackModal({
       if (selectionError) throw new Error(t('feedback.attachmentModeConflict'));
       setAttachments(nextAttachments);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('feedback.attachmentUnavailable'));
+      const validation = ['Unavailable', 'Unsupported', 'TooMany', 'ImagesTooLarge', 'VideoTooLarge', 'ModeConflict']
+        .map(key => t('feedback.attachment' + key));
+      setError(caught instanceof Error && validation.includes(caught.message)
+        ? caught.message : actionFailure(caught, t('feedback.attachmentUnavailable')));
     } finally {
       setPicking(false);
     }
@@ -240,7 +244,7 @@ export function FeedbackModal({
       }
       onClose();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Failed to submit feedback');
+      setError(actionFailure(caught, locale === 'zh' ? '反馈未提交，请稍后重试。' : 'Could not send feedback. Try again later.'));
     } finally {
       setSubmitting(false);
     }

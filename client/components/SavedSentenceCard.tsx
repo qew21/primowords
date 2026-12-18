@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -138,7 +139,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       setResolution({
         key: requestKey,
         content: null,
-        error: error instanceof Error ? error.message : '本地原神内容读取失败',
+        error: actionFailure(error, locale === 'zh' ? '暂时无法读取这条收藏。' : 'Could not load this item.'),
       });
     });
     return () => { active = false; };
@@ -156,7 +157,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       if (active) setAudioAvailability({
         key: checkKey,
         available: false,
-        error: caught instanceof Error ? caught.message : (locale === 'zh' ? '配音信息读取失败' : 'Could not read voice availability'),
+        error: actionFailure(caught, locale === 'zh' ? '暂时无法读取配音。' : 'Could not load audio.'),
       });
     });
     return () => { active = false; };
@@ -227,18 +228,18 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       {!!display?.translation && <Text selectable style={styles.chinese}>{display.translation}</Text>}
       {(item.source.kind === 'characterVoice' || item.source.kind === 'battleVoice') && !content.voiceAudioAvailable ? <Text style={styles.noAudio}>{locale === 'zh' ? '这条语音只有文本，暂无可播放音频。' : 'This voice line has text but no playable audio.'}</Text> : null}
       {currentAudioPlaybackError ? <Text accessibilityLiveRegion="polite" style={styles.audioError}>
-        {locale === 'zh' ? `配音加载失败：${currentAudioPlaybackError}。点击同一行的播放图标重试。` : `Could not load voice audio: ${currentAudioPlaybackError}. Tap the play icon to retry.`}
+        {locale === 'zh' ? '暂时无法播放，请点击播放键重试。' : 'Tap play to try again.'}
       </Text> : null}
       {audioDialogId !== null && currentAudioAvailability?.error ? <View style={styles.audioControls}>
-        <Text accessibilityLiveRegion="polite" style={styles.audioError}>{locale === 'zh' ? `配音信息读取失败：${currentAudioAvailability.error}` : `Could not read voice availability: ${currentAudioAvailability.error}`}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.audioError}>{currentAudioAvailability.error}</Text>
         <TouchableOpacity onPress={() => setAudioAvailabilityAttempt((attempt) => attempt + 1)} style={styles.audioRetryButton}>
           <Text style={styles.audioButtonText}>{locale === 'zh' ? '重试' : 'Retry'}</Text>
         </TouchableOpacity>
       </View> : null}
     </> : content === undefined ? <View style={styles.loading}><ActivityIndicator size="small" color={colors.primary} /></View>
       : <Text style={styles.unavailable}>{loadError || (locale === 'zh'
-        ? '本地内容中暂时找不到这句话，请先同步原神内容后重试。'
-        : 'This line is not available in local content. Sync Genshin content and try again.')}</Text>}
+        ? '暂时无法显示这条收藏。'
+        : 'This line is currently unavailable.')}</Text>}
     <Text style={styles.date}>{locale === 'zh' ? '收藏于 ' : 'Saved '}{new Date(item.createdAt).toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US')}</Text>
     {wordPanelSentence ? <SentenceWordPanel sentence={wordPanelSentence} onClose={() => setWordPanelSentence(null)} /> : null}
   </View>;
@@ -257,12 +258,12 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   audioControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   audioButtonText: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   audioRetryButton: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
-  audioError: { flexShrink: 1, color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
+  audioError: { flexShrink: 1, color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   audioAvailabilityLoading: { marginTop: spacing.xs },
   noAudio: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   english: { color: colors.foreground, fontSize: typography.sizes.base, lineHeight: 25 },
   chinese: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 22 },
   loading: { minHeight: 58, alignItems: 'center', justifyContent: 'center' },
-  unavailable: { padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs, lineHeight: 18 },
+  unavailable: { padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 18 },
   date: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: 10 },
 });

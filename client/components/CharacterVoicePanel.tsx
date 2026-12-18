@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
@@ -393,7 +394,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       }
       setError(voiceKind === 'battle' ? (englishRef.current ? 'Battle voices are missing from the content package.' : '战斗语音数据未内置') : (englishRef.current ? 'Character voices are missing from the content package.' : '角色语音数据未内置'));
     }).catch((caught) => {
-      if (!cancelled) setError(caught instanceof Error ? caught.message : (voiceKind === 'battle' ? (englishRef.current ? 'Could not load battle voices.' : '战斗语音加载失败') : (englishRef.current ? 'Could not load character voices.' : '角色语音加载失败')));
+      if (!cancelled) setError(actionFailure(caught, (voiceKind === 'battle' ? (englishRef.current ? 'Could not load battle voices.' : '战斗语音加载失败') : (englishRef.current ? 'Could not load character voices.' : '角色语音加载失败'))));
     });
     return () => { cancelled = true; };
   }, [characterId, initialIndex, initialLineId, voiceKind]);
@@ -567,7 +568,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       try {
         if (!await startAutoplaySleepTimer(newAutoplaySession)) return;
       } catch (caught) {
-        setError(caught instanceof Error ? caught.message : (englishRef.current ? 'Could not load the sleep timer. Try again from Me.' : '读取自动播放定时设置失败，请到“我的 → 设置”重试。'));
+        setError(actionFailure(caught, (englishRef.current ? 'Could not load the sleep timer. Try again from Me.' : '读取自动播放定时设置失败，请到“我的 → 设置”重试。')));
         return;
       }
     }
@@ -606,7 +607,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
         voiceIndex: index,
         voiceKind,
       });
-    } catch (caught) { setError(caught instanceof Error ? caught.message : (englishRef.current ? 'Could not play audio.' : '语音播放失败')); setActiveIndex(null); }
+    } catch (caught) { setError(actionFailure(caught, (englishRef.current ? 'Could not play audio.' : '语音播放失败'))); setActiveIndex(null); }
   }, [character, foreignVoiceLanguage, language, playbackRate, player, characterId, audioLanguage, scrollToVoice, voiceKind]);
 
   const stopAudio = useCallback(() => {
@@ -848,6 +849,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   playAll: { flexShrink: 0, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: 9, backgroundColor: colors.primarySoft }, playAllText: { color: colors.primaryDark, fontWeight: typography.weights.semibold, fontSize: typography.sizes.xs },
   card: { padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, cardTarget: { borderColor: colors.accent, backgroundColor: colors.primarySoft }, cardActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, lineHeading: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, key: { flex: 1, color: colors.mutedForeground, fontSize: typography.sizes.xs, textTransform: 'capitalize' }, blindRevealButton: { minHeight: 28, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.muted }, blindRevealText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold }, play: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.primary }, audioUnavailable: { color: colors.mutedForeground, fontSize: typography.sizes.xs }, line: { marginTop: spacing.sm, color: colors.foreground, fontSize: typography.sizes.base, lineHeight: 24 }, lineHighlight: { backgroundColor: colors.accent, color: colors.primaryForeground, fontWeight: typography.weights.bold },
-  center: { minHeight: 240, alignItems: 'center', justifyContent: 'center', gap: spacing.md }, muted: { color: colors.mutedForeground }, error: { color: colors.error, marginBottom: spacing.sm },
+  center: { minHeight: 240, alignItems: 'center', justifyContent: 'center', gap: spacing.md }, muted: { color: colors.mutedForeground }, error: { color: colors.mutedForeground, marginBottom: spacing.sm },
   player: { backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }, playerProgressTrack: { height: 3, backgroundColor: colors.muted }, playerProgress: { height: 3, backgroundColor: colors.primary }, playerTools: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }, playerLanguage: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: surfaceRadius.card, backgroundColor: colors.muted }, playerLanguageButton: { minWidth: 38, paddingHorizontal: spacing.sm, paddingVertical: 5, alignItems: 'center', borderRadius: borderRadius.md }, playerLanguageButtonActive: { backgroundColor: colors.surface, ...shadows.sm }, playerLanguageText: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.semibold }, playerLanguageTextActive: { color: colors.foreground }, playerBody: { height: 64, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, playerText: { flex: 1, minWidth: 0 }, playerTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold }, playerMeta: { color: colors.mutedForeground, fontSize: 10, marginTop: 2 }, playerControls: { minWidth: 180, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs }, playerSkip: { width: 30, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerToggle: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: colors.primary }, playerRate: { minWidth: 36, height: 34, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerRateText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold }, playerClose: { width: 26, height: 34, alignItems: 'center', justifyContent: 'center' }, rateBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.28)' }, rateSheet: { padding: spacing.lg, backgroundColor: colors.surface, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet }, rateTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold, marginBottom: spacing.sm }, rateOption: { paddingVertical: spacing.md, borderRadius: 10, alignItems: 'center' }, rateOptionActive: { backgroundColor: colors.primarySoft }, rateOptionText: { color: colors.foreground, fontSize: typography.sizes.sm }, rateOptionTextActive: { color: colors.primaryDark, fontWeight: typography.weights.bold },
 });

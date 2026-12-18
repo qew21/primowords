@@ -1,3 +1,4 @@
+import { authFailure } from '../lib/action-message';
 import { KeyboardViewport, FormScrollView, FormInput } from '../components/KeyboardViewport';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useEffect, useState } from 'react';
@@ -111,7 +112,7 @@ export default function Login() {
         ? '如果收不到验证码，请核对手机号；如果该账号已注册，请返回登录或使用“忘记密码”。'
         : '如果收不到验证码，请核对邮箱地址或改用手机号注册；如果该邮箱已注册，请返回登录或使用“忘记密码”。');
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : '验证码发送失败');
+      setError(authFailure(error, '验证码发送失败'));
     } finally {
       setSendingCode(false);
     }
@@ -130,7 +131,7 @@ export default function Login() {
       setCodeCooldown(60);
       setNotice(result.message);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : '验证码发送失败');
+      setError(authFailure(error, '验证码发送失败'));
     } finally {
       setSendingCode(false);
     }
@@ -138,6 +139,7 @@ export default function Login() {
 
   const handleSubmit = async () => {
     setError(null);
+    setNotice(null);
     if (!isResetPassword && !acceptedTerms) {
       setError('请先阅读并勾选同意《用户协议》和《隐私政策》');
       return;
@@ -186,7 +188,7 @@ export default function Login() {
         navigateAfterAuthentication();
       }
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : (isResetPassword ? '密码重置失败，请稍后重试' : isSignUp ? '注册失败，请稍后重试' : '登录失败，请稍后重试'));
+      setError(authFailure(error, (isResetPassword ? '密码重置失败，请稍后重试' : isSignUp ? '注册失败，请稍后重试' : '登录失败，请稍后重试')));
     } finally {
       setLoading(false);
     }
@@ -215,7 +217,7 @@ export default function Login() {
       await setStoredUser(localUser);
       navigateAfterAuthentication();
     } catch (caught: unknown) {
-      setError(caught instanceof Error ? caught.message : '无法进入学习，请重试。');
+      setError(authFailure(caught, '无法进入学习，请重试。'));
     } finally {
       setLoading(false);
     }

@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { ArchiveThumbnail } from './ArchiveThumbnail';
 import { useAppPreferences } from '../lib/app-preferences';
 import type { VoiceLanguagePreference } from '../lib/voice-preferences';
@@ -120,7 +121,7 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
       setError(null);
     } catch (caught) {
       if (currentRequest === requestId.current) {
-        setError(caught instanceof Error ? caught.message : '游戏设定加载失败');
+        setError(actionFailure(caught, '游戏设定加载失败'));
       }
     } finally {
       if (currentRequest === requestId.current) {

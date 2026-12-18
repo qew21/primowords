@@ -1,9 +1,10 @@
+import { MasteryDialog } from '../components/MasteryDialog';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useSearchKeyboard } from '../components/KeyboardViewport';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Speech from '../lib/short-speech';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -32,7 +33,7 @@ import type { PhraseStudyItem } from '../lib/phrase-catalog';
 import { levelsForWord } from '../../shared/word-levels';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
 import { filterVocabularyEntries, getVocabularyInitials, readBundledWordCatalog, readBundledPhraseCatalog, searchBundledVocabulary, type LocalVocabularyEntry } from '../lib/vocabulary-catalog';
-import { PERF_DEBUG_ENABLED } from '../lib/app-logger';
+import { PERF_DEBUG_ENABLED, recordAppLog } from '../lib/app-logger';
 import { readStudyQueueCache, readTodayStudyCache } from '../lib/study-cache';
 import { extractWord } from '../lib/progress';
 import type { TodayStudyResponse } from '../types/anki';
@@ -184,7 +185,9 @@ function VocabularyContent() {
   const [error, setError] = useState<string | null>(null);
   const favoritesAccess = preferences.capabilities.favorites;
   const [favoriteReadError, setFavoriteReadError] = useState<string | null>(null);
-  const [completedWarning, setCompletedWarning] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<BrowseItem | null>(null);
+  const [showSavedList, setShowSavedList] = useState(false);
+  useFocusEffect(useCallback(() => () => setResetTarget(null), []));
   const [progressUpdating, setProgressUpdating] = useState<string | null>(null);
   const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([]);
   const phraseCatalogRef = useRef<import('../lib/phrase-catalog').PhraseStudyItem[] | null>(null);
@@ -301,7 +304,8 @@ function VocabularyContent() {
     } catch (caught) {
       if (requestId !== audioRequestRef.current) return;
       setSpeakingWord(null);
-      setError(caught instanceof Error ? caught.message : (locale === 'zh' ? '单词音频加载失败，请检查网络后重试' : 'Could not load word audio'));
+      recordAppLog('warn', ['[vocabulary] pronunciation', caught]);
+      setError(locale === 'zh' ? '暂时无法播放，请再点一次发音。' : 'Tap the audio button to try again.');
     }
   }, [audioPlayer, locale, speakingWord, stopAudio]);
 
@@ -325,7 +329,8 @@ function VocabularyContent() {
       setSpeakingPhraseId(phraseId);
     } catch (caught) {
       if (requestId === audioRequestRef.current) {
-        setError(caught instanceof Error ? caught.message : (locale === 'zh' ? '例句配音加载失败，请检查网络后重试' : 'Could not load example audio'));
+        recordAppLog('warn', ['[vocabulary] example audio', caught]);
+        setError(locale === 'zh' ? '暂时无法播放，请再点一次例句配音。' : 'Tap the example audio to try again.');
         releaseAudioFocus(audioFocusOwnerRef.current);
       }
     } finally {
@@ -382,7 +387,7 @@ function VocabularyContent() {
     if (!kindPreferenceResolved) return;
     if ((scope === 'selected' || scope === 'favorites') && favoritesAccess === null) return;
     if (scope === 'favorites' && !favoritesAccess) return;
-    if (refresh && (scope === 'selected' || scope === 'all') && favoritesAccess) {
+    if (refresh && scope !== 'favorites' && favoritesAccess) {
       void fetchPhraseFavorites({ forceRefresh: true }).then(() => setFavoriteReadError(null)).catch((caught: unknown) => setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。'));
     }
     const currentRequest = ++requestId.current;
@@ -391,7 +396,6 @@ function VocabularyContent() {
     if (refresh) setRefreshing(true);
     else if (page > 1) setLoadingMore(true);
     else setLoading(true);
-    if (refresh && scope === 'completed') setCompletedWarning(null);
     const loadSavedPosition = page === 1 && rememberBrowsePosition;
     let savedPosition: { page: number; index: number; itemKey: string } | null = null;
     try {
@@ -509,19 +513,12 @@ function VocabularyContent() {
           } else {
             throw new Error('已学完词库类型与当前单词/词组页不一致，请下拉刷新。');
           }
-          if (missing > 0) {
-            const contentWarning = locale === 'zh'
-              ? `${missing} 条已学完记录对应的内容不在当前内置词库中，进度记录仍保留。`
-              : `${missing} completed records are not in the bundled catalog; their progress is retained.`;
-            const syncWarning = snapshot.stale
-              ? (locale === 'zh' ? '正在显示本机上次同步的清单，联网后可下拉刷新。' : 'Showing the last local snapshot; reconnect and pull to refresh.')
-              : null;
-            setCompletedWarning([contentWarning, syncWarning].filter(Boolean).join(' '));
-          } else setCompletedWarning(snapshot.stale
-            ? (locale === 'zh' ? '正在显示本机上次同步的清单，联网后可下拉刷新。' : 'Showing the last local snapshot; reconnect and pull to refresh.')
-            : null);
+          // Completion history may outlive a catalog entry. Keep the full
+          // account snapshot intact and count only browsable results.
+          if (missing) recordAppLog('info', ['[vocabulary] outside current catalog', { kind, missing }]);
           completedBrowseItemsRef.current[kind] = items;
         }
+        setShowSavedList(Boolean(snapshot.stale));
         setAvailableInitials(getVocabularyInitials(items));
         const filtered = filterVocabularyEntries(items, debouncedQuery, initialLetter);
         resultTotal = filtered.length;
@@ -613,7 +610,8 @@ function VocabularyContent() {
       setError(null);
     } catch (caught) {
       if (currentRequest !== requestId.current) return;
-      setError(caught instanceof Error ? caught.message : 'Failed to load vocabulary');
+      recordAppLog('error', ['[vocabulary] load failed', caught]);
+      setError(locale === 'zh' ? '词库暂时无法加载，请重试。' : 'Could not load vocabulary. Try again.');
       if (page === 1) {
         setWords([]);
         restoreListPosition(loadSavedPosition ? savedPosition : null);
@@ -658,7 +656,7 @@ function VocabularyContent() {
     setTotal(0);
     setPageInfo({ page: 1, totalPages: 1 });
     setError(null);
-    setCompletedWarning(null);
+    setShowSavedList(false);
   };
 
   const switchKind = (next: VocabularyKind) => {
@@ -672,7 +670,7 @@ function VocabularyContent() {
     setTotal(0);
     setPageInfo({ page: 1, totalPages: 1 });
     setError(null);
-    setCompletedWarning(null);
+    setShowSavedList(false);
   };
 
   const toggleFavorite = useCallback(async (item: BrowseItem) => {
@@ -687,9 +685,7 @@ function VocabularyContent() {
       } else {
         const catalog = await fetchFavoriteCatalog();
         if (catalog.dictionaryIdentity !== 'headword-v1' || !catalog.dictionaryWords) {
-          throw new Error(locale === 'zh'
-            ? '当前收藏服务尚未支持单词独立收藏。操作未提交，请更新服务端后重试。'
-            : 'The favorite service does not support separate word favorites yet. Nothing was changed; update the service and try again.');
+          throw new Error('Favorite catalog does not support headword-v1');
         }
         const isFavorite = catalog.dictionaryWords.some(word => dictionaryFavoriteKey(word.word) === dictionaryFavoriteKey(item.word));
         nextFavorite = !isFavorite;
@@ -697,7 +693,8 @@ function VocabularyContent() {
       }
       if (scopeRef.current === 'favorites' && kindRef.current === item.kind && !nextFavorite) void loadRef.current();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : (locale === 'zh' ? '收藏状态保存失败' : 'Could not update favorite'));
+      recordAppLog('warn', ['[vocabulary] favorite', caught]);
+      setError(locale === 'zh' ? '收藏未更新，请稍后重试。' : 'Could not update favorite. Try again.');
     } finally {
       setUpdatingFavorite(null);
     }
@@ -714,45 +711,39 @@ function VocabularyContent() {
   const resetCompletedProgress = useCallback((item: BrowseItem) => {
     const itemId = item.phraseId ?? item.word.toLocaleLowerCase();
     if (progressUpdating) return;
-    const label = item.kind === 'phrase' ? '词组' : '单词';
-    Alert.alert(
-      locale === 'zh' ? '取消斩状态并重新学习？' : 'Reset as new?',
-      locale === 'zh'
-        ? `将取消「${item.word}」的已斩状态并重置复习安排，历史评分记录和学习统计会保留。下个学习日创建队列时会按新${label}处理；今天已保存的队列与新学数量不变。`
-        : `This clears the permanent completion status and resets the review schedule for “${item.word}”. Review events and study statistics are retained. It will be treated as new when the next study day queue is created; today's saved queue and new-card count stay unchanged.`,
-      [
-        { text: locale === 'zh' ? '保留' : 'Keep', style: 'cancel' },
-        { text: locale === 'zh' ? '取消斩并重置' : 'Reset progress', style: 'destructive', onPress: () => {
-          void (async () => {
-            setProgressUpdating(itemId);
-            setError(null);
-            try {
-              const result = item.kind === 'phrase' && item.phraseId
-                ? await cancelCompletedVocabulary({ kind: 'phrase', phraseId: item.phraseId })
-                : await cancelCompletedVocabulary({ kind: 'word', word: item.word });
-              completedBrowseItemsRef.current[item.kind] = completedBrowseItemsRef.current[item.kind]?.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId);
-              const snapshot = completedSnapshotsRef.current[item.kind];
-              if (snapshot?.kind === 'phrase' && item.kind === 'phrase') {
-                completedSnapshotsRef.current.phrase = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.phraseId !== itemId) };
-              } else if (snapshot?.kind === 'word' && item.kind === 'word') {
-                completedSnapshotsRef.current.word = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.word !== itemId) };
-              }
-              setWords((current) => current.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId));
-              const nextTotal = Math.max(0, total - 1);
-              const nextTotalPages = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
-              setTotal(nextTotal);
-              setPageInfo((current) => ({ page: Math.min(current.page, nextTotalPages), totalPages: nextTotalPages }));
-              if (words.length === 1 && pageInfo.page > nextTotalPages && pageInfo.page > 1) void load(nextTotalPages);
-              setCompletedWarning(result.cacheWarning ?? null);
-            } catch (caught) {
-              setError(caught instanceof Error ? caught.message : '重置学习状态失败，请重试。');
-            } finally {
-              setProgressUpdating(null);
-            }
-          })();
-        } },
-      ],
-    );
+    setResetTarget(null);
+    void (async () => {
+      setProgressUpdating(itemId);
+      setError(null);
+      try {
+        const result = item.kind === 'phrase' && item.phraseId
+          ? await cancelCompletedVocabulary({ kind: 'phrase', phraseId: item.phraseId })
+          : await cancelCompletedVocabulary({ kind: 'word', word: item.word });
+        completedBrowseItemsRef.current[item.kind] = completedBrowseItemsRef.current[item.kind]?.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId);
+        const snapshot = completedSnapshotsRef.current[item.kind];
+        if (snapshot?.kind === 'phrase' && item.kind === 'phrase') {
+          completedSnapshotsRef.current.phrase = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.phraseId !== itemId) };
+        } else if (snapshot?.kind === 'word' && item.kind === 'word') {
+          completedSnapshotsRef.current.word = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.word !== itemId) };
+        }
+        if (scopeRef.current !== 'completed' || kindRef.current !== item.kind) return;
+        setWords((current) => current.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId));
+        const nextTotal = Math.max(0, total - 1);
+        const nextTotalPages = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
+        setTotal(nextTotal);
+        setPageInfo((current) => ({ page: Math.min(current.page, nextTotalPages), totalPages: nextTotalPages }));
+        if (words.length === 1 && pageInfo.page > nextTotalPages && pageInfo.page > 1) void load(nextTotalPages);
+        if (result.cacheWarning) {
+          recordAppLog('warn', ['[vocabulary] reset refresh', result.cacheWarning]);
+          await loadRef.current(1, true);
+        }
+      } catch (caught) {
+        recordAppLog('warn', ['[vocabulary] reset', caught]);
+        if (scopeRef.current === 'completed' && kindRef.current === item.kind) setError(locale === 'zh' ? '未能确认学习状态，请刷新后重试。' : 'Could not confirm this change. Refresh and try again.');
+      } finally {
+        setProgressUpdating(null);
+      }
+    })();
   }, [load, locale, pageInfo.page, progressUpdating, total, words.length]);
 
   const selectedWordLevels = wordLevelsFromStudyLevels(studyLevels);
@@ -765,25 +756,30 @@ function VocabularyContent() {
       ? (locale === 'zh' ? `${total} 个单词 · 刷新学习内容后优先加入` : `${total} words · Prioritized when study content is refreshed`)
       : (locale === 'zh' ? `${total} 个已收藏词组` : `${total} favorite phrases`))
     : scope === 'completed'
-      ? (locale === 'zh' ? `${total} 个永久完成的${kind === 'word' ? '单词' : '词组'}` : `${total} permanently completed ${kind === 'word' ? 'words' : 'phrases'}`)
+      ? (locale === 'zh' ? `${total} 个已掌握的${kind === 'word' ? '单词' : '词组'}` : `${total} mastered ${kind === 'word' ? 'words' : 'phrases'}`)
     : `${scope === 'selected' ? (selectedLevelNames.join('、') || (locale === 'zh' ? `当前未选${kind === 'word' ? '单词' : '词组'}级别` : 'No matching level selected')) : (locale === 'zh' ? `全部${kind === 'word' ? '单词' : '词组'}` : `All ${kind === 'word' ? 'words' : 'phrases'}`)} · ${total} ${locale === 'zh' ? (kind === 'word' ? '个词' : '个词组') : (kind === 'word' ? 'words' : 'phrases')}`;
   const subtitle = initialLetter
     ? `${initialLetter}${locale === 'zh' ? ' 开头 · ' : ' · '}${scopeSubtitle}`
     : scopeSubtitle;
   const showInitialRail = availableInitials.length > 0 && !error;
   const shortQueryNeedsSubmit = Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
-  const favoriteCompatibilityWarning = favoritesAccess && kind === 'word' && favoriteSnapshot.dictionaryIdentitySupported === false
-    ? (locale === 'zh'
-      ? '当前收藏服务尚未支持单词独立收藏；现有收藏仍可查看，修改收藏前请更新服务端。'
-      : 'The current favorite service cannot store word favorites separately yet. Existing favorites remain visible; update the service before changing them.')
-    : null;
+  const favoritesUnavailable = kind === 'phrase' && !favoriteSnapshot.phrasesComplete && !!favoriteReadError && words.length > 0;
+  const favoritesRejected = scope === 'favorites' && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
+  const listNotice = favoritesUnavailable
+    ? (locale === 'zh' ? '暂时无法读取收藏' : 'Favorites unavailable')
+    : scope === 'completed' && showSavedList ? (locale === 'zh' ? '上次同步的记录' : 'Last synced list') : null;
+  const emptyCompleted = initialLetter || debouncedQuery
+    ? (locale === 'zh' ? '没有匹配的结果' : 'No matches')
+    : locale === 'zh' ? '暂无可显示的已掌握内容' : 'No mastered items to display';
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+      {resetTarget && <MasteryDialog reset word={resetTarget.word} en={locale === 'en'}
+        onCancel={() => setResetTarget(null)} onConfirm={() => resetCompletedProgress(resetTarget)} />}
       <View style={[styles.header, searchKeyboard.open && { display: 'none' }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Go back'} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>
         <View style={styles.headerCopy}>
-          <Text style={styles.title}>{locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '词库浏览') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
+          <Text style={styles.title}>{locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '浏览词库') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
         </View>
         <View style={styles.kindSwitch}>
@@ -804,7 +800,7 @@ function VocabularyContent() {
           <Text style={[styles.tabText, scope === 'all' && styles.tabTextActive]}>{locale === 'zh' ? (kind === 'word' ? '全部单词' : '全部词组') : (kind === 'word' ? 'All words' : 'All phrases')}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => switchScope('completed')} style={[styles.tab, scope === 'completed' && styles.tabActive]}>
-          <Text style={[styles.tabText, scope === 'completed' && styles.tabTextActive]}>{locale === 'zh' ? `学完${kind === 'word' ? '单词' : '词组'}` : 'Completed'}</Text>
+          <Text style={[styles.tabText, scope === 'completed' && styles.tabTextActive]}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
         </TouchableOpacity>
       </View>}
       <View style={styles.searchBox}>
@@ -836,7 +832,11 @@ function VocabularyContent() {
       </View>
       {shortQueryNeedsSubmit && <Text style={styles.searchHint}>{locale === 'zh' ? '短词输入完成后，点“搜索”或键盘搜索键。' : 'For short words, press Search or the keyboard search key.'}</Text>}
 
-      {!!(favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError) && words.length > 0 && <Text style={styles.errorBanner}>{favoriteReadError || error || favoriteCompatibilityWarning || favoriteSnapshot.syncError || completedWarning || listPosition.positionError}</Text>}
+      {error ? <Text accessibilityRole="alert" style={styles.errorBanner}>{error}</Text>
+        : favoritesRejected ? <Text style={styles.searchHint}>{locale === 'zh' ? '部分收藏未保存，请重新收藏。' : 'Some favorites were not saved. Try adding them again.'}</Text>
+        : listNotice ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
+          <Text style={styles.searchHint}>{listNotice} · {locale === 'zh' ? '刷新' : 'Refresh'}</Text>
+        </TouchableOpacity> : null}
       <View style={styles.listRegion}>
       {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : (
         <FlatList
@@ -900,7 +900,7 @@ function VocabularyContent() {
                     <Text style={styles.statusText}>{STATUS_LABELS[item.learningStatus][locale]}</Text>
                   </View> : null}
                   {scope === 'completed' ? <View style={[styles.status, styles.status_mastered]}>
-                    <Text style={styles.statusText}>{locale === 'zh' ? '已斩' : 'Mastered'}</Text>
+                    <Text style={styles.statusText}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
                   </View> : null}
                 </View>
               </View>
@@ -927,28 +927,30 @@ function VocabularyContent() {
               })()}
               {(scope === 'favorites' && item.questTitle) || item.reviewCount > 0 || scope === 'completed' ? <Text style={styles.meta} numberOfLines={1}>
                 {scope === 'completed' && item.lastReview ? (locale === 'zh'
-                  ? `最后斩于 ${new Date(item.lastReview).toLocaleDateString('zh-CN')}`
+                  ? `掌握于 ${new Date(item.lastReview).toLocaleDateString('zh-CN')}`
                   : `Mastered ${new Date(item.lastReview).toLocaleDateString('en-US')}`) : ''}
                 {scope === 'favorites' && item.questTitle ? (locale === 'zh' ? `来自 ${item.questTitle}` : `From ${item.questTitle}`) : ''}
                 {item.reviewCount > 0 ? `${(scope === 'favorites' && item.questTitle) || (scope === 'completed' && item.lastReview) ? ' · ' : ''}${locale === 'zh' ? `已学习 ${item.reviewCount} 次` : `${item.reviewCount} reviews`}` : ''}
               </Text> : null}
               {scope === 'completed' ? <TouchableOpacity
                 accessibilityRole="button"
-                accessibilityLabel={locale === 'zh' ? `取消 ${item.word} 的已斩状态并按新${item.kind === 'word' ? '词' : '词组'}学习` : `Reset ${item.word} as new`}
+                accessibilityLabel={locale === 'zh' ? `取消 ${item.word} 的已掌握状态并按新${item.kind === 'word' ? '词' : '词组'}学习` : `Reset ${item.word} as new`}
                 accessibilityState={{ disabled: progressUpdating !== null }}
                 disabled={progressUpdating !== null}
-                onPress={() => resetCompletedProgress(item)}
+                onPress={() => setResetTarget(item)}
                 style={styles.resetButton}
               >
                 {progressUpdating === (item.phraseId ?? item.word.toLocaleLowerCase())
                   ? <ActivityIndicator size="small" color={colors.primary} />
-                  : <Text style={styles.resetButtonText}>{locale === 'zh' ? '取消已斩，重新学习' : 'Reset and relearn'}</Text>}
+                  : <Text style={styles.resetButtonText}>{locale === 'zh' ? '重新学习' : 'Reset and relearn'}</Text>}
               </TouchableOpacity> : null}
             </View>
           )}
           ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
-          ListEmptyComponent={<Text style={styles.empty}>{favoriteReadError || error || favoriteCompatibilityWarning || completedWarning || favoriteSnapshot.syncError || listPosition.positionError || (scope === 'completed'
-            ? (locale === 'zh' ? `还没有已斩的${kind === 'word' ? '单词' : '词组'}` : `No permanently completed ${kind === 'word' ? 'words' : 'phrases'} yet`)
+          ListEmptyComponent={error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
+            <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
+          </TouchableOpacity> : <Text style={styles.empty}>{scope === 'completed'
+            ? emptyCompleted
             : scope === 'favorites'
             ? (initialLetter || debouncedQuery
               ? (locale === 'zh' ? '没有匹配的收藏' : 'No matching favorites')
@@ -959,7 +961,7 @@ function VocabularyContent() {
                 ? (locale === 'zh' ? '没有找到匹配的词组' : 'No matching phrases')
                 : scope === 'all'
                   ? (locale === 'zh' ? '没有找到匹配的单词' : 'No matching words')
-                  : (locale === 'zh' ? '所选级别暂无可显示的单词' : 'No words in the selected levels'))}</Text>}
+                  : (locale === 'zh' ? '所选级别暂无可显示的单词' : 'No words in the selected levels')}</Text>}
         />
       )}
       {showInitialRail ? <ScrollView
@@ -1029,7 +1031,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   initialOptionText: { color: colors.foreground, fontSize: 10, fontWeight: typography.weights.semibold },
   initialOptionTextActive: { color: colors.primary },
   initialOptionTextDisabled: { color: colors.border },
-  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
+  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { flexGrow: 1, padding: spacing.md, paddingBottom: spacing['2xl'] },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },

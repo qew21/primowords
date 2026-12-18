@@ -1,3 +1,4 @@
+import { actionFailure } from '../../lib/action-message';
 import { ArchiveLinks } from '../../components/ArchiveDirectory';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { StackActions, useIsFocused } from '@react-navigation/native';
@@ -937,7 +938,7 @@ function QuestsContent() {
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
       if (playingAudioId !== null) armAudioStartTimer(audioRequestIdRef.current, playingAudioId);
     } catch (caught) {
-      setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
     }
   }, [armAudioStartTimer, autoPlayIndex, detail, playingAudioId, playQuestVoice, usesLocalSpeech]);
 
@@ -1625,7 +1626,7 @@ function QuestsContent() {
       }
       if (currentRequest === requestId.current) setError(localeRef.current === 'en' ? 'Local quest catalog unavailable. Restart the app.' : '本地任务目录不可用，请重新启动应用');
     } catch (caught) {
-      if (currentRequest === requestId.current) setError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the quest catalog.' : '任务目录加载失败'));
+      if (currentRequest === requestId.current) setError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not load the quest catalog.' : '任务目录加载失败')));
     } finally {
       if (currentRequest === requestId.current) { setLoading(false); setLoadingMore(false); }
     }
@@ -1638,7 +1639,7 @@ function QuestsContent() {
     }).catch((caught) => {
       perfLog(`offline-status:failed ${caught instanceof Error ? caught.message : String(caught)}`);
       setOfflineStatus({ supported: Platform.OS !== 'web', complete: false, installedPacks: 0, totalPacks: 0, questCount: 0, compressedBytes: 0 });
-      setError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quests. Restart the app.' : '任务内容加载失败，请重新启动应用'));
+      setError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not load quests. Restart the app.' : '任务内容加载失败，请重新启动应用')));
     });
   }, []);
 
@@ -1730,7 +1731,7 @@ function QuestsContent() {
       return true;
     } catch (caught) {
       if (currentRequest === detailRouteRequestIdRef.current) {
-        const message = caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quest text.' : '任务正文加载失败');
+        const message = actionFailure(caught, localeRef.current === 'en' ? 'Could not load quest text. Try again.' : '任务正文暂时无法加载，请重试。');
         if (Platform.OS === 'web') setOpenDetailError(message);
         else setError(message);
       }
@@ -1845,7 +1846,7 @@ function QuestsContent() {
       if (queueRequest !== null && queueRequest !== versionQueueRequestRef.current) return;
       versionAutoplayPendingRef.current = false;
       setVersionPlayback(null);
-      setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load story playback.' : '版本主线播放加载失败'));
+      setAudioError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not load story playback.' : '版本主线播放加载失败')));
     }
   }, [archiveAccess, effectiveQuestAccessVersion, favoritesAccess, locale, offlineStatus?.complete, openVersionQuest, progressAccount, version]);
 
@@ -1890,7 +1891,7 @@ function QuestsContent() {
         setAutoPlayIndex(null);
         setAutoPlayPaused(false);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
-        setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+        setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
       }
       return;
     }
@@ -1913,7 +1914,7 @@ function QuestsContent() {
       setAutoPlayPaused(false);
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
     } catch (caught) {
-      setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
     }
   }, [autoPlayIndex, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playableDialogue, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, startVersionPlayback, stopLocalSpeech, usesLocalSpeech, version, versionPlayback, voicePlayer]);
 
@@ -2126,7 +2127,7 @@ function QuestsContent() {
         else setError(missingTarget);
       } catch (caught) {
         if (currentRouteRequest === detailRouteRequestIdRef.current) {
-          const message = caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load quest text.' : '任务正文加载失败');
+          const message = actionFailure(caught, localeRef.current === 'en' ? 'Could not load quest text. Try again.' : '任务正文暂时无法加载，请重试。');
           if (webQuestRoute) setWebRouteError(message);
           else setError(message);
         }
@@ -2341,7 +2342,7 @@ function QuestsContent() {
         versionAutoplayPendingRef.current = false;
         pendingRouteAutoplayRef.current = null;
         setVersionPlayback(null);
-        setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the voice index. Open the quest again.' : '任务配音索引加载失败，请重新打开任务重试。'));
+        setAudioError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not load audio. Open the quest again.' : '暂时无法加载配音，请重新打开任务。')));
       }
     });
     return () => { active = false; };
@@ -2383,7 +2384,7 @@ function QuestsContent() {
     } catch (caught) {
       if (requestId === audioRequestIdRef.current) {
         releaseQuestAudioSession();
-        setAudioError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not load the sleep timer. Try again from Me.' : '读取自动播放定时设置失败，请到“我的 → 设置”重试。'));
+        setAudioError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not load the sleep timer. Try again from Me.' : '读取自动播放定时设置失败，请到“我的 → 设置”重试。')));
       }
       return;
     }
@@ -2515,7 +2516,7 @@ function QuestsContent() {
             setPlayingAudioId(null);
             setAutoPlayPaused(true);
             setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
-            setAudioError(caught.message);
+            setAudioError(localeRef.current === 'en' ? 'Could not read aloud. Try again.' : '朗读失败，请重试。');
             recordAppLog('warn', ['[quest-audio] browser speech failed in local mode', { dialogId: target.dialogId }, caught]);
           },
         });
@@ -2530,7 +2531,7 @@ function QuestsContent() {
       setVersionPlayback((current) => current && current.quests[current.questIndex]?.id === detail?.id
         ? { ...current, status: 'paused' }
         : current);
-      setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
     }
   }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, audioLanguage, audioTextLanguage]);
   playAutoDialogueAtRef.current = playAutoDialogueAt;
@@ -2771,7 +2772,7 @@ function QuestsContent() {
         setAutoPlayIndex(null);
         setAutoPlayPaused(false);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
-        setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+        setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
       }
       return;
     }
@@ -2789,7 +2790,7 @@ function QuestsContent() {
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
       setAudioError(null);
     } catch (caught) {
-      setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
     }
   }, [autoPlayIndex, autoPlayPaused, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playAutoDialogueAt, playableDialogue, playbackStartDialogueIndex, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, stopLocalSpeech, usesLocalSpeech, voicePlayer]);
 
@@ -2817,7 +2818,7 @@ function QuestsContent() {
     try {
       voicePlayer.setPlaybackRate(rate, 'high');
     } catch (caught) {
-      setAudioError(caught instanceof Error ? caught.message : 'Unable to change playback speed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Could not change playback speed.' : '未能调整播放速度，请重试。'));
     }
     void AsyncStorage.setItem(QUEST_AUDIO_RATE_KEY, String(rate));
   }, [voicePlayer]);
@@ -2866,7 +2867,7 @@ function QuestsContent() {
             if (requestId !== audioRequestIdRef.current) return;
             cancelLocalSpeechRef.current = null;
             setPlayingAudioId(null);
-            setAudioError(caught.message);
+            setAudioError(localeRef.current === 'en' ? 'Could not read aloud. Try again.' : '朗读失败，请重试。');
             recordAppLog('warn', ['[quest-audio] browser speech failed in local mode', { dialogId }, caught]);
           },
         });
@@ -2919,7 +2920,7 @@ function QuestsContent() {
       audioRequestIdRef.current += 1;
       resetVoicePlayer('single-line-failed');
       setPlayingAudioId(null);
-      setAudioError(caught instanceof Error ? caught.message : 'Audio playback failed');
+      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
     }
   }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
@@ -3037,7 +3038,7 @@ function QuestsContent() {
       setWordStudy((current) => ({ ...current, [canonicalWord]: response.status }));
       setWordStudyDetail((current) => current?.word === canonicalWord ? { ...current, ...response } : response);
     } catch (caught) {
-      setWordStudyError(caught instanceof Error ? caught.message : (localeRef.current === 'en' ? 'Could not save word status.' : '词汇状态保存失败'));
+      setWordStudyError(actionFailure(caught, (localeRef.current === 'en' ? 'Could not save word status.' : '词汇状态保存失败')));
     } finally {
       setWordStudyLoading(null);
     }
@@ -3873,7 +3874,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   versionPlayButtonText: { color: colors.mutedForeground, fontSize: 11, fontWeight: typography.weights.bold },
   versionPlayButtonTextActive: { color: colors.primaryDark },
   versionPlayLabel: { color: colors.mutedForeground, fontSize: 11, fontWeight: typography.weights.bold },
-  catalogAudioError: { marginHorizontal: spacing.xs, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
+  catalogAudioError: { marginHorizontal: spacing.xs, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   questCard: { padding: spacing.lg, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
   questCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   questBadgeRow: { flex: 1, flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -4003,7 +4004,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   blindRevealText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold },
   playFromHereButton: { minHeight: 28, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary },
   playFromHereText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold },
-  audioError: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
+  audioError: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   dialogueText: { color: colors.foreground, fontSize: 15, lineHeight: 24 },
   readerListSurface: { flex: 1 },
   readerSettlingOverlay: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
@@ -4076,7 +4077,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   wordActionPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
   wordActionText: { color: colors.foreground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   wordActionPrimaryText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
-  wordStudyError: { marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.errorLight, color: colors.error, fontSize: typography.sizes.xs },
+  wordStudyError: { marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   occurrenceList: { marginHorizontal: spacing.sm, marginBottom: spacing.md, padding: spacing.md, borderRadius: borderRadius.md, backgroundColor: colors.muted, gap: spacing.sm },
   occurrenceTitle: { color: colors.foreground, fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   occurrenceText: { color: colors.mutedForeground, fontSize: 11, lineHeight: 17 },

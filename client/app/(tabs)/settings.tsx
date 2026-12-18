@@ -1,3 +1,4 @@
+import { actionFailure } from '../../lib/action-message';
 import { SettingToggle } from '../../components/SettingsControls';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
@@ -169,7 +170,7 @@ export default function SettingsScreen() {
     void getNewWordOrder().then(order => {
       if (active) setNewWordOrderState(current => current ?? order);
     }).catch(error => {
-      if (active) setPreferenceError(zh ? (error instanceof Error ? error.message : '读取新词顺序失败，请重新选择。') : 'Could not load the word order. Please choose it again.');
+      if (active) setPreferenceError(actionFailure(error, zh ? '读取新词顺序失败，请重新选择。' : 'Could not load the word order. Please choose it again.'));
     });
     return () => { active = false; };
   }, [wordStudyEnabled, zh]);
@@ -182,7 +183,7 @@ export default function SettingsScreen() {
       setNewWordOrderState(order);
       setNewWordOrderOpen(false);
     } catch (error) {
-      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', error instanceof Error ? error.message : undefined);
+      setPreferenceError(actionFailure(error, zh ? '新词顺序未保存，请重试。' : 'Could not save word order. Try again.'));
     } finally {
       setSavingNewWordOrder(false);
     }
@@ -194,7 +195,7 @@ export default function SettingsScreen() {
       setAutoplaySleepTimer(value);
       setAutoplaySleepTimerError(null);
     }).catch((caught) => {
-      setAutoplaySleepTimerError(caught instanceof Error ? caught.message : '读取自动播放定时设置失败，请重试。');
+      setAutoplaySleepTimerError(actionFailure(caught, '读取自动播放定时设置失败，请重试。'));
     });
     return () => { unsubscribe(); };
   }, []);
@@ -216,7 +217,7 @@ export default function SettingsScreen() {
       setQuestStudyWordHighlightsError(null);
     }).catch((caught: unknown) => {
       if (!active || questStudyWordHighlightsRevisionRef.current !== revisionAtRead) return;
-      const message = caught instanceof Error ? caught.message : '剧情词汇标记设置读取失败，请重试。';
+      const message = actionFailure(caught, '剧情词汇标记设置读取失败，请重试。');
       setQuestStudyWordHighlightsReady(false);
       setQuestStudyWordHighlightsError(message);
     });
@@ -232,7 +233,7 @@ export default function SettingsScreen() {
       setAutoplaySleepTimerError(null);
       setAutoplaySleepTimerOpen(false);
     } catch (caught) {
-      setAutoplaySleepTimerError(caught instanceof Error ? caught.message : '保存自动播放定时设置失败，请重试。');
+      setAutoplaySleepTimerError(actionFailure(caught, '保存自动播放定时设置失败，请重试。'));
     }
   };
 
@@ -242,7 +243,7 @@ export default function SettingsScreen() {
       await setExampleAudioAutoplay(enabled);
       setExampleAudioAutoplayState(enabled);
     } catch (caught) {
-      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', caught instanceof Error ? caught.message : (locale === 'zh' ? '自动播放设置保存失败，请重试。' : 'Could not save autoplay settings. Please try again.'));
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', actionFailure(caught, (locale === 'zh' ? '自动播放设置保存失败，请重试。' : 'Could not save autoplay settings. Please try again.')));
     }
   };
 
@@ -252,7 +253,7 @@ export default function SettingsScreen() {
       await setOxfordDefinitionsEnabled(enabled);
       setOxfordDefinitionsEnabledState(enabled);
     } catch (caught) {
-      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', caught instanceof Error ? caught.message : (locale === 'zh' ? '牛津释义设置保存失败，请重试。' : 'Could not save Oxford definition settings. Please try again.'));
+      Alert.alert(locale === 'zh' ? '保存失败' : 'Could not save', actionFailure(caught, (locale === 'zh' ? '牛津释义设置保存失败，请重试。' : 'Could not save Oxford definition settings. Please try again.')));
     } finally {
       setSavingOxfordDefinitions(false);
     }
@@ -267,7 +268,7 @@ export default function SettingsScreen() {
         setVoiceLanguage(voice);
         setQuestReaderFontSize(fontSize);
       }).catch((error: unknown) => {
-        if (active) setPreferenceError(error instanceof Error ? error.message : (zh ? '设置读取失败，请重试。' : 'Could not load settings. Please try again.'));
+        if (active) setPreferenceError(actionFailure(error, (zh ? '设置读取失败，请重试。' : 'Could not load settings. Please try again.')));
       });
     return () => { active = false; };
   }, [zh]);
@@ -284,7 +285,7 @@ export default function SettingsScreen() {
         setFilterNonGenshinExamplesState(filter);
         setOxfordDefinitionsEnabledState(oxford);
       }).catch((error: unknown) => {
-        if (active) setPreferenceError(error instanceof Error ? error.message : (zh ? '学习设置读取失败，请重试。' : 'Could not load study settings. Please try again.'));
+        if (active) setPreferenceError(actionFailure(error, (zh ? '学习设置读取失败，请重试。' : 'Could not load study settings. Please try again.')));
       });
     return () => { active = false; };
   }, [wordStudyEnabled, zh]);
@@ -321,15 +322,12 @@ export default function SettingsScreen() {
       }
       return true;
     } catch (error) {
-      const message = error instanceof Error ? error.message : '';
-      const detail = zh && message.includes('private note setting')
-        ? '服务端尚不支持单词笔记设置，请先更新服务端。'
-        : message;
+      console.warn('[settings] preference save failed', error);
       const title = zh ? '保存失败，请重试。' : 'Could not save. Please try again.';
       if (Platform.OS === 'web' || next.locale || next.wordStudyEnabled !== undefined) {
-        setPreferenceError([title, detail].filter(Boolean).join(' '));
+        setPreferenceError(title);
       } else {
-        Alert.alert(title, detail);
+        Alert.alert(title);
       }
       return false;
     }
@@ -377,7 +375,7 @@ export default function SettingsScreen() {
     } catch (caught) {
       Alert.alert(
         locale === 'zh' ? '保存失败' : 'Could not save',
-        caught instanceof Error ? caught.message : (locale === 'zh' ? '剧情词汇标记设置保存失败，请重试。' : 'Could not save the story vocabulary highlight setting.'),
+        actionFailure(caught, (locale === 'zh' ? '剧情词汇标记设置保存失败，请重试。' : 'Could not save the story vocabulary highlight setting.')),
       );
     } finally {
       setSavingQuestStudyWordHighlights(false);
@@ -394,7 +392,7 @@ export default function SettingsScreen() {
     } catch (caught) {
       Alert.alert(
         locale === 'zh' ? '恢复失败' : 'Could not restore',
-        caught instanceof Error ? caught.message : (locale === 'zh' ? '剧情词汇标记设置恢复失败，请重试。' : 'Could not restore the story vocabulary highlight setting.'),
+        actionFailure(caught, (locale === 'zh' ? '剧情词汇标记设置恢复失败，请重试。' : 'Could not restore the story vocabulary highlight setting.')),
       );
     } finally {
       setSavingQuestStudyWordHighlights(false);
@@ -410,7 +408,7 @@ export default function SettingsScreen() {
       setAccountOpen(false);
       router.replace('/login');
     } catch (error) {
-      setSignOutError(error instanceof Error ? error.message : locale === 'zh' ? '退出登录失败，请重试。' : 'Could not sign out. Try again.');
+      setSignOutError(actionFailure(error, locale === 'zh' ? '退出登录失败，请重试。' : 'Could not sign out. Try again.'));
     } finally {
       setSigningOut(false);
     }

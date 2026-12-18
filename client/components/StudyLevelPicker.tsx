@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { SheetCloseButton } from './SettingsControls';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
@@ -40,7 +41,7 @@ export function StudyLevelPicker({ locale, levels, saving, error, onClose, onCon
     void import('../lib/study-level-counts').then(module => module.loadStudyLevelCounts()).then(result => {
       if (active) setCounts(result);
     }).catch((caught: unknown) => {
-      if (active) setFailure(caught instanceof Error ? caught.message : String(caught));
+      if (active) setFailure(actionFailure(caught, 'study levels'));
     });
     return () => { active = false; };
   }, [attempt]);
@@ -62,7 +63,7 @@ export function StudyLevelPicker({ locale, levels, saving, error, onClose, onCon
             {zh ? '单词和词组一起学，词组的每日新学量单独计算。' : 'Words and Genshin phrases share a queue. Phrases have a separate daily goal.'}
           </Text>
           {failure !== null ? <View style={styles.status}>
-            <Text accessibilityRole="alert" style={styles.error}>{zh ? '学习范围读取失败' : 'Could not load study levels'} · {failure}</Text>
+            <Text accessibilityRole="alert" style={styles.error}>{zh ? '学习范围读取失败' : 'Could not load study levels'}</Text>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '重试' : 'Retry'}
               onPress={() => { setFailure(null); setAttempt(value => value + 1); }}>
               <Text style={styles.retry}>{zh ? '重试' : 'Retry'}</Text>

@@ -1,3 +1,4 @@
+import { authFailure } from '../lib/action-message';
 import { desktopShortcut, useDesktopWeb } from '../lib/web-desktop';
 import { useEffect, useState } from 'react';
 import { Stack, usePathname, useRouter } from 'expo-router';
@@ -111,7 +112,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
         setWebSessionError(null);
         updateAuthentication(authenticated);
       }).catch((error: unknown) => {
-        if (active) setWebSessionError(error instanceof Error ? error.message : '无法检查登录状态，请重试。');
+        if (active) setWebSessionError(authFailure(error, '无法检查登录状态，请重试。'));
       });
     };
     if (!publicReadOnly && (usesWebCookieSession || hasStoredWebAuthToken())) check();

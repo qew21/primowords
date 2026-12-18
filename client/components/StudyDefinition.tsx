@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { useThemeStyles } from './AppThemeProvider';
@@ -22,7 +23,7 @@ export function StudyDefinition({ word, textStyle }: { word: string; textStyle?:
       setUseOxfordDefinitions(enabled);
       setPreferenceError(null);
     }).catch((caught: unknown) => {
-      if (active) setPreferenceError(caught instanceof Error ? caught.message : '牛津释义设置读取失败，请到“我的”重试。');
+      if (active) setPreferenceError(actionFailure(caught, '牛津释义设置读取失败，请到“我的”重试。'));
     });
     return () => { active = false; unsubscribe(); };
   }, []);

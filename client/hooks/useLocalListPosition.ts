@@ -1,3 +1,4 @@
+import { recordAppLog } from '../lib/app-logger';
 import { createElement, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { View, type FlatList, type FlatListProps } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -19,7 +20,6 @@ export function useLocalListPosition<T>(
   pageSize: number,
 ) {
   const listRef = useRef<FlatList<T>>(null);
-  const [positionError, setPositionError] = useState<string | null>(null);
   const [restore, setRestore] = useState<{ id: number; listId: string; position: LocalListPosition | null } | null>(null);
   const [startOverride, setStartOverride] = useState<number | null>(null);
   const saved = enabled && restore?.listId === listId ? restore.position : null;
@@ -67,12 +67,9 @@ export function useLocalListPosition<T>(
     writes.current = writes.current.then(async () => {
       try {
         await writeLocalListPosition(current.listId, position);
-        if (config.current.listId === current.listId) setPositionError(null);
       } catch (error) {
         if (lastQueued.current === signature) lastQueued.current = null;
-        if (config.current.listId === current.listId) {
-          setPositionError(error instanceof Error ? error.message : '本机列表位置保存失败，请继续浏览后重试。');
-        }
+        recordAppLog('warn', ['[list-position] save', error]);
       }
     });
   }, []);
@@ -96,10 +93,9 @@ export function useLocalListPosition<T>(
     await writes.current;
     try {
       const position = await readLocalListPosition(listId);
-      setPositionError(null);
       return position;
     } catch (error) {
-      setPositionError(error instanceof Error ? error.message : '本机列表位置读取失败，请继续浏览后重试。');
+      recordAppLog('warn', ['[list-position] read', error]);
       return null;
     }
   }, [flushPosition, listId]);
@@ -206,7 +202,7 @@ export function useLocalListPosition<T>(
   }, [scheduleEarlierLoad]);
 
   return {
-    listRef, positionError, readPosition, restorePosition, items,
+    listRef, readPosition, restorePosition, items,
     hasEarlierItems: start > 0,
     listKey: `${listId}:${restore?.listId === listId ? restore.id : 0}`,
     CellRendererComponent, onViewableItemsChanged, onScroll, onScrollBeginDrag, onScrollStop,

@@ -1,3 +1,4 @@
+import { actionFailure } from '../lib/action-message';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
@@ -73,7 +74,7 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     } catch (caught) {
       if (request !== requestId.current) return;
       releaseAudioFocus(owner.current);
-      onErrorChange(caught instanceof Error ? caught.message : (locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio'));
+      onErrorChange(actionFailure(caught, locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio. Try again.'));
     } finally {
       if (request === requestId.current) setLoading(false);
     }
