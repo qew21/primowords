@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { prepareIndexedDB } from './patch-indexeddb-vfs.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -35,7 +36,7 @@ export function patchSqliteWorkerOperationQueue(worker) {
     '    sqliteOperationQueue = operation.then(() => undefined, () => undefined);',
     '    result = await operation;',
   ].join('\n');
-  if (worker.includes(queuedHandler) && worker.includes(queuedDispatch)) return worker;
+  if (worker.includes(queuedHandler) && (worker.includes(queuedDispatch) || worker.includes('// BEGIN custom-anki indexeddb'))) return worker;
   if (worker.includes('sqliteOperationQueue')) throw new Error('Expo SQLite worker operation queue patch is incomplete.');
   worker = replaceExactlyOnce(worker, originalHandler, queuedHandler, 'worker message queue');
   return replaceExactlyOnce(worker, originalDispatch, queuedDispatch, 'worker message dispatch');
@@ -313,6 +314,7 @@ export async function prepareExpoSqliteWebVfs() {
   if (!hasPatchedAcquire) source = source.replace(originalAcquireBlock, patchedAcquireBlock);
   await fs.writeFile(vfsPath, source, 'utf8');
   await prepareMultiTabVfs();
+  await prepareIndexedDB(workerPath, replaceExactlyOnce);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

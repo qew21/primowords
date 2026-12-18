@@ -1,11 +1,13 @@
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite';
 import { openStoryDatabaseAsync } from '../../agent/story-database.web';
+import { openAppDatabaseAsync } from '../web-sqlite';
 
 jest.mock('react-native', () => ({ Platform: { OS: 'web' } }), { virtual: true });
 jest.mock('expo-sqlite', () => ({ openDatabaseAsync: jest.fn() }), { virtual: true });
 
 const open = jest.requireMock('expo-sqlite').openDatabaseAsync as jest.Mock;
 const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 const lock = jest.fn(async (_name: string, _options: object, run: () => Promise<unknown>) => run());
 
 function database() {
@@ -33,7 +35,12 @@ beforeEach(() => {
   legacy = database();
   current = database();
   lock.mockClear();
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { locks: { request: lock } } });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { storage: { getDirectory: jest.fn() }, locks: { request: lock } } });
+  const values = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => values.set(key, value),
+  } });
   open.mockReset().mockImplementation(async (name: string) => {
     if (name === 'debug-story-ai-v1.db') return legacy;
     if (name === 'story-ai-v2.db') return current;
@@ -42,6 +49,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+  else Reflect.deleteProperty(globalThis, 'localStorage');
   if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator);
   else Reflect.deleteProperty(globalThis, 'navigator');
   current.db.close();
@@ -61,6 +70,47 @@ function seedHistory() {
     DELETE FROM story_turns WHERE position = 8;
   `);
 }
+
+test('missing OPFS selects IndexedDB for every store and stays there after an upgrade', async () => {
+  Reflect.deleteProperty(navigator.storage, 'getDirectory');
+  open.mockResolvedValue(current);
+  await openAppDatabaseAsync('study-sync-v1.db');
+  Object.assign(navigator.storage, { getDirectory: jest.fn() });
+  await openAppDatabaseAsync('study-sync-v1.db');
+  await openAppDatabaseAsync('reading-progress-v1.db');
+  await openStoryDatabaseAsync();
+  expect(open.mock.calls.map(([name, , directory]) => [name, directory])).toEqual([
+    ['study-sync-v1.db', 'idb-new'], ['study-sync-v1.db', 'idb-use'],
+    ['reading-progress-v1.db', 'idb-new'], ['story-ai-v2.db', 'idb-new'],
+  ]);
+  expect(lock).not.toHaveBeenCalled();
+});
+
+test('missing worker sync handles select IndexedDB but permission failures never switch stores', async () => {
+  open.mockRejectedValueOnce(new Error('NotAllowedError'));
+  await expect(openStoryDatabaseAsync()).rejects.toThrow('NotAllowedError');
+  expect(open).toHaveBeenCalledTimes(1);
+  open.mockRejectedValueOnce(new Error('Error: ANKI_OPFS_UNSUPPORTED'));
+  await openStoryDatabaseAsync();
+  expect(open).toHaveBeenLastCalledWith('story-ai-v2.db', expect.anything(), 'idb-new');
+});
+
+test('a migrated OPFS installation cannot silently switch to a blank database', async () => {
+  localStorage.setItem('custom-anki:web-sqlite-vfs-migration-v1', 'complete');
+  Reflect.deleteProperty(navigator.storage, 'getDirectory');
+  await expect(openAppDatabaseAsync('study-sync-v1.db')).rejects.toThrow('已有 OPFS');
+  expect(open).not.toHaveBeenCalled();
+});
+
+test('a failed first IndexedDB open is retryable and does not pin an unusable store', async () => {
+  Reflect.deleteProperty(navigator, 'locks');
+  open.mockRejectedValueOnce(new Error('QuotaExceededError'));
+  await expect(openAppDatabaseAsync('study-sync-v1.db')).rejects.toThrow('QuotaExceededError');
+  expect(localStorage.getItem('custom-anki:web-sqlite-backend-v1')).toBeNull();
+  open.mockResolvedValueOnce(current);
+  await openAppDatabaseAsync('study-sync-v1.db');
+  expect(localStorage.getItem('custom-anki:web-sqlite-backend-v1')).toBe('indexeddb');
+});
 
 test('migrates AI history once and preserves deleted turn IDs and later edits across reopens', async () => {
   seedHistory();

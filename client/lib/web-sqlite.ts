@@ -261,18 +261,70 @@ async function ensureMultiTabDatabasesReady(): Promise<void> {
   await migrationPromise;
 }
 
+const BACKEND_KEY = 'custom-anki:web-sqlite-backend-v1';
+
+// IndexedDB installations stay there after browser upgrades. Never treat a
+// permission, quota, migration or SQLite failure as absence of OPFS support.
+async function openWebStore(databaseName: string, openOpfs: () => Promise<SQLiteDatabase>) {
+  const storage = globalThis.localStorage;
+  const backend = storage.getItem(BACKEND_KEY);
+  const migrated = storage.getItem(MIGRATION_KEY);
+  if ((backend !== null && backend !== 'indexeddb' && backend !== 'opfs') ||
+      (migrated !== null && migrated !== MIGRATION_VERSION) || (backend === 'indexeddb' && migrated)) {
+    throw new Error('本机数据库标记异常，请保留浏览器站点数据并联系支持。');
+  }
+  if (backend !== 'indexeddb') {
+    if (typeof navigator.storage?.getDirectory === 'function' && typeof navigator.locks?.request === 'function') {
+      try {
+        const db = await openOpfs();
+        if (!backend && !readMigrationMarker()) storage.setItem(BACKEND_KEY, 'opfs');
+        return db;
+      } catch (error) {
+        if (!/(^|: )ANKI_OPFS_UNSUPPORTED$/.test(String(error))) throw error;
+      }
+    }
+    if (backend === 'opfs' || migrated || readMigrationMarker()) {
+      throw new Error('此浏览器已有 OPFS 学习记录。请恢复原浏览器的文件存储支持或更新浏览器后重试，请勿清除站点数据。');
+    }
+  }
+  const key = BACKEND_KEY + ':' + databaseName;
+  const marker = storage.getItem(key);
+  if (marker !== null && marker !== 'ready') throw new Error('本机学习数据库标记异常，请保留站点数据并联系支持。');
+  try {
+    const db = await openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS, marker ? 'idb-use' : 'idb-new');
+    try {
+      if (!backend) {
+        if (readMigrationMarker() || storage.getItem(BACKEND_KEY) === 'opfs') {
+          throw new Error('其他窗口已打开 OPFS 学习记录，请关闭其他窗口后刷新。');
+        }
+        storage.setItem(BACKEND_KEY, 'indexeddb');
+        console.info('[web-sqlite] OPFS unavailable, using IndexedDB');
+      }
+      if (!marker) storage.setItem(key, 'ready');
+    } catch (error) {
+      await db.closeAsync();
+      throw error;
+    }
+    return db;
+  } catch (error) {
+    throw new Error('无法打开 IndexedDB，请允许站点存储并检查剩余空间后重试。' + String(error));
+  }
+}
+
 export async function openAppDatabaseAsync(databaseName: string): Promise<SQLiteDatabase> {
   if (Platform.OS !== 'web') return openDatabaseAsync(databaseName);
   if (!DATABASES_TO_MIGRATE.includes(databaseName as (typeof DATABASES_TO_MIGRATE)[number])) {
     throw new Error(`Web SQLite 数据库 ${databaseName} 尚未加入本机数据迁移清单。`);
   }
-  await ensureMultiTabDatabasesReady();
-  return openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS as SQLiteOpenOptions);
+  return openWebStore(databaseName, async () => {
+    await ensureMultiTabDatabasesReady();
+    return openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS);
+  });
 }
 
 // Optional stores have their own migration marker; do not replay the shared migration.
 export async function openMigratedDatabase(databaseName: string, legacyName: string): Promise<SQLiteDatabase> {
-  return getLockManager().request(MIGRATION_LOCK, async () => {
+  return openWebStore(databaseName, () => getLockManager().request(MIGRATION_LOCK, async () => {
     const db = await openDatabaseAsync(databaseName, MULTI_TAB_OPTIONS);
     try {
       const version = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
@@ -305,5 +357,5 @@ export async function openMigratedDatabase(databaseName: string, legacyName: str
       await db.closeAsync();
       throw error;
     }
-  });
+  }));
 }
