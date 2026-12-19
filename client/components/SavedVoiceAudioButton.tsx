@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { actionFailure } from '../lib/action-message';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -66,15 +67,18 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
       const source = dialogue ? await getCachedQuestAudioUri(dialogue.id, dialogue.language) : uri;
       const modeChange = ensureShortPlaybackAudioMode();
       if (modeChange) await modeChange;
+      const rate = await readVoicePlaybackRate();
       if (request !== requestId.current) return;
       if (!source) throw new Error(locale === 'zh' ? '这句配音的地址缺失。' : 'Voice audio is unavailable.');
       player.replace(source);
+      player.setPlaybackRate(rate, 'high');
       player.play();
       setStarted(true);
     } catch (caught) {
       if (request !== requestId.current) return;
       releaseAudioFocus(owner.current);
-      onErrorChange(actionFailure(caught, locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio. Try again.'));
+      onErrorChange(actionFailure(caught, caught instanceof VoicePlaybackRateError
+        ? caught.messageFor(locale === 'en') : locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio. Try again.'));
     } finally {
       if (request === requestId.current) setLoading(false);
     }

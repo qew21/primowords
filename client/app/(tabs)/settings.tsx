@@ -1,3 +1,5 @@
+import { VoicePlaybackRateSheet } from '../../components/VoicePlaybackRateSheet';
+import { playbackRateLabel, useVoicePlaybackRate } from '../../lib/voice-playback-rate';
 import { actionFailure } from '../../lib/action-message';
 import { SettingToggle } from '../../components/SettingsControls';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
@@ -128,6 +130,8 @@ export default function SettingsScreen() {
   const [exampleAudioAutoplay, setExampleAudioAutoplayState] = useState(false);
   const [autoplaySleepTimer, setAutoplaySleepTimer] = useState<AutoplaySleepTimerSnapshot>({ durationMinutes: 0, endsAt: null, expired: false });
   const [autoplaySleepTimerOpen, setAutoplaySleepTimerOpen] = useState(false);
+  const playbackRate = useVoicePlaybackRate();
+  const [speedOpen, setSpeedOpen] = useState(false);
   const [customSleepMinutes, setCustomSleepMinutes] = useState('90');
   const [autoplaySleepTimerError, setAutoplaySleepTimerError] = useState<string | null>(null);
   const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState(false);
@@ -827,6 +831,11 @@ export default function SettingsScreen() {
               </View>
             </View>
             <SettingRow
+              title={zh ? '播放速度' : 'Playback speed'}
+              detail={playbackRate === 'error' ? (zh ? '请重新选择' : 'Select again') : playbackRateLabel(playbackRate)}
+              onPress={() => setSpeedOpen(true)}
+            />
+            <SettingRow
               title={locale === 'zh' ? '自动播放定时关闭' : 'Autoplay sleep timer'}
               detail={autoplaySleepTimer.expired
                 ? (locale === 'zh' ? '本轮已结束' : 'Ended for this session')
@@ -976,6 +985,7 @@ export default function SettingsScreen() {
         </Text>
       </FormScrollView>
       </KeyboardViewport>
+      {speedOpen && <VoicePlaybackRateSheet english={!zh} onClose={() => setSpeedOpen(false)} />}
       {wordStudyEnabled && <Modal visible={newWordOrderOpen} transparent animationType="slide" onRequestClose={() => setNewWordOrderOpen(false)}>
         <SelectionSheet title={locale === 'zh' ? '新词顺序' : 'New word order'} onClose={() => setNewWordOrderOpen(false)}>
           <Text style={styles.levelPickerSubtitle}>{locale === 'zh'

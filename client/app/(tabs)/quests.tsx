@@ -1,3 +1,5 @@
+import { VoicePlaybackRateSheet } from '../../components/VoicePlaybackRateSheet';
+import { playbackRateLabel, readVoicePlaybackRate, useVoicePlaybackRate, VoicePlaybackRateError } from '../../lib/voice-playback-rate';
 import { actionFailure } from '../../lib/action-message';
 import { ArchiveLinks } from '../../components/ArchiveDirectory';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
@@ -165,11 +167,14 @@ function perfLog(label: string, startedAt?: number) {
   // buffer, and surfaces in logcat (ReactNativeJS) for emulator/adb debugging.
   console.info(`[perf][quests] ${label}${startedAt ? ` +${Date.now() - startedAt}ms` : ''}`);
 }
-const QUEST_AUDIO_RATE_KEY = 'questAudioPlaybackRate';
+function questPlaybackFailure(caught: unknown, english: boolean) {
+  return actionFailure(caught, caught instanceof VoicePlaybackRateError
+    ? caught.messageFor(english) : english ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。');
+}
+
 const QUEST_SELECTED_VERSION_KEY = 'questSelectedVersion:v1';
 const QUEST_LATEST_SNAPSHOT_KEY = 'questLatestSnapshotSeen:v1';
 const VERSION_AUDIO_POSITION_PREFIX = 'questVersionAudioPosition:v1:';
-const QUEST_AUDIO_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 const AUDIO_START_TIMEOUT_MS = 12_000;
 
 function yieldToNextFrame() {
@@ -769,7 +774,7 @@ function QuestsContent() {
   const [questAudioAvailability, setQuestAudioAvailability] = useState<{
     questId: number; language: GameVoiceLanguage; ids: Set<number>;
   } | null>(null);
-  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const playbackRate = useVoicePlaybackRate();
   const [playingAudioId, setPlayingAudioId] = useState<number | null>(null);
   const [autoPlayIndex, setAutoPlayIndex] = useState<number | null>(null);
   const [autoPlayPaused, setAutoPlayPaused] = useState(false);
@@ -833,11 +838,17 @@ function QuestsContent() {
     try {
       const modeChange = setContinuousPlaybackAudioMode(continuous);
       if (modeChange) await modeChange;
+      const rate = await readVoicePlaybackRate();
       if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return false;
+      voicePlayer.setPlaybackRate(rate, 'high');
       voicePlayer.play();
       return true;
     } catch (caught) {
       if (Platform.OS !== 'ios') throw caught;
+      if (caught instanceof VoicePlaybackRateError) {
+        if (requestId === audioRequestIdRef.current) releaseQuestAudioSession();
+        throw caught;
+      }
       recordAppLog('error', ['[quest-audio] could not start iOS playback', { requestId, mode, appState: AppState.currentState }, caught]);
       if (requestId === audioRequestIdRef.current) releaseQuestAudioSession();
       throw new Error(locale === 'zh'
@@ -938,7 +949,7 @@ function QuestsContent() {
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
       if (playingAudioId !== null) armAudioStartTimer(audioRequestIdRef.current, playingAudioId);
     } catch (caught) {
-      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+      setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
     }
   }, [armAudioStartTimer, autoPlayIndex, detail, playingAudioId, playQuestVoice, usesLocalSpeech]);
 
@@ -1486,7 +1497,7 @@ function QuestsContent() {
       return;
     }
     const remainingSecs = Math.max(0, voiceStatus.duration - voiceStatus.currentTime);
-    if (voiceStatus.playing && remainingSecs > 0) {
+    if (voiceStatus.playing && remainingSecs > 0 && typeof playbackRate === 'number') {
       trackedSegmentStartedAtRef.current = now;
       trackedSegmentDeadlineRef.current = now + (remainingSecs * 1000 / Math.max(0.1, playbackRate));
     }
@@ -1891,7 +1902,7 @@ function QuestsContent() {
         setAutoPlayIndex(null);
         setAutoPlayPaused(false);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
-        setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+        setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
       }
       return;
     }
@@ -1914,7 +1925,7 @@ function QuestsContent() {
       setAutoPlayPaused(false);
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
     } catch (caught) {
-      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+      setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
     }
   }, [autoPlayIndex, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playableDialogue, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, startVersionPlayback, stopLocalSpeech, usesLocalSpeech, version, versionPlayback, voicePlayer]);
 
@@ -2210,19 +2221,14 @@ function QuestsContent() {
 
   useEffect(() => {
     let active = true;
-    // Font size, playback rate and selected version remain independent from
+    // Font size and selected version remain independent from
     // reader-language hydration so route changes cannot reload the language.
     void Promise.all([
       getQuestReaderFontSize(),
-      AsyncStorage.getItem(QUEST_AUDIO_RATE_KEY).catch(() => null),
       AsyncStorage.getItem(QUEST_SELECTED_VERSION_KEY).catch(() => null),
-    ]).then(([storedReaderFontSize, storedAudioRate, storedVersion]) => {
+    ]).then(([storedReaderFontSize, storedVersion]) => {
       if (!active) return;
       setReaderFontSize(storedReaderFontSize);
-      const parsedAudioRate = Number(storedAudioRate);
-      if (QUEST_AUDIO_RATES.some((rate) => rate === parsedAudioRate)) {
-        setPlaybackRate(parsedAudioRate);
-      }
       if (storedVersion?.trim() && !routeParams.itemId) setVersion(storedVersion.trim());
       setVersionHydrated(true);
     }).catch(() => {
@@ -2424,7 +2430,6 @@ function QuestsContent() {
         player.loadQuestQueue(lines.map((line) => line.uri), requestId);
         iosQueueRef.current = { token: requestId, lines, position: 0, readerQuestId: detail.id, presentedQuestId: detail.id, language: audioLanguage };
         player.setQuestQueueDeadline(iosQueueDeadlineRef.current);
-        voicePlayer.setPlaybackRate(playbackRate, 'high');
         const pendingResume = pendingRouteAudioResumeRef.current;
         if (pendingResume?.dialogId === target.dialogId) {
           pendingRouteAudioResumeRef.current = null;
@@ -2435,7 +2440,6 @@ function QuestsContent() {
         const uri = await getCachedQuestAudioUri(target.dialogId, audioLanguage);
         if (requestId !== audioRequestIdRef.current) return;
         voicePlayer.replace({ uri });
-        voicePlayer.setPlaybackRate(playbackRate, 'high');
         const pendingResume = pendingRouteAudioResumeRef.current;
         if (pendingResume?.dialogId === target.dialogId) {
           pendingRouteAudioResumeRef.current = null;
@@ -2488,7 +2492,9 @@ function QuestsContent() {
       }
       followPlaybackTarget(target.index);
       if (localSpeechText && !pauseForWordLookup) {
-        cancelLocalSpeechRef.current = startLocalQuestSpeech(localSpeechText, audioLanguage, playbackRate, {
+        const rate = await readVoicePlaybackRate();
+        if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return;
+        cancelLocalSpeechRef.current = startLocalQuestSpeech(localSpeechText, audioLanguage, rate, {
           onDone: () => {
             if (requestId !== audioRequestIdRef.current) return;
             cancelLocalSpeechRef.current = null;
@@ -2531,9 +2537,9 @@ function QuestsContent() {
       setVersionPlayback((current) => current && current.quests[current.questIndex]?.id === detail?.id
         ? { ...current, status: 'paused' }
         : current);
-      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+      setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
     }
-  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playbackRate, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, audioLanguage, audioTextLanguage]);
+  }, [armAudioStartTimer, clearAudioStartTimer, detail, finishedAudio, followPlaybackTarget, moveVersionPlayback, playableDialogue, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, releaseQuestAudioSession, usesLocalSpeech, version, versionPlayback, voicePlayer, audioLanguage, audioTextLanguage]);
   playAutoDialogueAtRef.current = playAutoDialogueAt;
 
   useEffect(() => {
@@ -2772,7 +2778,7 @@ function QuestsContent() {
         setAutoPlayIndex(null);
         setAutoPlayPaused(false);
         setVersionPlayback((current) => current ? { ...current, status: 'paused' } : null);
-        setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+        setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
       }
       return;
     }
@@ -2790,7 +2796,7 @@ function QuestsContent() {
       setVersionPlayback((current) => current ? { ...current, status: 'playing' } : null);
       setAudioError(null);
     } catch (caught) {
-      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+      setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
     }
   }, [autoPlayIndex, autoPlayPaused, clearAudioStartTimer, enableReaderPlaybackFollow, followPlaybackTarget, playAutoDialogueAt, playableDialogue, playbackStartDialogueIndex, playQuestVoice, resetVoicePlayer, releaseQuestAudioSession, stopLocalSpeech, usesLocalSpeech, voicePlayer]);
 
@@ -2811,17 +2817,23 @@ function QuestsContent() {
     stopCurrentQuestAudio();
   }, [stopCurrentQuestAudio, stopQuestAudio, versionPlayback]);
 
-  const choosePlaybackRate = useCallback((rate: number) => {
-    setPlaybackRate(rate);
-    setSpeedOpen(false);
-    setAudioError(null);
+  const previousRate = useRef(playbackRate);
+  useEffect(() => {
+    const previous = previousRate.current;
+    previousRate.current = playbackRate;
+    if (typeof playbackRate !== 'number' || typeof previous !== 'number' || previous === playbackRate) return;
+    if (usesLocalSpeech) {
+      // Web Speech cannot change a running utterance. Restart just this line.
+      if (cancelLocalSpeechRef.current && autoPlayIndex !== null) void playAutoDialogueAtRef.current?.(autoPlayIndex);
+      return;
+    }
+    if (playingAudioId === null) return;
     try {
-      voicePlayer.setPlaybackRate(rate, 'high');
+      voicePlayer.setPlaybackRate(playbackRate, 'high');
     } catch (caught) {
       setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Could not change playback speed.' : '未能调整播放速度，请重试。'));
     }
-    void AsyncStorage.setItem(QUEST_AUDIO_RATE_KEY, String(rate));
-  }, [voicePlayer]);
+  }, [autoPlayIndex, playbackRate, playingAudioId, usesLocalSpeech, voicePlayer]);
 
   const playDialogueAudio = useCallback(async (dialogId: number, dialogueIndex: number, restart = false) => {
     if (!questScreenFocusedRef.current) return;
@@ -2847,7 +2859,9 @@ function QuestsContent() {
         const dialogue = detail?.dialogue[dialogueIndex];
         const speechText = dialogue?.text[audioTextLanguage];
         if (!speechText?.trim()) throw new Error(localeRef.current === 'en' ? 'The selected language is missing for this line.' : '当前台词缺少所选语言的文本。');
-        cancelLocalSpeechRef.current = startLocalQuestSpeech(speechText, audioLanguage, playbackRate, {
+        const rate = await readVoicePlaybackRate();
+        if (requestId !== audioRequestIdRef.current || !questScreenFocusedRef.current || sentenceWordPanelOpenRef.current) return;
+        cancelLocalSpeechRef.current = startLocalQuestSpeech(speechText, audioLanguage, rate, {
           onDone: () => {
             if (requestId !== audioRequestIdRef.current) return;
             cancelLocalSpeechRef.current = null;
@@ -2892,7 +2906,6 @@ function QuestsContent() {
       const uri = await getCachedQuestAudioUri(dialogId, audioLanguage);
       if (requestId !== audioRequestIdRef.current) return;
       voicePlayer.replace({ uri });
-      voicePlayer.setPlaybackRate(playbackRate, 'high');
       const pauseForWordLookup = sentenceWordPanelOpenRef.current;
       if (!pauseForWordLookup) {
         if (!await playQuestVoice(false, requestId)) return;
@@ -2920,9 +2933,9 @@ function QuestsContent() {
       audioRequestIdRef.current += 1;
       resetVoicePlayer('single-line-failed');
       setPlayingAudioId(null);
-      setAudioError(actionFailure(caught, localeRef.current === 'en' ? 'Tap play to try again.' : '暂时无法播放，请再点一次播放。'));
+      setAudioError(questPlaybackFailure(caught, localeRef.current === 'en'));
     }
-  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playbackRate, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
+  }, [armAudioStartTimer, detail, enableReaderPlaybackFollow, finishedAudio, followPlaybackTarget, playableDialogue, playingAudioId, playQuestVoice, progressAccount, rememberPlaybackDialogue, resetVoicePlayer, usesLocalSpeech, voicePlayer, audioLanguage, audioTextLanguage]);
   playDialogueAudioRef.current = playDialogueAudio;
   const playFromDialogue = useCallback((dialogueIndex: number) => {
     const sourceDialogId = detail?.dialogue[dialogueIndex] ? getQuestDialogId(detail.dialogue[dialogueIndex]) : null;
@@ -3414,26 +3427,7 @@ function QuestsContent() {
         onFavoriteChange={(word, favorite) => setWordStudy((current) => ({ ...current, [word]: favorite ? 'queued' : null }))}
         onClose={closeSentenceWordLookup}
       /> : null}
-      <Modal visible={speedOpen} transparent animationType="fade" onRequestClose={() => setSpeedOpen(false)}>
-        <View style={styles.modalBackdrop}>
-          <TouchableOpacity style={styles.modalDismiss} onPress={() => setSpeedOpen(false)} />
-          <View style={[styles.speedSheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.sheetHeader}>
-              <View><Text style={styles.sheetTitle}>{locale === 'zh' ? '播放速度' : 'Playback speed'}</Text><Text style={styles.sheetSubtitle}>{locale === 'zh' ? '应用于连续播放和逐句播放' : 'Applies to continuous and single-line playback'}</Text></View>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close playback speed' : '关闭播放速度'} onPress={() => setSpeedOpen(false)} style={styles.closeButton}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity>
-            </View>
-            <View style={styles.speedOptions}>
-              {QUEST_AUDIO_RATES.map((rate) => <TouchableOpacity
-                key={rate}
-                accessibilityLabel={english ? `Set task voice playback speed to ${rate}x` : `任务配音速度 ${rate} 倍`}
-                onPress={() => choosePlaybackRate(rate)}
-                style={[styles.speedOption, playbackRate === rate && styles.speedOptionActive]}
-              ><Text style={[styles.speedOptionText, playbackRate === rate && styles.speedOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}
-            </View>
-          </View>
-        </View>
-      </Modal>
+      {speedOpen && <VoicePlaybackRateSheet english={english} onClose={() => setSpeedOpen(false)} />}
       <Modal visible={stepsOpen} transparent animationType="slide" onRequestClose={() => setStepsOpen(false)}>
         <View style={styles.modalBackdrop}>
           <TouchableOpacity style={styles.modalDismiss} onPress={() => setStepsOpen(false)} />
@@ -3671,7 +3665,7 @@ function QuestAudioPlayer({
   language: LanguageMode;
   dialogueIndex: number;
   dialogueCount: number;
-  playbackRate: number;
+  playbackRate: ReturnType<typeof useVoicePlaybackRate>;
   isPlaying: boolean;
   loading: boolean;
   previousDisabled: boolean;
@@ -3707,7 +3701,7 @@ function QuestAudioPlayer({
       </View>
       <View style={styles.versionPlayerControls}>
         <TouchableOpacity accessibilityLabel={english ? 'Previous' : '上一个播放项'} disabled={previousDisabled} onPress={onPrevious} style={[styles.versionPlayerSkip, previousDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="previous" size={10} color={colors.foreground} /></TouchableOpacity>
-        <TouchableOpacity accessibilityLabel={english ? 'Playback speed' : '播放速度'} onPress={onSpeed} style={styles.versionPlayerRate}><Text style={styles.versionPlayerRateText}>{playbackRate}×</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel={english ? 'Playback speed' : '播放速度'} onPress={onSpeed} style={styles.versionPlayerRate}><Text style={styles.versionPlayerRateText}>{playbackRateLabel(playbackRate)}</Text></TouchableOpacity>
         <TouchableOpacity accessibilityLabel={english ? (isPlaying ? 'Pause' : 'Resume') : isPlaying ? '暂停' : '继续'} disabled={loading} onPress={onToggle} style={styles.versionPlayerToggle}>{loading ? <ActivityIndicator size="small" color="#fff" /> : <PlaybackIcon state={isPlaying ? 'pause' : 'play'} size={13} color="#fff" />}</TouchableOpacity>
         <TouchableOpacity accessibilityLabel={english ? 'Next' : '下一个播放项'} disabled={nextDisabled} onPress={onNext} style={[styles.versionPlayerSkip, nextDisabled && styles.versionPlayerDisabled]}><PlaybackIcon state="next" size={10} color={colors.foreground} /></TouchableOpacity>
         <TouchableOpacity accessibilityLabel={english ? 'Close player' : '关闭播放器'} onPress={onClose} style={styles.versionPlayerClose}><PlaybackIcon state="close" size={12} color={colors.mutedForeground} /></TouchableOpacity>
@@ -4033,12 +4027,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   selectionAddText: { color: '#fff', fontSize: typography.sizes.xs, fontWeight: typography.weights.bold },
   modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#0f172a66' },
   modalDismiss: { flex: 1 },
-  speedSheet: { paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
-  speedOptions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.sm, paddingVertical: spacing.md },
-  speedOption: { flexGrow: 0, flexBasis: '21%', minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, backgroundColor: colors.muted, borderWidth: 1, borderColor: colors.border },
-  speedOptionActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  speedOptionText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold },
-  speedOptionTextActive: { color: '#fff' },
   wordSheet: { height: '72%', paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
   stepSheet: { height: '62%', paddingHorizontal: spacing.lg, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet, backgroundColor: colors.surface },
   stepSheetList: { paddingBottom: spacing.lg, gap: spacing.sm },

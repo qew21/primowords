@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
@@ -55,7 +56,9 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     try {
       if (dialogue?.speechText !== undefined) {
         if (!dialogue.speechText.trim()) throw new Error(fallbackError);
-        cancelSpeech.current = startLocalQuestSpeech(dialogue.speechText, dialogue.language, 1, {
+        const rate = await readVoicePlaybackRate();
+        if (request !== requestId.current) return;
+        cancelSpeech.current = startLocalQuestSpeech(dialogue.speechText, dialogue.language, rate, {
           onDone: () => { if (request === requestId.current) { cancelSpeech.current = null; stop(); } },
           onError: error => { if (request === requestId.current) { cancelSpeech.current = null; stop(); onErrorChange(error.message); } },
         });
@@ -63,10 +66,12 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
         return;
       }
       const source = dialogue ? await getCachedQuestAudioUri(dialogue.id, dialogue.language) : uri;
+      const rate = await readVoicePlaybackRate();
       if (request !== requestId.current) return;
       if (!source) throw new Error(locale === 'zh' ? '这句配音的地址缺失。' : 'Voice audio is unavailable.');
       const audio = new Audio(source);
       player.current = audio;
+      audio.playbackRate = rate;
       audio.onended = stop;
       audio.onerror = () => {
         if (request !== requestId.current) return;
@@ -78,7 +83,8 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     } catch (error) {
       if (request !== requestId.current) return;
       stop();
-      onErrorChange(error instanceof Error ? error.message : fallbackError);
+      onErrorChange(error instanceof VoicePlaybackRateError
+        ? error.messageFor(locale === 'en') : error instanceof Error ? error.message : fallbackError);
     } finally {
       if (request === requestId.current) setLoading(false);
     }

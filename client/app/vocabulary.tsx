@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { MasteryDialog } from '../components/MasteryDialog';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useSearchKeyboard } from '../components/KeyboardViewport';
@@ -277,6 +278,8 @@ function VocabularyContent() {
         if (uri) {
           setSpeakingWord(item.word);
           audioPlayer.replace({ uri });
+          // The same native player is also used for phrase examples.
+          audioPlayer.setPlaybackRate(1, 'high');
           audioPlayer.play();
           return;
         }
@@ -321,16 +324,19 @@ function VocabularyContent() {
     setError(null);
     try {
       const uri = await getCachedQuestAudioUri(dialogId, 'en-US');
+      const rate = await readVoicePlaybackRate();
       const modeChange = ensureShortPlaybackAudioMode();
       if (modeChange) await modeChange;
       if (requestId !== audioRequestRef.current) return;
       audioPlayer.replace({ uri });
+      audioPlayer.setPlaybackRate(rate, 'high');
       audioPlayer.play();
       setSpeakingPhraseId(phraseId);
     } catch (caught) {
       if (requestId === audioRequestRef.current) {
         recordAppLog('warn', ['[vocabulary] example audio', caught]);
-        setError(locale === 'zh' ? '暂时无法播放，请再点一次例句配音。' : 'Tap the example audio to try again.');
+        setError(caught instanceof VoicePlaybackRateError
+          ? caught.messageFor(locale === 'en') : locale === 'zh' ? '暂时无法播放，请再点一次例句配音。' : 'Tap the example audio to try again.');
         releaseAudioFocus(audioFocusOwnerRef.current);
       }
     } finally {

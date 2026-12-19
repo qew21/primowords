@@ -1,3 +1,4 @@
+import { publicClientConfig } from '../lib/public-client-config';
 import { actionFailure } from '../lib/action-message';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -108,6 +109,13 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
     }
   }, [item.source, router]);
 
+  const dialogue = audioDialogId !== null && currentAudioAvailability?.available ? {
+    id: audioDialogId,
+    language: voiceLanguage,
+    speechText: Platform.OS === 'web' && publicClientConfig.localMode && !publicClientConfig.gameVoiceOrigin
+      ? display?.primary : undefined,
+  } : null;
+
   const openWordPanel = () => {
     if (!content) return;
     setWordPanelSentence({
@@ -116,7 +124,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       ja: content.ja,
       ko: content.ko,
       presentation,
-      ...(audioDialogId !== null && currentAudioAvailability?.available && { playback: { dialogue: { id: audioDialogId, language: voiceLanguage } } }),
+      ...(dialogue && { playback: { dialogue } }),
       ...(voiceAudioTargetKey && item.source.kind === 'characterVoice' && { playback: { uri: getCharacterVoiceAudioUrl(item.source.characterId, item.source.lineId, voiceLanguage) } }),
       ...(voiceAudioTargetKey && item.source.kind === 'battleVoice' && { playback: { uri: getBattleVoiceAudioUrl(item.source.characterId, item.source.lineId, voiceLanguage) } }),
       savedSource: item.source,
@@ -200,9 +208,9 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
         >
           <Text style={styles.english}>{display?.primary || `本地未收录这句的${display?.label ?? ''}文本。`}</Text>
         </Pressable>
-        {audioDialogId !== null && currentAudioAvailability?.available ? <SavedVoiceAudioButton
-          key={audioTargetKey ?? String(audioDialogId)}
-          dialogue={{ id: audioDialogId, language: voiceLanguage }}
+        {dialogue ? <SavedVoiceAudioButton
+          key={audioTargetKey ?? String(dialogue.id)}
+          dialogue={dialogue}
           locale={locale}
           onErrorChange={reportAudioPlaybackError}
         /> : null}
@@ -228,7 +236,7 @@ export function SavedSentenceCard({ item, locale, voiceLanguage, removing, onRem
       {!!display?.translation && <Text selectable style={styles.chinese}>{display.translation}</Text>}
       {(item.source.kind === 'characterVoice' || item.source.kind === 'battleVoice') && !content.voiceAudioAvailable ? <Text style={styles.noAudio}>{locale === 'zh' ? '这条语音只有文本，暂无可播放音频。' : 'This voice line has text but no playable audio.'}</Text> : null}
       {currentAudioPlaybackError ? <Text accessibilityLiveRegion="polite" style={styles.audioError}>
-        {locale === 'zh' ? '暂时无法播放，请点击播放键重试。' : 'Tap play to try again.'}
+        {currentAudioPlaybackError}
       </Text> : null}
       {audioDialogId !== null && currentAudioAvailability?.error ? <View style={styles.audioControls}>
         <Text accessibilityLiveRegion="polite" style={styles.audioError}>{currentAudioAvailability.error}</Text>

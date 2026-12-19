@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { actionFailure } from '../lib/action-message';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
@@ -104,6 +105,8 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
       }
       // Match study cards: original/cached generated audio first, then device
       // speech. A switch to device synthesis is visible and logged on failure.
+      const rate = await readVoicePlaybackRate();
+      if (request !== requestId.current) return;
       await beforePlay();
       if (request !== requestId.current) return;
       claimAudioFocus(owner.current);
@@ -112,8 +115,11 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
       if (request !== requestId.current) return;
       playingRef.current = true; setPlaying(true);
       setSynthesized(!uri);
-      if (uri) { player.replace({ uri }); player.play(); }
-      else {
+      if (uri) {
+        player.replace({ uri });
+        player.setPlaybackRate(rate, 'high');
+        player.play();
+      } else {
         if (recordingError) {
           console.warn('[cloze-audio] recording unavailable; using synthesized speech', recordingError);
         } else {
@@ -125,7 +131,7 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
           speechActive.current = false; playingRef.current = false; setPlaying(false); releaseAudioFocus(owner.current);
         };
         Speech.speak(example.exampleEn, {
-          language: 'en-US', rate: 0.9,
+          language: 'en-US', rate,
           onStart: () => { if (request === requestId.current) setSpeechStarted(true); },
           onDone: finished, onStopped: finished,
           onError: caught => {
@@ -137,7 +143,8 @@ export function DialogueClozeAudioButton({ word, example, beforePlay, stopRef, o
     } catch (caught) {
       if (request === requestId.current) {
         playingRef.current = false; setPlaying(false); releaseAudioFocus(owner.current);
-        setError(actionFailure(caught, zh ? '暂时无法播放，请点击播放键重试。' : 'Tap play to retry.'));
+        setError(actionFailure(caught, caught instanceof VoicePlaybackRateError
+          ? caught.messageFor(!zh) : zh ? '暂时无法播放，请点击播放键重试。' : 'Tap play to retry.'));
       }
     } finally {
       if (request === requestId.current) { loadingRef.current = false; setLoading(false); }

@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { actionFailure } from '../lib/action-message';
 import { useOptionalAppPreferences } from '../lib/app-preferences';
 import siteConfig from '../../shared/public-site-config.json';
@@ -99,8 +100,16 @@ function SharedSentence({ source, presentation }: { source: SavedSentenceSource;
       return;
     }
     setAudioError('');
-    try { await player.play(); }
-    catch { setAudioError(english ? 'Could not play audio. Check your connection and try again.' : '原声播放失败，请检查网络后重试。'); }
+    try {
+      const rate = await readVoicePlaybackRate();
+      if (audio.current !== player) return;
+      player.playbackRate = rate;
+      await player.play();
+    } catch (caught) {
+      if (audio.current !== player) return;
+      setAudioError(caught instanceof VoicePlaybackRateError ? caught.messageFor(english)
+        : english ? 'Could not play audio. Check your connection and try again.' : '原声播放失败，请检查网络后重试。');
+    }
   };
 
   const display = content && presentSentence(content, presentation);

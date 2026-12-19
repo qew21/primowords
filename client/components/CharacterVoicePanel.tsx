@@ -3,9 +3,10 @@ import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { VoicePlaybackRateSheet } from './VoicePlaybackRateSheet';
+import { playbackRateLabel, readVoicePlaybackRate, useVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
-import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type FlatListProps, type LayoutChangeEvent, type ListRenderItemInfo, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions, type FlatListProps, type LayoutChangeEvent, type ListRenderItemInfo, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect } from 'expo-router';
 import { getBattleVoiceAudioUrl, getCharacterVoiceAudioUrl } from '../lib/api';
@@ -53,8 +54,6 @@ function createCharacterVoiceLayout(key: string, viewportHeight = 0): CharacterV
     scrollOffset: 0,
   };
 }
-const PLAYBACK_RATE_KEY = 'genshinCharacterVoicePlaybackRate:v1';
-const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 type CharacterVoiceLine = CharacterVoice['lines'][number];
 
@@ -237,7 +236,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const [error, setError] = useState<string | null>(null);
   const [sentence, setSentence] = useState<SentenceContext | null>(null);
   const [revealedBlindLineId, setRevealedBlindLineId] = useState<string | null>(null);
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const playbackRate = useVoicePlaybackRate();
   const [rateOpen, setRateOpen] = useState(false);
   const [voiceFollowPaused, setVoiceFollowPaused] = useState(false);
   const voiceUserScrollRef = useRef(false);
@@ -399,11 +398,13 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     return () => { cancelled = true; };
   }, [characterId, initialIndex, initialLineId, voiceKind]);
   useEffect(() => {
-    void AsyncStorage.getItem(PLAYBACK_RATE_KEY).then((raw) => {
-      const rate = Number(raw);
-      if (PLAYBACK_RATES.includes(rate as typeof PLAYBACK_RATES[number])) setPlaybackRate(rate);
-    }).catch(() => undefined);
-  }, []);
+    if (typeof playbackRate !== 'number' || activeIndexRef.current === null) return;
+    try {
+      player.setPlaybackRate(playbackRate, 'high');
+    } catch (caught) {
+      setError(actionFailure(caught, englishRef.current ? 'Could not change playback speed. Try again.' : '未能调整播放速度，请重试。'));
+    }
+  }, [playbackRate, player]);
   useEffect(() => {
     setRevealedBlindLineId(null);
     stopAudioRef.current();
@@ -589,11 +590,12 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     try {
       const modeChange = ensureShortPlaybackAudioMode();
       if (modeChange) await modeChange;
+      const rate = await readVoicePlaybackRate();
       if (!audioFocusedRef.current || requestId !== audioRequestIdRef.current) return;
       player.replace(voiceKind === 'battle'
         ? getBattleVoiceAudioUrl(characterId, line.id, audioLanguage)
         : getCharacterVoiceAudioUrl(characterId, line.id, audioLanguage));
-      player.setPlaybackRate(playbackRate, 'high');
+      player.setPlaybackRate(rate, 'high');
       player.play();
       if (!voiceUserScrollRef.current) scrollToVoice(index);
       void recordPlaybackHistory({
@@ -607,8 +609,16 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
         voiceIndex: index,
         voiceKind,
       });
-    } catch (caught) { setError(actionFailure(caught, (englishRef.current ? 'Could not play audio.' : '语音播放失败'))); setActiveIndex(null); }
-  }, [character, foreignVoiceLanguage, language, playbackRate, player, characterId, audioLanguage, scrollToVoice, voiceKind]);
+    } catch (caught) {
+      if (!audioFocusedRef.current || requestId !== audioRequestIdRef.current) return;
+      releaseAudioFocus(audioFocusOwnerRef.current);
+      activeIndexRef.current = null;
+      setActiveIndex(null);
+      setAutoPlay(false);
+      setError(actionFailure(caught, caught instanceof VoicePlaybackRateError
+        ? caught.messageFor(englishRef.current) : englishRef.current ? 'Could not play audio.' : '语音播放失败'));
+    }
+  }, [character, foreignVoiceLanguage, language, player, characterId, audioLanguage, scrollToVoice, voiceKind]);
 
   const stopAudio = useCallback(() => {
     audioRequestIdRef.current += 1;
@@ -635,13 +645,6 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
       unregister();
     };
   }, [stopAudio]);
-
-  const choosePlaybackRate = useCallback((rate: number) => {
-    setPlaybackRate(rate);
-    setRateOpen(false);
-    player.setPlaybackRate(rate, 'high');
-    void AsyncStorage.setItem(PLAYBACK_RATE_KEY, String(rate));
-  }, [player]);
 
   const togglePlayback = useCallback(() => {
     if (activeIndexRef.current === null) {
@@ -825,14 +828,10 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     </View>
     {voiceFollowPaused && activeIndex !== null ? <PlaybackFollowButton label={english ? 'Back to line' : '回到当前播放'} onPress={() => resumeVoiceFollowing()} /> : null}</View>
     <View style={styles.playerBody}><View style={styles.playerText}><Text style={styles.playerTitle} numberOfLines={1}>{localizedSectionName(character.lines[playerIndex]!, language, foreignVoiceLanguage)}</Text><Text style={styles.playerMeta}>{activeIndex === null ? (english ? 'Ready' : '准备播放') : `${playerIndex + 1} / ${character.lines.length}`}</Text></View>
-      <View style={styles.playerControls}><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Previous' : '上一句'} onPress={() => movePlayback(-1)} style={styles.playerSkip}><ReaderControlIcon kind="back" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityLabel={english ? 'Playback speed' : '播放速度'} onPress={() => setRateOpen(true)} style={styles.playerRate}><Text style={styles.playerRateText}>{playbackRate}×</Text></TouchableOpacity><TouchableOpacity onPress={togglePlayback} style={styles.playerToggle}><PlaybackIcon state={status.playing ? 'pause' : 'play'} size={15} color={colors.primaryForeground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Next' : '下一句'} onPress={() => movePlayback(1)} style={styles.playerSkip}><ReaderControlIcon kind="forward" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close player' : '关闭播放器'} onPress={stopAudio} style={styles.playerClose}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
+      <View style={styles.playerControls}><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Previous' : '上一句'} onPress={() => movePlayback(-1)} style={styles.playerSkip}><ReaderControlIcon kind="back" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityLabel={english ? 'Playback speed' : '播放速度'} onPress={() => setRateOpen(true)} style={styles.playerRate}><Text style={styles.playerRateText}>{playbackRateLabel(playbackRate)}</Text></TouchableOpacity><TouchableOpacity onPress={togglePlayback} style={styles.playerToggle}><PlaybackIcon state={status.playing ? 'pause' : 'play'} size={15} color={colors.primaryForeground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Next' : '下一句'} onPress={() => movePlayback(1)} style={styles.playerSkip}><ReaderControlIcon kind="forward" size={18} color={colors.foreground} /></TouchableOpacity><TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Close player' : '关闭播放器'} onPress={stopAudio} style={styles.playerClose}><ReaderControlIcon kind="close" size={18} color={colors.mutedForeground} /></TouchableOpacity></View>
     </View>
   </View> : null}
-  <Modal visible={rateOpen} transparent animationType="fade" onRequestClose={() => setRateOpen(false)}>
-    <TouchableOpacity style={styles.rateBackdrop} activeOpacity={1} onPress={() => setRateOpen(false)}>
-      <View style={styles.rateSheet}><Text style={styles.rateTitle}>{english ? 'Playback speed' : '播放速度'}</Text>{PLAYBACK_RATES.map((rate) => <TouchableOpacity key={rate} onPress={() => choosePlaybackRate(rate)} style={[styles.rateOption, playbackRate === rate && styles.rateOptionActive]}><Text style={[styles.rateOptionText, playbackRate === rate && styles.rateOptionTextActive]}>{rate}×</Text></TouchableOpacity>)}</View>
-    </TouchableOpacity>
-  </Modal>
+  {rateOpen && <VoicePlaybackRateSheet english={english} onClose={() => setRateOpen(false)} />}
   {sentence ? <SentenceWordPanel sentence={{ ...sentence, playback: sentencePlayback }} onClose={() => setSentence(null)} /> : null}
   </View>;
 }
@@ -850,5 +849,5 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   card: { padding: spacing.md, borderRadius: surfaceRadius.card, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }, cardTarget: { borderColor: colors.accent, backgroundColor: colors.primarySoft }, cardActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, lineHeading: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, key: { flex: 1, color: colors.mutedForeground, fontSize: typography.sizes.xs, textTransform: 'capitalize' }, blindRevealButton: { minHeight: 28, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.full, backgroundColor: colors.muted }, blindRevealText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold }, play: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.primary }, audioUnavailable: { color: colors.mutedForeground, fontSize: typography.sizes.xs }, line: { marginTop: spacing.sm, color: colors.foreground, fontSize: typography.sizes.base, lineHeight: 24 }, lineHighlight: { backgroundColor: colors.accent, color: colors.primaryForeground, fontWeight: typography.weights.bold },
   center: { minHeight: 240, alignItems: 'center', justifyContent: 'center', gap: spacing.md }, muted: { color: colors.mutedForeground }, error: { color: colors.mutedForeground, marginBottom: spacing.sm },
-  player: { backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }, playerProgressTrack: { height: 3, backgroundColor: colors.muted }, playerProgress: { height: 3, backgroundColor: colors.primary }, playerTools: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }, playerLanguage: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: surfaceRadius.card, backgroundColor: colors.muted }, playerLanguageButton: { minWidth: 38, paddingHorizontal: spacing.sm, paddingVertical: 5, alignItems: 'center', borderRadius: borderRadius.md }, playerLanguageButtonActive: { backgroundColor: colors.surface, ...shadows.sm }, playerLanguageText: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.semibold }, playerLanguageTextActive: { color: colors.foreground }, playerBody: { height: 64, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, playerText: { flex: 1, minWidth: 0 }, playerTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold }, playerMeta: { color: colors.mutedForeground, fontSize: 10, marginTop: 2 }, playerControls: { minWidth: 180, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs }, playerSkip: { width: 30, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerToggle: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: colors.primary }, playerRate: { minWidth: 36, height: 34, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerRateText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold }, playerClose: { width: 26, height: 34, alignItems: 'center', justifyContent: 'center' }, rateBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.28)' }, rateSheet: { padding: spacing.lg, backgroundColor: colors.surface, borderTopLeftRadius: surfaceRadius.sheet, borderTopRightRadius: surfaceRadius.sheet }, rateTitle: { color: colors.foreground, fontSize: typography.sizes.base, fontWeight: typography.weights.bold, marginBottom: spacing.sm }, rateOption: { paddingVertical: spacing.md, borderRadius: 10, alignItems: 'center' }, rateOptionActive: { backgroundColor: colors.primarySoft }, rateOptionText: { color: colors.foreground, fontSize: typography.sizes.sm }, rateOptionTextActive: { color: colors.primaryDark, fontWeight: typography.weights.bold },
+  player: { backgroundColor: colors.surface, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }, playerProgressTrack: { height: 3, backgroundColor: colors.muted }, playerProgress: { height: 3, backgroundColor: colors.primary }, playerTools: { flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs }, playerLanguage: { flexDirection: 'row', alignSelf: 'flex-start', padding: 3, borderRadius: surfaceRadius.card, backgroundColor: colors.muted }, playerLanguageButton: { minWidth: 38, paddingHorizontal: spacing.sm, paddingVertical: 5, alignItems: 'center', borderRadius: borderRadius.md }, playerLanguageButtonActive: { backgroundColor: colors.surface, ...shadows.sm }, playerLanguageText: { color: colors.mutedForeground, fontSize: 10, fontWeight: typography.weights.semibold }, playerLanguageTextActive: { color: colors.foreground }, playerBody: { height: 64, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }, playerText: { flex: 1, minWidth: 0 }, playerTitle: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.bold }, playerMeta: { color: colors.mutedForeground, fontSize: 10, marginTop: 2 }, playerControls: { minWidth: 180, flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xs }, playerSkip: { width: 30, height: 34, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerToggle: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: 21, backgroundColor: colors.primary }, playerRate: { minWidth: 36, height: 34, paddingHorizontal: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: 17, backgroundColor: colors.muted }, playerRateText: { color: colors.primaryDark, fontSize: 10, fontWeight: typography.weights.bold }, playerClose: { width: 26, height: 34, alignItems: 'center', justifyContent: 'center' },
 });

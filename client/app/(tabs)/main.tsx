@@ -1,3 +1,4 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../../lib/voice-playback-rate';
 import { MasteryDialog } from '../../components/MasteryDialog';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
@@ -1941,19 +1942,31 @@ function MainContent() {
     setExpandedExampleVisit(null);
     if (audioExampleId && audioExampleId !== 'primary') stopStudyAudio();
   }, [audioExampleId, showBack, stopStudyAudio]);
-  const openExampleWords = (example = visibleSelectedExample, en = exampleEn, zh = exampleZh) => setSentenceContext({
-    en, zh,
-    quest: example?.questTarget,
-    savedSource: example?.questTarget ? {
-      kind: 'quest', ...example.questTarget,
-    } : example?.audioTarget?.type === 'character' ? {
-      kind: 'characterVoice',
-      characterId: example.audioTarget.characterId,
-      lineId: example.audioTarget.lineId,
-    } : null,
-    studyCard: currentCard && !isPhraseCard ? { id: currentCard.study.cardId, word } : undefined,
-    follow: { audioTarget: example?.audioTarget, onStart: stopStudyAudio },
-  });
+  const openExampleWords = (example = visibleSelectedExample, en = exampleEn, zh = exampleZh) => {
+    const target = example?.audioTarget;
+    const browserSpeech = Platform.OS === 'web' && publicClientConfig.localMode;
+    let playback: SentenceContext['playback'];
+    if (target?.type === 'quest') {
+      playback = { dialogue: { id: target.dialogId, language: 'en-US', speechText: browserSpeech ? en : undefined } };
+    } else if (target?.type === 'character' && !browserSpeech) {
+      playback = { uri: getCharacterVoiceAudioUrl(target.characterId, target.lineId, 'en-US') };
+    }
+    // Don't let pending study autoplay interrupt a lookup or its own player.
+    exampleAutoplayVisitKeyRef.current = visitKey;
+    setSentenceContext({
+      en, zh, playback,
+      quest: example?.questTarget,
+      savedSource: example?.questTarget ? {
+        kind: 'quest', ...example.questTarget,
+      } : target?.type === 'character' ? {
+        kind: 'characterVoice',
+        characterId: target.characterId,
+        lineId: target.lineId,
+      } : null,
+      studyCard: currentCard && !isPhraseCard ? { id: currentCard.study.cardId, word } : undefined,
+      follow: { audioTarget: target, onStart: stopStudyAudio },
+    });
+  };
   const exampleQuestTarget = visibleSelectedExample?.questTarget;
   const hasExampleAudio = Boolean(visibleSelectedExample?.audioTarget);
   const isPrimaryAudio = audioExampleId === 'primary';
@@ -2026,6 +2039,7 @@ function MainContent() {
     const ownsRequest = () => requestId === audioRequestIdRef.current && studyFocusedRef.current
       && currentVisitKeyRef.current === requestedVisitKey;
     const dialogId = target?.type === 'quest' ? target.dialogId : null;
+    let rate: number;
     try {
       const stopped = unloadAudio();
       setAudioExampleId(id);
@@ -2035,6 +2049,8 @@ function MainContent() {
       setExampleAudioUnavailable(false);
       setExampleAudioProblem(null);
       await stopped;
+      rate = await readVoicePlaybackRate();
+      if (!ownsRequest()) return;
       const modeChange = ensureShortPlaybackAudioMode();
       if (modeChange) await modeChange;
     } catch (caught) {
@@ -2042,7 +2058,8 @@ function MainContent() {
         setLoadingExampleDialogId(null);
         setIsExampleAudioLoading(false);
         recordAppLog('warn', ['[study] playback unavailable', caught]);
-        setExampleAudioProblem('暂时无法播放');
+        setExampleAudioProblem(caught instanceof VoicePlaybackRateError
+          ? caught.messageFor(en) : en ? 'Could not play the example.' : '暂时无法播放');
       }
       return;
     }
@@ -2056,7 +2073,7 @@ function MainContent() {
         if (ownsRequest()) setExamplePlaybackActive(false);
       };
       Speech.speak(text, {
-        language: 'en-US', rate: 0.9,
+        language: 'en-US', rate,
         onStart: () => { if (ownsRequest()) setExampleUsesSpeech(true); },
         onDone: finished, onStopped: finished,
         onError: caught => {
@@ -2093,6 +2110,7 @@ function MainContent() {
         return;
       }
       audioPlayer.replace({ uri });
+      audioPlayer.setPlaybackRate(rate, 'high');
       loadedExampleDialogIdRef.current = dialogId;
       audioPlayer.play();
       setExamplePlaybackActive(true);
@@ -2109,7 +2127,7 @@ function MainContent() {
         setIsExampleAudioLoading(false);
       }
     }
-  }, [audioPlayer, canPlayExample, currentVisit?.key, visibleSelectedExample, exampleEn, audioExampleId, examplePlaybackActive, isExampleAudioLoading, word, unloadAudio]);
+  }, [audioPlayer, canPlayExample, currentVisit?.key, en, visibleSelectedExample, exampleEn, audioExampleId, examplePlaybackActive, isExampleAudioLoading, word, unloadAudio]);
   useEffect(() => {
     const visitKey = currentVisit?.key;
     const target = visibleSelectedExample?.audioTarget;
