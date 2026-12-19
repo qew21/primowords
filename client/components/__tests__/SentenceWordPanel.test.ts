@@ -94,7 +94,9 @@ test('reader navigation updates the audio and clears the word without closing th
   const button = (accessibilityLabel: string) => view.root.findByProps({ accessibilityLabel });
   expect(button('Previous sentence').findByProps({ children: 'Previous' })).toBeTruthy();
   expect(button('Next sentence').findByProps({ children: 'Next' })).toBeTruthy();
-  expect(view.root.findByProps({ testID: 'sentence-panel-sentence' }).findByProps({ locale: 'en' }).props.dialogue.id).toBe(1);
+  const sentence = view.root.findByProps({ testID: 'sentence-panel-sentence' });
+  expect(sentence.findAllByProps({ locale: 'en' })).toHaveLength(0);
+  expect(view.root.findByProps({ testID: 'sentence-panel-footer' }).findByProps({ locale: 'en' }).props.dialogue.id).toBe(1);
   expect(button('Previous sentence').props.disabled).toBe(true);
   expect(button('Next sentence').props.disabled).toBe(false);
   await act(async () => button('Next sentence').props.onPress());

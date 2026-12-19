@@ -275,7 +275,6 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
         : <Text accessibilityRole="alert" style={styles.error}>{english ? 'This line is unavailable in the selected language.' : `本地未收录这句的${display.label}文本。`}</Text>}
       {!!display.translation && <Text selectable style={styles.translation}>{display.translation}</Text>}
     </ScrollView>
-    {sentence.playback && <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />}
   </View>;
   const wordDetail = word ? <View key="definition" testID="sentence-panel-definition" style={styles.wordCard}>
     <View style={styles.wordHeader}>
@@ -380,7 +379,10 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
           <Text accessibilityLiveRegion="polite" style={[styles.error, { flex: 1 }]}>{layoutError}</Text>
           <TouchableOpacity accessibilityRole="button" disabled={layoutLoading} onPress={() => setLayoutReadAttempt((attempt) => attempt + 1)} style={styles.iconButton}><Text style={styles.saveText}>{english ? 'Retry' : '重试'}</Text></TouchableOpacity>
         </View>}
-        <View style={styles.footer}>
+        <View testID="sentence-panel-footer" style={styles.footer}>
+          {sentence.playback && <View style={styles.voiceButton}>
+            <SavedVoiceAudioButton {...sentence.playback} locale={locale} onErrorChange={(message) => setError(message ?? '')} />
+          </View>}
           {follow.open ? <TouchableOpacity accessibilityRole="button" disabled={busy} style={[styles.batchSave, busy && styles.disabled]} onPress={follow.open}>
             <Text style={styles.saveText}>{english ? 'Speaking score' : '跟读评分'}</Text>
           </TouchableOpacity> : null}
@@ -404,9 +406,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   hint: { fontSize: 13, color: colors.mutedForeground },
   content: { flex: 1, minHeight: 0, gap: spacing.md },
   sentence: { fontSize: 18, lineHeight: 28, color: colors.foreground },
-  sentenceArea: { flexDirection: 'row', alignItems: 'flex-start', flexShrink: 1, minHeight: 0, gap: spacing.sm, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
+  sentenceArea: { flexShrink: 1, minHeight: 0, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   reachableSentence: { flexShrink: 0, borderBottomWidth: 0, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.sm },
-  sentenceTextScroll: { flex: 1, minWidth: 0, minHeight: 0, alignSelf: 'stretch' },
+  sentenceTextScroll: { minHeight: 0 },
   sentenceTextContent: { gap: spacing.sm },
   punctuation: { color: colors.foreground, fontWeight: '400' },
   word: { textDecorationLine: 'underline', textDecorationColor: colors.border },
@@ -432,7 +434,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   genshinTermAttribution: { gap: spacing.xs, paddingTop: spacing.xs },
   batchSave: { minWidth: 64, height: 44, flexDirection: 'row', gap: spacing.xs, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
   saveText: { color: colors.primary, fontWeight: '600' },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
+  voiceButton: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
+  footer: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.xs },
   doneButton: { marginLeft: 'auto', minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, paddingHorizontal: spacing.lg },
   layoutError: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.45 },
