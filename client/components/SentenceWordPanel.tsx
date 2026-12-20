@@ -190,7 +190,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
   const canNavigate = Boolean(navigation?.previous || navigation?.next);
   const swipe = useSentenceSwipe(canNavigate, moveLine);
   const selectWord = (partIndex: number, nextWord: string) => {
-    if (busyRef.current || swipe.dragged.current) return;
+    if (busyRef.current) return;
     pronunciation.stop();
     setWord(nextWord);
     setGenshinTerm(null);
@@ -295,7 +295,7 @@ function SentenceWordPanelContent({ sentence, navigation, title, favorites = {},
     style={[styles.sentenceArea, englishSelection && (oneHanded ? styles.reachableSentence : { maxHeight: word ? '46%' : '75%' })]}>
     <Animated.ScrollView style={[styles.sentenceTextScroll, swipe.style]} contentContainerStyle={styles.sentenceTextContent} nestedScrollEnabled>
       {englishSelection ? <Text testID="sentence-primary" style={primaryStyle}>{parts.map((part, index) => <Text key={index}
-        onPress={part.word ? () => selectWord(index, part.word!) : undefined}
+        {...(part.word && swipe.wordHandlers(() => selectWord(index, part.word!)))}
         style={part.word
           ? [styles.word, selected.includes(index) && styles.selected, part.word === word && styles.current]
           : styles.punctuation}

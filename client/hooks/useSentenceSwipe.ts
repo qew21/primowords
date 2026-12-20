@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Animated, Platform, type GestureResponderEvent } from 'react-native';
 
-type Touch = { x: number; y: number; horizontal: boolean };
+type Touch = { x: number; y: number; time: number; horizontal: boolean };
 const SLOP = 12;
 const SWIPE_DISTANCE = 48;
 
@@ -18,7 +18,7 @@ export function useSentenceSwipe(enabled: boolean, move: (direction: 'previous' 
     }
     touch.current = null;
   };
-  const onTouchStart = ({ nativeEvent: { touches } }: GestureResponderEvent) => {
+  const onTouchStart = ({ timeStamp, nativeEvent: { touches } }: GestureResponderEvent) => {
     if (touches.length !== 1) {
       dragged.current = true;
       cancel();
@@ -26,7 +26,7 @@ export function useSentenceSwipe(enabled: boolean, move: (direction: 'previous' 
     }
     translateX.setValue(0);
     dragged.current = false;
-    touch.current = { x: touches[0].pageX, y: touches[0].pageY, horizontal: false };
+    touch.current = { x: touches[0].pageX, y: touches[0].pageY, time: timeStamp, horizontal: false };
   };
   const onTouchMove = ({ nativeEvent: { touches } }: GestureResponderEvent) => {
     const start = touch.current;
@@ -50,8 +50,27 @@ export function useSentenceSwipe(enabled: boolean, move: (direction: 'previous' 
       move(dx < 0 ? 'next' : 'previous');
     }
   };
+  function wordHandlers(select: () => void) {
+    const onPress = () => { if (!dragged.current) select(); };
+    if (!enabled || Platform.OS !== 'web') return { onPress };
+    // Browsers can consume the next synthetic click to stop a scroll, even
+    // on a short line. Recognize the tap before its touchend bubbles to the
+    // sentence, and cancel the synthetic click so a word toggles only once.
+    return {
+      onPress,
+      onTouchEnd(event: GestureResponderEvent) {
+        const start = touch.current;
+        const { changedTouches, touches } = event.nativeEvent;
+        if (!start || dragged.current || touches.length || changedTouches.length !== 1) return;
+        const end = changedTouches[0];
+        if (Math.hypot(end.pageX - start.x, end.pageY - start.y) >= SLOP || event.timeStamp - start.time >= 500) return;
+        event.preventDefault();
+        select();
+      },
+    };
+  }
   return {
-    dragged,
+    wordHandlers,
     handlers: enabled ? { onTouchStart, onTouchMove, onTouchEnd, onTouchCancel: cancel } : undefined,
     style: enabled ? { transform: [{ translateX }] } : undefined,
   };

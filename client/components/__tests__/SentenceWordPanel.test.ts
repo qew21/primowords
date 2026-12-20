@@ -218,8 +218,19 @@ test('swiping the sentence respects boundaries, taps, vertical scrolling and can
   const press = () => view.root.findByProps({ children: 'hello' }).props.onPress();
   await act(async () => press());
   expect(view.root.findAllByProps({ definition: 'greeting' })).toHaveLength(0);
-  swipe(1, 3);
-  await act(async () => press());
+  const area = view.root.findByProps({ testID: 'sentence-panel-sentence' }).props;
+  const tap = (duration: number) => {
+    const point = { pageX: 121, pageY: 179 };
+    const end = { timeStamp: 100 + duration, nativeEvent: { touches: [], changedTouches: [point] }, preventDefault: jest.fn() };
+    area.onTouchStart({ timeStamp: 100, nativeEvent: { touches: [point] } });
+    view.root.findByProps({ children: 'hello' }).props.onTouchEnd(end);
+    area.onTouchEnd(end);
+    return end.preventDefault;
+  };
+  expect(tap(750)).not.toHaveBeenCalled();
+  expect(view.root.findAllByProps({ definition: 'greeting' })).toHaveLength(0);
+  swipe(1, 90);
+  await act(async () => { expect(tap(70)).toHaveBeenCalledTimes(1); });
   expect(view.root.findByProps({ definition: 'greeting' })).toBeTruthy();
   expect(next).not.toHaveBeenCalled();
   swipe(-92, 10);
