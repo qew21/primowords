@@ -36,7 +36,8 @@ import {
 import { useAppPreferences } from '../../lib/app-preferences';
 import { readNotificationSummaryCache, writeNotificationSummaryCache } from '../../lib/notification-cache';
 import { VOICE_LANGUAGE_OPTIONS, DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, saveVoiceLanguagePreference, type VoiceLanguagePreference } from '../../lib/voice-preferences';
-import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
+import { DEFAULT_QUEST_READER_FONT_SIZE, QUEST_READER_FONT_SIZES, saveQuestReaderFontSize } from '../../lib/quest-font-size';
+import { useQuestReaderFontSize } from '../../hooks/useQuestReaderFontSize';
 import { DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS, readQuestStudyWordHighlights, resetQuestStudyWordHighlights, saveQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import type { NotificationSummary } from '../../types/notifications';
 import { spacing, borderRadius, createSegmentedControlStyles, layoutSpacing, shadows, surfaceRadius, typography, type ThemePalette } from '../../theme';
@@ -110,7 +111,9 @@ export default function SettingsScreen() {
   } = useUpdateManager();
   const [user, setUser] = useState<MobileUser | null>(null);
   const [voiceLanguage, setVoiceLanguage] = useState<VoiceLanguagePreference>(DEFAULT_VOICE_LANGUAGE);
-  const [questReaderFontSize, setQuestReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
+  const { fontSize: questReaderFontSize, error: fontReadError } = useQuestReaderFontSize(locale === 'en');
+  const [fontSaveError, setFontSaveError] = useState('');
+  const [savingFont, setSavingFont] = useState(false);
   const [questStudyWordHighlights, setQuestStudyWordHighlights] = useState(DEFAULT_QUEST_STUDY_WORD_HIGHLIGHTS);
   const [questStudyWordHighlightsReady, setQuestStudyWordHighlightsReady] = useState(false);
   const [questStudyWordHighlightsError, setQuestStudyWordHighlightsError] = useState<string | null>(null);
@@ -265,12 +268,11 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([getStoredUser(), getVoiceLanguagePreference(), getQuestReaderFontSize()])
-      .then(([storedUser, voice, fontSize]) => {
+    void Promise.all([getStoredUser(), getVoiceLanguagePreference()])
+      .then(([storedUser, voice]) => {
         if (!active) return;
         setUser(storedUser);
         setVoiceLanguage(voice);
-        setQuestReaderFontSize(fontSize);
       }).catch((error: unknown) => {
         if (active) setPreferenceError(actionFailure(error, (zh ? '设置读取失败，请重试。' : 'Could not load settings. Please try again.')));
       });
@@ -887,26 +889,33 @@ export default function SettingsScreen() {
             </View>}
             <SettingRow
               title={locale === 'zh' ? '剧情字体' : 'Dialogue text size'}
-              detail={questReaderFontSize === DEFAULT_QUEST_READER_FONT_SIZE
+              detail={questReaderFontSize === null ? (fontReadError ? (zh ? '重新选择' : 'Choose again') : '…') : questReaderFontSize === DEFAULT_QUEST_READER_FONT_SIZE
                 ? (locale === 'zh' ? '标准' : 'Default')
                 : `${questReaderFontSize}px`}
               onPress={() => setFontSizeOpen((value) => !value)}
               last
             />
+            {!!(fontSaveError || fontReadError) && <Text accessibilityRole="alert" style={styles.settingErrorText}>{fontSaveError || fontReadError}</Text>}
             {fontSizeOpen && <View style={styles.optionList}>
               {QUEST_READER_FONT_SIZES.map((fontSize) => {
                 const active = questReaderFontSize === fontSize;
                 const sizeLabel = fontSize === DEFAULT_QUEST_READER_FONT_SIZE
-                  ? (locale === 'zh' ? '标准（当前大小）' : 'Default')
+                  ? (locale === 'zh' ? '标准' : 'Default')
                   : fontSize < DEFAULT_QUEST_READER_FONT_SIZE
                     ? (locale === 'zh' ? '小一号' : 'One step smaller')
                     : (locale === 'zh' ? `大${fontSize - DEFAULT_QUEST_READER_FONT_SIZE}号` : `${fontSize - DEFAULT_QUEST_READER_FONT_SIZE} step${fontSize - DEFAULT_QUEST_READER_FONT_SIZE > 1 ? 's' : ''} larger`);
                 return <TouchableOpacity
                   key={fontSize}
-                  onPress={() => {
-                    setQuestReaderFontSize(fontSize);
-                    void saveQuestReaderFontSize(fontSize);
-                    setFontSizeOpen(false);
+                  disabled={savingFont}
+                  onPress={async () => {
+                    setSavingFont(true);
+                    setFontSaveError('');
+                    try {
+                      await saveQuestReaderFontSize(fontSize);
+                      setFontSizeOpen(false);
+                    } catch (caught) {
+                      setFontSaveError(actionFailure(caught, zh ? '字号未保存，请重新选择。' : 'Could not save text size. Please choose again.'));
+                    } finally { setSavingFont(false); }
                   }}
                   style={styles.optionRow}
                 >

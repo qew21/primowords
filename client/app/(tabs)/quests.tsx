@@ -98,7 +98,8 @@ import { presentSentence, readerSentencePresentation, sentenceVoiceLanguage } fr
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
 import { getIOSQuestQueuePlayer, prepareIOSQuestQueue, type QuestAudioQueueStatus, type QuestQueueLine } from '../../lib/quest-audio-queue';
 import { DEFAULT_VOICE_LANGUAGE, getVoiceLanguagePreference, subscribeVoiceLanguage, voiceLanguageOption, type GameVoiceLanguage, type VoiceLanguagePreference } from '../../lib/voice-preferences';
-import { DEFAULT_QUEST_READER_FONT_SIZE, getQuestReaderFontSize, subscribeQuestReaderFontSize, type QuestReaderFontSize } from '../../lib/quest-font-size';
+import type { QuestReaderFontSize } from '../../lib/quest-font-size';
+import { useQuestReaderFontSize } from '../../hooks/useQuestReaderFontSize';
 import { readQuestStudyWordHighlights, subscribeQuestStudyWordHighlights } from '../../lib/quest-study-word-highlights';
 import { recordAppLog } from '../../lib/app-logger';
 import { recordPlaybackHistory } from '../../lib/playback-history';
@@ -722,7 +723,7 @@ function QuestsContent() {
   const [readerLanguageHydrated, setReaderLanguageHydrated] = useState(false);
   const localeRef = useRef(locale);
   localeRef.current = locale;
-  const [readerFontSize, setReaderFontSize] = useState<QuestReaderFontSize>(DEFAULT_QUEST_READER_FONT_SIZE);
+  const { fontSize: readerFontSize, error: fontError, retry: retryFont } = useQuestReaderFontSize(locale === 'en');
   const [section, setSection] = useState<ReaderSection>('dialogue');
   const [wordsOpen, setWordsOpen] = useState(false);
   const [speedOpen, setSpeedOpen] = useState(false);
@@ -2156,10 +2157,7 @@ function QuestsContent() {
 
   const applyVoiceLanguage = useCallback((nextVoiceLanguage: VoiceLanguagePreference) => {
     setVoiceLanguage(nextVoiceLanguage);
-
   }, []);
-
-  useEffect(() => subscribeQuestReaderFontSize(setReaderFontSize), []);
 
   useEffect(() => {
     let active = true;
@@ -2221,14 +2219,9 @@ function QuestsContent() {
 
   useEffect(() => {
     let active = true;
-    // Font size and selected version remain independent from
-    // reader-language hydration so route changes cannot reload the language.
-    void Promise.all([
-      getQuestReaderFontSize(),
-      AsyncStorage.getItem(QUEST_SELECTED_VERSION_KEY).catch(() => null),
-    ]).then(([storedReaderFontSize, storedVersion]) => {
+    // Changing a deep link should not reload reading preferences.
+    void AsyncStorage.getItem(QUEST_SELECTED_VERSION_KEY).then((storedVersion) => {
       if (!active) return;
-      setReaderFontSize(storedReaderFontSize);
       if (storedVersion?.trim() && !routeParams.itemId) setVersion(storedVersion.trim());
       setVersionHydrated(true);
     }).catch(() => {
@@ -3286,7 +3279,12 @@ function QuestsContent() {
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>
     </View>
     <View style={[styles.center, { flex: 1 }]}>
-      {webQuestRoute && webRouteError ? <>
+      {detail && fontError ? <>
+        <Text accessibilityRole="alert" style={styles.emptyText}>{fontError}</Text>
+        <TouchableOpacity accessibilityRole="button" onPress={retryFont} style={styles.readerDockButton}>
+          <Text style={styles.readerDockButtonText}>{english ? 'Retry' : '重试'}</Text>
+        </TouchableOpacity>
+      </> : webQuestRoute && webRouteError ? <>
         <Text accessibilityRole="alert" style={styles.emptyText}>{webRouteError}</Text>
         <TouchableOpacity accessibilityRole="button" onPress={() => setWebRouteAttempt((attempt) => attempt + 1)} style={styles.readerDockButton}>
           <Text style={styles.readerDockButtonText}>{english ? 'Retry' : '重试'}</Text>
@@ -3294,7 +3292,7 @@ function QuestsContent() {
       </> : <><ActivityIndicator color={colors.primary} /><Text style={styles.loadingText}>{english ? 'Opening quest…' : '正在展开任务档案…'}</Text></>}
     </View>
   </View> : null;
-  if (detail) {
+  if (detail && readerFontSize !== null) {
     readerView = <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.detailTopBar}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Back'} onPress={goBack} style={styles.backButton}><ReaderControlIcon kind="back" size={24} color={colors.foreground} /></TouchableOpacity>

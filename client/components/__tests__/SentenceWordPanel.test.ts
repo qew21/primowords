@@ -1,9 +1,11 @@
 import { createElement } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { AppPreferenceContext, type AppPreferences } from '../../lib/app-preferences';
 import { updateQuestWordStudy, updateSavedSentence } from '../../lib/api';
 import { lookupWordKnowledge } from '../../lib/word-knowledge';
 import { readOneHandedMode } from '../../lib/one-handed-mode';
+import { saveQuestReaderFontSize } from '../../lib/quest-font-size';
 import { SentenceWordPanel } from '../SentenceWordPanel';
 
 jest.mock('../../extensions/speech', () => ({
@@ -19,6 +21,9 @@ jest.mock('react-native', () => ({
   TouchableOpacity: 'TouchableOpacity', ActivityIndicator: 'ActivityIndicator',
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(async () => null), setItem: jest.fn(async () => undefined),
+}));
 jest.mock('expo-clipboard', () => ({}));
 jest.mock('@expo/vector-icons/Ionicons', () => 'Ionicons');
 jest.mock('../AppThemeProvider', () => ({ useAppTheme: () => ({ colors: {} }), useThemeStyles: () => ({}) }));
@@ -86,6 +91,7 @@ test('reading preserves definitions, pronunciation and saved sentences while wor
 test('reader navigation updates the audio and clears the word without closing the panel', async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   jest.mocked(readOneHandedMode).mockClear().mockResolvedValueOnce(true);
+  jest.mocked(AsyncStorage.getItem).mockClear().mockResolvedValueOnce('18');
   const next = jest.fn(), previous = jest.fn(), close = jest.fn();
   const panel = (id: number) => createElement(AppPreferenceContext.Provider, {
     value: { wordStudyEnabled: false, locale: 'en' } as AppPreferences,
@@ -112,6 +118,8 @@ test('reader navigation updates the audio and clears the word without closing th
   expect(next).toHaveBeenCalledTimes(1);
   await act(async () => { view.update(panel(2)); });
   expect(readOneHandedMode).toHaveBeenCalledTimes(1);
+  expect(AsyncStorage.getItem).toHaveBeenCalledTimes(1);
+  expect(view.root.findByProps({ testID: 'sentence-primary' }).props.style).toContainEqual({ fontSize: 18, lineHeight: 29 });
   expect(button('Next sentence').props.disabled).toBe(true);
   expect(button('Previous sentence').props.disabled).toBe(false);
   expect(view.root.findAllByProps({ definition: 'greeting' })).toHaveLength(0);
@@ -119,6 +127,63 @@ test('reader navigation updates the audio and clears the word without closing th
   await act(async () => button('Previous sentence').props.onPress());
   expect(previous).toHaveBeenCalledTimes(1);
   expect(close).not.toHaveBeenCalled();
+  await act(async () => { view.unmount(); });
+});
+
+test('original and translated lines follow the reader setting in an open panel', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  const panel = (presentation: 'en-zh' | 'ja-zh' | 'zh') => createElement(AppPreferenceContext.Provider, {
+    value: { wordStudyEnabled: false, locale: 'zh' } as AppPreferences,
+  }, createElement(SentenceWordPanel, {
+    sentence: { en: 'hello world', ja: 'こんにちは', zh: '你好', presentation }, onClose: jest.fn(),
+  }));
+  let view!: ReactTestRenderer;
+  jest.mocked(AsyncStorage.getItem).mockResolvedValueOnce('14');
+  await act(async () => { view = create(panel('en-zh')); });
+  const style = (testID: string) => view.root.findByProps({ testID }).props.style;
+  expect(style('sentence-primary')).toContainEqual({ fontSize: 14, lineHeight: 22 });
+  expect(style('sentence-translation')).toContainEqual({ fontSize: 13, lineHeight: 21 });
+  await act(async () => saveQuestReaderFontSize(18));
+  expect(style('sentence-primary')).toContainEqual({ fontSize: 18, lineHeight: 29 });
+  expect(style('sentence-translation')).toContainEqual({ fontSize: 17, lineHeight: 26 });
+  await act(async () => { view.update(panel('ja-zh')); });
+  expect(style('sentence-primary')).toContainEqual({ fontSize: 18, lineHeight: 29 });
+  await act(async () => { view.update(panel('zh')); });
+  expect(view.root.findAllByProps({ testID: 'sentence-translation' })).toHaveLength(0);
+  expect(style('sentence-primary')).toContainEqual({ fontSize: 18, lineHeight: 29 });
+  await act(async () => { view.unmount(); });
+});
+
+test('invalid sizes expose a working retry instead of showing a different size', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  jest.mocked(AsyncStorage.getItem).mockResolvedValueOnce('broken').mockResolvedValueOnce('16');
+  let view!: ReactTestRenderer;
+  await act(async () => {
+    view = create(createElement(AppPreferenceContext.Provider, {
+      value: { wordStudyEnabled: false, locale: 'en' } as AppPreferences,
+    }, createElement(SentenceWordPanel, { sentence: { en: 'hello world', zh: '你好' }, onClose: jest.fn() })));
+  });
+  expect(view.root.findAllByProps({ testID: 'sentence-primary' })).toHaveLength(0);
+  await act(async () => view.root.findByProps({ children: 'Retry' }).parent!.props.onPress());
+  expect(view.root.findByProps({ testID: 'sentence-primary' }).props.style).toContainEqual({ fontSize: 16, lineHeight: 26 });
+  await act(async () => { view.unmount(); });
+});
+
+test('retrying the layout keeps a newly saved size even if an old read finishes late', async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  jest.mocked(readOneHandedMode).mockRejectedValueOnce(new Error('busy')).mockResolvedValueOnce(true);
+  let finish!: (value: string) => void;
+  jest.mocked(AsyncStorage.getItem).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  let view!: ReactTestRenderer;
+  await act(async () => {
+    view = create(createElement(AppPreferenceContext.Provider, {
+      value: { wordStudyEnabled: false, locale: 'en' } as AppPreferences,
+    }, createElement(SentenceWordPanel, { sentence: { en: 'hello world', zh: '你好' }, onClose: jest.fn() })));
+  });
+  await act(async () => saveQuestReaderFontSize(17));
+  await act(async () => view.root.findByProps({ children: 'Retry' }).parent!.props.onPress());
+  await act(async () => finish('15'));
+  expect(view.root.findByProps({ testID: 'sentence-primary' }).props.style).toContainEqual({ fontSize: 17, lineHeight: 27 });
   await act(async () => { view.unmount(); });
 });
 

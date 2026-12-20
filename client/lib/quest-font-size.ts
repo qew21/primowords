@@ -13,13 +13,17 @@ export function isQuestReaderFontSize(value: unknown): value is QuestReaderFontS
 }
 
 export async function getQuestReaderFontSize(): Promise<QuestReaderFontSize> {
-  const value = Number(await AsyncStorage.getItem(QUEST_READER_FONT_SIZE_KEY).catch(() => null));
-  return isQuestReaderFontSize(value) ? value : DEFAULT_QUEST_READER_FONT_SIZE;
+  const stored = await AsyncStorage.getItem(QUEST_READER_FONT_SIZE_KEY);
+  if (stored === null) return DEFAULT_QUEST_READER_FONT_SIZE;
+  const value = Number(stored);
+  if (!isQuestReaderFontSize(value) || String(value) !== stored) throw new Error('Invalid dialogue text size');
+  return value;
 }
 
-export function saveQuestReaderFontSize(fontSize: QuestReaderFontSize) {
+export async function saveQuestReaderFontSize(fontSize: QuestReaderFontSize) {
+  if (!isQuestReaderFontSize(fontSize)) throw new Error('Invalid dialogue text size');
+  await AsyncStorage.setItem(QUEST_READER_FONT_SIZE_KEY, String(fontSize));
   listeners.forEach((listener) => listener(fontSize));
-  return AsyncStorage.setItem(QUEST_READER_FONT_SIZE_KEY, String(fontSize));
 }
 
 export function subscribeQuestReaderFontSize(listener: QuestReaderFontSizeListener) {
