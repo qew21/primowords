@@ -31,7 +31,7 @@ import type { StudyActivityPayload } from '../../shared/study-activity';
 import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
 import { setStudyActivityAccount } from './study-activity-queue';
 import { hasBuiltinStudyCatalog } from './builtin-study-catalog';
-import { setStudySyncAccount } from './study-sync-queue';
+import { setStudySyncAccount, syncBeforeMasteryReset } from './study-sync-queue';
 import { setStudyCacheAccount, clearUnownedStudyCache, clearStudyCache, invalidateTodayStudyCache } from './study-cache';
 import { setReadingProgressAccount } from './reading-progress';
 import { clearNotificationCaches, readNotificationSummaryCache, readNotificationListCache, isNotificationCacheFresh } from './notification-cache';
@@ -1530,6 +1530,7 @@ export async function cancelCompletedVocabulary(item: { kind: 'word'; word: stri
   const user = await getStoredUser();
   if (authRevision !== tokenRevision) throw new Error('账号已切换，请重试');
   if (!user?.id) throw new Error('请登录后修改学习状态');
+  await syncBeforeMasteryReset(user.id, item);
   const key = await completedVocabularyCacheKey(item.kind);
   if (authRevision !== tokenRevision) throw new Error('账号已切换，请重试');
   const response = await apiFetch('/api/study/completed', { method: 'POST', body: JSON.stringify(item) });

@@ -98,8 +98,9 @@ async function readBody(request) {
   return value;
 }
 
-function localDateKey(date = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+function localDateKey(timestamp = Date.now()) {
+  // The same 04:00 Beijing boundary as shared/study-day.ts.
+  return new Date(timestamp + 4 * 3600_000).toISOString().slice(0, 10);
 }
 
 function shiftDate(key, days) {
@@ -148,6 +149,7 @@ function todayStudy(url) {
     if (!state.preferences.studyLevels.includes(localCardLevels.get(card.id)) && !state.favoriteWords.includes(card.front)) return [];
     const progress = wordProgress.get(card.id);
     if (progress?.mastered) return [];
+    if (progress?.reviewCount === 0 && localDateKey(progress.lastReview) >= dateKey) return [];
     if (progress?.reviewCount > 0) {
       if (progress.lastReview < Date.now() - 24 * 60 * 60 * 1000 && progress.nextReview < Date.now() + 24 * 60 * 60 * 1000) {
         return [{ ...card, study: { ...card.study, queuePhase: progress.interval < 1 ? 'learning' : 'review', isFavorite: state.favoriteWords.includes(card.fields[0]) } }];
@@ -390,19 +392,35 @@ export async function handleLocalApi(request, response, url) {
     }
     if (route === '/api/study/completed' && method === 'GET') {
       const kind = url.searchParams.get('kind') === 'phrase' ? 'phrase' : 'word';
-      const entries = kind === 'phrase' ? [...phraseProgress.values()].filter(item => item.mastered).map(item => ({
-        phraseId: item.phraseId, reviewCount: item.reviewCount, mastered: true,
-        lastReview: new Date(item.lastReview).toISOString(), nextReview: new Date(item.nextReview).toISOString(),
-        updatedAt: new Date(item.lastReview).toISOString(),
-      })) : [];
+      const records = kind === 'phrase' ? phraseProgress : wordProgress;
+      const entries = [...records.values()].filter(item => item.mastered).map(item => {
+        const identity = kind === 'phrase' ? { phraseId: item.phraseId }
+          : { word: localCards.find(card => card.id === item.cardId)?.front };
+        if (kind === 'word' && !identity.word) throw new Error('本地已掌握记录缺少对应的单词。');
+        const lastReview = new Date(item.lastReview).toISOString();
+        return { ...identity, reviewCount: item.reviewCount, mastered: true, lastReview, nextReview: null, updatedAt: lastReview };
+      }).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       return writeJson(response, { kind, mode: 'snapshot', complete: true, deckId: kind === 'word' ? deck.id : null, entries, cursor: 'local-v1' }), true;
     }
-    if (route === '/api/study/completed' && method === 'POST' && body.kind === 'phrase') {
-      const item = phraseProgress.get(body.phraseId);
-      if (item?.mastered) phraseProgress.set(item.phraseId, { ...item, mastered: false });
-      return writeJson(response, { success: true, resetCount: item?.mastered ? 1 : 0 }), true;
+    if (route === '/api/study/completed' && method === 'POST') {
+      const phrase = body.kind === 'phrase';
+      const id = phrase ? body.phraseId : body.kind === 'word' && typeof body.word === 'string'
+        ? localCards.find(card => card.front === body.word.trim().toLowerCase())?.id : null;
+      if (!id || (phrase && !/^phrase-[a-f0-9]{32}$/.test(id))) {
+        return writeJson(response, { error: '请提供有效的单词或词组编号。' }, 400), true;
+      }
+      const records = phrase ? phraseProgress : wordProgress;
+      const item = records.get(id);
+      if (!item?.mastered) return writeJson(response, { success: true, resetCount: 0 }), true;
+      // Preserve the reset timestamp so an older, delayed review cannot re-mark it.
+      const resetAt = Math.max(Date.now(), item.lastReview) + 1;
+      records.set(id, {
+        ...(phrase ? { phraseId: id, intervalDays: 1 } : { cardId: id, interval: 1 }),
+        schedulerVersion: item.schedulerVersion, easeFactor: 2.5, difficulty: null, reviewCount: 0,
+        mastered: false, lastReview: resetAt, nextReview: resetAt,
+      });
+      return writeJson(response, { success: true, resetCount: 1 }), true;
     }
-    if (route === '/api/study/completed' && method === 'POST') return writeJson(response, { saved: true, local: true }), true;
     if (route === '/api/quest-study' && method === 'GET') {
       const list = url.searchParams.get('list');
       if (list === 'favorites') return writeJson(response, { complete: true, words: state.favoriteWords.map(favoriteRecord), phraseIds: state.phraseIds }), true;

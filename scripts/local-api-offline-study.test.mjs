@@ -122,6 +122,42 @@ test('direct and batched legacy cloze requests leave review statistics unchanged
   assert.deepEqual(await request('/api/stats?period=1'), before);
 });
 
+for (const kind of ['word', 'phrase']) {
+  test('preview can list and relearn a mastered ' + kind + ' without replaying a stale rating', async () => {
+    const request = await previewInstance('mastery-' + kind);
+    const { snapshot } = await request(offlineRoute);
+    const card = snapshot.identities[0];
+    const phraseId = 'phrase-' + 'a'.repeat(32);
+    const identity = kind === 'word' ? { word: card.word } : { phraseId };
+    const progress = { reviewCount: 4, easeFactor: 2.5, intervalDays: 5, mastered: true,
+      lastReview: Date.now(), nextReview: Date.now() + 1000, schedulerVersion: 'fsrs', difficulty: 'easy' };
+    const event = { eventId: 'first', userId: 'local-user', deckId: 'local-deck', dateKey: snapshot.dateKey, isNew: true,
+      ...(kind === 'word' ? { ...card, ...progress } : { kind, phraseId, localPhraseProgress: { ...progress, phraseId } }) };
+    const route = '/api/study/completed';
+    const list = async () => (await request(route + '?kind=' + kind)).entries;
+    const rate = async eventId => {
+      const { results } = await request('/api/study/review', { events: [{ ...event, eventId }] });
+      assert.equal(results[0].status, 200);
+    };
+    await rate('first');
+    const date = new Date(progress.lastReview).toISOString();
+    assert.deepEqual(await list(), [{ ...identity, reviewCount: 4, lastReview: date, mastered: true, nextReview: null, updatedAt: date }]);
+    assert.deepEqual(await request(route, { kind, ...identity }), { success: true, resetCount: 1 });
+    await rate('stale');
+    assert.deepEqual(await list(), []);
+    assert.deepEqual(await request(route, { kind, ...identity }), { success: true, resetCount: 0 });
+    const after = await request(offlineRoute);
+    const record = kind === 'word' ? after.progress[card.cardId] : after.snapshot.phraseStudy.progress[0];
+    assert.equal(record.reviewCount, 0);
+    assert.ok(record.lastReview > progress.lastReview);
+    assert.equal(record.mastered, false);
+    if (kind === 'word') {
+      const today = await request('/api/mobile/study/today-lite?dateKey=' + snapshot.dateKey);
+      assert.ok(!today.cards.some(item => item.id === card.cardId));
+    }
+  });
+}
+
 test('Web can include notes without changing the account preference', async () => {
   const request = await previewInstance('web-memory-notes');
   await request('/api/study/preferences', { memoryNotesEnabled: false });

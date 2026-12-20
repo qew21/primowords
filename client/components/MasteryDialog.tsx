@@ -6,18 +6,19 @@ type Props = {
   word: string;
   en: boolean;
   reset?: boolean;
+  readFailed?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
-export function MasteryDialog({ word, en, reset, onCancel, onConfirm }: Props) {
+export function MasteryDialog({ word, en, reset, readFailed, onCancel, onConfirm }: Props) {
   const styles = useThemeStyles(createStyles);
   const title = reset ? (en ? 'Study again?' : '重新学习？') : (en ? 'Mark as mastered?' : '标为已掌握？');
   const message = reset
     ? (en ? 'This will count as new from the next study day. Your history and today’s plan will stay the same.'
       : '从下个学习日起，这一项会按新内容安排。今天的学习计划和历史记录不变。')
-    : (en ? 'You won’t be asked to review this again. To bring it back, open Me → Browse vocabulary → Mastered.'
-      : '以后不再安排复习。可在「我的 → 浏览词库 → 已掌握」中重新学习。');
+    : (en ? 'This item will stop appearing in reviews. Next time, one tap marks it as mastered. You can undo for 5 seconds before rating another card or leaving Study.'
+      : '以后不再复习这一项。下次点一下就能标记，5 秒内可撤销。给下一项评分或离开学习页后就不能撤销了。');
   return <Modal transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
     <View style={styles.overlay}>
       <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onCancel} />
@@ -26,6 +27,7 @@ export function MasteryDialog({ word, en, reset, onCancel, onConfirm }: Props) {
           <Text accessibilityRole="header" style={styles.title}>{title}</Text>
           <Text style={styles.word}>{word}</Text>
           <Text style={styles.message}>{message}</Text>
+          {readFailed && <Text accessibilityRole="alert" style={styles.message}>{en ? 'Could not read this preference. Confirm to save it again.' : '未能读取提示设置，确认后会重新保存。'}</Text>}
         </ScrollView>
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.button, styles.secondary, pressed && styles.pressed]}>

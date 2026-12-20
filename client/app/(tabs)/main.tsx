@@ -1,5 +1,7 @@
 import { readVoicePlaybackRate, VoicePlaybackRateError } from '../../lib/voice-playback-rate';
 import { MasteryDialog } from '../../components/MasteryDialog';
+import { hasSeenMasteryPrompt, rememberMasteryPrompt } from '../../lib/mastery-prompt';
+import { useMasteryUndo } from '../../hooks/useMasteryUndo';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { desktopShortcut, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useIsFocused } from '@react-navigation/native';
@@ -50,6 +52,7 @@ import {
 } from '../../lib/api';
 import {
   hasStudyCacheAccount,
+  isStudyCacheAccount,
   readDecksCache,
   readStudyQueueCache,
   readTodayStudyCache,
@@ -64,7 +67,7 @@ import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAu
 import { publicClientConfig } from '../../lib/public-client-config';
 import { deviceSpeechEnabled, hasWordRecording, useExampleRecording } from '../../lib/recording-availability';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
-import { enqueueStudyReview, flushStudySyncQueue, readOfflineStudyCacheVersion, readOfflineStudySnapshot, writeOfflineStudySnapshot } from '../../lib/study-sync-queue';
+import { enqueueStudyReview, enqueueUndoableMastery, flushStudySyncQueue, readOfflineStudyCacheVersion, readOfflineStudySnapshot, writeOfflineStudySnapshot } from '../../lib/study-sync-queue';
 import { flushFavoriteMutations } from '../../lib/api';
 import { studyDateKey, studyDayEnd, STUDY_DAY_BOUNDARY } from '../../../shared/study-day';
 import { PERF_DEBUG_ENABLED, recordAppLog } from '../../lib/app-logger';
@@ -668,6 +671,9 @@ function MainContent() {
   const openDeckRequestIdRef = useRef(0);
   const availableDecksRef = useRef<DeckSummary[]>([]);
   const reviewActionRef = useRef(false);
+  const mastery = useMasteryUndo(en);
+  const { finish: finishMastery } = mastery;
+  const restoredVisit = useRef<{ key: number; back: boolean; elapsed: number } | null>(null);
   const sessionDateRef = useRef<string | null>(null);
   const preparationTimingRef = useRef<StudyPreparationTiming | null>(null);
   const [cardLayoutRequest, setCardLayoutRequest] = useState(0);
@@ -745,6 +751,7 @@ function MainContent() {
         return;
       }
       if (!eventId || eventId === lastWidgetRatingEventRef.current) return;
+      finishMastery();
       const [today, snapshot, filterEnabled] = await Promise.all([
         readTodayStudyCache(deck.id),
         readStudyQueueCache<StudyQueueCard>(deck.id),
@@ -772,7 +779,7 @@ function MainContent() {
     } finally {
       widgetRatingReconcileLockRef.current = false;
     }
-  }, [deck?.id]);
+  }, [deck?.id, finishMastery]);
   const reconcileWidgetRatingRef = useRef(reconcileWidgetRating);
   reconcileWidgetRatingRef.current = reconcileWidgetRating;
   const nextQueueIndex = findNextStudyQueueIndex(studyQueue, answeredCount);
@@ -796,11 +803,11 @@ function MainContent() {
     }
   }, [currentCard, finishPreparation, loadingDecks]);
   const currentRating = currentVisit?.rating || null;
-  const [masteryTarget, setMasteryTarget] = useState<typeof currentVisit>(null);
+  const [masteryTarget, setMasteryTarget] = useState<{ key: number; cardId: number; userId: string; readFailed: boolean } | null>(null);
   const [ratingError, setRatingError] = useState<string | null>(null);
   const canMarkMastered = focused && !currentRating && !savingRating && (answerMode !== 'after-answer' || showBack);
   const confirmingMastery = canMarkMastered && !!masteryTarget && masteryTarget.key === currentVisit?.key
-    && masteryTarget.card.id === currentCard?.id;
+    && masteryTarget.cardId === currentCard?.id;
   useEffect(() => {
     if (!confirmingMastery) setMasteryTarget(null);
   }, [confirmingMastery]);
@@ -1281,6 +1288,7 @@ function MainContent() {
   }, [currentCard?.study.kind, phraseCatalogModule]);
 
   const openDeck = useCallback(async (deckId: string, timing?: StudyPreparationTiming, allowAdditionalCards = false, replaceUnstartedWords = false) => {
+    finishMastery();
     const requestId = ++openDeckRequestIdRef.current;
     const prepare = async () => {
       const snapshot = replaceUnstartedWords ? await readStudyQueueCache<StudyQueueCard>(deckId) : null;
@@ -1295,7 +1303,7 @@ function MainContent() {
     }
     await applyStudyResponse(prepared.response, prepared.decks ?? availableDecksRef.current, requestId, prepared.response.progress,
       allowAdditionalCards, 0, timing, undefined, { ...prepared, replaceUnstartedWords });
-  }, [applyStudyResponse]);
+  }, [applyStudyResponse, finishMastery]);
 
   const activeWordOrder = todayStudy?.newWordOrder ?? 'original';
   const activeDeckId = deck?.id;
@@ -1329,6 +1337,7 @@ function MainContent() {
 
   const refreshStudyDay = useCallback(async () => {
     if (!deck || sessionDateRef.current === studyDateKey(new Date()) || refreshingDayRef.current) return;
+    finishMastery();
     refreshingDayRef.current = true;
     const timing = beginPreparation('day_change');
     timing.path = 'server';
@@ -1344,7 +1353,7 @@ function MainContent() {
       refreshingDayRef.current = false;
       setLoadingDecks(false);
     }
-  }, [beginPreparation, deck, openDeck, stopStudyAudio]);
+  }, [beginPreparation, deck, finishMastery, openDeck, stopStudyAudio]);
 
   useFocusEffect(useCallback(() => {
     const checkDay = () => {
@@ -1368,6 +1377,7 @@ function MainContent() {
 
   const loadExtraCards = useCallback(async () => {
     if (!deck || loadingExtraCards) return;
+    finishMastery();
     setLoadingExtraCards(true);
     setExtraStudyMessage(null);
     try {
@@ -1391,7 +1401,7 @@ function MainContent() {
     } finally {
       setLoadingExtraCards(false);
     }
-  }, [applyStudyResponse, deck, en, loadingExtraCards]);
+  }, [applyStudyResponse, deck, en, finishMastery, loadingExtraCards]);
 
   useEffect(() => {
     const timing = beginPreparation('open');
@@ -1556,7 +1566,11 @@ function MainContent() {
   }), [deck, openDeck, todayStudy]);
 
   useEffect(() => {
-    setShowBack(false);
+    const restored = restoredVisit.current;
+    restoredVisit.current = null;
+    setShowBack(restored && restored.key === currentVisit?.key ? restored.back : false);
+    cardElapsedMsRef.current = restored && restored.key === currentVisit?.key ? restored.elapsed : 0;
+    cardActiveSinceRef.current = appStateRef.current === 'active' && studyFocusedRef.current ? Date.now() : null;
     setMemoryMessage(null);
     setMemoryEditorOpen(false);
     setFavoriteError(null);
@@ -1570,11 +1584,6 @@ function MainContent() {
     const nextCard = studyQueue[nextQueueIndex]?.card;
     if (nextCard) setStudyNavigation((current) => currentStudyVisit(current) ? current : nextStudyVisit(current, nextCard));
   }, [currentVisit, nextQueueIndex, studyQueue]);
-
-  useEffect(() => {
-    cardElapsedMsRef.current = 0;
-    cardActiveSinceRef.current = appStateRef.current === 'active' && studyFocusedRef.current ? Date.now() : null;
-  }, [currentVisit?.key]);
 
   useEffect(() => {
     const retrySync = (force = false) => {
@@ -1659,29 +1668,58 @@ function MainContent() {
     prefetchCardAudio(studyCards, Math.max(0, nextQueueIndex), AUDIO_PREFETCH_COUNT - 1);
   }, [nextQueueIndex, studyCards]);
 
-  const handleDifficultySelect = async (difficulty: Difficulty, mastered = false) => {
-    if (Platform.OS === 'android') {
-      const pendingWidgetEvent = await getPendingStudyWidgetRatingEventId();
-      if (pendingWidgetEvent) {
-        setRatingError(en ? 'Your widget rating is being saved. Please wait.' : '正在保存桌面卡片的评分，请稍候。');
-        return;
-      }
-      const latestWidgetEvent = await getLastStudyWidgetRatingEventId();
-      if (latestWidgetEvent && latestWidgetEvent !== lastWidgetRatingEventRef.current) {
-        try { await reconcileWidgetRating(); }
-        catch (caught) { setError(caught instanceof Error ? caught.message : '无法刷新桌面评分后的学习记录。'); }
-        return;
-      }
-    }
-    if (sessionDateRef.current !== studyDateKey(new Date())) { void refreshStudyDay(); return; }
-    if (!deck || !currentCard || !currentQueueItem || currentRating || !todayStudy || currentQueueIndex < 0 || reviewActionRef.current) return;
+  const handleDifficultySelect = async (difficulty: Difficulty, mastered = false, confirmedUserId?: string) => {
+    if (!deck || !currentCard || !currentVisit || !currentQueueItem || currentRating || !todayStudy || currentQueueIndex < 0 || reviewActionRef.current) return;
     if (answerMode === 'after-answer' && !showBack) return;
     reviewActionRef.current = true;
     setRatingError(null);
     setSavingRating(true);
-    const ratedVisitKey = currentVisit?.key;
-
+    const ratedVisitKey = currentVisit.key;
     try {
+      const user = await getStoredUser();
+      if (!user?.id || !isStudyCacheAccount(user.id) || (confirmedUserId && confirmedUserId !== user.id)) {
+        throw new Error('请使用原学习账号保存评分。');
+      }
+      if (mastered && !confirmedUserId) {
+        let readFailed = false;
+        const seen = await hasSeenMasteryPrompt(user.id).catch(caught => {
+          recordAppLog('warn', ['[mastery] prompt', caught]);
+          readFailed = true;
+          return false;
+        });
+        if (!seen) {
+          if (studyFocusedRef.current && currentVisitKeyRef.current === ratedVisitKey) {
+            setMasteryTarget({ key: ratedVisitKey, cardId: currentCard.id, userId: user.id, readFailed });
+          }
+          return;
+        }
+      }
+      if (Platform.OS === 'android') {
+        const pendingWidgetEvent = await getPendingStudyWidgetRatingEventId();
+        if (pendingWidgetEvent) {
+          setRatingError(en ? 'Your widget rating is being saved. Please wait.' : '正在保存桌面卡片的评分，请稍候。');
+          return;
+        }
+        const latestWidgetEvent = await getLastStudyWidgetRatingEventId();
+        if (latestWidgetEvent && latestWidgetEvent !== lastWidgetRatingEventRef.current) {
+          try { await reconcileWidgetRating(); }
+          catch (caught) { setError(caught instanceof Error ? caught.message : '无法刷新桌面评分后的学习记录。'); }
+          return;
+        }
+      }
+      if (sessionDateRef.current !== studyDateKey(new Date())) { void refreshStudyDay(); return; }
+      if (!studyFocusedRef.current || currentVisitKeyRef.current !== ratedVisitKey) return;
+      if (confirmedUserId) {
+        try { await rememberMasteryPrompt(confirmedUserId); }
+        catch (caught) {
+          recordAppLog('warn', ['[mastery] prompt not saved', caught]);
+          setRatingError(en ? 'Not marked. Check device storage and try again.' : '未能保存提示设置，请检查设备存储后重新标记。');
+          return;
+        }
+      }
+      if (!studyFocusedRef.current || currentVisitKeyRef.current !== ratedVisitKey || !isStudyCacheAccount(user.id)) return;
+      finishMastery();
+      mastery.dismissError();
       const now = Date.now();
       const queueUpdate = answerStudyQueueCard(studyQueue, currentQueueIndex, answeredCount, difficulty);
       if (!queueUpdate.answered) return;
@@ -1698,21 +1736,19 @@ function MainContent() {
       const activeElapsedMs = cardActiveSinceRef.current === null
         ? 0
         : Math.max(0, now - cardActiveSinceRef.current);
-      const durationSecs = Math.max(1, Math.min(600, Math.round((cardElapsedMsRef.current + activeElapsedMs) / 1000)));
+      const elapsed = cardElapsedMsRef.current + activeElapsedMs;
+      const durationSecs = Math.max(1, Math.min(600, Math.round(elapsed / 1000)));
       cardElapsedMsRef.current = 0;
       cardActiveSinceRef.current = appStateRef.current === 'active' ? now : null;
       const dateKey = studyDateKey(new Date());
       let reviewEventId: string;
-      let reviewUserId: string | null = null;
+      let receipt: Awaited<ReturnType<typeof enqueueUndoableMastery>> | undefined;
       let completedWord: string | null = null;
       let updatedPhraseProgress: PhraseStudyProgress | null = null;
       let updatedWordProgress: CardProgress | null = null;
       if (currentCard.study.kind === 'phrase') {
         const phraseId = currentCard.study.phraseId;
         if (!phraseId) throw new Error('当前词组缺少稳定 ID，评分未保存；请重新打开学习页。');
-        const user = await getStoredUser();
-        if (!user?.id) throw new Error('请登录后保存词组学习进度。');
-        reviewUserId = user.id;
         const phraseCatalog = phraseCatalogModule ?? await loadPhraseCatalogModule();
         setPhraseCatalogModule(phraseCatalog);
         updatedPhraseProgress = phraseCatalog.calculatePhraseProgress(
@@ -1726,7 +1762,7 @@ function MainContent() {
           mastered,
         );
         reviewEventId = createStudyReviewEventId();
-        await enqueueStudyReview({
+        const payload: import('../../../shared/phrase-study').PhraseStudyReviewPayload = {
           kind: 'phrase',
           eventId: reviewEventId,
           userId: user.id,
@@ -1741,7 +1777,9 @@ function MainContent() {
           dateKey, dayBoundary: STUDY_DAY_BOUNDARY,
           schedulerVersion: todayStudy.schedulerVersion === 'fsrs' ? 'fsrs' : 'legacy',
           ...(Platform.OS === 'web' && publicClientConfig.localMode ? { localPhraseProgress: updatedPhraseProgress } : {}),
-        }, updatedPhraseProgress);
+        };
+        if (mastered) receipt = await enqueueUndoableMastery(payload, updatedPhraseProgress);
+        else await enqueueStudyReview(payload, updatedPhraseProgress);
         setPhraseProgressMap((previous) => new Map(previous).set(phraseId, updatedPhraseProgress!));
       } else {
         const nextProgress = new Map(progressMap);
@@ -1762,11 +1800,10 @@ function MainContent() {
           phase: currentQueueItem.phase,
           mastered,
         });
-        const user = await getStoredUser();
-        if (!user?.id) throw new Error('请登录后保存学习记录。');
-        reviewUserId = user.id;
         completedWord = reviewPayload.word;
-        await enqueueStudyReview({ ...reviewPayload, userId: user.id, dayBoundary: STUDY_DAY_BOUNDARY });
+        const payload = { ...reviewPayload, userId: user.id, dayBoundary: STUDY_DAY_BOUNDARY };
+        if (mastered) receipt = await enqueueUndoableMastery(payload);
+        else await enqueueStudyReview(payload);
         reviewEventId = reviewPayload.eventId;
         setProgressMap(new Map(nextProgress));
       }
@@ -1803,7 +1840,6 @@ function MainContent() {
         ...todayStudy, cards: cachedCards, reviewCount: fullCounts.reviewCount, newCount: fullCounts.newCount,
       }, updatedWordProgress, updatedPhraseProgress, currentQueueItem.phase === 'new');
       setTodayStudy(updatedTodayStudy);
-      void writeTodayStudyCache(updatedTodayStudy).catch(error => recordAppLog('error', ['[study] post-rating cache update failed', error]));
       const savedQueueSnapshot = {
         version: 2 as const,
         deckId: deck.id,
@@ -1813,31 +1849,60 @@ function MainContent() {
         cards: nextFullQueue.cards,
         history: nextFullQueue.history,
       };
-      void writeStudyQueueCache(savedQueueSnapshot)
-        .then(async () => {
-          if (!mastered) return;
+      const saved = Promise.allSettled([writeTodayStudyCache(updatedTodayStudy), writeStudyQueueCache(savedQueueSnapshot)])
+        .then(results => {
+          for (const result of results) {
+            if (result.status === 'rejected') recordAppLog('error', ['[study] post-rating cache update failed', result.reason]);
+          }
+        });
+      const scheduleSync = () => void flushStudySyncQueue().catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
+      if (receipt) {
+        const confirmed = async () => {
+          scheduleSync();
           const common = {
             reviewCount: updatedPhraseProgress?.reviewCount ?? updatedWordProgress?.reviewCount ?? 0,
             mastered,
             lastReview: updatedPhraseProgress?.lastReview ?? updatedWordProgress?.lastReview ?? now,
           };
-          try {
-            const ratedByUserId = reviewUserId;
-            if (!ratedByUserId) throw new Error('本次评分缺少账号信息，本机完成清单未更新。');
-            if (currentCard.study.kind === 'phrase') {
-              const phraseId = currentCard.study.phraseId;
-              if (!phraseId) throw new Error('已掌握词组缺少稳定编号，本机完成清单未更新。');
-              await updateCompletedVocabularyCacheAfterReview({ kind: 'phrase', phraseId, userId: ratedByUserId, ...common });
-            } else {
-              if (!completedWord) throw new Error('本次评分缺少单词内容，本机完成清单未更新。');
-              await updateCompletedVocabularyCacheAfterReview({ kind: 'word', word: completedWord, userId: ratedByUserId, ...common });
-            }
-          } catch (error) {
-            recordAppLog('error', ['[study] post-rating cache update failed', error]);
+          const ratedByUserId = user.id;
+          if (currentCard.study.kind === 'phrase') {
+            const phraseId = currentCard.study.phraseId;
+            if (!phraseId) throw new Error('已掌握词组缺少稳定编号，本机完成清单未更新。');
+            await updateCompletedVocabularyCacheAfterReview({ kind: 'phrase', phraseId, userId: ratedByUserId, ...common });
+          } else {
+            if (!completedWord) throw new Error('本次评分缺少单词内容，本机完成清单未更新。');
+            await updateCompletedVocabularyCacheAfterReview({ kind: 'word', word: completedWord, userId: ratedByUserId, ...common });
           }
-        })
-        .catch(error => recordAppLog('error', ['[study] post-rating cache update failed', error]));
-      void flushStudySyncQueue().catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
+        };
+        mastery.offer({ word, receipt, confirmed, restore: async () => {
+          if (!isStudyCacheAccount(user.id) || sessionDateRef.current !== dateKey) throw new Error('学习会话已改变。');
+          // Keep the original phase, spacing, history, FSRS state and answer face.
+          // Favorite changes made on the next card remain independent of a rating.
+          const favorites = favoriteState.getSnapshot();
+          const before = {
+            cards: updateQueueFavorites(fullQueueBefore.cards, favorites),
+            history: updateQueueFavorites(fullQueueBefore.history, favorites),
+            answeredCount,
+          };
+          unfilteredStudyQueueRef.current = before;
+          setStudyQueue(updateQueueFavorites(studyQueue, favorites));
+          setStudyHistory(before.history);
+          setAnsweredCount(answeredCount);
+          setProgressMap(progressMap);
+          setPhraseProgressMap(phraseProgressMap);
+          setTodayStudy(todayStudy);
+          restoredVisit.current = { key: ratedVisitKey, back: showBack, elapsed };
+          setShowBack(showBack);
+          setStudyNavigation({
+            ...studyNavigation,
+            visits: studyNavigation.visits.map(visit => ({ ...visit, card: updateStudyFavorite(visit.card, favorites) })),
+          });
+          await saved;
+          if (!isStudyCacheAccount(user.id) || sessionDateRef.current !== dateKey || studyDateKey() !== dateKey) throw new Error('学习会话已改变。');
+          await Promise.all([writeTodayStudyCache(todayStudy), writeStudyQueueCache({ ...savedQueueSnapshot, ...before })]);
+        } });
+        if (!studyFocusedRef.current || appStateRef.current === 'background') finishMastery();
+      } else scheduleSync();
       void flushFavoriteMutations().catch(() => undefined);
     } catch (err) {
       recordAppLog('error', ['[study] rating failed', err]);
@@ -2324,7 +2389,7 @@ function MainContent() {
                   {canMarkMastered && <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={en ? 'Mark as mastered' : '标为已掌握'}
-                    onPress={() => setMasteryTarget(currentVisit)}
+                    onPress={() => void handleDifficultySelect('easy', true)}
                     style={styles.masteryButton}>
                     <Text style={styles.masteryLabel}>{en ? 'Mark as mastered' : '标为已掌握'}</Text>
                   </TouchableOpacity>}
@@ -2503,7 +2568,7 @@ function MainContent() {
             </View> : null}
             {noMatchesForExampleFilter ? <PressableButton onPress={() => router.navigate('/settings')} variant="secondary" containerStyle={styles.reviewAction}>{en ? 'Change example filter' : '调整例句筛选'}</PressableButton> : null}
             <View style={styles.completedActions}>
-              <PressableButton onPress={() => void loadExtraCards()} disabled={loadingExtraCards} variant="secondary" containerStyle={styles.completedAction}>
+              <PressableButton onPress={() => void loadExtraCards()} disabled={loadingExtraCards || savingRating} variant="secondary" containerStyle={styles.completedAction}>
                 {loadingExtraCards ? (en ? 'Preparing…' : '正在准备…') : (en ? 'Learn 10 more' : '再学 10 个')}
               </PressableButton>
               <PressableButton onPress={() => router.navigate('/stats')} variant="secondary" containerStyle={styles.completedAction}>{t('app.statistics')}</PressableButton>
@@ -2512,6 +2577,17 @@ function MainContent() {
         )}
       </ScrollView>
 
+      {mastery.word && <View style={styles.undoBar}>
+        <Text accessibilityLiveRegion="polite" numberOfLines={2} style={styles.undoMessage}>{en ? `Marked “${mastery.word}” as mastered` : `已将「${mastery.word}」标为已掌握`}</Text>
+        <TouchableOpacity accessibilityRole="button" disabled={savingRating} style={styles.undoAction} onPress={async () => {
+          if (reviewActionRef.current) return;
+          reviewActionRef.current = true;
+          setSavingRating(true);
+          try { await mastery.undo(); }
+          finally { reviewActionRef.current = false; setSavingRating(false); }
+        }}><Text style={styles.undoLabel}>{en ? 'Undo' : '撤销'}</Text></TouchableOpacity>
+      </View>}
+      {!!mastery.error && <Text accessibilityRole="alert" style={styles.favoriteError}>{mastery.error}</Text>}
       {deck && currentCard && (
         <View style={styles.difficultyDock}>
           {currentRating ? <View style={styles.navigationRow}>
@@ -2535,11 +2611,11 @@ function MainContent() {
         </View>
       )}
 
-      {confirmingMastery && <MasteryDialog word={word} en={en}
+      {confirmingMastery && <MasteryDialog word={word} en={en} readFailed={masteryTarget.readFailed}
         onCancel={() => setMasteryTarget(null)}
         onConfirm={() => {
           setMasteryTarget(null);
-          if (studyFocusedRef.current && currentVisitKeyRef.current === masteryTarget.key) void handleDifficultySelect('easy', true);
+          if (studyFocusedRef.current && currentVisitKeyRef.current === masteryTarget.key) void handleDifficultySelect('easy', true, masteryTarget.userId);
         }} />}
       <AppBottomNav active="study" />
       {memoryEditorOpen ? <Modal visible transparent animationType="fade" onRequestClose={() => { if (!savingMemory) setMemoryEditorOpen(false); }}>
@@ -2646,6 +2722,10 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   wordTools: { marginLeft: 'auto', alignItems: 'flex-end', gap: spacing.xs },
   masteryButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
   masteryLabel: { fontSize: typography.sizes.xs, fontWeight: '600', color: colors.primary },
+  undoBar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: 620, paddingHorizontal: spacing.lg, gap: spacing.md, backgroundColor: colors.primarySoft },
+  undoMessage: { flex: 1, color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  undoAction: { minHeight: 48, minWidth: 52, alignItems: 'center', justifyContent: 'center' },
+  undoLabel: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: '700' },
   actionHint: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   favoriteError: { marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
   answerStack: { marginTop: spacing.md, gap: 0 },

@@ -1,6 +1,7 @@
 // Keep scheduling tips aligned with shared/study-session.ts and study-scheduling.ts.
 // Short-term repeats use card gaps only; formal reviews are scheduled by study day.
 export const STUDY_TIPS = [
+  { id: 'mastery', title: '不需要再复习的词，可以标为已掌握', text: '首次确认后，点「标为已掌握」即可跳到下一项。点错了可在 5 秒内撤销，给下一项评分或离开学习页后撤销结束。以后想再学，可在「我的 → 浏览词库 → 已掌握」中点「重新学习」，从下个学习日起按新内容安排。' },
   { id: 'again', title: '想不起来，就选「重来」', text: '新词或学习中的词会在再答 3 个词后重现；每个词当天最多作答 3 次，仍忘记就留到明天。没有其他可学词形成间隔时，也留到明天，不立即重复。' },
   { id: 'hard', title: '想起来有些吃力，选「困难」', text: '新词首次选「困难」，会在再答 8 个词后巩固一次；巩固时再选「困难」即可结束当天这轮。没有其他可学词形成间隔时，留到明天。评分仍保留为「困难」。' },
   { id: 'good', title: '正常想起来，选「良好」', text: '新词会在再答 15 个词后再见一次；巩固成功后安排到下一学习日。没有其他可学词形成间隔时，直接留到下一学习日。' },
@@ -15,6 +16,10 @@ export const STUDY_TIPS = [
 ] as const;
 
 export const STUDY_TIPS_EN = {
+  mastery: {
+    title: 'Stop reviewing words you know',
+    text: 'After the first confirmation, Mark as mastered advances immediately. Undo is available for 5 seconds, until you rate another item or leave Study. To start over, choose Study again in Me → Browse vocabulary → Mastered. The item counts as new from the next study day.',
+  },
   again: {
     title: 'Forgot the word? Choose Again',
     text: 'A word you are learning returns after three other answers. You can answer it up to three times today. If you still forget it or there are too few other words to create a gap, it returns tomorrow.',

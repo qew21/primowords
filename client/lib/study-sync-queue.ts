@@ -322,7 +322,7 @@ async function runDatabaseTransaction(label: string, operation: (transaction: SQ
   await withStorageRetries(() => withPlatformTransactionAsync(db, operation), label);
 }
 
-async function readQueue(allAccounts = false): Promise<StudySyncPayload[]> {
+async function readQueue(allAccounts = false, forUpload = false): Promise<StudySyncPayload[]> {
   assertStorageOperationActive();
   const owner = syncAccount;
   const db = await getDatabase();
@@ -331,11 +331,26 @@ async function readQueue(allAccounts = false): Promise<StudySyncPayload[]> {
     '读取学习同步队列',
     false,
   );
-  return rows.map((row) => {
+  const queue: StudySyncPayload[] = [];
+  for (const row of rows) {
     let parsed: unknown;
     try { parsed = JSON.parse(row.payload); } catch { throw new Error('本地学习同步队列损坏，请保留应用数据并联系支持。'); }
-    return parseStudyPayload(parsed, '本地学习同步队列');
-  }).filter(value => allAccounts || !owner || ('userId' in value && value.userId === owner));
+    const event = parseStudyPayload(parsed, '本地学习同步队列');
+    if (!allAccounts && owner && (!('userId' in event) || event.userId !== owner)) continue;
+    if ('localUndoUntil' in event) {
+      const { localUndoUntil, ...review } = event;
+      if (!('mastered' in review) || !review.mastered || typeof localUndoUntil !== 'number' || !Number.isSafeInteger(localUndoUntil)) {
+        throw new Error('本机已掌握记录的撤销期限无效，请保留应用数据并联系支持。');
+      }
+      if (forUpload) {
+        // A killed app leaves the same durable review behind. On expiry, claim it
+        // atomically before sending so a concurrent undo cannot also succeed.
+        if (Date.now() < localUndoUntil || !await releaseMastery(review, row.payload)) break;
+      }
+      queue.push(review);
+    } else queue.push(event);
+  }
+  return queue;
 }
 
 async function readDeadLetters(allAccounts = false): Promise<DeadLetterReview[]> {
@@ -401,7 +416,7 @@ async function updateOfflineProgressForReview(
         userId, deckId, payload.dateKey, payload.phraseId,
       );
     }
-    return;
+    return phraseProgress;
   }
 
   if ('kind' in payload && payload.kind === 'cloze') return;
@@ -428,6 +443,91 @@ async function updateOfflineProgressForReview(
       userId, deckId, review.dateKey, review.cardId,
     );
   }
+  return progress;
+}
+
+// Only the current study visit owns this short undo window. No server API,
+// scheduler recalculation or "study again" operation is involved.
+export const MASTERY_UNDO_MS = 5_000;
+type MasteryReview = Exclude<StudySyncPayload, { kind: 'cloze' }>;
+async function releaseMastery(review: MasteryReview, held: string) {
+  let released = false;
+  await runDatabaseTransaction('确认掌握记录', async txn => {
+    const result = await txn.runAsync(`UPDATE ${QUEUE_TABLE} SET payload = ? WHERE event_id = ? AND payload = ?`,
+      JSON.stringify(review), review.eventId, held);
+    released = result.changes === 1;
+  });
+  return released;
+}
+
+export async function enqueueUndoableMastery(review: MasteryReview, phraseProgress?: import('../../shared/phrase-study').PhraseStudyProgress) {
+  const { userId, deckId, dateKey, eventId } = review;
+  if (!userId || !deckId || !review.mastered || !eventId) throw new Error('掌握记录缺少账号、牌组或评分信息。');
+  const phrase = 'phraseId' in review;
+  const table = phrase ? OFFLINE_PHRASES_TABLE : OFFLINE_PROGRESS_TABLE;
+  const introductions = phrase ? OFFLINE_PHRASE_INTRODUCTIONS_TABLE : OFFLINE_INTRODUCTIONS_TABLE;
+  const column = phrase ? 'phrase_id' : 'card_id';
+  const id = phrase ? review.phraseId : review.cardId;
+  const match = `user_id = ? AND deck_id = ? AND ${column} = ?`;
+  const checkOwner = () => {
+    if (syncAccount !== userId) throw new Error('学习账号已切换，请重新打开学习页。');
+  };
+  let previous: QueueRow | null = null;
+  let insertedIntroduction = false;
+  let applied = '';
+  let held = '';
+  let deadline = 0;
+  await runStorageExclusive(() => runDatabaseTransaction('保存已掌握记录', async txn => {
+    checkOwner();
+    previous = await txn.getFirstAsync<QueueRow>(`SELECT payload FROM ${table} WHERE ${match}`, userId, deckId, id);
+    insertedIntroduction = review.isNew && !await txn.getFirstAsync(
+      `SELECT 1 FROM ${introductions} WHERE ${match} AND date_key = ?`, userId, deckId, id, dateKey);
+    const progress = await updateOfflineProgressForReview(txn, review, phraseProgress);
+    if (!progress?.mastered) throw new Error('已掌握进度未保存。');
+    applied = JSON.stringify(progress);
+    deadline = Date.now() + MASTERY_UNDO_MS;
+    held = JSON.stringify({ ...review, localUndoUntil: deadline });
+    await txn.runAsync(`INSERT INTO ${QUEUE_TABLE} (event_id, payload) VALUES (?, ?)`, eventId, held);
+    checkOwner();
+  }));
+  void getStudySyncStatus().catch(error => console.warn('[mastery] status', error));
+  return {
+    deadline,
+    finish: () => runStorageExclusive(() => releaseMastery(review, held)),
+    async undo() {
+      await runStorageExclusive(() => runDatabaseTransaction('撤销已掌握', async txn => {
+        checkOwner();
+        const removed = await txn.runAsync(`DELETE FROM ${QUEUE_TABLE} WHERE event_id = ? AND payload = ?`, eventId, held);
+        if (!removed.changes) throw new Error('这条掌握记录已提交，不能撤销。');
+        const restored = await txn.runAsync(`DELETE FROM ${table} WHERE ${match} AND payload = ?`, userId, deckId, id, applied);
+        if (!restored.changes) throw new Error('学习进度已变更，请重新打开学习页。');
+        if (previous) await txn.runAsync(`INSERT INTO ${table} (user_id, deck_id, ${column}, payload) VALUES (?, ?, ?, ?)`,
+          userId, deckId, id, previous.payload);
+        if (insertedIntroduction) await txn.runAsync(`DELETE FROM ${introductions} WHERE ${match} AND date_key = ?`,
+          userId, deckId, id, dateKey);
+        checkOwner();
+      }));
+      void getStudySyncStatus().catch(error => console.warn('[mastery] status', error));
+    },
+  };
+}
+
+// The Mastered list can come from a warm cache, without a sync. Relearning
+// must then reach the server after the matching local mark, never before it.
+export async function syncBeforeMasteryReset(userId: string, target: { kind: 'word'; word: string } | { kind: 'phrase'; phraseId: string }) {
+  const matches = (event: StudySyncPayload) => 'mastered' in event && event.mastered && (
+    target.kind === 'phrase' ? 'phraseId' in event && event.phraseId === target.phraseId
+      : 'word' in event && event.word.trim().toLowerCase() === target.word.trim().toLowerCase()
+  );
+  const hasUnsentMark = () => runStorageExclusive(async () => {
+    if (!userId || syncAccount !== userId) throw new Error('学习账号已切换，请重新打开词库。');
+    const [queued, failed] = await Promise.all([readQueue(), readDeadLetters()]);
+    if (syncAccount !== userId) throw new Error('学习账号已切换，请重新打开词库。');
+    return queued.some(matches) || failed.some(row => matches(row.payload));
+  });
+  if (!await hasUnsentMark()) return;
+  await flushStudySyncQueue(true);
+  if (await hasUnsentMark()) throw new Error('这项掌握记录尚未同步，请同步后再重新学习。');
 }
 
 async function enqueueDatabaseItem(
@@ -1076,7 +1176,7 @@ async function readSyncNumber(key: string, owner = syncAccount) {
 
 async function performFlush(force: boolean): Promise<StudySyncStatus> {
   const owner = syncAccount;
-  let queue = await runStorageExclusive(() => readQueue());
+  let queue = await runStorageExclusive(() => readQueue(false, true));
   if (owner !== syncAccount) return getStudySyncStatus();
   if (queue.length === 0) return getStudySyncStatus();
   const readSyncTiming = async () => [
@@ -1138,7 +1238,7 @@ async function performFlush(force: boolean): Promise<StudySyncStatus> {
       console.warn('[study-sync] pending records retained', error);
       break;
     }
-    queue = await runStorageExclusive(() => readQueue());
+    queue = await runStorageExclusive(() => readQueue(false, true));
   } while (queue.length > 0 && (force || remaining > 0));
   if (owner !== syncAccount) return getStudySyncStatus();
   return runStorageExclusive(async () => {
