@@ -118,7 +118,7 @@ import { MEMORY_METHODS_ENABLED } from '../../../shared/features';
 import { createStudyReviewEventId } from '../../../shared/study-review';
 import { PHRASE_LEVELS, STUDY_LEVEL_LABELS, normalizeStudyLevels } from '../../../shared/preferences';
 import { getAnswerMode, getDifficultyMode, getExampleAudioAutoplay, getFilterNonGenshinExamples, getNewWordOrder, type AnswerMode, type DifficultyMode } from '../../lib/study-preferences';
-import { createQuestOpenRequestId } from '../../lib/navigation';
+import { studyReaderParams } from '../../lib/navigation';
 import { filterLocalStudyQueue, isLocalStudyCardEligible, prepareLocalStudyCard, prepareLocalStudyVocabulary, summarizeLocalStudyExclusions } from '../../lib/study-word-content';
 import { normalizePhonetic } from '../../../shared/phonetics.js';
 import { splitStudyExampleHighlight } from '../../lib/study-example-highlight';
@@ -2242,18 +2242,15 @@ function MainContent() {
     router.navigate({
       pathname: '/quests',
       params: {
+        ...studyReaderParams(word),
         questId: String(quest.questId),
         questVersion: quest.version,
         section: quest.section,
         itemId: quest.itemId,
-        word,
         targetText: additional?.exampleEn ?? exampleEn,
-        returnToStudy: '1',
-        returnToHistory: undefined,
-        openRequestId: createQuestOpenRequestId(),
-        ...(!additional && exampleAudioAutoplay ? { autoPlayExample: '1' } : {}),
-        ...(currentTime > 0 && !finished ? { audioPositionSeconds: String(currentTime) } : {}),
-        ...(finished ? { audioFinished: '1' } : {}),
+        autoPlayExample: !additional && exampleAudioAutoplay ? '1' : undefined,
+        audioPositionSeconds: currentTime > 0 && !finished ? String(currentTime) : undefined,
+        audioFinished: finished ? '1' : undefined,
       },
     });
   };
@@ -2262,23 +2259,9 @@ function MainContent() {
     resumeExampleAutoplayRef.current = exampleAudioAutoplay;
     stopStudyAudio();
     router.navigate({ pathname: '/quests', params: {
+      ...studyReaderParams(word),
       characterId: exampleCharacterTarget.characterId,
       voiceLineId: exampleCharacterTarget.lineId,
-      voiceIndex: undefined,
-      word,
-      returnToStudy: '1',
-      returnToHistory: undefined,
-      voiceKind: undefined,
-      continueToStudy: undefined,
-      questId: undefined,
-      questVersion: undefined,
-      section: undefined,
-      itemId: undefined,
-      targetText: undefined,
-      openRequestId: undefined,
-      audioPositionSeconds: undefined,
-      audioFinished: undefined,
-      autoPlayExample: undefined,
     } });
   };
   const openOriginQuest = () => {
@@ -2287,14 +2270,11 @@ function MainContent() {
     router.navigate({
       pathname: '/quests',
       params: {
+        ...studyReaderParams(word),
         questId: String(originDisplayTarget.questId),
         questVersion: originDisplayTarget.version,
         section: originDisplayTarget.section,
         itemId: originDisplayTarget.itemId,
-        word,
-        returnToStudy: '1',
-        returnToHistory: undefined,
-        openRequestId: createQuestOpenRequestId(),
       },
     });
   };

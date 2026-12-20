@@ -15,6 +15,18 @@ export function createQuestOpenRequestId(now = Date.now()) {
   return `${now.toString(36)}-${questOpenSequence.toString(36)}`;
 }
 
+// Tab navigation merges parameters. A study link is a fresh destination even
+// when the last reader is still mounted or the same example is opened twice.
+export function studyReaderParams(word: string) {
+  return {
+    word, openRequestId: createQuestOpenRequestId(), returnToStudy: '1', returnToHistory: undefined,
+    characterId: undefined, voiceKind: undefined, voiceIndex: undefined, voiceLineId: undefined,
+    questId: undefined, questVersion: undefined, section: undefined, itemId: undefined,
+    targetText: undefined, audioPositionSeconds: undefined, audioFinished: undefined,
+    autoPlayExample: undefined, continueToStudy: undefined, citationLanguage: undefined,
+  };
+}
+
 export interface BackRouter {
   back: () => void;
   canGoBack: () => boolean;

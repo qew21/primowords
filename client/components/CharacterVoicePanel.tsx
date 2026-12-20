@@ -216,6 +216,7 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
   const [sourceCharacter, setCharacter] = useState<CharacterVoice | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const korean = useKoreanReaderLocales(voiceKind, sourceCharacter?.id, foreignVoiceLanguage === 'ko-KR');
   const audioLanguage = readerAudioLanguage(preferredLanguage, foreignVoiceLanguage);
   const usesRemoteVoice = !publicClientConfig.localMode || Boolean(publicClientConfig.gameVoiceOrigin);
@@ -384,19 +385,20 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     const loadVoice = voiceKind === 'battle' ? readLocalBattleVoice : readLocalCharacterVoice;
     void loadVoice(characterId).then((local) => {
       if (cancelled) return;
-      if (local) {
+      if (local?.lines.length) {
         setCharacter({ ...local, lines: local.lines.map(stripLocalizedQuestRuby) });
         const lineIndex = requestedLineId ? local.lines.findIndex((line) => line.id === requestedLineId) : -1;
         const targetIndex = lineIndex >= 0 ? lineIndex : requestedIndex;
         if (typeof targetIndex === 'number' && Number.isSafeInteger(targetIndex) && targetIndex >= 0) setSavedIndex(Math.min(targetIndex, Math.max(0, local.lines.length - 1)));
         return;
       }
-      setError(voiceKind === 'battle' ? (englishRef.current ? 'Battle voices are missing from the content package.' : '战斗语音数据未内置') : (englishRef.current ? 'Character voices are missing from the content package.' : '角色语音数据未内置'));
+      const missing = voiceKind === 'battle' ? (englishRef.current ? 'Battle voices are missing from the content package.' : '战斗语音数据未内置') : (englishRef.current ? 'Character voices are missing from the content package.' : '角色语音数据未内置');
+      setError(actionFailure(new Error(`Missing ${voiceKind} lines for character ${characterId}`), missing + (englishRef.current ? ' Please update the app.' : '，请更新应用。')));
     }).catch((caught) => {
       if (!cancelled) setError(actionFailure(caught, (voiceKind === 'battle' ? (englishRef.current ? 'Could not load battle voices.' : '战斗语音加载失败') : (englishRef.current ? 'Could not load character voices.' : '角色语音加载失败'))));
     });
     return () => { cancelled = true; };
-  }, [characterId, initialIndex, initialLineId, voiceKind]);
+  }, [characterId, initialIndex, initialLineId, loadAttempt, voiceKind]);
   useEffect(() => {
     if (typeof playbackRate !== 'number' || activeIndexRef.current === null) return;
     try {
@@ -782,7 +784,25 @@ export function CharacterVoicePanel({ characterId, header, onBack, language: pre
     }
   }, [character, pendingLanguageRestore, voiceGeometry]);
 
-  if (!character || !languageReady) return <FlatList data={[]} renderItem={() => null} ListHeaderComponent={<>{header}<View style={styles.center}><ActivityIndicator color={colors.primary} /><Text style={styles.muted}>{error || (english ? 'Loading voice lines…' : !character ? '正在加载角色完整语音…' : '正在读取阅读语言设置…')}</Text></View></>} />;
+  if (!character || !languageReady) return <FlatList data={[]} renderItem={() => null} contentContainerStyle={styles.content} ListHeaderComponent={<>
+    {header}
+    <View style={styles.heading}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Back' : '返回'} onPress={onBack} style={styles.back}>
+        <ReaderControlIcon kind="back" size={22} color={colors.foreground} />
+      </TouchableOpacity>
+    </View>
+    <View style={styles.center}>
+      {error ? <>
+        <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
+        <TouchableOpacity accessibilityRole="button" style={styles.playAll} onPress={() => { setError(null); setLoadAttempt(attempt => attempt + 1); }}>
+          <Text style={styles.playAllText}>{english ? 'Retry' : '重试'}</Text>
+        </TouchableOpacity>
+      </> : <>
+        <ActivityIndicator color={colors.primary} />
+        <Text style={styles.muted}>{english ? 'Loading voice lines…' : !character ? '正在加载角色完整语音…' : '正在读取阅读语言设置…'}</Text>
+      </>}
+    </View>
+  </>} />;
   return <View style={styles.root}>
   <View
     ref={voiceViewportRef}

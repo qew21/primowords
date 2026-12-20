@@ -15,7 +15,8 @@ export function isGameSettingReaderCategory(code: string): code is GameSettingRe
 // These avatar records have game entries but no standalone friendship voice profile.
 export const CHARACTER_WITHOUT_VOICE_PROFILE_IDS = [
   '10000005', '10000007', '10000075', '10000117', '10000118',
-  '10000134', '10000135', '10000901', '10000902', '10000998', '10000999',
+  '10000134', '10000135', '10000140', '10000143', '10000147', '10000149',
+  '10000901', '10000902', '10000998', '10000999',
 ].map((id) => `characters:${id}`);
 
 export function gameSettingAction(entry: GameSettingEntry): 'reader' | 'voice' | 'name' {

@@ -85,7 +85,9 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<GameSettingsView>({ kind: 'catalog' });
+  const [view, setView] = useState<GameSettingsView>(() => initialCharacterId
+    ? { kind: 'voice', characterId: initialCharacterId, voiceKind: initialVoiceKind }
+    : { kind: 'catalog' });
   useLayoutEffect(() => onCatalogVisibilityChange?.(view.kind === 'catalog'), [onCatalogVisibilityChange, view.kind]);
   const japaneseEnabled = foreignVoiceLanguage === 'ja-JP';
   const displayLanguage = language === 'ko' || (language === 'ja' && !japaneseEnabled) ? 'en' : language;
@@ -93,7 +95,10 @@ export function GameSettingsPanel({ header, category, setCategory, query, setQue
   const battleVoiceCount = battleVoices?.length ?? null;
 
   useEffect(() => {
-    if (initialCharacterId) setView({ kind: 'voice', characterId: initialCharacterId, voiceKind: initialVoiceKind });
+    if (initialCharacterId) setView(current =>
+      current.kind === 'voice' && current.characterId === initialCharacterId && current.voiceKind === initialVoiceKind
+        ? current
+        : { kind: 'voice', characterId: initialCharacterId, voiceKind: initialVoiceKind });
   }, [initialCharacterId, initialVoiceKind]);
 
   const load = useCallback(async (nextPage: number, append: boolean) => {

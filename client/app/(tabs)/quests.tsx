@@ -1936,7 +1936,7 @@ function QuestsContent() {
       returningFromCharacterStudyRef.current = false;
       return;
     }
-    const characterRouteKey = `${routeParams.characterId}:${routeParams.voiceKind ?? 'character'}:${routeParams.voiceLineId ?? ''}:${routeParams.voiceIndex ?? ''}:${routeParams.returnToStudy ?? ''}`;
+    const characterRouteKey = `${routeParams.characterId}:${routeParams.voiceKind ?? 'character'}:${routeParams.voiceLineId ?? ''}:${routeParams.voiceIndex ?? ''}:${routeParams.returnToStudy ?? ''}:${routeParams.openRequestId ?? ''}`;
     if (handledCharacterRoute.current === characterRouteKey) return;
     handledCharacterRoute.current = characterRouteKey;
     returningFromCharacterStudyRef.current = false;
@@ -1973,10 +1973,10 @@ function QuestsContent() {
     setQuery('');
     router.setParams({
       questId: undefined, questVersion: undefined, section: undefined, itemId: undefined,
-      targetText: undefined, openRequestId: undefined, audioPositionSeconds: undefined,
+      targetText: undefined, audioPositionSeconds: undefined,
       audioFinished: undefined, autoPlayExample: undefined, continueToStudy: undefined,
     });
-  }, [activeStepIndex, contentMode, detail, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.characterId, routeParams.returnToStudy, routeParams.voiceKind, routeParams.voiceIndex, routeParams.voiceLineId, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version]);
+  }, [activeStepIndex, contentMode, detail, playbackStartDialogueIndex, query, resetReaderForQuestChange, routeParams.characterId, routeParams.openRequestId, routeParams.returnToStudy, routeParams.voiceKind, routeParams.voiceIndex, routeParams.voiceLineId, routeParams.word, router, section, selectedItemId, selectedSearchMatch, selectedSearchQuery, selectedWord, seriesFilters, stopQuestAudio, taskTypeFilter, version]);
 
   useEffect(() => {
     if (!webQuestRoute && webRoutedDetailRef.current) {
@@ -3541,7 +3541,7 @@ function QuestsContent() {
   }
 
   const settingsView = <GameSettingsPanel
-        key={directoryRevision}
+        key={`${directoryRevision}:${routeParams.characterId ? routeParams.openRequestId ?? '' : ''}`}
         header={<></>}
         hideSearchField
         onCatalogVisibilityChange={setSettingsCatalogVisible}
