@@ -1,6 +1,7 @@
 import { VoicePlaybackRateSheet } from '../../components/VoicePlaybackRateSheet';
 import { playbackRateLabel, useVoicePlaybackRate } from '../../lib/voice-playback-rate';
 import { actionFailure } from '../../lib/action-message';
+import { confirmAction, showActionError } from '../../lib/confirm-action';
 import { SettingToggle } from '../../components/SettingsControls';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
@@ -421,21 +422,10 @@ export default function SettingsScreen() {
   };
 
   const signOut = () => {
-    if (Platform.OS === 'web') {
-      void performSignOut();
-      return;
-    }
-    Alert.alert(
+    confirmAction(locale === 'en',
       locale === 'zh' ? '退出登录？' : 'Sign out?',
-      locale === 'zh' ? '本机登录状态会被清除，学习记录仍保留在账户中。' : 'Your session on this device will be cleared.',
-      [
-        { text: locale === 'zh' ? '取消' : 'Cancel', style: 'cancel' },
-        {
-          text: locale === 'zh' ? '退出登录' : 'Sign out',
-          style: 'destructive',
-          onPress: () => void performSignOut(),
-        },
-      ]
+      locale === 'zh' ? '再次使用这个账号时，需要重新登录。' : 'You’ll need to sign in again to use this account.',
+      locale === 'zh' ? '退出登录' : 'Sign out', () => void performSignOut(),
     );
   };
 
@@ -514,7 +504,7 @@ export default function SettingsScreen() {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       const invalidPassword = message === 'Invalid password' || message === 'Password is required';
-      Alert.alert(
+      showActionError(
         locale === 'zh' ? '删除失败' : 'Could not delete account',
         invalidPassword
           ? (locale === 'zh' ? '密码不正确，请重新输入。' : 'The password is incorrect. Please try again.')
@@ -527,26 +517,15 @@ export default function SettingsScreen() {
 
   const confirmAccountDeletion = () => {
     if (!deletePassword) {
-      Alert.alert(locale === 'zh' ? '请输入密码' : 'Enter your password');
+      showActionError(locale === 'zh' ? '请输入密码' : 'Enter your password',
+        locale === 'zh' ? '删除账号前，需要验证当前密码。' : 'Verify your current password before deleting the account.');
       return;
     }
     const title = locale === 'zh' ? '最后确认' : 'Final confirmation';
     const message = locale === 'zh'
       ? '账号和全部云端学习数据将被永久删除，此操作无法撤销。'
       : 'Your account and all cloud learning data will be permanently deleted. This cannot be undone.';
-    if (Platform.OS === 'web') {
-      const confirmed = (globalThis as typeof globalThis & { confirm?: (text: string) => boolean }).confirm?.(`${title}\n\n${message}`) ?? false;
-      if (confirmed) void performAccountDeletion();
-      return;
-    }
-    Alert.alert(title, message, [
-      { text: locale === 'zh' ? '取消' : 'Cancel', style: 'cancel' },
-      {
-        text: locale === 'zh' ? '永久删除' : 'Delete permanently',
-        style: 'destructive',
-        onPress: () => void performAccountDeletion(),
-      },
-    ]);
+    confirmAction(locale === 'en', title, message, locale === 'zh' ? '永久删除' : 'Delete permanently', () => void performAccountDeletion());
   };
 
   const saveName = async () => {

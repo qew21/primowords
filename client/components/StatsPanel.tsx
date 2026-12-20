@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { confirmAction, showActionError } from '../lib/confirm-action';
 import Feather from '@expo/vector-icons/Feather';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { useAppPreferences } from '../lib/app-preferences';
@@ -217,13 +218,18 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
   const retrySync = async () => {
     setSyncAction(true);
     try { await retryFailedStudyReviews(); await loadStats(true); }
-    catch (caught) { Alert.alert(zh ? '重新提交失败' : 'Could not retry sync', caught instanceof Error ? caught.message : (zh ? '请稍后重试。' : 'Try again later.')); }
+    catch (caught) { showActionError(zh ? '重新提交失败' : 'Could not retry sync', caught instanceof Error ? caught.message : (zh ? '请稍后重试。' : 'Try again later.')); }
     finally { setSyncAction(false); }
   };
-  const discardSync = () => Alert.alert(zh ? '丢弃失败记录？' : 'Discard failed records?', zh ? '这些记录将无法恢复。' : 'These records cannot be recovered.', [
-    { text: zh ? '取消' : 'Cancel', style: 'cancel' },
-    { text: zh ? '丢弃' : 'Discard', style: 'destructive', onPress: () => { void discardFailedStudyReviews().then(setSyncStatus).catch((caught) => Alert.alert(zh ? '丢弃失败' : 'Could not discard records', caught instanceof Error ? caught.message : (zh ? '请稍后重试。' : 'Try again later.'))); } },
-  ]);
+  const discardSync = () => confirmAction(!zh, zh ? '丢弃失败记录？' : 'Discard failed records?',
+    zh ? '这些学习记录将无法恢复，也不会再同步。' : 'These study records cannot be recovered or synced later.',
+    zh ? '丢弃' : 'Discard', () => {
+      setSyncAction(true);
+      void discardFailedStudyReviews().then(setSyncStatus).catch(caught => {
+        console.warn('[statistics] discard failed', caught);
+        showActionError(zh ? '丢弃失败' : 'Could not discard records', zh ? '请稍后重试。' : 'Try again later.');
+      }).finally(() => setSyncAction(false));
+    });
   const needsRecovery = syncStatus.recoveryRequired || activityRecovery;
   const pending = !refreshing && (syncStatus.failedCount > 0 || syncStatus.authRequired || needsRecovery || Boolean(syncError));
   const syncLabel = needsRecovery ? (zh ? '旧记录待恢复' : 'Recovery needed')

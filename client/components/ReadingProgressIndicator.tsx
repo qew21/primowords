@@ -1,5 +1,8 @@
 import { useAppPreferences } from '../lib/app-preferences';
-import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { Modal, Text, TouchableOpacity, View } from 'react-native';
+import { SelectionSheet } from './SelectionSheet';
+import { confirmAction, showActionError } from '../lib/confirm-action';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { retryReadingProgress, readingProgressKey, saveReadingProgress } from '../lib/reading-progress';
 import { useAppTheme } from './AppThemeProvider';
@@ -8,8 +11,10 @@ import { useAppTheme } from './AppThemeProvider';
 export function ReadingProgressIndicator({ kind = 'quest', id, editable = false }: { kind?: 'quest'; id: string | number; editable?: boolean }) {
   const { colors } = useAppTheme();
   const state = useReadingProgress();
+  const [open, setOpen] = useState(false);
   const record = state.records.get(readingProgressKey(kind, id));
   const progress = record?.completed ? 1 : record?.progress ?? 0;
+  const canReset = progress > 0 || !!(record?.reader || record?.audio || record?.lastReadAt);
   const english = useAppPreferences().locale === 'en';
   const label = english
     ? state.error ? 'Reading progress failed. Tap to retry.' : !state.ready ? 'Loading progress' : record?.completed ? 'Completed' : progress > 0 ? `Read ${Math.round(progress * 100)}%` : 'Unread'
@@ -31,15 +36,34 @@ export function ReadingProgressIndicator({ kind = 'quest', id, editable = false 
     {state.error ? <Text style={{ color: colors.error, fontSize: 11, fontWeight: '700' }}>!</Text> : record?.completed ? <Text style={{ color, fontSize: 10, fontWeight: '700' }}>✓</Text> : null}
   </View>;
   if (!editable && !state.error) return <View accessible accessibilityLabel={label}>{ring}</View>;
-  return <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} hitSlop={10} onPress={() => {
-    if (state.error) { void retryReadingProgress().catch(error => Alert.alert(english ? 'Could not restore progress' : '阅读进度未恢复', String(error))); return; }
+  const close = () => setOpen(false);
+  const failed = (error: unknown) => {
+    console.warn('[reading-progress]', error);
+    showActionError(english ? 'Progress not saved' : '阅读进度未保存', english ? 'Tap the progress indicator to retry.' : '请点击进度圆环重试。');
+  };
+  const save = (reset: boolean) => {
     const account = state.account;
     if (!account || !state.ready) return;
-    const save = (reset: boolean) => { void saveReadingProgress(account, kind, String(id), { completed: true }, reset).catch(error => Alert.alert(english ? 'Could not save progress' : '阅读进度保存失败', String(error))); };
-    Alert.alert(english ? 'Reading progress' : '阅读进度', label, [
-      ...(record?.completed ? [] : [{ text: english ? 'Mark as read' : '标记为已读完', onPress: () => save(false) }]),
-      { text: english ? 'Reset progress' : '重置进度', onPress: () => save(true) },
-      { text: english ? 'Cancel' : '取消', style: 'cancel' },
-    ]);
-  }}>{ring}</TouchableOpacity>;
+    close();
+    void saveReadingProgress(account, kind, String(id), { completed: true }, reset).catch(failed);
+  };
+  return <>
+    <TouchableOpacity accessibilityRole="button" accessibilityLabel={label} hitSlop={10} onPress={() => {
+      if (state.error) { void retryReadingProgress().catch(failed); return; }
+      if (state.account && state.ready) setOpen(true);
+    }}>{ring}</TouchableOpacity>
+    {open && <Modal visible transparent animationType="fade" onRequestClose={close}>
+      <SelectionSheet title={label} onClose={close}>
+        {!record?.completed && <TouchableOpacity accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center' }} onPress={() => save(false)}>
+          <Text style={{ color: colors.primary }}>{english ? 'Mark as read' : '标记为已读完'}</Text>
+        </TouchableOpacity>}
+        {canReset && <TouchableOpacity accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center' }}
+          onPress={() => confirmAction(english, english ? 'Reset progress?' : '重置阅读进度？',
+            english ? 'This will clear the reading and playback positions for this quest.' : '这项任务的阅读位置和播放位置都会清除。',
+            english ? 'Reset' : '重置', () => save(true))}>
+          <Text style={{ color: colors.error }}>{english ? 'Reset progress' : '重置进度'}</Text>
+        </TouchableOpacity>}
+      </SelectionSheet>
+    </Modal>}
+  </>;
 }
