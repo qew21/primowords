@@ -5,7 +5,7 @@ import { useSearchKeyboard } from '../components/KeyboardViewport';
 import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Speech from '../lib/short-speech';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -56,6 +56,7 @@ type BrowseItem = Omit<VocabularyBrowserItem, 'word' | 'learningStatus'> & {
 
 const PHRASE_LEVELS: PhraseStudyLevel[] = [PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO];
 const PAGE_SIZE = 80;
+const browserInputStyle: object = Platform.OS === 'web' ? { outlineStyle: 'none' } : {};
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const vocabularyItemSeparatorStyle = { height: spacing.sm };
 
@@ -165,6 +166,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const [initialLetter, setInitialLetter] = useState<string | null>(null);
   const searchInputRef = useRef<TextInput | null>(null);
   const searchKeyboard = useSearchKeyboard();
+  const [searchFocused, setSearchFocused] = useState(false);
   const rememberBrowsePosition = !lookup && !debouncedQuery.trim() && initialLetter === null;
   const displayedWords = useMemo(() => words.map((item) => ({
     ...item,
@@ -822,11 +824,11 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           <Text style={[styles.tabText, scope === 'completed' && styles.tabTextActive]}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
         </TouchableOpacity>
       </View>}
-      <View style={styles.searchBox}>
+      <View style={[styles.searchBox, searchFocused && { borderColor: colors.primary }]}>
         <TextInput
           ref={searchInputRef}
-          onFocus={searchKeyboard.onFocus}
-          onBlur={searchKeyboard.onBlur}
+          onFocus={() => { setSearchFocused(true); searchKeyboard.onFocus(); }}
+          onBlur={() => { setSearchFocused(false); searchKeyboard.onBlur(); }}
           value={query}
           onChangeText={value => {
             setQuery(value);
@@ -840,7 +842,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
             ? (kind === 'word' ? '搜索英文单词或中文释义' : '搜索英文词组或中文释义')
             : (kind === 'word' ? 'Search words or Chinese meanings' : 'Search phrases or Chinese meanings')}
           placeholderTextColor={colors.mutedForeground}
-          style={styles.searchInput}
+          style={[styles.searchInput, browserInputStyle]}
         />
         {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '清空输入' : 'Clear input'}
           style={styles.clearInput} onPress={() => {
