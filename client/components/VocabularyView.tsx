@@ -140,7 +140,7 @@ function VocabularyContent() {
   const favoriteSnapshot = useFavorites();
   const loadedMutation = useRef<number | null>(null);
   const router = useRouter();
-  const [recent, setRecent] = useState<string[]>([]);
+  const [history, setHistory] = useState<Record<VocabularyKind, string[]>>({ word: [], phrase: [] });
   const scopeParam = lookup ? 'all' : routeScope;
   const insets = useSafeAreaInsets();
   const requestId = useRef(0);
@@ -149,6 +149,7 @@ function VocabularyContent() {
   const [browseScope, setBrowseScope] = useState<'selected' | 'all' | 'completed'>(scopeParam === 'all' || scopeParam === 'completed' ? scopeParam : 'selected');
   const scope: VocabularyScope = isFavoritesPage ? 'favorites' : browseScope;
   const [kind, setKind] = useState<VocabularyKind>('word');
+  const recent = history[kind];
   const initialKindResolved = useRef(false);
   const [kindPreferenceResolved, setKindPreferenceResolved] = useState(false);
   const phraseFavoriteIds = useMemo(() => new Set(Object.entries(favoriteSnapshot.phrases ?? {}).filter(([, value]) => value).map(([id]) => id)), [favoriteSnapshot.phrases]);
@@ -712,13 +713,16 @@ function VocabularyContent() {
   const submitSearch = useCallback(() => {
     const trimmed = query.trim();
     if (lookup && trimmed) {
-      setRecent(previous => [trimmed, ...previous.filter(item => item.toLowerCase() !== trimmed.toLowerCase())].slice(0, 8));
+      setHistory(previous => ({
+        ...previous,
+        [kind]: [trimmed, ...previous[kind].filter(item => item.toLowerCase() !== trimmed.toLowerCase())].slice(0, 8),
+      }));
     }
     setSubmittedQuery(trimmed);
     setDebouncedQuery(trimmed);
     if (trimmed) setInitialLetter(null);
     searchInputRef.current?.blur();
-  }, [lookup, query]);
+  }, [kind, lookup, query]);
 
   const resetCompletedProgress = useCallback((item: BrowseItem) => {
     const itemId = item.phraseId ?? item.word.toLocaleLowerCase();
@@ -861,7 +865,7 @@ function VocabularyContent() {
               searchInputRef.current?.blur();
             }}><Text numberOfLines={1} style={styles.tabText}>{term}</Text></TouchableOpacity>)}
         </ScrollView>
-        <TouchableOpacity accessibilityRole="button" onPress={() => setRecent([])} style={styles.clearInput}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setHistory(previous => ({ ...previous, [kind]: [] }))} style={styles.clearInput}>
           <Text style={styles.tabText}>{locale === 'zh' ? '清除' : 'Clear'}</Text>
         </TouchableOpacity>
       </View>}

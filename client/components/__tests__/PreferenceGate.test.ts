@@ -149,7 +149,7 @@ test('reading only saves the selected language and default plan without loading 
   expect(tabs()).toEqual(['Game', 'Me']);
 });
 
-test.each(['main', 'stats', 'study-cloze', 'study-review', 'vocabulary'])('offline account blocks direct %s without mounting study', async name => {
+test.each(['main', 'lookup', 'stats', 'study-cloze', 'study-review', 'vocabulary'])('offline account blocks direct %s without mounting study', async name => {
   mockPath = '/' + name;
   jest.mocked(readStudyPreferencesCache).mockResolvedValue({ value: { ...configured, wordStudyEnabled: false }, cachedAt: Date.now() });
   await mount(name);
