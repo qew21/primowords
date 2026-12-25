@@ -129,11 +129,11 @@ function PhraseExampleBlock({ item, locale, styles, playingAudioId, loadingAudio
 type VocabularyProps = { lookup: true; goBack?: never; routeScope?: never }
   | { lookup?: false; goBack: () => void; routeScope?: string };
 
-export function VocabularyView({ lookup, goBack, routeScope }: VocabularyProps) {
-  return <WebContentDataGate><VocabularyContent /></WebContentDataGate>;
+export function VocabularyView(props: VocabularyProps) {
+  return <WebContentDataGate><VocabularyContent {...props} /></WebContentDataGate>;
 }
 
-function VocabularyContent() {
+function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const styles = useThemeStyles(createStyles);
   const { colors } = useAppTheme();
 

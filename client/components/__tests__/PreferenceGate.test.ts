@@ -97,7 +97,7 @@ test('first login uses every study level, starts with both CET levels and reject
   jest.mocked(readStudyPreferencesCache).mockResolvedValue({ value: configured, cachedAt: Date.now() });
   await press('开始使用');
   expect(saveStudyPreferences).toHaveBeenLastCalledWith({ wordStudyEnabled: true, studyLevels: ['senior'], locale: 'zh' });
-  expect(tabs()).toEqual(['Study', 'Game', 'Stats', 'Me']);
+  expect(tabs()).toEqual(['Study', 'Game', 'Lookup', 'Me']);
 });
 
 test('language and phrase-only draft survive mode switches and are saved once together', async () => {
@@ -163,7 +163,7 @@ test('old cache without completion information fetches the actual preference ins
   jest.mocked(fetchStudyPreferences).mockResolvedValue(configured);
   await mount();
   expect(fetchStudyPreferences).toHaveBeenCalledTimes(1);
-  expect(tabs()).toEqual(['Study', 'Game', 'Stats', 'Me']);
+  expect(tabs()).toEqual(['Study', 'Game', 'Lookup', 'Me']);
 });
 
 test('legacy accounts use only their own saved reading choice offline', async () => {
