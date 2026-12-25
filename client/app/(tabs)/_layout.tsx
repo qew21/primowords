@@ -20,7 +20,7 @@ export default function MainTabsLayout() {
       </Tabs.Protected>
       <Tabs.Screen name="quests" />
       <Tabs.Protected guard={wordStudyEnabled}>
-        <Tabs.Screen name="stats" />
+        <Tabs.Screen name="lookup" />
       </Tabs.Protected>
       <Tabs.Screen name="settings" />
     </Tabs>

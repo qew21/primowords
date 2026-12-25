@@ -11,7 +11,8 @@ export const desktopActions = {
   easy: { label: '简单', en: 'Easy', keys: ['4'] },
   study: { label: '前往学习', en: 'Go to study', keys: ['Shift+S'] },
   quests: { label: '前往游戏', en: 'Go to game', keys: ['Shift+G'] },
-  stats: { label: '前往数据', en: 'Go to statistics', keys: ['Shift+D'] },
+  lookup: { label: '前往查词', en: 'Look up words', keys: ['Shift+L'] },
+  stats: { label: '前往学习数据', en: 'Go to statistics', keys: ['Shift+D'] },
   settings: { label: '前往我的', en: 'Go to account', keys: ['Shift+M'] },
   play: { label: '播放或暂停任务语音', en: 'Play or pause task audio', keys: ['Shift+P'] },
 } as const;

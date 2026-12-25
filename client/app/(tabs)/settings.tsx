@@ -681,6 +681,10 @@ export default function SettingsScreen() {
                 value={filterNonGenshinExamples} onChange={value => void updateGenshinExampleFilter(value)} />
             </View>
             <SettingRow
+              title={zh ? '学习数据' : 'Study stats'}
+              onPress={() => router.push('/stats')}
+            />
+            <SettingRow
               title={locale === 'zh' ? '浏览词库' : 'Browse vocabulary'}
               onPress={() => router.push('/vocabulary?scope=selected')}
               last={!favoritesAccess}

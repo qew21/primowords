@@ -59,10 +59,10 @@ function DesktopShortcuts() {
   const studyEnabled = preferences?.wordStudyEnabled;
   useEffect(() => {
     if (!desktop || !configured) return;
-    const routes = { study: '/main', quests: '/quests', stats: '/stats', settings: '/settings' } as const;
+    const routes = { study: '/main', quests: '/quests', lookup: '/lookup', stats: '/stats', settings: '/settings' } as const;
     function navigateShortcut(event: KeyboardEvent) {
       if (pathname === '/keyboard-shortcuts') return;
-      const action = desktopShortcut(event, studyEnabled ? ['study', 'quests', 'stats', 'settings'] : ['quests', 'settings']);
+      const action = desktopShortcut(event, studyEnabled ? ['study', 'quests', 'lookup', 'stats', 'settings'] : ['quests', 'settings']);
       if (!action || !(action in routes)) return;
       event.preventDefault();
       const route = routes[action as keyof typeof routes];
@@ -190,6 +190,7 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
             <Stack.Screen name="study-cloze" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="saved-sentences" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="game-text" options={PUSHED_SCREEN_OPTIONS} />
+            <Stack.Screen name="stats" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="vocabulary" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="help" options={PUSHED_SCREEN_OPTIONS} />
             <Stack.Screen name="history" options={PUSHED_SCREEN_OPTIONS} />

@@ -2298,11 +2298,14 @@ function MainContent() {
         {deck && currentCard && (
           <View style={styles.sectionStack} key={cardLayoutRequest} onLayout={onFirstCardLayout}>
             <View style={styles.progressCard}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={en ? 'Study stats' : '学习数据'}
+                onPress={() => router.push('/stats')} style={styles.progressLink}>
               <View style={styles.progressRow}>
                 <Text style={styles.progressText}>{en ? `${answeredCount} completed` : `已完成 ${answeredCount} 次`}</Text>
-                <Text style={styles.progressText}>{Math.round(sessionProgress * 100)}%</Text>
+                <Text style={styles.progressText}>{Math.round(sessionProgress * 100)}%  ›</Text>
               </View>
               <View style={styles.progressBarTrack}><View style={[styles.progressBarFill, { width: `${sessionProgress * 100}%` }]} /></View>
+              </TouchableOpacity>
               <View style={styles.queueSummary}>
                 {queueSummaryRows.map((row) => {
                   const expanded = expandedQueue === row.key;
@@ -2551,7 +2554,7 @@ function MainContent() {
               <PressableButton onPress={() => void loadExtraCards()} disabled={loadingExtraCards || savingRating} variant="secondary" containerStyle={styles.completedAction}>
                 {loadingExtraCards ? (en ? 'Preparing…' : '正在准备…') : (en ? 'Learn 10 more' : '再学 10 个')}
               </PressableButton>
-              <PressableButton onPress={() => router.navigate('/stats')} variant="secondary" containerStyle={styles.completedAction}>{t('app.statistics')}</PressableButton>
+              <PressableButton onPress={() => router.push('/stats')} variant="secondary" containerStyle={styles.completedAction}>{t('app.statistics')}</PressableButton>
             </View>
           </View>
         )}
@@ -2657,6 +2660,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   deckCardSubtitle: { marginTop: spacing.xs, fontSize: typography.sizes.sm, color: colors.mutedForeground },
   deckCardMeta: { marginTop: spacing.sm, fontSize: typography.sizes.sm, color: colors.mutedForeground },
   deckTag: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.infoLight, color: colors.info, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold, textTransform: 'uppercase' },
+  progressLink: { minHeight: 36, justifyContent: 'center' },
   progressCard: { paddingHorizontal: spacing.xs, paddingVertical: 2 },
   progressRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
   progressText: { fontSize: typography.sizes.xs, color: colors.mutedForeground, fontWeight: typography.weights.semibold },

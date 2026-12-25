@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, typography, type ThemePalette } from '../theme';
 import { useAppPreferences } from '../lib/app-preferences';
 
-type NavKey = 'study' | 'quests' | 'stats' | 'settings';
+type NavKey = 'study' | 'quests' | 'lookup' | 'settings';
 
-const items: Array<{ key: NavKey; label: string; icon: 'book-outline' | 'game-controller-outline' | 'stats-chart-outline' | 'person-outline'; route: '/main' | '/quests' | '/stats' | '/settings' }> = [
+const items: Array<{ key: NavKey; label: string; icon: 'book-outline' | 'game-controller-outline' | 'search-outline' | 'person-outline'; route: '/main' | '/quests' | '/lookup' | '/settings' }> = [
   { key: 'study', label: '学习', icon: 'book-outline', route: '/main' },
   { key: 'quests', label: '游戏', icon: 'game-controller-outline', route: '/quests' },
-  { key: 'stats', label: '数据', icon: 'stats-chart-outline', route: '/stats' },
+  { key: 'lookup', label: '查词', icon: 'search-outline', route: '/lookup' },
   { key: 'settings', label: '我的', icon: 'person-outline', route: '/settings' },
 ];
 
@@ -27,7 +27,7 @@ export function AppBottomNav({ active }: { active: NavKey }) {
     <View style={styles.shell}>
       <View style={[styles.items, { paddingBottom: insets.bottom + spacing.xs }]}>
         {items.filter(item => wordStudyEnabled || item.key === 'quests' || item.key === 'settings').map((item) => {
-          const label = locale === 'zh' ? item.label : { study: 'Study', quests: 'Game', stats: 'Stats', settings: 'Me' }[item.key];
+          const label = locale === 'zh' ? item.label : { study: 'Study', quests: 'Game', lookup: 'Lookup', settings: 'Me' }[item.key];
           const selected = item.key === active;
           return (
             <TouchableOpacity

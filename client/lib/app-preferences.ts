@@ -25,5 +25,5 @@ export function useAppPreferences() {
 }
 
 export function isStudyRoute(name: string) {
-  return ['main', 'stats', 'study-review', 'study-cloze', 'vocabulary'].includes(name);
+  return ['main', 'lookup', 'stats', 'study-review', 'study-cloze', 'vocabulary'].includes(name);
 }

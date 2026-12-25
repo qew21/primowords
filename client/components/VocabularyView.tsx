@@ -1,0 +1,1102 @@
+import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
+import { MasteryDialog } from '../components/MasteryDialog';
+import { useAppPreferences } from '../lib/app-preferences';
+import { useSearchKeyboard } from '../components/KeyboardViewport';
+import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
+import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import * as Speech from '../lib/short-speech';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { cancelCompletedVocabulary, fetchCompletedVocabulary, fetchFavoriteCatalog, fetchPhraseFavorites, updatePhraseFavorite, updateQuestWordStudy } from '../lib/api';
+import type { CompletedVocabularyResponse, VocabularyBrowserItem } from '../types/genshin';
+import type { AppLocale } from '../../shared/preferences';
+import { PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO, STUDY_LEVEL_LABELS, WORD_LEVELS, WORD_LEVEL_LABELS, normalizeStudyLevels, wordLevelsFromStudyLevels, type PhraseStudyLevel, type StudyLevel, type WordLevel } from '../../shared/preferences';
+import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
+import { useFavorites } from '../hooks/useFavorites';
+import { AppBottomNav } from './AppBottomNav';
+import { localListMaintainPosition, localListViewabilityConfig, useLocalListPosition } from '../hooks/useLocalListPosition';
+import { dictionaryFavoriteKey, dictionaryFavoriteValue, favoriteValue } from '../lib/favorite-state';
+import { favoriteState } from '../lib/favorite-sync';
+import { WordKnowledge } from '../components/WordKnowledge';
+import { WebContentDataGate } from '../components/WebContentDataGate';
+import { lookupStudyDefinitions, lookupStudySearchDefinition } from '../lib/study-definitions';
+import { FavoriteIcon } from '../components/FavoriteIcon';
+import { DialoguePlaybackButton } from '../components/DialoguePlaybackButton';
+import { lookupWordKnowledge } from '../lib/word-knowledge';
+import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
+import { getLocalAudioUri } from '../lib/audio-cache';
+import { deviceSpeechEnabled, hasWordRecording } from '../lib/recording-availability';
+import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
+import type { PhraseStudyItem } from '../lib/phrase-catalog';
+import { levelsForWord } from '../../shared/word-levels';
+import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
+import { filterVocabularyEntries, getVocabularyInitials, readBundledWordCatalog, readBundledPhraseCatalog, searchBundledVocabulary, type LocalVocabularyEntry } from '../lib/vocabulary-catalog';
+import { PERF_DEBUG_ENABLED, recordAppLog } from '../lib/app-logger';
+import { readStudyQueueCache, readTodayStudyCache } from '../lib/study-cache';
+import { extractWord } from '../lib/progress';
+import type { TodayStudyResponse } from '../types/anki';
+
+type VocabularyScope = 'selected' | 'all' | 'completed' | 'favorites';
+type VocabularyKind = 'word' | 'phrase';
+type BrowseItem = Omit<VocabularyBrowserItem, 'word' | 'learningStatus'> & {
+  word: string;
+  kind: VocabularyKind;
+  level: WordLevel | PhraseStudyLevel | null;
+  learningStatus?: VocabularyBrowserItem['learningStatus'];
+  phraseId?: string;
+  phraseStudyItem?: PhraseStudyItem;
+  searchText?: string;
+  lastReview?: string | null;
+  mastered?: boolean;
+};
+
+const PHRASE_LEVELS: PhraseStudyLevel[] = [PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO];
+const PAGE_SIZE = 80;
+const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const vocabularyItemSeparatorStyle = { height: spacing.sm };
+
+function vocabularyItemPositionKey(item: Pick<BrowseItem, 'word' | 'phraseId'>) {
+  return item.phraseId ?? item.word.toLocaleLowerCase();
+}
+
+function pageVocabularyItems<T extends Pick<BrowseItem, 'word' | 'phraseId'>>(
+  items: T[],
+  requestedPage: number,
+  savedPosition: { page: number; index: number; itemKey: string } | null,
+  loadPrefix: boolean,
+) {
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  let page = requestedPage;
+  if (loadPrefix) {
+    const matchingIndex = savedPosition
+      ? items.findIndex((item) => vocabularyItemPositionKey(item) === savedPosition.itemKey)
+      : -1;
+    const targetIndex = matchingIndex >= 0 ? matchingIndex : savedPosition?.index ?? 0;
+    page = Math.min(Math.floor(Math.max(0, targetIndex) / PAGE_SIZE) + (savedPosition ? 2 : 1), totalPages);
+  }
+  const start = loadPrefix ? 0 : (requestedPage - 1) * PAGE_SIZE;
+  const end = loadPrefix ? page * PAGE_SIZE : requestedPage * PAGE_SIZE;
+  return { page, totalPages, items: items.slice(start, end) };
+}
+
+function VocabularyItemSeparator() {
+  return <View pointerEvents="none" style={vocabularyItemSeparatorStyle} />;
+}
+
+function isSearchQueryLongEnough(query: string) {
+  const trimmed = query.trim();
+  if (!trimmed) return true;
+  const chineseCharacters = trimmed.match(/[\u3400-\u9fff]/g)?.length ?? 0;
+  if (chineseCharacters > 0) return chineseCharacters >= 2;
+  const englishCharacters = trimmed.match(/[a-z]/gi)?.length ?? 0;
+  if (englishCharacters > 0) return englishCharacters > 3;
+  return [...trimmed].length > 1;
+}
+
+const STATUS_LABELS = {
+  new: { zh: '待学习', en: 'New' },
+  learning: { zh: '学习中', en: 'Learning' },
+  review: { zh: '复习中', en: 'Review' },
+  mastered: { zh: '已掌握', en: 'Mastered' },
+} as const;
+
+function PhraseExampleBlock({ item, locale, styles, playingAudioId, loadingAudioId, onToggleAudio }: {
+  item: PhraseStudyItem;
+  locale: AppLocale;
+  styles: ReturnType<typeof createStyles>;
+  playingAudioId: string | null;
+  loadingAudioId: string | null;
+  onToggleAudio: (phraseId: string, dialogId: number) => void;
+}) {
+  const playing = playingAudioId === item.id;
+  return <View style={styles.exampleBlock}>
+    <View style={styles.exampleEnglishRow}>
+      <Text style={styles.exampleEnglish}>{item.exampleText.en}</Text>
+      <DialoguePlaybackButton
+        isPlaying={playing}
+        loading={loadingAudioId === item.id}
+        accessibilityLabel={locale === 'zh' ? (playing ? '停止例句配音' : '播放例句配音') : (playing ? 'Stop example audio' : 'Play example audio')}
+        onPress={() => onToggleAudio(item.id, item.exampleTarget.dialogId)}
+      />
+    </View>
+    {!!item.exampleText.zh && <Text style={styles.exampleChinese}>{item.exampleText.zh}</Text>}
+  </View>;
+}
+
+type VocabularyProps = { lookup: true; goBack?: never; routeScope?: never }
+  | { lookup?: false; goBack: () => void; routeScope?: string };
+
+export function VocabularyView({ lookup, goBack, routeScope }: VocabularyProps) {
+  return <WebContentDataGate><VocabularyContent /></WebContentDataGate>;
+}
+
+function VocabularyContent() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
+  const favoriteSnapshot = useFavorites();
+  const loadedMutation = useRef<number | null>(null);
+  const router = useRouter();
+  const [recent, setRecent] = useState<string[]>([]);
+  const scopeParam = lookup ? 'all' : routeScope;
+  const insets = useSafeAreaInsets();
+  const requestId = useRef(0);
+  const isFavoritesPage = scopeParam === 'favorites';
+  const { locale, preferences } = useAppPreferences();
+  const [browseScope, setBrowseScope] = useState<'selected' | 'all' | 'completed'>(scopeParam === 'all' || scopeParam === 'completed' ? scopeParam : 'selected');
+  const scope: VocabularyScope = isFavoritesPage ? 'favorites' : browseScope;
+  const [kind, setKind] = useState<VocabularyKind>('word');
+  const initialKindResolved = useRef(false);
+  const [kindPreferenceResolved, setKindPreferenceResolved] = useState(false);
+  const phraseFavoriteIds = useMemo(() => new Set(Object.entries(favoriteSnapshot.phrases ?? {}).filter(([, value]) => value).map(([id]) => id)), [favoriteSnapshot.phrases]);
+
+  const [updatingFavorite, setUpdatingFavorite] = useState<string | null>(null);
+  const [words, setWords] = useState<BrowseItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [pageInfo, setPageInfo] = useState({ page: 1, totalPages: 1 });
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [submittedQuery, setSubmittedQuery] = useState('');
+  const [initialLetter, setInitialLetter] = useState<string | null>(null);
+  const searchInputRef = useRef<TextInput | null>(null);
+  const searchKeyboard = useSearchKeyboard();
+  const rememberBrowsePosition = !lookup && !debouncedQuery.trim() && initialLetter === null;
+  const displayedWords = useMemo(() => words.map((item) => ({
+    ...item,
+    isFavorite: item.kind === 'phrase'
+      ? Boolean(item.phraseId && phraseFavoriteIds.has(item.phraseId))
+      : favoriteSnapshot.dictionaryIdentitySupported === true
+        ? dictionaryFavoriteValue(favoriteSnapshot, item.word, item.isFavorite)
+        : favoriteValue(favoriteSnapshot, item.word, item.isFavorite),
+  })).filter(item => (scope !== 'favorites' || item.isFavorite)
+    && (scope !== 'favorites' || item.kind !== 'word' || isStandardVocabularyWord(item.word))), [words, phraseFavoriteIds, favoriteSnapshot, scope]);
+  const listPosition = useLocalListPosition(
+    `vocabulary:${scope}:${kind}`,
+    rememberBrowsePosition,
+    displayedWords,
+    vocabularyItemPositionKey,
+    PAGE_SIZE,
+  );
+  const readListPosition = listPosition.readPosition;
+  const restoreListPosition = listPosition.restorePosition;
+  const [availableInitials, setAvailableInitials] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const favoritesAccess = preferences.capabilities.favorites;
+  const [favoriteReadError, setFavoriteReadError] = useState<string | null>(null);
+  const [resetTarget, setResetTarget] = useState<BrowseItem | null>(null);
+  const [showSavedList, setShowSavedList] = useState(false);
+  useFocusEffect(useCallback(() => () => setResetTarget(null), []));
+  const [progressUpdating, setProgressUpdating] = useState<string | null>(null);
+  const [studyLevels, setStudyLevels] = useState<StudyLevel[]>([]);
+  const phraseCatalogRef = useRef<import('../lib/phrase-catalog').PhraseStudyItem[] | null>(null);
+  const completedSnapshotsRef = useRef<Partial<Record<VocabularyKind, CompletedVocabularyResponse>>>({});
+  const completedBrowseItemsRef = useRef<Partial<Record<VocabularyKind, BrowseItem[]>>>({});
+  const favoritesBrowseRef = useRef<{
+    mutation: number;
+    snapshot: Awaited<ReturnType<typeof fetchFavoriteCatalog>>;
+    words?: BrowseItem[];
+    phrases?: LocalVocabularyEntry[];
+  } | null>(null);
+  const audioFocusOwnerRef = useRef(Symbol('vocabulary-audio'));
+  const audioRequestRef = useRef(0);
+  const [speakingWord, setSpeakingWord] = useState<string | null>(null);
+  const [missingWordRecordings, setMissingWordRecordings] = useState<ReadonlySet<string>>(() => new Set());
+  const [speakingPhraseId, setSpeakingPhraseId] = useState<string | null>(null);
+  const [loadingPhraseAudioId, setLoadingPhraseAudioId] = useState<string | null>(null);
+  const stopAudioRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    if (scopeParam === 'selected' || scopeParam === 'all' || scopeParam === 'completed') setBrowseScope(scopeParam);
+  }, [scopeParam]);
+
+  // Register the blur cleanup before useAudioPlayer registers its automatic
+  // release cleanup so a focused player can be paused before it is released.
+  useFocusEffect(useCallback(() => () => {
+    stopAudioRef.current();
+    releaseAudioFocus(audioFocusOwnerRef.current);
+  }, []));
+
+  const audioPlayer = useAudioPlayer(null);
+  const audioStatus = useAudioPlayerStatus(audioPlayer);
+
+  useFocusEffect(useCallback(() => {
+    if (scopeParam === 'sentences') router.replace('/saved-sentences');
+  }, [scopeParam, router]));
+
+  const stopAudio = useCallback(() => {
+    audioRequestRef.current += 1;
+    void Speech.stop();
+    audioPlayer.pause();
+    setSpeakingWord(null);
+    setSpeakingPhraseId(null);
+    setLoadingPhraseAudioId(null);
+  }, [audioPlayer]);
+  stopAudioRef.current = stopAudio;
+
+  useEffect(() => {
+    if (!audioStatus.didJustFinish) return;
+    setSpeakingWord(null);
+    setSpeakingPhraseId(null);
+    releaseAudioFocus(audioFocusOwnerRef.current);
+  }, [audioStatus.didJustFinish]);
+
+  useEffect(() => {
+    const owner = audioFocusOwnerRef.current;
+    const unregister = registerAudioFocus(owner, stopAudio);
+    return () => {
+      audioRequestRef.current += 1;
+      void Speech.stop();
+      releaseAudioFocus(owner);
+      unregister();
+    };
+  }, [audioPlayer, stopAudio]);
+
+  const playWordAudio = useCallback(async (item: BrowseItem) => {
+    if (!hasWordRecording(item.word)) return;
+    if (speakingWord === item.word) {
+      stopAudio();
+      return;
+    }
+    claimAudioFocus(audioFocusOwnerRef.current);
+    const requestId = ++audioRequestRef.current;
+    setSpeakingPhraseId(null);
+    setLoadingPhraseAudioId(null);
+    await Speech.stop();
+    if (requestId !== audioRequestRef.current) return;
+    audioPlayer.pause();
+    setError(null);
+    try {
+      const modeChange = ensureShortPlaybackAudioMode();
+      if (modeChange) await modeChange;
+      if (requestId !== audioRequestRef.current) return;
+      if (item.kind === 'word') {
+        const uri = await getLocalAudioUri('', item.word);
+        if (requestId !== audioRequestRef.current) return;
+        if (uri) {
+          setSpeakingWord(item.word);
+          audioPlayer.replace({ uri });
+          // The same native player is also used for phrase examples.
+          audioPlayer.setPlaybackRate(1, 'high');
+          audioPlayer.play();
+          return;
+        }
+      }
+      if (requestId !== audioRequestRef.current) return;
+      if (!deviceSpeechEnabled) {
+        setSpeakingWord(null);
+        setMissingWordRecordings(current => new Set(current).add(item.word));
+        releaseAudioFocus(audioFocusOwnerRef.current);
+        return;
+      }
+      setSpeakingWord(item.word);
+      Speech.speak(item.word, {
+        language: 'en-US',
+        rate: 0.9,
+        onDone: () => { if (requestId === audioRequestRef.current) setSpeakingWord(null); },
+        onStopped: () => { if (requestId === audioRequestRef.current) setSpeakingWord(null); },
+        onError: () => {
+          if (requestId === audioRequestRef.current) {
+            setSpeakingWord(null);
+            setError(locale === 'zh' ? '设备英语语音不可用，请检查系统语音设置' : 'Device speech is unavailable');
+          }
+        },
+      });
+    } catch (caught) {
+      if (requestId !== audioRequestRef.current) return;
+      setSpeakingWord(null);
+      recordAppLog('warn', ['[vocabulary] pronunciation', caught]);
+      setError(locale === 'zh' ? '暂时无法播放，请再点一次发音。' : 'Tap the audio button to try again.');
+    }
+  }, [audioPlayer, locale, speakingWord, stopAudio]);
+
+  const playPhraseExampleAudio = useCallback(async (phraseId: string, dialogId: number) => {
+    if (speakingPhraseId === phraseId) {
+      stopAudio();
+      return;
+    }
+    claimAudioFocus(audioFocusOwnerRef.current);
+    const requestId = ++audioRequestRef.current;
+    setSpeakingWord(null);
+    setLoadingPhraseAudioId(phraseId);
+    setError(null);
+    try {
+      const uri = await getCachedQuestAudioUri(dialogId, 'en-US');
+      const rate = await readVoicePlaybackRate();
+      const modeChange = ensureShortPlaybackAudioMode();
+      if (modeChange) await modeChange;
+      if (requestId !== audioRequestRef.current) return;
+      audioPlayer.replace({ uri });
+      audioPlayer.setPlaybackRate(rate, 'high');
+      audioPlayer.play();
+      setSpeakingPhraseId(phraseId);
+    } catch (caught) {
+      if (requestId === audioRequestRef.current) {
+        recordAppLog('warn', ['[vocabulary] example audio', caught]);
+        setError(caught instanceof VoicePlaybackRateError
+          ? caught.messageFor(locale === 'en') : locale === 'zh' ? '暂时无法播放，请再点一次例句配音。' : 'Tap the example audio to try again.');
+        releaseAudioFocus(audioFocusOwnerRef.current);
+      }
+    } finally {
+      if (requestId === audioRequestRef.current) setLoadingPhraseAudioId(null);
+    }
+  }, [audioPlayer, locale, speakingPhraseId, stopAudio]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setDebouncedQuery('');
+      return;
+    }
+    if (trimmed === submittedQuery) {
+      setDebouncedQuery(trimmed);
+      return;
+    }
+    if (!isSearchQueryLongEnough(trimmed)) {
+      setDebouncedQuery('');
+      return;
+    }
+    const timer = setTimeout(() => setDebouncedQuery(trimmed), 250);
+    return () => clearTimeout(timer);
+  }, [query, submittedQuery]);
+
+  useEffect(() => {
+    const levels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels);
+    setStudyLevels(levels);
+    if (!lookup && !initialKindResolved.current) {
+      const selectedWords = wordLevelsFromStudyLevels(levels);
+      const selectedPhrases = levels.filter((level) => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
+      setKind(selectedWords.length === 0 && selectedPhrases.length > 0 ? 'phrase' : 'word');
+      initialKindResolved.current = true;
+    }
+    setKindPreferenceResolved(true);
+    if (isFavoritesPage && !preferences.capabilities.favorites) {
+      setError(preferences.locale === 'zh' ? '当前账号暂不能使用收藏词库，请检查账号权限。' : 'Favorites are unavailable for this account.');
+      setLoading(false);
+    }
+  }, [isFavoritesPage, lookup, preferences]);
+
+  // One shared word/phrase snapshot; never block bundled list rendering on it.
+  // Star lookups below are in-memory map/Set reads, with no per-row API calls.
+  useEffect(() => {
+    if (!favoritesAccess || isFavoritesPage) return;
+    let active = true;
+    void fetchPhraseFavorites().then(() => { if (active) setFavoriteReadError(null); }).catch((caught: unknown) => {
+      if (active) setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。');
+    });
+    return () => { active = false; };
+  }, [favoritesAccess, isFavoritesPage]);
+
+  const load = useCallback(async (page = 1, refresh = false) => {
+    if (!kindPreferenceResolved) return;
+    if ((scope === 'selected' || scope === 'favorites') && favoritesAccess === null) return;
+    if (scope === 'favorites' && !favoritesAccess) return;
+    if (refresh && scope !== 'favorites' && favoritesAccess) {
+      void fetchPhraseFavorites({ forceRefresh: true }).then(() => setFavoriteReadError(null)).catch((caught: unknown) => setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。'));
+    }
+    const currentRequest = ++requestId.current;
+    const startedAt = Date.now();
+    const mutation = favoriteState.getSnapshot().mutationRevision;
+    if (refresh) setRefreshing(true);
+    else if (page > 1) setLoadingMore(true);
+    else setLoading(true);
+    const loadSavedPosition = page === 1 && rememberBrowsePosition;
+    let savedPosition: { page: number; index: number; itemKey: string } | null = null;
+    try {
+      if (loadSavedPosition) savedPosition = await readListPosition();
+      if (currentRequest !== requestId.current) return;
+      if (page === 1 && !loadSavedPosition) restoreListPosition(null);
+      let resultPage = page;
+      let pageWords: BrowseItem[];
+      let resultTotal: number;
+      let totalPages: number;
+      let browse = scope === 'favorites' ? favoritesBrowseRef.current : null;
+      if (scope === 'favorites' && (refresh || !browse || browse.mutation !== mutation)) {
+        favoritesBrowseRef.current = null;
+        const snapshot = await fetchFavoriteCatalog(refresh);
+        if (currentRequest !== requestId.current) return;
+        favoritesBrowseRef.current = browse = { mutation, snapshot };
+      }
+      if (scope === 'completed') {
+        let snapshot = refresh ? null : completedSnapshotsRef.current[kind] ?? null;
+        if (!snapshot) {
+          snapshot = await fetchCompletedVocabulary(kind, { forceRefresh: refresh });
+          if (currentRequest !== requestId.current) return;
+          completedSnapshotsRef.current[kind] = snapshot;
+          completedBrowseItemsRef.current[kind] = undefined;
+        }
+        let items = completedBrowseItemsRef.current[kind];
+        if (!items) {
+          let missing = 0;
+          const localQueue = snapshot.deckId ? await readStudyQueueCache<TodayStudyResponse['cards'][number]>(snapshot.deckId) : null;
+          const localToday = snapshot.deckId ? await readTodayStudyCache(snapshot.deckId) : null;
+          if (currentRequest !== requestId.current) return;
+          const activeWordIds = new Set<number>();
+          const activePhraseIds = new Set<string>();
+          const localCardById = new Map<number, TodayStudyResponse['cards'][number]>();
+          for (const card of localToday?.cards ?? []) localCardById.set(card.id, card);
+          for (const queued of localQueue?.cards ?? []) {
+            if (queued.card.study.kind === 'phrase') {
+              if (queued.card.study.phraseId) activePhraseIds.add(queued.card.study.phraseId);
+            } else activeWordIds.add(queued.card.id);
+            localCardById.set(queued.card.id, queued.card);
+          }
+          for (const history of localQueue?.history ?? []) localCardById.set(history.card.id, history.card);
+          if (kind === 'word' && snapshot.kind === 'word') {
+            const catalog = readBundledWordCatalog([...WORD_LEVELS]);
+            const byWord = new Map(catalog.map((entry) => [entry.word.toLocaleLowerCase(), entry]));
+            const recordsByWord = new Map(snapshot.entries.map((record) => [record.word.toLocaleLowerCase(), record]));
+            if (localToday) {
+              for (const progress of Object.values(localToday.progress)) {
+                if (!progress.mastered || activeWordIds.has(progress.cardId)) continue;
+                if (!Number.isFinite(progress.lastReview) || progress.lastReview <= 0 || !Number.isSafeInteger(progress.reviewCount) || progress.reviewCount < 1) {
+                  throw new Error('本机已掌握单词进度格式无效，原学习记录已保留；请重新打开学习页同步后重试。');
+                }
+                if (snapshot.snapshotAt !== undefined && progress.lastReview <= snapshot.snapshotAt) continue;
+                const localCard = localCardById.get(progress.cardId);
+                const word = localCard ? extractWord(localCard).toLocaleLowerCase() : null;
+                if (!word) throw new Error(`本机已掌握单词卡片 ${progress.cardId} 缺少单词内容，请更新学习数据后重试。`);
+                if (!isStandardVocabularyWord(word)) { missing += 1; continue; }
+                const current = recordsByWord.get(word);
+                if (current && current.lastReview && Date.parse(current.lastReview) >= progress.lastReview) continue;
+                recordsByWord.set(word, {
+                  word, reviewCount: progress.reviewCount, mastered: true,
+                  lastReview: new Date(progress.lastReview).toISOString(),
+                  nextReview: null,
+                  updatedAt: new Date(progress.lastReview).toISOString(),
+                });
+              }
+            }
+            items = [...recordsByWord.values()].flatMap((record) => {
+              const entry = byWord.get(record.word.toLocaleLowerCase());
+              if (!entry) { missing += 1; return []; }
+              return [{
+                word: entry.word, kind: 'word' as const, level: entry.level, definition: entry.definition,
+                reviewCount: record.reviewCount, nextReview: record.nextReview, difficulty: null, questTitle: null,
+                questVersion: null, addedAt: null, updatedAt: record.updatedAt, lastReview: record.lastReview,
+                mastered: record.mastered, isFavorite: false, searchText: entry.searchText,
+              }];
+            });
+          } else if (kind === 'phrase' && snapshot.kind === 'phrase') {
+            if (!phraseCatalogRef.current) {
+              const catalogModule = await import('../lib/phrase-catalog');
+              await catalogModule.initializePhraseStudyCatalog();
+              phraseCatalogRef.current = catalogModule.phraseStudyCatalog;
+            }
+            if (currentRequest !== requestId.current) return;
+            const catalog = readBundledPhraseCatalog(phraseCatalogRef.current, PHRASE_LEVELS);
+            const byId = new Map(catalog.flatMap((entry) => entry.phraseId ? [[entry.phraseId, entry] as const] : []));
+            const recordsByPhraseId = new Map(snapshot.entries.map((record) => [record.phraseId, record]));
+            for (const progress of localToday?.phraseStudy?.progress ?? []) {
+              if (!progress.mastered || activePhraseIds.has(progress.phraseId)) continue;
+              if (!/^phrase-[a-f0-9]{32}$/.test(progress.phraseId)) throw new Error('本机已掌握词组进度包含无效编号，原学习记录已保留；请更新应用后重试。');
+              if (!Number.isFinite(progress.lastReview) || progress.lastReview <= 0 || !Number.isSafeInteger(progress.reviewCount) || progress.reviewCount < 1) {
+                throw new Error(`本机已掌握词组「${progress.phraseId}」进度格式无效，原学习记录已保留；请重新打开学习页同步后重试。`);
+              }
+              if (snapshot.snapshotAt !== undefined && progress.lastReview <= snapshot.snapshotAt) continue;
+              const current = recordsByPhraseId.get(progress.phraseId);
+              if (current && current.lastReview && Date.parse(current.lastReview) >= progress.lastReview) continue;
+              recordsByPhraseId.set(progress.phraseId, {
+                phraseId: progress.phraseId, reviewCount: progress.reviewCount, mastered: true,
+                lastReview: new Date(progress.lastReview).toISOString(),
+                nextReview: null,
+                updatedAt: new Date(progress.lastReview).toISOString(),
+              });
+            }
+            items = [...recordsByPhraseId.values()].flatMap((record) => {
+              const entry = byId.get(record.phraseId);
+              if (!entry) { missing += 1; return []; }
+              return [{
+                word: entry.word, kind: 'phrase' as const, level: entry.level, definition: entry.definition,
+                phraseId: entry.phraseId, phraseStudyItem: entry.phraseStudyItem,
+                reviewCount: record.reviewCount, nextReview: record.nextReview, difficulty: null, questTitle: null,
+                questVersion: null, addedAt: null, updatedAt: record.updatedAt, lastReview: record.lastReview,
+                mastered: record.mastered, isFavorite: favoriteState.getSnapshot().phrases?.[entry.phraseId!] === true, searchText: entry.searchText,
+              }];
+            });
+          } else {
+            throw new Error('已学完词库类型与当前单词/词组页不一致，请下拉刷新。');
+          }
+          // Completion history may outlive a catalog entry. Keep the full
+          // account snapshot intact and count only browsable results.
+          if (missing) recordAppLog('info', ['[vocabulary] outside current catalog', { kind, missing }]);
+          completedBrowseItemsRef.current[kind] = items;
+        }
+        setShowSavedList(Boolean(snapshot.stale));
+        setAvailableInitials(getVocabularyInitials(items));
+        const filtered = filterVocabularyEntries(items, debouncedQuery, initialLetter);
+        resultTotal = filtered.length;
+        const paged = pageVocabularyItems(filtered, page, savedPosition, loadSavedPosition);
+        totalPages = paged.totalPages;
+        resultPage = paged.page;
+        pageWords = paged.items;
+      } else if (browse && kind === 'word') {
+        const favoriteWords = browse.snapshot.dictionaryIdentity === 'headword-v1'
+          ? browse.snapshot.dictionaryWords ?? []
+          : browse.snapshot.words;
+        const entries = browse.words ??= favoriteWords
+          .filter(item => isStandardVocabularyWord(item.word))
+          // Older local acknowledgments can lack a date until the next sync.
+          .map(item => ({ item, time: item.addedAt === null ? Number.NEGATIVE_INFINITY : Date.parse(item.addedAt) }))
+          // Equal dates (including undated entries) retain the snapshot order.
+          .sort((left, right) => left.time === right.time ? 0 : right.time - left.time)
+          .map(({ item }) => ({
+            ...item, kind: 'word' as const, level: null,
+            searchText: `${item.word}\n${lookupStudySearchDefinition(item.word) ?? item.definition ?? ''}`.toLocaleLowerCase(),
+          }));
+        setAvailableInitials(getVocabularyInitials(entries));
+        const filtered = filterVocabularyEntries(entries, debouncedQuery, initialLetter);
+        resultTotal = filtered.length;
+        const paged = pageVocabularyItems(filtered, page, savedPosition, loadSavedPosition);
+        totalPages = paged.totalPages;
+        resultPage = paged.page;
+        pageWords = paged.items
+          .map(item => ({ ...item, level: levelsForWord(item.word)[0] ?? null }));
+      } else {
+        let catalog: LocalVocabularyEntry[];
+        if (kind === 'word') {
+          const levels = scope === 'all' ? [...WORD_LEVELS] : wordLevelsFromStudyLevels(studyLevels);
+          catalog = readBundledWordCatalog(levels);
+        } else {
+          if (!phraseCatalogRef.current) {
+            const catalogModule = await import('../lib/phrase-catalog');
+            await catalogModule.initializePhraseStudyCatalog();
+            phraseCatalogRef.current = catalogModule.phraseStudyCatalog;
+          }
+          const levels = scope === 'all' || scope === 'favorites' ? PHRASE_LEVELS : studyLevels.filter((level): level is PhraseStudyLevel => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
+          catalog = readBundledPhraseCatalog(phraseCatalogRef.current, levels);
+        }
+        if (browse) {
+          if (!browse.phrases) {
+            const byId = new Map(catalog.map(item => [item.phraseId, item]));
+            browse.phrases = browse.snapshot.phraseIds.flatMap(id => {
+              const item = byId.get(id);
+              return item ? [item] : [];
+            });
+          }
+          catalog = browse.phrases;
+        }
+        if (currentRequest !== requestId.current) return;
+        setAvailableInitials(getVocabularyInitials(catalog));
+        const filtered = searchBundledVocabulary(catalog, debouncedQuery, initialLetter);
+        resultTotal = filtered.length;
+        const paged = pageVocabularyItems(filtered, page, savedPosition, loadSavedPosition);
+        totalPages = paged.totalPages;
+        resultPage = paged.page;
+        const pageCatalog = paged.items;
+        if (currentRequest !== requestId.current) return;
+        pageWords = pageCatalog.map((item) => {
+          return {
+            word: item.word,
+            kind,
+            level: item.level,
+            definition: item.definition,
+            phraseId: item.phraseId,
+            phraseStudyItem: item.phraseStudyItem,
+            reviewCount: 0,
+            nextReview: null,
+            difficulty: null,
+            questTitle: null,
+            questVersion: null,
+            addedAt: null,
+            updatedAt: '',
+            isFavorite: kind === 'phrase' && item.phraseId ? favoriteState.getSnapshot().phrases?.[item.phraseId] === true : false,
+          };
+        });
+      }
+      if (currentRequest !== requestId.current) return;
+      loadedMutation.current = mutation;
+      setTotal(resultTotal);
+      setPageInfo({ page: resultPage, totalPages });
+      setWords((current) => page === 1 ? pageWords : [...current, ...pageWords]);
+      if (page === 1) restoreListPosition(loadSavedPosition ? savedPosition : null);
+      if (PERF_DEBUG_ENABLED) console.info(`[perf][vocabulary] kind=${kind} scope=${scope} page=${resultPage} rows=${pageWords.length} elapsedMs=${Date.now() - startedAt} content=${scope === 'favorites' ? 'favorite-snapshot' : 'bundled'} exampleSqlReads=0`);
+      setError(null);
+    } catch (caught) {
+      if (currentRequest !== requestId.current) return;
+      recordAppLog('error', ['[vocabulary] load failed', caught]);
+      setError(locale === 'zh' ? '词库暂时无法加载，请重试。' : 'Could not load vocabulary. Try again.');
+      if (page === 1) {
+        setWords([]);
+        restoreListPosition(loadSavedPosition ? savedPosition : null);
+      }
+    } finally {
+      if (currentRequest === requestId.current) {
+        setLoading(false);
+        setLoadingMore(false);
+        setRefreshing(false);
+      }
+    }
+  }, [debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
+
+  useEffect(() => { void load(); }, [load]);
+  const loadRef = useRef(load);
+  const scopeRef = useRef(scope);
+  const kindRef = useRef(kind);
+  useEffect(() => {
+    loadRef.current = load;
+    scopeRef.current = scope;
+    kindRef.current = kind;
+  }, [kind, load, scope]);
+  useFocusEffect(useCallback(() => {
+    // Only a real favorite mutation while away invalidates this list. A query
+    // edit must not rebuild the full completed snapshot while the page stays focused.
+    const focusedScope = scopeRef.current;
+    const focusedKind = kindRef.current;
+    if (focusedScope === 'favorites' && loadedMutation.current !== null && loadedMutation.current < favoriteState.getSnapshot().mutationRevision) void loadRef.current();
+    if (focusedScope === 'completed' && completedBrowseItemsRef.current[focusedKind]) {
+      completedSnapshotsRef.current[focusedKind] = undefined;
+      completedBrowseItemsRef.current[focusedKind] = undefined;
+      void loadRef.current();
+    }
+  }, []));
+
+  const switchScope = (next: 'selected' | 'all' | 'completed') => {
+    if (next === scope) return;
+    setBrowseScope(next);
+    setInitialLetter(null);
+    setAvailableInitials([]);
+    setWords([]);
+    setTotal(0);
+    setPageInfo({ page: 1, totalPages: 1 });
+    setError(null);
+    setShowSavedList(false);
+  };
+
+  const switchKind = (next: VocabularyKind) => {
+    if (next === kind) return;
+    initialKindResolved.current = true;
+    setKindPreferenceResolved(true);
+    setKind(next);
+    setInitialLetter(null);
+    setAvailableInitials([]);
+    setWords([]);
+    setTotal(0);
+    setPageInfo({ page: 1, totalPages: 1 });
+    setError(null);
+    setShowSavedList(false);
+  };
+
+  const toggleFavorite = useCallback(async (item: BrowseItem) => {
+    const favoriteKey = item.phraseId ?? item.word;
+    if (updatingFavorite) return;
+    setUpdatingFavorite(favoriteKey);
+    setError(null);
+    try {
+      let nextFavorite = !item.isFavorite;
+      if (item.kind === 'phrase' && item.phraseId) {
+        await updatePhraseFavorite(item.phraseId, nextFavorite ? 'add' : 'remove');
+      } else {
+        const catalog = await fetchFavoriteCatalog();
+        if (catalog.dictionaryIdentity !== 'headword-v1' || !catalog.dictionaryWords) {
+          throw new Error('Favorite catalog does not support headword-v1');
+        }
+        const isFavorite = catalog.dictionaryWords.some(word => dictionaryFavoriteKey(word.word) === dictionaryFavoriteKey(item.word));
+        nextFavorite = !isFavorite;
+        await updateQuestWordStudy({ action: nextFavorite ? 'add' : 'remove', source: 'dictionary', dictionaryIdentity: 'headword-v1', word: item.word });
+      }
+      if (scopeRef.current === 'favorites' && kindRef.current === item.kind && !nextFavorite) void loadRef.current();
+    } catch (caught) {
+      recordAppLog('warn', ['[vocabulary] favorite', caught]);
+      setError(locale === 'zh' ? '收藏未更新，请稍后重试。' : 'Could not update favorite. Try again.');
+    } finally {
+      setUpdatingFavorite(null);
+    }
+  }, [locale, updatingFavorite]);
+
+  const submitSearch = useCallback(() => {
+    const trimmed = query.trim();
+    if (lookup && trimmed) {
+      setRecent(previous => [trimmed, ...previous.filter(item => item.toLowerCase() !== trimmed.toLowerCase())].slice(0, 8));
+    }
+    setSubmittedQuery(trimmed);
+    setDebouncedQuery(trimmed);
+    if (trimmed) setInitialLetter(null);
+    searchInputRef.current?.blur();
+  }, [lookup, query]);
+
+  const resetCompletedProgress = useCallback((item: BrowseItem) => {
+    const itemId = item.phraseId ?? item.word.toLocaleLowerCase();
+    if (progressUpdating) return;
+    setResetTarget(null);
+    void (async () => {
+      setProgressUpdating(itemId);
+      setError(null);
+      try {
+        const result = item.kind === 'phrase' && item.phraseId
+          ? await cancelCompletedVocabulary({ kind: 'phrase', phraseId: item.phraseId })
+          : await cancelCompletedVocabulary({ kind: 'word', word: item.word });
+        completedBrowseItemsRef.current[item.kind] = completedBrowseItemsRef.current[item.kind]?.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId);
+        const snapshot = completedSnapshotsRef.current[item.kind];
+        if (snapshot?.kind === 'phrase' && item.kind === 'phrase') {
+          completedSnapshotsRef.current.phrase = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.phraseId !== itemId) };
+        } else if (snapshot?.kind === 'word' && item.kind === 'word') {
+          completedSnapshotsRef.current.word = { ...snapshot, entries: snapshot.entries.filter((entry) => entry.word !== itemId) };
+        }
+        if (scopeRef.current !== 'completed' || kindRef.current !== item.kind) return;
+        setWords((current) => current.filter((entry) => (entry.phraseId ?? entry.word.toLocaleLowerCase()) !== itemId));
+        const nextTotal = Math.max(0, total - 1);
+        const nextTotalPages = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
+        setTotal(nextTotal);
+        setPageInfo((current) => ({ page: Math.min(current.page, nextTotalPages), totalPages: nextTotalPages }));
+        if (words.length === 1 && pageInfo.page > nextTotalPages && pageInfo.page > 1) void load(nextTotalPages);
+        if (result.cacheWarning) {
+          recordAppLog('warn', ['[vocabulary] reset refresh', result.cacheWarning]);
+          await loadRef.current(1, true);
+        }
+      } catch (caught) {
+        recordAppLog('warn', ['[vocabulary] reset', caught]);
+        if (scopeRef.current === 'completed' && kindRef.current === item.kind) setError(locale === 'zh' ? '未能确认学习状态，请刷新后重试。' : 'Could not confirm this change. Refresh and try again.');
+      } finally {
+        setProgressUpdating(null);
+      }
+    })();
+  }, [load, locale, pageInfo.page, progressUpdating, total, words.length]);
+
+  const selectedWordLevels = wordLevelsFromStudyLevels(studyLevels);
+  const selectedPhraseLevels = studyLevels.filter((level): level is PhraseStudyLevel => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
+  const selectedLevelNames = kind === 'word'
+    ? selectedWordLevels.map((level) => WORD_LEVEL_LABELS[level][locale])
+    : selectedPhraseLevels.map((level) => STUDY_LEVEL_LABELS[level][locale]);
+  const scopeSubtitle = scope === 'favorites'
+    ? (kind === 'word'
+      ? (locale === 'zh' ? `${total} 个单词 · 刷新学习内容后优先加入` : `${total} words · Prioritized when study content is refreshed`)
+      : (locale === 'zh' ? `${total} 个已收藏词组` : `${total} favorite phrases`))
+    : scope === 'completed'
+      ? (locale === 'zh' ? `${total} 个已掌握的${kind === 'word' ? '单词' : '词组'}` : `${total} mastered ${kind === 'word' ? 'words' : 'phrases'}`)
+    : `${scope === 'selected' ? (selectedLevelNames.join('、') || (locale === 'zh' ? `当前未选${kind === 'word' ? '单词' : '词组'}级别` : 'No matching level selected')) : (locale === 'zh' ? `全部${kind === 'word' ? '单词' : '词组'}` : `All ${kind === 'word' ? 'words' : 'phrases'}`)} · ${total} ${locale === 'zh' ? (kind === 'word' ? '个词' : '个词组') : (kind === 'word' ? 'words' : 'phrases')}`;
+  const subtitle = initialLetter
+    ? `${initialLetter}${locale === 'zh' ? ' 开头 · ' : ' · '}${scopeSubtitle}`
+    : scopeSubtitle;
+  const showInitialRail = availableInitials.length > 0 && !error;
+  const shortQueryNeedsSubmit = Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
+  const favoritesUnavailable = kind === 'phrase' && !favoriteSnapshot.phrasesComplete && !!favoriteReadError && words.length > 0;
+  const favoritesRejected = scope === 'favorites' && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
+  const listNotice = favoritesUnavailable
+    ? (locale === 'zh' ? '暂时无法读取收藏' : 'Favorites unavailable')
+    : scope === 'completed' && showSavedList ? (locale === 'zh' ? '上次同步的记录' : 'Last synced list') : null;
+  const emptyCompleted = initialLetter || debouncedQuery
+    ? (locale === 'zh' ? '没有匹配的结果' : 'No matches')
+    : locale === 'zh' ? '暂无可显示的已掌握内容' : 'No mastered items to display';
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: lookup ? 0 : insets.bottom }]}>
+      {resetTarget && <MasteryDialog reset word={resetTarget.word} en={locale === 'en'}
+        onCancel={() => setResetTarget(null)} onConfirm={() => resetCompletedProgress(resetTarget)} />}
+      <View style={[styles.header, searchKeyboard.open && { display: 'none' }]}>
+        {!lookup && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Go back'} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>}
+        <View style={styles.headerCopy}>
+          <Text style={styles.title}>{lookup ? (locale === 'zh' ? '查词' : 'Lookup') : locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '浏览词库') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
+        </View>
+        <View style={styles.kindSwitch}>
+          {(['word', 'phrase'] as const).map((value) => <TouchableOpacity
+            key={value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: kind === value }}
+            onPress={() => switchKind(value)}
+            style={[styles.kindOption, kind === value && styles.kindOptionActive]}
+          ><Text style={[styles.kindOptionText, kind === value && styles.kindOptionTextActive]}>{locale === 'zh' ? (value === 'word' ? '单词' : '词组') : (value === 'word' ? 'Words' : 'Phrases')}</Text></TouchableOpacity>)}
+        </View>
+      </View>
+      {!lookup && !isFavoritesPage && !searchKeyboard.open && <View style={styles.tabs}>
+        <TouchableOpacity onPress={() => switchScope('selected')} style={[styles.tab, scope === 'selected' && styles.tabActive]}>
+          <Text style={[styles.tabText, scope === 'selected' && styles.tabTextActive]}>{locale === 'zh' ? `所选${kind === 'word' ? '单词' : '词组'}` : 'Selected'}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => switchScope('all')} style={[styles.tab, scope === 'all' && styles.tabActive]}>
+          <Text style={[styles.tabText, scope === 'all' && styles.tabTextActive]}>{locale === 'zh' ? (kind === 'word' ? '全部单词' : '全部词组') : (kind === 'word' ? 'All words' : 'All phrases')}</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => switchScope('completed')} style={[styles.tab, scope === 'completed' && styles.tabActive]}>
+          <Text style={[styles.tabText, scope === 'completed' && styles.tabTextActive]}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
+        </TouchableOpacity>
+      </View>}
+      <View style={styles.searchBox}>
+        <TextInput
+          ref={searchInputRef}
+          onFocus={searchKeyboard.onFocus}
+          onBlur={searchKeyboard.onBlur}
+          value={query}
+          onChangeText={value => {
+            setQuery(value);
+            setSubmittedQuery('');
+            if (value.trim()) setInitialLetter(null);
+            if (value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
+          }}
+          returnKeyType="search"
+          onSubmitEditing={submitSearch}
+          placeholder={locale === 'zh'
+            ? (kind === 'word' ? '搜索英文单词或中文释义' : '搜索英文词组或中文释义')
+            : (kind === 'word' ? 'Search words or Chinese meanings' : 'Search phrases or Chinese meanings')}
+          placeholderTextColor={colors.mutedForeground}
+          style={styles.searchInput}
+        />
+        {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '清空输入' : 'Clear input'}
+          style={styles.clearInput} onPress={() => {
+            setQuery('');
+            setSubmittedQuery('');
+            setDebouncedQuery('');
+            searchInputRef.current?.focus();
+          }}><Text style={styles.clearText}>×</Text></TouchableOpacity>}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={locale === 'zh' ? '搜索词库' : 'Search vocabulary'}
+          onPress={submitSearch}
+          style={styles.searchButton}
+        ><Text style={styles.searchButtonText}>{locale === 'zh' ? '搜索' : 'Search'}</Text></TouchableOpacity>
+      </View>
+      {lookup && !query.trim() && recent.length > 0 && <View style={styles.recent}>
+        <Text style={styles.subtitle}>{locale === 'zh' ? '最近查询' : 'Recent'}</Text>
+        <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
+          {recent.map(term => <TouchableOpacity key={term} accessibilityRole="button" style={styles.recentTerm}
+            onPress={() => {
+              setInitialLetter(null);
+              setQuery(term);
+              setSubmittedQuery(term);
+              setDebouncedQuery(term);
+              searchInputRef.current?.blur();
+            }}><Text numberOfLines={1} style={styles.tabText}>{term}</Text></TouchableOpacity>)}
+        </ScrollView>
+        <TouchableOpacity accessibilityRole="button" onPress={() => setRecent([])} style={styles.clearInput}>
+          <Text style={styles.tabText}>{locale === 'zh' ? '清除' : 'Clear'}</Text>
+        </TouchableOpacity>
+      </View>}
+      {shortQueryNeedsSubmit && <Text style={styles.searchHint}>{locale === 'zh' ? '短词输入完成后，点“搜索”或键盘搜索键。' : 'For short words, press Search or the keyboard search key.'}</Text>}
+
+      {error ? <Text accessibilityRole="alert" style={styles.errorBanner}>{error}</Text>
+        : favoritesRejected ? <Text style={styles.searchHint}>{locale === 'zh' ? '部分收藏未保存，请重新收藏。' : 'Some favorites were not saved. Try adding them again.'}</Text>
+        : listNotice ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
+          <Text style={styles.searchHint}>{listNotice} · {locale === 'zh' ? '刷新' : 'Refresh'}</Text>
+        </TouchableOpacity> : null}
+      <View style={styles.listRegion}>
+      {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : (
+        <FlatList
+          key={listPosition.listKey}
+          ref={listPosition.listRef}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          data={listPosition.items}
+          keyExtractor={vocabularyItemPositionKey}
+          ItemSeparatorComponent={VocabularyItemSeparator}
+          CellRendererComponent={listPosition.CellRendererComponent}
+          maintainVisibleContentPosition={localListMaintainPosition}
+          onLayout={listPosition.onLayout}
+          onContentSizeChange={listPosition.onContentSizeChange}
+          onViewableItemsChanged={listPosition.onViewableItemsChanged}
+          viewabilityConfig={localListViewabilityConfig}
+          onScroll={listPosition.onScroll}
+          onScrollBeginDrag={listPosition.onScrollBeginDrag}
+          onTouchStart={listPosition.onTouchStart}
+          onTouchEnd={listPosition.onTouchEnd}
+          onScrollEndDrag={listPosition.onScrollStop}
+          onMomentumScrollBegin={listPosition.onMomentumScrollBegin}
+          onMomentumScrollEnd={listPosition.onScrollStop}
+          scrollEventThrottle={32}
+          contentContainerStyle={[styles.list, showInitialRail && styles.listWithInitialRail]}
+          refreshControl={<RefreshControl enabled={!listPosition.hasEarlierItems} refreshing={refreshing} onRefresh={() => {
+            if (!listPosition.hasEarlierItems) void load(1, true);
+          }} tintColor={colors.primary} />}
+          onEndReached={() => {
+            if (!loadingMore && pageInfo.page < pageInfo.totalPages) void load(pageInfo.page + 1);
+          }}
+          onEndReachedThreshold={0.35}
+          renderItem={({ item }) => (
+            <View style={styles.card}>
+              <View style={styles.wordRow}>
+                <View style={styles.wordTitle}>
+                  <Text style={styles.word}>{item.word}</Text>
+                  <View style={styles.wordMeta}>
+                  {item.level ? <View style={styles.levelBadge}><Text style={styles.levelBadgeText}>{STUDY_LEVEL_LABELS[item.level][locale]}</Text></View> : null}
+                  {favoritesAccess && (item.kind === 'phrase' || isStandardVocabularyWord(item.word)) && <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={locale === 'zh' ? `${item.isFavorite ? '取消收藏' : '收藏'} ${item.word}` : `${item.isFavorite ? 'Remove' : 'Add'} ${item.word} ${item.isFavorite ? 'from' : 'to'} favorites`}
+                    accessibilityState={{ selected: item.isFavorite, disabled: updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete) }}
+                    disabled={updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete)}
+                    onPress={() => void toggleFavorite(item)}
+                    style={styles.favoriteButton}
+                  >
+                    <FavoriteIcon selected={item.isFavorite} loading={updatingFavorite === (item.phraseId ?? item.word)} />
+                  </TouchableOpacity>}
+                  </View>
+                </View>
+                <View style={styles.wordActions}>
+                  {item.kind === 'word' && hasWordRecording(item.word) && !missingWordRecordings.has(item.word) ? <DialoguePlaybackButton
+                    source="speech"
+                    isPlaying={speakingWord === item.word}
+                    accessibilityLabel={speakingWord === item.word ? `停止 ${item.word} 发音` : `播放 ${item.word} 发音`}
+                    onPress={() => void playWordAudio(item)}
+                  /> : null}
+                  {scope === 'favorites' && item.learningStatus ? <View style={[styles.status, styles[`status_${item.learningStatus}`]]}>
+                    <Text style={styles.statusText}>{STATUS_LABELS[item.learningStatus][locale]}</Text>
+                  </View> : null}
+                  {scope === 'completed' ? <View style={[styles.status, styles.status_mastered]}>
+                    <Text style={styles.statusText}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
+                  </View> : null}
+                </View>
+              </View>
+              {item.kind === 'phrase' ? <>
+                <Text style={styles.definition}>{item.definition || (locale === 'zh' ? '释义暂缺' : 'Definition unavailable')}</Text>
+                {item.phraseStudyItem ? <PhraseExampleBlock
+                  item={item.phraseStudyItem}
+                  locale={locale}
+                  styles={styles}
+                  playingAudioId={speakingPhraseId}
+                  loadingAudioId={loadingPhraseAudioId}
+                  onToggleAudio={playPhraseExampleAudio}
+                /> : null}
+              </> : (() => {
+                const localKnowledge = lookupWordKnowledge(item.word);
+                return <WordKnowledge
+                  phonetic={localKnowledge.phonetic}
+                  partOfSpeech={localKnowledge.partOfSpeech}
+                  definition={lookupStudyDefinitions(item.word)?.brief ?? (item.definition || localKnowledge.definition)}
+                  learningNotes={localKnowledge.learningNotes}
+                  frequency={localKnowledge.frequency}
+                  showMissingFrequency
+                />;
+              })()}
+              {(scope === 'favorites' && item.questTitle) || item.reviewCount > 0 || scope === 'completed' ? <Text style={styles.meta} numberOfLines={1}>
+                {scope === 'completed' && item.lastReview ? (locale === 'zh'
+                  ? `掌握于 ${new Date(item.lastReview).toLocaleDateString('zh-CN')}`
+                  : `Mastered ${new Date(item.lastReview).toLocaleDateString('en-US')}`) : ''}
+                {scope === 'favorites' && item.questTitle ? (locale === 'zh' ? `来自 ${item.questTitle}` : `From ${item.questTitle}`) : ''}
+                {item.reviewCount > 0 ? `${(scope === 'favorites' && item.questTitle) || (scope === 'completed' && item.lastReview) ? ' · ' : ''}${locale === 'zh' ? `已学习 ${item.reviewCount} 次` : `${item.reviewCount} reviews`}` : ''}
+              </Text> : null}
+              {scope === 'completed' ? <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={locale === 'zh' ? `取消 ${item.word} 的已掌握状态并按新${item.kind === 'word' ? '词' : '词组'}学习` : `Reset ${item.word} as new`}
+                accessibilityState={{ disabled: progressUpdating !== null }}
+                disabled={progressUpdating !== null}
+                onPress={() => setResetTarget(item)}
+                style={styles.resetButton}
+              >
+                {progressUpdating === (item.phraseId ?? item.word.toLocaleLowerCase())
+                  ? <ActivityIndicator size="small" color={colors.primary} />
+                  : <Text style={styles.resetButtonText}>{locale === 'zh' ? '重新学习' : 'Reset and relearn'}</Text>}
+              </TouchableOpacity> : null}
+            </View>
+          )}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
+          ListEmptyComponent={error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
+            <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
+          </TouchableOpacity> : <Text style={styles.empty}>{scope === 'completed'
+            ? emptyCompleted
+            : scope === 'favorites'
+            ? (initialLetter || debouncedQuery
+              ? (locale === 'zh' ? '没有匹配的收藏' : 'No matching favorites')
+              : (locale === 'zh' ? `还没有收藏${kind === 'word' ? '单词' : '词组'}` : `No favorite ${kind === 'word' ? 'words' : 'phrases'} yet`))
+            : scope === 'selected' && (kind === 'phrase' ? selectedPhraseLevels.length === 0 : selectedWordLevels.length === 0)
+              ? (locale === 'zh' ? `当前学习范围未选择${kind === 'word' ? '单词' : '词组'}级别，可切换“全部${kind === 'word' ? '单词' : '词组'}”浏览。` : `No ${kind === 'word' ? 'word' : 'phrase'} levels are selected. Switch to all ${kind === 'word' ? 'words' : 'phrases'} to browse the bundled catalog.`)
+              : kind === 'phrase'
+                ? (locale === 'zh' ? '没有找到匹配的词组' : 'No matching phrases')
+                : scope === 'all'
+                  ? (locale === 'zh' ? '没有找到匹配的单词' : 'No matching words')
+                  : (locale === 'zh' ? '所选级别暂无可显示的单词' : 'No words in the selected levels')}</Text>}
+        />
+      )}
+      {showInitialRail ? <ScrollView
+        style={styles.initialRail}
+        contentContainerStyle={styles.initialRailContent}
+        showsVerticalScrollIndicator={false}
+        accessibilityLabel={locale === 'zh' ? '首字母导航' : 'Alphabetical navigation'}
+      >
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={locale === 'zh' ? '显示全部词条' : 'Show all entries'}
+          accessibilityState={{ selected: initialLetter === null }}
+          onPress={() => setInitialLetter(null)}
+          style={[styles.initialOption, styles.initialOptionAll, initialLetter === null && styles.initialOptionActive]}
+        ><Text style={[styles.initialOptionText, styles.initialOptionAllText, initialLetter === null && styles.initialOptionTextActive]}>{locale === 'zh' ? '全' : 'All'}</Text></TouchableOpacity>
+        {[...ALPHABET, ...(availableInitials.includes('#') ? ['#'] : [])].map((letter) => {
+          const available = availableInitials.includes(letter);
+          const selected = initialLetter === letter;
+          return <TouchableOpacity
+            key={letter}
+            accessibilityRole="button"
+            accessibilityLabel={locale === 'zh' ? (selected ? '清除首字母定位' : `定位到${letter}开头的${kind === 'word' ? '单词' : '词组'}`) : (selected ? 'Clear initial selection' : `Jump to ${kind === 'word' ? 'words' : 'phrases'} beginning with ${letter}`)}
+            accessibilityState={{ selected, disabled: !available }}
+            disabled={!available}
+            onPress={() => setInitialLetter((current) => current === letter ? null : letter)}
+            style={[styles.initialOption, selected && styles.initialOptionActive, !available && styles.initialOptionDisabled]}
+          ><Text style={[styles.initialOptionText, selected && styles.initialOptionTextActive, !available && styles.initialOptionTextDisabled]}>{letter}</Text></TouchableOpacity>;
+        })}
+      </ScrollView> : null}
+      </View>
+      {lookup && !searchKeyboard.open && <AppBottomNav active="lookup" />}
+    </View>
+  );
+}
+
+const createStyles = (colors: ThemePalette) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.md, gap: spacing.sm },
+  backButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.full, backgroundColor: colors.surface },
+  backText: { marginTop: -3, color: colors.foreground, fontSize: 34, lineHeight: 38 },
+  headerCopy: { flex: 1, marginLeft: spacing.sm },
+  title: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
+  subtitle: { marginTop: 2, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  kindSwitch: { flexDirection: 'row', padding: 3, gap: 2, borderRadius: borderRadius.full, backgroundColor: colors.muted },
+  kindOption: { paddingHorizontal: spacing.sm, paddingVertical: 7, borderRadius: borderRadius.full },
+  kindOptionActive: { backgroundColor: colors.surface, ...shadows.sm },
+  kindOptionText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  kindOptionTextActive: { color: colors.foreground },
+  tabs: { flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: 4, gap: 4, borderRadius: borderRadius.lg, backgroundColor: colors.muted },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: borderRadius.md },
+  tabActive: { backgroundColor: colors.surface, ...shadows.sm },
+  tabText: { color: colors.mutedForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  tabTextActive: { color: colors.foreground },
+  recent: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginHorizontal: spacing.md, marginBottom: spacing.sm },
+  recentTerm: { maxWidth: 160, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginRight: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.surface },
+  clearInput: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  clearText: { color: colors.mutedForeground, fontSize: 22 },
+  searchBox: { height: 48, marginHorizontal: spacing.md, marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  searchInput: { flex: 1, height: '100%', color: colors.foreground, fontSize: typography.sizes.sm },
+  searchButton: { minWidth: 52, height: 34, paddingHorizontal: spacing.sm, marginLeft: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary },
+  searchButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  searchHint: { marginHorizontal: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  listRegion: { flex: 1, position: 'relative' },
+  listWithInitialRail: { paddingRight: spacing.xl },
+  initialRail: { position: 'absolute', top: 0, bottom: 0, right: 0, width: 24, borderRadius: borderRadius.full, backgroundColor: colors.background, opacity: 0.96, ...shadows.sm },
+  initialRailContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 2 },
+  initialOption: { width: 22, height: 15, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.sm },
+  initialOptionAll: { height: 19, marginBottom: 2, backgroundColor: colors.muted },
+  initialOptionAllText: { fontSize: 9 },
+  initialOptionActive: { backgroundColor: colors.primarySoft },
+  initialOptionDisabled: { backgroundColor: 'transparent' },
+  initialOptionText: { color: colors.foreground, fontSize: 10, fontWeight: typography.weights.semibold },
+  initialOptionTextActive: { color: colors.primary },
+  initialOptionTextDisabled: { color: colors.border },
+  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  list: { flexGrow: 1, padding: spacing.md, paddingBottom: spacing['2xl'] },
+  card: { padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },
+  wordRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  wordTitle: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.xs },
+  wordMeta: { maxWidth: '100%', flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  wordActions: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  word: { flexShrink: 1, maxWidth: '100%', color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.bold },
+  levelBadge: { maxWidth: '100%', flexShrink: 0, paddingHorizontal: spacing.xs, paddingVertical: 3, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft },
+  levelBadgeText: { color: colors.primary, fontSize: 10, fontWeight: typography.weights.semibold },
+  favoriteButton: { flexShrink: 0, width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  exampleBlock: { marginTop: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  exampleEnglishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  exampleEnglish: { flex: 1, color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 21 },
+  exampleChinese: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  status: { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: borderRadius.full },
+  status_new: { backgroundColor: colors.primarySoft },
+  status_learning: { backgroundColor: colors.warningLight },
+  status_review: { backgroundColor: colors.successLight },
+  status_mastered: { backgroundColor: colors.successLight },
+  statusText: { color: colors.foreground, fontSize: 11, fontWeight: typography.weights.semibold },
+  definition: { marginTop: spacing.sm, color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 20 },
+  meta: { marginTop: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
+  resetButton: { alignSelf: 'flex-start', minHeight: 38, marginTop: spacing.sm, paddingHorizontal: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  resetButtonText: { color: colors.primary, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
+  footer: { paddingVertical: spacing.md },
+  empty: { padding: spacing.xl, textAlign: 'center', color: colors.mutedForeground, fontSize: typography.sizes.sm },
+});
