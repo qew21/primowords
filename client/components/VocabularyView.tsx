@@ -358,13 +358,13 @@ function VocabularyContent() {
       setDebouncedQuery(trimmed);
       return;
     }
-    if (!isSearchQueryLongEnough(trimmed)) {
+    if (!lookup && !isSearchQueryLongEnough(trimmed)) {
       setDebouncedQuery('');
       return;
     }
     const timer = setTimeout(() => setDebouncedQuery(trimmed), 250);
     return () => clearTimeout(timer);
-  }, [query, submittedQuery]);
+  }, [lookup, query, submittedQuery]);
 
   useEffect(() => {
     const levels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels);
@@ -584,7 +584,9 @@ function VocabularyContent() {
         }
         if (currentRequest !== requestId.current) return;
         setAvailableInitials(getVocabularyInitials(catalog));
-        const filtered = searchBundledVocabulary(catalog, debouncedQuery, initialLetter);
+        const filtered = lookup
+          ? filterVocabularyEntries(catalog, debouncedQuery, initialLetter, true)
+          : searchBundledVocabulary(catalog, debouncedQuery, initialLetter);
         resultTotal = filtered.length;
         const paged = pageVocabularyItems(filtered, page, savedPosition, loadSavedPosition);
         totalPages = paged.totalPages;
@@ -633,7 +635,7 @@ function VocabularyContent() {
         setRefreshing(false);
       }
     }
-  }, [debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
+  }, [lookup, debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
 
   useEffect(() => { void load(); }, [load]);
   const loadRef = useRef(load);
@@ -777,8 +779,8 @@ function VocabularyContent() {
   const subtitle = initialLetter
     ? `${initialLetter}${locale === 'zh' ? ' 开头 · ' : ' · '}${scopeSubtitle}`
     : scopeSubtitle;
-  const showInitialRail = availableInitials.length > 0 && !error;
-  const shortQueryNeedsSubmit = Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
+  const showInitialRail = (!lookup || !query.trim()) && availableInitials.length > 0 && !error;
+  const shortQueryNeedsSubmit = !lookup && Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
   const favoritesUnavailable = kind === 'phrase' && !favoriteSnapshot.phrasesComplete && !!favoriteReadError && words.length > 0;
   const favoritesRejected = scope === 'favorites' && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
   const listNotice = favoritesUnavailable
@@ -829,7 +831,7 @@ function VocabularyContent() {
             setQuery(value);
             setSubmittedQuery('');
             if (value.trim()) setInitialLetter(null);
-            if (value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
+            if (!lookup && value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
           }}
           returnKeyType="search"
           onSubmitEditing={submitSearch}

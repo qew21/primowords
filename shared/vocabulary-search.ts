@@ -21,12 +21,13 @@ export function filterVocabularyEntries<T extends { word: string; searchText?: s
   entries: T[],
   query: string,
   initialLetter: string | null = null,
+  exactFirst = false,
 ): T[] {
   const normalizedQuery = query.trim().toLowerCase();
   const normalizedInitial = initialLetter?.toUpperCase() ?? null;
   if (!normalizedQuery && !normalizedInitial) return entries;
 
-  const key = `${normalizedQuery}\u0000${normalizedInitial ?? ''}`;
+  const key = `${exactFirst}:${normalizedQuery}\u0000${normalizedInitial ?? ''}`;
   const cached = lastSearch.get(entries);
   if (cached?.key === key) return cached.result as T[];
 
@@ -34,6 +35,11 @@ export function filterVocabularyEntries<T extends { word: string; searchText?: s
     (!normalizedQuery || (entry.searchText ?? entry.word.toLowerCase()).includes(normalizedQuery))
     && (!normalizedInitial || initialForWord(entry.word) === normalizedInitial),
   );
+  // Only reorder the filtered copy, never the cached source catalog.
+  if (exactFirst && normalizedQuery) {
+    const exact = result.findIndex(entry => entry.word.toLowerCase() === normalizedQuery);
+    if (exact > 0) result.unshift(...result.splice(exact, 1));
+  }
   lastSearch.set(entries, { key, result });
   return result;
 }
