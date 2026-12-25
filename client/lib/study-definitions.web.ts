@@ -11,7 +11,7 @@ function readStudyDefinitionEntry(word: string): Entry | null {
     throw new Error('内容包中的学习释义版本不匹配，请重新部署匹配的 Web 内容。');
   }
   const normalized = word.trim().toLowerCase();
-  const entry = data.entries[normalized] as Entry | undefined;
+  const entry = Object.prototype.hasOwnProperty.call(data.entries, normalized) ? data.entries[normalized] as Entry : undefined;
   if (!entry) {
     if (isStandardVocabularyWord(normalized)) throw new Error(`内容包中的学习释义缺少「${word}」，请重新部署匹配的 Web 内容。`);
     return null;

@@ -43,3 +43,16 @@ export function filterVocabularyEntries<T extends { word: string; searchText?: s
   lastSearch.set(entries, { key, result });
   return result;
 }
+
+/** The study catalog excludes dictionary-only words. Read a single exact
+ * definition without enumerating the dictionary or assigning a study level. */
+export function searchLookupCatalog<T extends { word: string; searchText?: string }>(
+  catalog: T[], query: string, initial: string | null, kind: 'word' | 'phrase',
+  definitionFor: (word: string) => string | null,
+): Array<T | { word: string; level: null; definition: string; phraseId?: never; phraseStudyItem?: never }> {
+  const matches = filterVocabularyEntries(catalog, query, initial, true);
+  const word = query.trim().toLowerCase();
+  if (kind !== 'word' || initial || !word || matches[0]?.word.toLowerCase() === word) return matches;
+  const definition = definitionFor(word);
+  return definition === null ? matches : [{ word, definition, level: null }, ...matches];
+}

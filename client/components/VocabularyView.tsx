@@ -33,6 +33,7 @@ import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import type { PhraseStudyItem } from '../lib/phrase-catalog';
 import { levelsForWord } from '../../shared/word-levels';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
+import { searchLookupCatalog } from '../../shared/vocabulary-search';
 import { filterVocabularyEntries, getVocabularyInitials, readBundledWordCatalog, readBundledPhraseCatalog, searchBundledVocabulary, type LocalVocabularyEntry } from '../lib/vocabulary-catalog';
 import { PERF_DEBUG_ENABLED, recordAppLog } from '../lib/app-logger';
 import { readStudyQueueCache, readTodayStudyCache } from '../lib/study-cache';
@@ -585,7 +586,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         if (currentRequest !== requestId.current) return;
         setAvailableInitials(getVocabularyInitials(catalog));
         const filtered = lookup
-          ? filterVocabularyEntries(catalog, debouncedQuery, initialLetter, true)
+          ? searchLookupCatalog(catalog, debouncedQuery, initialLetter, kind, lookupStudySearchDefinition)
           : searchBundledVocabulary(catalog, debouncedQuery, initialLetter);
         resultTotal = filtered.length;
         const paged = pageVocabularyItems(filtered, page, savedPosition, loadSavedPosition);
