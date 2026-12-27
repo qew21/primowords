@@ -32,6 +32,7 @@ import { lookupWordKnowledge } from '../lib/word-knowledge';
 import type { PhraseStudyItem } from '../lib/phrase-catalog';
 import { levelsForWord } from '../../shared/word-levels';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
+import { hasVocabularyExample } from '../lib/vocabulary-example-index';
 import { searchLookupCatalog } from '../../shared/vocabulary-search';
 import { filterVocabularyEntries, getVocabularyInitials, readBundledWordCatalog, readBundledPhraseCatalog, searchBundledVocabulary, type LocalVocabularyEntry } from '../lib/vocabulary-catalog';
 import { PERF_DEBUG_ENABLED, recordAppLog } from '../lib/app-logger';
@@ -55,6 +56,17 @@ type BrowseItem = Omit<VocabularyBrowserItem, 'word' | 'learningStatus'> & {
 
 const PHRASE_LEVELS: PhraseStudyLevel[] = [PHRASE_LEVEL_ONE, PHRASE_LEVEL_TWO];
 const PAGE_SIZE = 80;
+
+// Catalogs and completion snapshots are immutable. Reuse the same filtered
+// array for pagination and the initial-letter index until the source changes.
+const exampleSelections = new WeakMap<object, unknown[]>();
+function withExamples<T extends { word: string }>(entries: T[]): T[] {
+  const cached = exampleSelections.get(entries);
+  if (cached) return cached as T[];
+  const selection = entries.filter(entry => hasVocabularyExample(entry.word));
+  exampleSelections.set(entries, selection);
+  return selection;
+}
 const browserInputStyle: object = Platform.OS === 'web' ? { outlineStyle: 'none' } : {};
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const vocabularyItemSeparatorStyle = { height: spacing.sm };
@@ -215,7 +227,11 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const searchInputRef = useRef<TextInput | null>(null);
   const searchKeyboard = useSearchKeyboard();
   const [searchFocused, setSearchFocused] = useState(false);
-  const rememberBrowsePosition = !lookup && !debouncedQuery.trim() && initialLetter === null;
+  const [examplesOnly, setExamplesOnly] = useState(false);
+  const showExampleFilter = !isFavoritesPage && kind === 'word';
+  const searching = Boolean(query.trim() || debouncedQuery);
+  const filterActive = showExampleFilter && examplesOnly && !searching;
+  const rememberBrowsePosition = !lookup && !searching && initialLetter === null;
   const displayedWords = useMemo(() => words.map((item) => ({
     ...item,
     isFavorite: item.kind === 'phrase'
@@ -226,7 +242,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   })).filter(item => (scope !== 'favorites' || item.isFavorite)
     && (scope !== 'favorites' || item.kind !== 'word' || isStandardVocabularyWord(item.word))), [words, phraseFavoriteIds, favoriteSnapshot, scope]);
   const listPosition = useLocalListPosition(
-    `vocabulary:${scope}:${kind}`,
+    `vocabulary:${scope}:${kind}${filterActive ? ':genshin' : ''}`,
     rememberBrowsePosition,
     displayedWords,
     vocabularyItemPositionKey,
@@ -255,7 +271,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     words?: BrowseItem[];
     phrases?: LocalVocabularyEntry[];
   } | null>(null);
-  const resultKey = JSON.stringify([scope, kind, initialLetter, debouncedQuery]);
+  const resultKey = JSON.stringify([scope, kind, initialLetter, debouncedQuery, filterActive]);
   const audio = useVocabularyAudio(locale === 'en', resultKey);
   // An exact lookup opens immediately. A manual collapse lasts for this result set only.
   const [selection, setSelection] = useState<{ key: string; word: string | null } | null>(null);
@@ -453,6 +469,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           completedBrowseItemsRef.current[kind] = items;
         }
         setShowSavedList(Boolean(snapshot.stale));
+        if (filterActive) items = withExamples(items);
         setAvailableInitials(getVocabularyInitials(items));
         const filtered = filterVocabularyEntries(items, debouncedQuery, initialLetter);
         resultTotal = filtered.length;
@@ -507,6 +524,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           catalog = browse.phrases;
         }
         if (currentRequest !== requestId.current) return;
+        if (filterActive) catalog = withExamples(catalog);
         setAvailableInitials(getVocabularyInitials(catalog));
         const filtered = lookup
           ? searchLookupCatalog(catalog, debouncedQuery, initialLetter, kind, lookupStudySearchDefinition)
@@ -559,7 +577,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         setRefreshing(false);
       }
     }
-  }, [lookup, debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
+  }, [filterActive, lookup, debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
 
   useEffect(() => { void load(); }, [load]);
   const loadRef = useRef(load);
@@ -693,7 +711,14 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const selectedLevelNames = kind === 'word'
     ? selectedWordLevels.map((level) => WORD_LEVEL_LABELS[level][locale])
     : selectedPhraseLevels.map((level) => STUDY_LEVEL_LABELS[level][locale]);
-  const scopeSubtitle = scope === 'favorites'
+  const allWordsLabel = filterActive
+    ? (locale === 'zh' ? '原神例句' : 'Genshin')
+    : (locale === 'zh' ? '全部单词' : 'All words');
+  const scopeSubtitle = filterActive
+    ? (locale === 'zh' ? `有原神例句 · ${total} 个词` : `Genshin examples · ${total} words`)
+    : showExampleFilter && debouncedQuery
+    ? (locale === 'zh' ? `搜索结果 · ${total} 个词` : `Search results · ${total} words`)
+    : scope === 'favorites'
     ? (kind === 'word'
       ? (locale === 'zh' ? `${total} 个单词 · 刷新学习内容后优先加入` : `${total} words · Prioritized when study content is refreshed`)
       : (locale === 'zh' ? `${total} 个已收藏词组` : `${total} favorite phrases`))
@@ -722,7 +747,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         {!lookup && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Go back'} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>}
         <View style={styles.headerCopy}>
           <Text style={styles.title}>{lookup ? (locale === 'zh' ? '查词' : 'Lookup') : locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '浏览词库') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          <Text style={styles.subtitle}>{loading || error ? null : subtitle}</Text>
         </View>
         <View style={styles.kindSwitch}>
           {(['word', 'phrase'] as const).map((value) => <TouchableOpacity
@@ -739,46 +764,64 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           <Text style={[styles.tabText, scope === 'selected' && styles.tabTextActive]}>{locale === 'zh' ? `所选${kind === 'word' ? '单词' : '词组'}` : 'Selected'}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => switchScope('all')} style={[styles.tab, scope === 'all' && styles.tabActive]}>
-          <Text style={[styles.tabText, scope === 'all' && styles.tabTextActive]}>{locale === 'zh' ? (kind === 'word' ? '全部单词' : '全部词组') : (kind === 'word' ? 'All words' : 'All phrases')}</Text>
+          <Text style={[styles.tabText, scope === 'all' && styles.tabTextActive]}>{kind === 'word' ? allWordsLabel : (locale === 'zh' ? '全部词组' : 'All phrases')}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => switchScope('completed')} style={[styles.tab, scope === 'completed' && styles.tabActive]}>
           <Text style={[styles.tabText, scope === 'completed' && styles.tabTextActive]}>{locale === 'zh' ? '已掌握' : 'Mastered'}</Text>
         </TouchableOpacity>
       </View>}
-      <View style={[styles.searchBox, searchFocused && { borderColor: colors.primary }]}>
-        <TextInput
-          ref={searchInputRef}
-          onFocus={() => { setSearchFocused(true); searchKeyboard.onFocus(); }}
-          onBlur={() => { setSearchFocused(false); searchKeyboard.onBlur(); }}
-          value={query}
-          onChangeText={value => {
-            setQuery(value);
-            setSubmittedQuery('');
-            if (value.trim()) setInitialLetter(null);
-            if (!lookup && value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
-          }}
-          returnKeyType="search"
-          onSubmitEditing={submitSearch}
-          placeholder={locale === 'zh'
-            ? (kind === 'word' ? '搜索英文单词或中文释义' : '搜索英文词组或中文释义')
-            : (kind === 'word' ? 'Search words or Chinese meanings' : 'Search phrases or Chinese meanings')}
-          placeholderTextColor={colors.mutedForeground}
-          style={[styles.searchInput, browserInputStyle]}
-        />
-        {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '清空输入' : 'Clear input'}
-          style={styles.clearInput} onPress={() => {
-            setQuery('');
-            setSubmittedQuery('');
-            setDebouncedQuery('');
-            searchInputRef.current?.focus();
-          }}><Text style={styles.clearText}>×</Text></TouchableOpacity>}
-        <TouchableOpacity
+      <View style={styles.searchRow}>
+        <View style={[styles.searchBox, searchFocused && { borderColor: colors.primary }]}>
+          <TextInput
+            ref={searchInputRef}
+            onFocus={() => { setSearchFocused(true); searchKeyboard.onFocus(); }}
+            onBlur={() => { setSearchFocused(false); searchKeyboard.onBlur(); }}
+            value={query}
+            onChangeText={value => {
+              setQuery(value);
+              setSubmittedQuery('');
+              if (value.trim()) setInitialLetter(null);
+              if (!lookup && value.trim() && !isSearchQueryLongEnough(value)) setDebouncedQuery('');
+            }}
+            returnKeyType="search"
+            onSubmitEditing={submitSearch}
+            placeholder={locale === 'zh'
+              ? (kind === 'word' ? '搜索英文单词或中文释义' : '搜索英文词组或中文释义')
+              : (kind === 'word' ? 'Search words or Chinese meanings' : 'Search phrases or Chinese meanings')}
+            placeholderTextColor={colors.mutedForeground}
+            style={[styles.searchInput, browserInputStyle]}
+          />
+          {!!query && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '清空输入' : 'Clear input'}
+            style={styles.clearInput} onPress={() => {
+              setQuery('');
+              setSubmittedQuery('');
+              setDebouncedQuery('');
+              searchInputRef.current?.focus();
+            }}><Text style={styles.clearText}>×</Text></TouchableOpacity>}
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={locale === 'zh' ? '搜索词库' : 'Search vocabulary'}
+            onPress={submitSearch}
+            style={styles.searchButton}
+          ><Text style={styles.searchButtonText}>{locale === 'zh' ? '搜索' : 'Search'}</Text></TouchableOpacity>
+        </View>
+        {showExampleFilter && <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={locale === 'zh' ? '搜索词库' : 'Search vocabulary'}
-          onPress={submitSearch}
-          style={styles.searchButton}
-        ><Text style={styles.searchButtonText}>{locale === 'zh' ? '搜索' : 'Search'}</Text></TouchableOpacity>
+          accessibilityLabel={locale === 'zh' ? '只看有原神例句的单词' : 'Only words with Genshin examples'}
+          accessibilityState={{ selected: filterActive, disabled: searching }}
+          disabled={searching}
+          onPress={() => {
+            setInitialLetter(null);
+            setExamplesOnly(value => !value);
+          }}
+          style={[styles.exampleFilter, filterActive && styles.exampleFilterActive, searching && { opacity: 0.45 }]}
+        >
+          <Feather name="filter" size={20} color={filterActive ? colors.primaryForeground : colors.mutedForeground} />
+        </TouchableOpacity>}
       </View>
+      {showExampleFilter && examplesOnly && searching && <Text style={styles.searchHint}>
+        {locale === 'zh' ? '搜索时不限例句，清空后恢复筛选。' : 'Search ignores the example filter. Clear to restore it.'}
+      </Text>}
       {lookup && !query.trim() && recent.length > 0 && <View style={styles.recent}>
         <Text style={styles.subtitle}>{locale === 'zh' ? '最近查询' : 'Recent'}</Text>
         <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flex: 1 }}>
@@ -930,7 +973,9 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
           ListEmptyComponent={error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
             <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
-          </TouchableOpacity> : <Text style={styles.empty}>{scope === 'completed'
+          </TouchableOpacity> : <Text style={styles.empty}>{filterActive && !(scope === 'selected' && !selectedWordLevels.length)
+            ? (locale === 'zh' ? '当前范围没有带原神例句的单词，点右侧筛选按钮查看全部。' : 'No words with Genshin examples here. Turn off the filter to see all words.')
+            : scope === 'completed'
             ? emptyCompleted
             : scope === 'favorites'
             ? (initialLetter || debouncedQuery
@@ -1000,8 +1045,11 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   recentTerm: { maxWidth: 160, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, marginRight: spacing.xs, borderRadius: borderRadius.full, backgroundColor: colors.surface },
   clearInput: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
   clearText: { color: colors.mutedForeground, fontSize: 22 },
-  searchBox: { height: 48, marginHorizontal: spacing.md, marginBottom: spacing.sm, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  searchInput: { flex: 1, height: '100%', color: colors.foreground, fontSize: typography.sizes.sm },
+  searchRow: { flexDirection: 'row', marginHorizontal: spacing.md, marginBottom: spacing.sm, gap: spacing.sm },
+  exampleFilter: { height: 48, width: 48, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  exampleFilterActive: { borderColor: colors.primary, backgroundColor: colors.primary },
+  searchBox: { flex: 1, minWidth: 0, height: 48, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', color: colors.foreground, fontSize: typography.sizes.sm },
   searchButton: { minWidth: 52, height: 34, paddingHorizontal: spacing.sm, marginLeft: spacing.xs, alignItems: 'center', justifyContent: 'center', borderRadius: borderRadius.md, backgroundColor: colors.primary },
   searchButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.xs, fontWeight: typography.weights.semibold },
   searchHint: { marginHorizontal: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.sm, color: colors.mutedForeground, fontSize: typography.sizes.xs },
