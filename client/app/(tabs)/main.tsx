@@ -2243,27 +2243,29 @@ function MainContent() {
                   {!isPhraseCard && <View style={styles.pronunciationPill}><Text style={styles.phoneticText}>{phonetic ?? (en ? 'No IPA' : '暂无音标')}</Text></View>}
                   {!isPhraseCard && !!word && <Text style={styles.frequencyText}>{wordFrequencyLabel}</Text>}
                 </View>
-                <View style={styles.wordTools}>
-                  <View style={styles.wordActions}>
-                    <TouchableOpacity
-                      accessibilityRole="button"
-                      accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
-                      accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
-                      disabled={favoriteUpdating || !currentFavoriteKnown}
-                      onPress={() => void toggleCurrentFavorite()}
-                      style={styles.favoriteButton}
-                    >
-                      <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || (!currentFavoriteKnown && !favoriteReadError)} />
-                    </TouchableOpacity>
-                    {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio()} />}
-                  </View>
-                  {canMarkMastered && <TouchableOpacity
+                <View style={styles.wordActions}>
+                  {!currentRating && <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={en ? 'Mark as mastered' : '标为已掌握'}
+                    accessibilityHint={answerMode === 'after-answer' && !showBack ? (en ? 'Reveal the answer first' : '请先显示答案') : undefined}
+                    accessibilityState={{ disabled: !canMarkMastered }}
+                    disabled={!canMarkMastered}
                     onPress={() => void handleDifficultySelect('easy', true)}
-                    style={styles.masteryButton}>
-                    <Text style={styles.masteryLabel}>{en ? 'Mark as mastered' : '标为已掌握'}</Text>
+                    style={styles.wordActionButton}
+                  >
+                    <Ionicons name="checkmark-done-circle-outline" size={21} color={canMarkMastered ? colors.success : colors.mutedForeground} />
                   </TouchableOpacity>}
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
+                    accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
+                    disabled={favoriteUpdating || !currentFavoriteKnown}
+                    onPress={() => void toggleCurrentFavorite()}
+                    style={styles.wordActionButton}
+                  >
+                    <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || (!currentFavoriteKnown && !favoriteReadError)} />
+                  </TouchableOpacity>
+                  {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio()} />}
                 </View>
               </View>
               {savingRating && <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Saving…' : '正在保存评分…'}</Text>}
@@ -2589,11 +2591,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   pronunciationPill: { marginTop: spacing.xs, alignSelf: 'flex-start' },
   phoneticText: { fontSize: typography.sizes.sm, lineHeight: 19, color: colors.mutedForeground },
   frequencyText: { marginTop: 2, fontSize: typography.sizes.xs, lineHeight: 16, color: colors.mutedForeground },
-  wordActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  favoriteButton: { width: 30, height: 30, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  wordTools: { marginLeft: 'auto', alignItems: 'flex-end', gap: spacing.xs },
-  masteryButton: { minHeight: 36, justifyContent: 'center', paddingHorizontal: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
-  masteryLabel: { fontSize: typography.sizes.xs, fontWeight: '600', color: colors.primary },
+  wordActions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  wordActionButton: { width: 34, height: 36, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   undoBar: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', width: '100%', maxWidth: 620, paddingHorizontal: spacing.lg, gap: spacing.md, backgroundColor: colors.primarySoft },
   undoMessage: { flex: 1, color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 20 },
   undoAction: { minHeight: 48, minWidth: 52, alignItems: 'center', justifyContent: 'center' },

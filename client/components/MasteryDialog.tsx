@@ -17,8 +17,8 @@ export function MasteryDialog({ word, en, reset, readFailed, onCancel, onConfirm
   const message = reset
     ? (en ? 'This will count as new from the next study day. Your history and today’s plan will stay the same.'
       : '从下个学习日起，这一项会按新内容安排。今天的学习计划和历史记录不变。')
-    : (en ? 'This item will stop appearing in reviews. Next time, one tap marks it as mastered. You can undo for 5 seconds before rating another card or leaving Study.'
-      : '以后不再复习这一项。下次点一下就能标记，5 秒内可撤销。给下一项评分或离开学习页后就不能撤销了。');
+    : (en ? 'This item will stop appearing in reviews. Next time, tap the double check to mark it directly. You can undo each mark for 5 seconds before rating another card or leaving Study.'
+      : '标记后不再安排复习。下次点双勾图标即可直接标记。每次标记后都有 5 秒可以撤销，给下一项评分或离开学习页后撤销结束。');
   return <Modal transparent animationType="fade" onRequestClose={onCancel} statusBarTranslucent>
     <View style={styles.overlay}>
       <Pressable accessible={false} style={StyleSheet.absoluteFill} onPress={onCancel} />
