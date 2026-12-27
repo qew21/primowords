@@ -728,7 +728,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const subtitle = initialLetter
     ? `${initialLetter}${locale === 'zh' ? ' 开头 · ' : ' · '}${scopeSubtitle}`
     : scopeSubtitle;
-  const showInitialRail = (!lookup || !query.trim()) && availableInitials.length > 0 && !error;
+  const showInitialRail = (!lookup || !query.trim()) && (initialLetter !== null || availableInitials.length > 0) && !error;
   const shortQueryNeedsSubmit = !lookup && Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
   const favoritesUnavailable = kind === 'phrase' && !favoriteSnapshot.phrasesComplete && !!favoriteReadError && words.length > 0;
   const favoritesRejected = scope === 'favorites' && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
@@ -810,10 +810,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           accessibilityLabel={locale === 'zh' ? '只看有原神例句的单词' : 'Only words with Genshin examples'}
           accessibilityState={{ selected: filterActive, disabled: searching }}
           disabled={searching}
-          onPress={() => {
-            setInitialLetter(null);
-            setExamplesOnly(value => !value);
-          }}
+          onPress={() => setExamplesOnly(value => !value)}
           style={[styles.exampleFilter, filterActive && styles.exampleFilterActive, searching && { opacity: 0.45 }]}
         >
           <Feather name="filter" size={20} color={filterActive ? colors.primaryForeground : colors.mutedForeground} />
@@ -974,7 +971,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           ListEmptyComponent={error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
             <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
           </TouchableOpacity> : <Text style={styles.empty}>{filterActive && !(scope === 'selected' && !selectedWordLevels.length)
-            ? (locale === 'zh' ? '当前范围没有带原神例句的单词，点右侧筛选按钮查看全部。' : 'No words with Genshin examples here. Turn off the filter to see all words.')
+            ? (locale === 'zh' ? '当前范围没有带原神例句的单词，可关闭例句筛选。' : 'No words with Genshin examples here. Try turning off the example filter.')
             : scope === 'completed'
             ? emptyCompleted
             : scope === 'favorites'
@@ -1003,9 +1000,10 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           onPress={() => setInitialLetter(null)}
           style={[styles.initialOption, styles.initialOptionAll, initialLetter === null && styles.initialOptionActive]}
         ><Text style={[styles.initialOptionText, styles.initialOptionAllText, initialLetter === null && styles.initialOptionTextActive]}>{locale === 'zh' ? '全' : 'All'}</Text></TouchableOpacity>
-        {[...ALPHABET, ...(availableInitials.includes('#') ? ['#'] : [])].map((letter) => {
-          const available = availableInitials.includes(letter);
+        {[...ALPHABET, ...(initialLetter === '#' || availableInitials.includes('#') ? ['#'] : [])].map((letter) => {
           const selected = initialLetter === letter;
+          // A selected initial must remain clearable even when the intersection is empty.
+          const available = selected || availableInitials.includes(letter);
           return <TouchableOpacity
             key={letter}
             accessibilityRole="button"
