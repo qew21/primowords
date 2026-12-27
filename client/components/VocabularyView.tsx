@@ -1,13 +1,16 @@
-import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
+import { useVocabularyAudio } from '../hooks/useVocabularyAudio';
+import { hasWordRecording, useExampleRecording } from '../lib/recording-availability';
+import { vocabularyExamples, formatQuestExampleSourceLabel } from '../lib/study-examples';
+import { splitStudyExampleHighlight } from '../lib/study-example-highlight';
+import { lookupStudyMnemonics } from '../lib/study-mnemonics';
+import type { SelectedExample } from '../types/anki';
+import Feather from '@expo/vector-icons/Feather';
 import { MasteryDialog } from '../components/MasteryDialog';
 import { useAppPreferences } from '../lib/app-preferences';
 import { useSearchKeyboard } from '../components/KeyboardViewport';
-import { ensureShortPlaybackAudioMode } from '../lib/playback-audio-mode';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import * as Speech from '../lib/short-speech';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cancelCompletedVocabulary, fetchCompletedVocabulary, fetchFavoriteCatalog, fetchPhraseFavorites, updatePhraseFavorite, updateQuestWordStudy } from '../lib/api';
@@ -26,10 +29,6 @@ import { lookupStudyDefinitions, lookupStudySearchDefinition } from '../lib/stud
 import { FavoriteIcon } from '../components/FavoriteIcon';
 import { DialoguePlaybackButton } from '../components/DialoguePlaybackButton';
 import { lookupWordKnowledge } from '../lib/word-knowledge';
-import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
-import { getLocalAudioUri } from '../lib/audio-cache';
-import { deviceSpeechEnabled, hasWordRecording } from '../lib/recording-availability';
-import { getCachedQuestAudioUri } from '../lib/quest-audio-cache';
 import type { PhraseStudyItem } from '../lib/phrase-catalog';
 import { levelsForWord } from '../../shared/word-levels';
 import { isStandardVocabularyWord } from '../../shared/standard-vocabulary';
@@ -105,23 +104,72 @@ const STATUS_LABELS = {
   mastered: { zh: '已掌握', en: 'Mastered' },
 } as const;
 
-function PhraseExampleBlock({ item, locale, styles, playingAudioId, loadingAudioId, onToggleAudio }: {
-  item: PhraseStudyItem;
-  locale: AppLocale;
-  styles: ReturnType<typeof createStyles>;
-  playingAudioId: string | null;
-  loadingAudioId: string | null;
-  onToggleAudio: (phraseId: string, dialogId: number) => void;
+type AudioControls = ReturnType<typeof useVocabularyAudio>;
+type CardStyles = ReturnType<typeof createStyles>;
+
+function WordExample({ example, word, audio, en, styles, index }: {
+  example: SelectedExample; word: string; audio: AudioControls; en: boolean; styles: CardStyles; index: number;
 }) {
-  const playing = playingAudioId === item.id;
+  const id = `example:${word}:${index}`;
+  const playing = audio.playing === id;
+  const available = useExampleRecording(word, example.exampleEn, example);
+  const source = example.questTarget ? formatQuestExampleSourceLabel(example.questTarget, en)
+    : example.audioTarget?.type === 'character' ? example.contextTitle : null;
+  return <View style={styles.exampleBlock}>
+    <View style={styles.exampleEnglishRow}>
+      <Text selectable style={styles.exampleEnglish}>
+        {splitStudyExampleHighlight(example.exampleEn, word).map((part, i) =>
+          <Text key={i} style={part.highlighted ? styles.highlight : undefined}>{part.text}</Text>)}
+      </Text>
+      {available && <DialoguePlaybackButton isPlaying={playing} loading={audio.loading === id}
+        accessibilityLabel={en ? `${playing ? 'Stop' : 'Play'} example ${index + 1} for ${word}`
+          : `${playing ? '停止' : '播放'} ${word} 例句 ${index + 1}`}
+        onPress={() => void audio.toggle({ id, word, example })} />}
+    </View>
+    {!!example.exampleZh && <Text selectable style={styles.exampleChinese}>{example.exampleZh}</Text>}
+    {!!source && <Text style={styles.meta}>{source}</Text>}
+  </View>;
+}
+
+function WordDetails({ word, audio, en, styles, detailed }: {
+  word: string; audio: AudioControls; en: boolean; styles: CardStyles; detailed: string | null;
+}) {
+  const examples = useMemo(() => vocabularyExamples(word), [word]);
+  const notes = useMemo(() => lookupStudyMnemonics(word), [word]);
+  const [more, setMore] = useState(false);
+  return <>
+    {examples.length ? <WordExample example={examples[0]} {...{ word, audio, en, styles }} index={0} />
+      : <Text style={styles.meta}>{en ? 'No example available' : '暂无例句'}</Text>}
+    {examples.length > 1 && <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded: more }}
+      onPress={() => { if (more) audio.stop(); setMore(!more); }} style={styles.detailToggle}>
+      <Text style={styles.detailLabel}>{more ? (en ? 'Fewer examples' : '收起例句')
+        : en ? `More examples (${examples.length - 1})` : `更多例句（${examples.length - 1}）`}</Text>
+      <Feather name={more ? 'chevron-up' : 'chevron-down'} size={16} color={styles.detailLabel.color} />
+    </TouchableOpacity>}
+    {more && examples.slice(1).map((example, i) =>
+      <WordExample key={i} {...{ example, word, audio, en, styles }} index={i + 1} />)}
+    {!!notes.length && <View style={styles.exampleBlock}>
+      <WordKnowledge learningNotes={notes} showMissingPhonetic={false} />
+    </View>}
+    {!!detailed && <View style={styles.exampleBlock}>
+      <Text style={styles.detailLabel}>{en ? 'Detailed meanings' : '详细释义'}</Text>
+      <Text selectable style={styles.definition}>{detailed}</Text>
+    </View>}
+  </>;
+}
+
+function PhraseExampleBlock({ item, locale, styles, audio }: {
+  item: PhraseStudyItem; locale: AppLocale; styles: CardStyles; audio: AudioControls;
+}) {
+  const playing = audio.playing === item.id;
   return <View style={styles.exampleBlock}>
     <View style={styles.exampleEnglishRow}>
       <Text style={styles.exampleEnglish}>{item.exampleText.en}</Text>
-      <DialoguePlaybackButton
-        isPlaying={playing}
-        loading={loadingAudioId === item.id}
+      <DialoguePlaybackButton isPlaying={playing} loading={audio.loading === item.id}
         accessibilityLabel={locale === 'zh' ? (playing ? '停止例句配音' : '播放例句配音') : (playing ? 'Stop example audio' : 'Play example audio')}
-        onPress={() => onToggleAudio(item.id, item.exampleTarget.dialogId)}
+        onPress={() => void audio.toggle({ id: item.id, word: item.phrase, example: {
+          exampleEn: item.exampleText.en, audioTarget: { type: 'quest', dialogId: item.exampleTarget.dialogId },
+        } })}
       />
     </View>
     {!!item.exampleText.zh && <Text style={styles.exampleChinese}>{item.exampleText.zh}</Text>}
@@ -207,149 +255,22 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     words?: BrowseItem[];
     phrases?: LocalVocabularyEntry[];
   } | null>(null);
-  const audioFocusOwnerRef = useRef(Symbol('vocabulary-audio'));
-  const audioRequestRef = useRef(0);
-  const [speakingWord, setSpeakingWord] = useState<string | null>(null);
-  const [missingWordRecordings, setMissingWordRecordings] = useState<ReadonlySet<string>>(() => new Set());
-  const [speakingPhraseId, setSpeakingPhraseId] = useState<string | null>(null);
-  const [loadingPhraseAudioId, setLoadingPhraseAudioId] = useState<string | null>(null);
-  const stopAudioRef = useRef<() => void>(() => {});
+  const resultKey = JSON.stringify([scope, kind, initialLetter, debouncedQuery]);
+  const audio = useVocabularyAudio(locale === 'en', resultKey);
+  // An exact lookup opens immediately. A manual collapse lasts for this result set only.
+  const [selection, setSelection] = useState<{ key: string; word: string | null } | null>(null);
+  useEffect(() => setSelection(null), [resultKey]);
+  const exact = displayedWords[0]?.word;
+  const expandedWord = selection?.key === resultKey ? selection.word
+    : exact && exact.toLowerCase() === debouncedQuery.trim().toLowerCase() ? exact : null;
 
   useEffect(() => {
     if (scopeParam === 'selected' || scopeParam === 'all' || scopeParam === 'completed') setBrowseScope(scopeParam);
   }, [scopeParam]);
 
-  // Register the blur cleanup before useAudioPlayer registers its automatic
-  // release cleanup so a focused player can be paused before it is released.
-  useFocusEffect(useCallback(() => () => {
-    stopAudioRef.current();
-    releaseAudioFocus(audioFocusOwnerRef.current);
-  }, []));
-
-  const audioPlayer = useAudioPlayer(null);
-  const audioStatus = useAudioPlayerStatus(audioPlayer);
-
   useFocusEffect(useCallback(() => {
     if (scopeParam === 'sentences') router.replace('/saved-sentences');
   }, [scopeParam, router]));
-
-  const stopAudio = useCallback(() => {
-    audioRequestRef.current += 1;
-    void Speech.stop();
-    audioPlayer.pause();
-    setSpeakingWord(null);
-    setSpeakingPhraseId(null);
-    setLoadingPhraseAudioId(null);
-  }, [audioPlayer]);
-  stopAudioRef.current = stopAudio;
-
-  useEffect(() => {
-    if (!audioStatus.didJustFinish) return;
-    setSpeakingWord(null);
-    setSpeakingPhraseId(null);
-    releaseAudioFocus(audioFocusOwnerRef.current);
-  }, [audioStatus.didJustFinish]);
-
-  useEffect(() => {
-    const owner = audioFocusOwnerRef.current;
-    const unregister = registerAudioFocus(owner, stopAudio);
-    return () => {
-      audioRequestRef.current += 1;
-      void Speech.stop();
-      releaseAudioFocus(owner);
-      unregister();
-    };
-  }, [audioPlayer, stopAudio]);
-
-  const playWordAudio = useCallback(async (item: BrowseItem) => {
-    if (!hasWordRecording(item.word)) return;
-    if (speakingWord === item.word) {
-      stopAudio();
-      return;
-    }
-    claimAudioFocus(audioFocusOwnerRef.current);
-    const requestId = ++audioRequestRef.current;
-    setSpeakingPhraseId(null);
-    setLoadingPhraseAudioId(null);
-    await Speech.stop();
-    if (requestId !== audioRequestRef.current) return;
-    audioPlayer.pause();
-    setError(null);
-    try {
-      const modeChange = ensureShortPlaybackAudioMode();
-      if (modeChange) await modeChange;
-      if (requestId !== audioRequestRef.current) return;
-      if (item.kind === 'word') {
-        const uri = await getLocalAudioUri('', item.word);
-        if (requestId !== audioRequestRef.current) return;
-        if (uri) {
-          setSpeakingWord(item.word);
-          audioPlayer.replace({ uri });
-          // The same native player is also used for phrase examples.
-          audioPlayer.setPlaybackRate(1, 'high');
-          audioPlayer.play();
-          return;
-        }
-      }
-      if (requestId !== audioRequestRef.current) return;
-      if (!deviceSpeechEnabled) {
-        setSpeakingWord(null);
-        setMissingWordRecordings(current => new Set(current).add(item.word));
-        releaseAudioFocus(audioFocusOwnerRef.current);
-        return;
-      }
-      setSpeakingWord(item.word);
-      Speech.speak(item.word, {
-        language: 'en-US',
-        rate: 0.9,
-        onDone: () => { if (requestId === audioRequestRef.current) setSpeakingWord(null); },
-        onStopped: () => { if (requestId === audioRequestRef.current) setSpeakingWord(null); },
-        onError: () => {
-          if (requestId === audioRequestRef.current) {
-            setSpeakingWord(null);
-            setError(locale === 'zh' ? '设备英语语音不可用，请检查系统语音设置' : 'Device speech is unavailable');
-          }
-        },
-      });
-    } catch (caught) {
-      if (requestId !== audioRequestRef.current) return;
-      setSpeakingWord(null);
-      recordAppLog('warn', ['[vocabulary] pronunciation', caught]);
-      setError(locale === 'zh' ? '暂时无法播放，请再点一次发音。' : 'Tap the audio button to try again.');
-    }
-  }, [audioPlayer, locale, speakingWord, stopAudio]);
-
-  const playPhraseExampleAudio = useCallback(async (phraseId: string, dialogId: number) => {
-    if (speakingPhraseId === phraseId) {
-      stopAudio();
-      return;
-    }
-    claimAudioFocus(audioFocusOwnerRef.current);
-    const requestId = ++audioRequestRef.current;
-    setSpeakingWord(null);
-    setLoadingPhraseAudioId(phraseId);
-    setError(null);
-    try {
-      const uri = await getCachedQuestAudioUri(dialogId, 'en-US');
-      const rate = await readVoicePlaybackRate();
-      const modeChange = ensureShortPlaybackAudioMode();
-      if (modeChange) await modeChange;
-      if (requestId !== audioRequestRef.current) return;
-      audioPlayer.replace({ uri });
-      audioPlayer.setPlaybackRate(rate, 'high');
-      audioPlayer.play();
-      setSpeakingPhraseId(phraseId);
-    } catch (caught) {
-      if (requestId === audioRequestRef.current) {
-        recordAppLog('warn', ['[vocabulary] example audio', caught]);
-        setError(caught instanceof VoicePlaybackRateError
-          ? caught.messageFor(locale === 'en') : locale === 'zh' ? '暂时无法播放，请再点一次例句配音。' : 'Tap the example audio to try again.');
-        releaseAudioFocus(audioFocusOwnerRef.current);
-      }
-    } finally {
-      if (requestId === audioRequestRef.current) setLoadingPhraseAudioId(null);
-    }
-  }, [audioPlayer, locale, speakingPhraseId, stopAudio]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -876,6 +797,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
       </View>}
       {shortQueryNeedsSubmit && <Text style={styles.searchHint}>{locale === 'zh' ? '短词输入完成后，点“搜索”或键盘搜索键。' : 'For short words, press Search or the keyboard search key.'}</Text>}
 
+      {audio.problem && <Text accessibilityRole="alert" style={styles.errorBanner}>{audio.problem}</Text>}
       {error ? <Text accessibilityRole="alert" style={styles.errorBanner}>{error}</Text>
         : favoritesRejected ? <Text style={styles.searchHint}>{locale === 'zh' ? '部分收藏未保存，请重新收藏。' : 'Some favorites were not saved. Try adding them again.'}</Text>
         : listNotice ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
@@ -889,6 +811,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           initialNumToRender={6}
           maxToRenderPerBatch={6}
           windowSize={5}
+          keyboardShouldPersistTaps="handled"
           data={listPosition.items}
           keyExtractor={vocabularyItemPositionKey}
           ItemSeparatorComponent={VocabularyItemSeparator}
@@ -934,11 +857,12 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
                   </View>
                 </View>
                 <View style={styles.wordActions}>
-                  {item.kind === 'word' && hasWordRecording(item.word) && !missingWordRecordings.has(item.word) ? <DialoguePlaybackButton
+                  {item.kind === 'word' && hasWordRecording(item.word) && !audio.missing.has(item.word) ? <DialoguePlaybackButton
                     source="speech"
-                    isPlaying={speakingWord === item.word}
-                    accessibilityLabel={speakingWord === item.word ? `停止 ${item.word} 发音` : `播放 ${item.word} 发音`}
-                    onPress={() => void playWordAudio(item)}
+                    isPlaying={audio.playing === `word:${item.word}`}
+                    accessibilityLabel={audio.playing === `word:${item.word}` ? `停止 ${item.word} 发音` : `播放 ${item.word} 发音`}
+                    loading={audio.loading === `word:${item.word}`}
+                    onPress={() => void audio.toggle({ id: `word:${item.word}`, word: item.word })}
                   /> : null}
                   {scope === 'favorites' && item.learningStatus ? <View style={[styles.status, styles[`status_${item.learningStatus}`]]}>
                     <Text style={styles.statusText}>{STATUS_LABELS[item.learningStatus][locale]}</Text>
@@ -954,20 +878,33 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
                   item={item.phraseStudyItem}
                   locale={locale}
                   styles={styles}
-                  playingAudioId={speakingPhraseId}
-                  loadingAudioId={loadingPhraseAudioId}
-                  onToggleAudio={playPhraseExampleAudio}
+                  audio={audio}
                 /> : null}
               </> : (() => {
                 const localKnowledge = lookupWordKnowledge(item.word);
-                return <WordKnowledge
-                  phonetic={localKnowledge.phonetic}
-                  partOfSpeech={localKnowledge.partOfSpeech}
-                  definition={lookupStudyDefinitions(item.word)?.brief ?? (item.definition || localKnowledge.definition)}
-                  learningNotes={localKnowledge.learningNotes}
-                  frequency={localKnowledge.frequency}
-                  showMissingFrequency
-                />;
+                const definitions = lookupStudyDefinitions(item.word);
+                const expanded = expandedWord === item.word;
+                const en = locale === 'en';
+                const label = expanded ? (en ? 'Collapse card' : '收起卡片') : (en ? 'View full card' : '查看完整卡片');
+                return <>
+                  <WordKnowledge
+                    phonetic={localKnowledge.phonetic}
+                    partOfSpeech={localKnowledge.partOfSpeech}
+                    definition={definitions?.brief ?? (item.definition || localKnowledge.definition)}
+                    frequency={localKnowledge.frequency}
+                    showMissingFrequency
+                  />
+                  {expanded && <WordDetails key={item.word} word={item.word} audio={audio} en={en} styles={styles}
+                    detailed={definitions?.detailed && definitions.detailed !== definitions.brief ? definitions.detailed : null} />}
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={`${label} ${item.word}`}
+                    accessibilityState={{ expanded }} style={styles.detailToggle} onPress={() => {
+                      audio.stop();
+                      setSelection({ key: resultKey, word: expanded ? null : item.word });
+                    }}>
+                    <Text style={styles.detailLabel}>{label}</Text>
+                    <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
+                  </TouchableOpacity>
+                </>;
               })()}
               {(scope === 'favorites' && item.questTitle) || item.reviewCount > 0 || scope === 'completed' ? <Text style={styles.meta} numberOfLines={1}>
                 {scope === 'completed' && item.lastReview ? (locale === 'zh'
@@ -1092,6 +1029,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   levelBadge: { maxWidth: '100%', flexShrink: 0, paddingHorizontal: spacing.xs, paddingVertical: 3, borderRadius: borderRadius.full, backgroundColor: colors.primarySoft },
   levelBadgeText: { color: colors.primary, fontSize: 10, fontWeight: typography.weights.semibold },
   favoriteButton: { flexShrink: 0, width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
+  detailToggle: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingTop: spacing.xs },
+  detailLabel: { color: colors.primary, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
+  highlight: { color: colors.primaryDark, fontWeight: typography.weights.bold },
   exampleBlock: { marginTop: spacing.md, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
   exampleEnglishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   exampleEnglish: { flex: 1, color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 21 },

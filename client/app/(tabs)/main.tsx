@@ -35,7 +35,7 @@ import * as Speech from '../../lib/short-speech';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DialoguePlaybackButton } from '../../components/DialoguePlaybackButton';
 import { StudyMnemonic } from '../../components/StudyMnemonic';
-import { stripQuestRuby } from '../../lib/quest-text-format';
+import { additionalStudyExamples, cleanField, formatQuestExampleSourceLabel, normalizeExampleText, resolveLocalStudyExample, toQuestStudyExample, type QuestStudyExample } from '../../lib/study-examples';
 import {
   ApiResponseError,
   fetchStudyBootstrap,
@@ -63,10 +63,10 @@ import {
 import { calculateCardProgress, createStudyReviewPayload, loadProgress } from '../../lib/progress';
 import { useAppPreferences } from '../../lib/app-preferences';
 import { getTranslation, type Locale } from '../../lib/i18n';
-import { getCachedRemoteAudioUri, getCachedVocabularyExampleAudioUri, getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
+import { getLocalAudioUri, isMissingRecording, prefetchAudio } from '../../lib/audio-cache';
 import { publicClientConfig } from '../../lib/public-client-config';
 import { deviceSpeechEnabled, hasWordRecording, useExampleRecording } from '../../lib/recording-availability';
-import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
+import { studyExampleAudioUri } from '../../lib/study-example-audio';
 import { enqueueStudyReview, enqueueUndoableMastery, flushStudySyncQueue, readOfflineStudyCacheVersion, readOfflineStudySnapshot, writeOfflineStudySnapshot } from '../../lib/study-sync-queue';
 import { flushFavoriteMutations } from '../../lib/api';
 import { studyDateKey, studyDayEnd, STUDY_DAY_BOUNDARY } from '../../../shared/study-day';
@@ -85,9 +85,9 @@ import { SentenceWordPanel, type SentenceContext } from '../../components/Senten
 import { WebContentDataGate } from '../../components/WebContentDataGate';
 import { FavoriteIcon } from '../../components/FavoriteIcon';
 import { normalizeSentenceWord } from '../../lib/sentence-tools';
-import { formatWordFrequencyLabel, lookupAdditionalQuestExamples, lookupBaseVocabularyExample, lookupGenshinExampleOverride, lookupWordFrequency } from '../../lib/word-knowledge';
+import { formatWordFrequencyLabel, lookupBaseVocabularyExample, lookupGenshinExampleOverride, lookupWordFrequency } from '../../lib/word-knowledge';
 import { isExcludedGenshinQuestId } from '../../../shared/excluded-genshin-quest-ids';
-import { findBundledStudyCharacterVoiceExample, lookupLocalCharacterVoiceName } from '../../lib/character-voice-store';
+import { lookupLocalCharacterVoiceName } from '../../lib/character-voice-store';
 import { useFavorites } from '../../hooks/useFavorites';
 import { useTabBack } from '../../hooks/useTabBack';
 import { favoriteState, hydrateFavorites, persistFavorites, readPendingStudyFavoriteOverrides } from '../../lib/favorite-sync';
@@ -269,105 +269,9 @@ async function recoverPendingWidgetRatingIfNeeded(): Promise<boolean> {
   return true;
 }
 
-type QuestStudyExample = SelectedExample & {
-  exampleEn: string;
-  exampleZh: string;
-  questTarget: NonNullable<SelectedExample['questTarget']>;
-};
-
-function toQuestStudyExample(
-  example: NonNullable<ReturnType<typeof lookupGenshinExampleOverride>> | ReturnType<typeof lookupAdditionalQuestExamples>[number],
-): QuestStudyExample {
-  const dialogId = Number(example.dialogId);
-  return {
-    sourceCode: 'genshin',
-    sourceName: 'Genshin',
-    exampleEn: stripQuestRuby(example.exampleEn),
-    exampleZh: stripQuestRuby(example.exampleZh),
-    contextTitle: example.questTitle,
-    isFallback: false,
-    canOpenQuest: example.canOpenQuest ?? true,
-    questTarget: {
-      questId: example.questId,
-      version: example.version,
-      questTitle: example.questTitle,
-      speakerNameZh: example.speakerNameZh,
-      section: 'dialogue',
-      itemId: example.itemId,
-    },
-    audioTarget: example.audioAvailableEnUS && Number.isSafeInteger(dialogId) && dialogId > 0
-      ? { type: 'quest', dialogId }
-      : null,
-  };
-}
-
-function formatQuestExampleSourceLabel(target: { questTitle: string; speakerNameZh?: string | null; version: string }, en: boolean) {
-  const speakerName = target.speakerNameZh?.trim();
-  return [
-    en ? `Quest: ${target.questTitle}` : `任务：${target.questTitle}`,
-    speakerName ? (en ? `Speaker: ${speakerName}` : `角色：${speakerName}`) : null,
-    `v${target.version}`,
-  ].filter(Boolean).join(' · ');
-}
-
-function resolveLocalStudyExample(card: StudyQueueCard): SelectedExample | null {
-  const cardFields = card.fields ?? [];
-  const word = cleanField(cardFields[0] || card.front || '');
-  if (!word) return null;
-
-  const curated = lookupGenshinExampleOverride(word);
-  const questMatch = curated && !isExcludedGenshinQuestId(curated.questId)
-    ? toQuestStudyExample(curated)
-    : null;
-  if (questMatch?.audioTarget) return questMatch;
-  const otherVoicedQuest = lookupAdditionalQuestExamples(word).find(example =>
-    example.audioAvailableEnUS && Number.isSafeInteger(example.dialogId) && Number(example.dialogId) > 0
-    && !isExcludedGenshinQuestId(example.questId),
-  );
-  if (otherVoicedQuest) return toQuestStudyExample(otherVoicedQuest);
-
-  const characterMatch = findBundledStudyCharacterVoiceExample(word);
-  if (characterMatch) {
-    return {
-      sourceCode: 'genshin',
-      sourceName: '有声素材',
-      exampleEn: stripQuestRuby(characterMatch.en),
-      exampleZh: stripQuestRuby(characterMatch.zh),
-      contextTitle: lookupLocalCharacterVoiceName(characterMatch.characterId) ?? '角色语音',
-      isFallback: false,
-      audioTarget: { type: 'character', characterId: characterMatch.characterId, lineId: characterMatch.lineId },
-    };
-  }
-  if (questMatch) return questMatch;
-  return null;
-}
-
 const SELECTED_DECK_KEY = 'selectedDeckId';
 const AUDIO_PREFETCH_COUNT = 4;
 
-
-function cleanField(value: string | undefined | null): string {
-  if (!value) return '';
-  return stripQuestRuby(value)
-    .replace(/\\n/g, ' ')
-    .replace(/[\r\n]+/g, ' ')
-    .replace(/\[sound:[^\]]+\]/g, '')
-    .replace(/<img[^>]*>/gi, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\b\d+-[A-Za-z0-9_-]+\.(png|jpe?g|gif|webp)\b/gi, '')
-    .replace(/Word\s*List\s*\d+/gi, '')
-    .replace(/\.mp3/gi, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function normalizeExampleText(value: string): string {
-  return cleanField(value).toLocaleLowerCase().replace(/[^\p{L}\p{N}']+/gu, ' ').trim();
-}
 
 function toStudyExampleMetadata(example: SelectedExample | StudyExampleMetadata | null | undefined): StudyExampleMetadata | null {
   if (!example) return null;
@@ -1113,7 +1017,7 @@ function MainContent() {
         const copiedCard = copyStudyExampleFromCard(card, preparedCard);
         if (!filterNonGenshinExamples || hasGenshinDialogueExample(copiedCard)) return copiedCard;
       }
-      const enrichedCard = applyStudyExampleToCard(card, resolveLocalStudyExample(card));
+      const enrichedCard = applyStudyExampleToCard(card, resolveLocalStudyExample(cleanField(card.fields?.[0] || card.front)));
       preparedCardsById.set(card.id, enrichedCard);
       return enrichedCard;
     };
@@ -1994,13 +1898,7 @@ function MainContent() {
   const moreExamplesExpanded = showBack && visitKey !== null && expandedExampleVisit === visitKey;
   const additionalExamples = useMemo(() => {
     if (!showBack || isPhraseCard || !word) return [];
-    const primaryText = normalizeExampleText(exampleEn);
-    return lookupAdditionalQuestExamples(word)
-      .filter((candidate) => candidate.questId !== visibleSelectedExample?.questTarget?.questId
-        && !isExcludedGenshinQuestId(candidate.questId)
-        && normalizeExampleText(candidate.exampleEn) !== primaryText)
-      .slice(0, 2)
-      .map(toQuestStudyExample);
+    return additionalStudyExamples(word, exampleEn, visibleSelectedExample?.questTarget?.questId);
   }, [exampleEn, isPhraseCard, showBack, visibleSelectedExample?.questTarget?.questId, word]);
   useEffect(() => {
     if (showBack) return;
@@ -2152,21 +2050,11 @@ function MainContent() {
       });
     };
     try {
-      let uri: string | null;
       if (Platform.OS === 'web' && publicClientConfig.localMode) {
         speakWithDevice();
         return;
-      } else if (target?.type === 'quest') {
-        uri = await getCachedQuestAudioUri(target.dialogId, 'en-US', 10_000);
-      } else if (target?.type === 'character') {
-        uri = await getCachedRemoteAudioUri(
-          `character:${target.characterId}:${target.lineId}`,
-          getCharacterVoiceAudioUrl(target.characterId, target.lineId),
-          10_000,
-        );
-      } else {
-        uri = await getCachedVocabularyExampleAudioUri(word, text, questTarget);
       }
+      const uri = await studyExampleAudioUri(word, text, target, questTarget);
       if (!ownsRequest()) return;
       if (!uri) {
         recordAppLog('warn', ['[study-example-audio] remote example recording is not indexed', { word, target }]);
