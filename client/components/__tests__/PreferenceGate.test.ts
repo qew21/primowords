@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, createRef, useImperativeHandle } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Platform } from 'react-native';
 import { recordAppLog } from '../../lib/app-logger';
@@ -55,9 +55,10 @@ jest.mock('../../lib/study-preferences-cache', () => ({
 const noPlan = { hasStudyPreferences: false, wordStudyEnabled: true, locale: 'zh' } as StudyPreferences;
 const configured = { ...noPlan, hasStudyPreferences: true, locale: 'en' as const };
 let view: ReactTestRenderer;
-let preferences: ReturnType<typeof useAppPreferences>;
+const preferences = createRef<ReturnType<typeof useAppPreferences>>();
 function Screen() {
-  preferences = useAppPreferences();
+  const app = useAppPreferences();
+  useImperativeHandle(preferences, () => app, [app]);
   return createElement(AppBottomNav, { active: 'quests' });
 }
 async function mount(name = '(tabs)') {
@@ -147,7 +148,7 @@ test.each([true, false])('a retry due during a save runs only when the save did 
   }));
   await mount();
   await act(async () => {
-    const work = preferences.updateAppPreferences({ locale: 'en' });
+    const work = preferences.current!.updateAppPreferences({ locale: 'en' });
     jest.advanceTimersByTime(15_000);
     expect(fetchStudyPreferences).toHaveBeenCalledTimes(1);
     finish();

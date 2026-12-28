@@ -1,4 +1,4 @@
-import { createElement } from 'react';
+import { createElement, createRef, useImperativeHandle } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { recordAppLog } from '../../lib/app-logger';
@@ -32,14 +32,24 @@ beforeEach(() => {
 });
 afterEach(() => act(() => view.unmount()));
 
-test('a failed position read never interrupts reading or overwrites the last position', async () => {
-  jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(failure);
-  let position!: ReturnType<typeof useArchivePosition>;
+// Expose only the last committed render, including after a retry or locale change.
+function observeReader<T>(useSnapshot: () => T) {
+  const ref = createRef<T>();
   function Reader() {
-    position = useArchivePosition({ current: null }, 'books:1:EN');
+    const snapshot = useSnapshot();
+    useImperativeHandle(ref, () => snapshot, [snapshot]);
     return null;
   }
+  return { Reader, read: () => ref.current! };
+}
+
+test('a failed position read never interrupts reading or overwrites the last position', async () => {
+  jest.mocked(AsyncStorage.getItem).mockRejectedValueOnce(failure);
+  const { Reader, read } = observeReader(function usePosition() {
+    return useArchivePosition({ current: null }, 'books:1:EN');
+  });
   await act(async () => { view = create(createElement(Reader)); });
+  const position = read();
   expect(recordAppLog).toHaveBeenCalledWith('warn', expect.arrayContaining([failure]));
   expect(position).not.toHaveProperty('error');
   position.onViewport(200);
@@ -53,45 +63,41 @@ test('version and voice catalog failures stay local to each control and version 
   const versions = [{ version: '1.0', date: '2020-09-28', addedCount: 3, questCount: 3 }];
   jest.mocked(readLocalQuestVersions).mockRejectedValueOnce(failure).mockResolvedValueOnce(versions);
   jest.mocked(loadLocalBattleVoiceCatalogAsync).mockRejectedValueOnce(failure);
-  let directory!: ReturnType<typeof useQuestVersions>;
-  let voices!: ReturnType<typeof useBattleVoiceCatalog>;
-  function Directory() {
-    directory = useQuestVersions(true, '1.0');
-    voices = useBattleVoiceCatalog();
-    return null;
-  }
-  await act(async () => { view = create(createElement(Directory)); });
+  const { Reader, read } = observeReader(function useDirectory() {
+    return { directory: useQuestVersions(true, '1.0'), voices: useBattleVoiceCatalog() };
+  });
+  await act(async () => { view = create(createElement(Reader)); });
+  const { directory, voices } = read();
   expect(directory.error).toEqual('Could not load the version list.');
   expect(voices.error).toEqual('Reopen to retry');
   expect(voices.catalog).toBeNull();
   expect(recordAppLog).toHaveBeenCalledTimes(2);
   await act(async () => directory.retry());
-  expect(directory.versions).toEqual(versions);
-  expect(directory.error).toBeNull();
+  expect(read().directory.versions).toEqual(versions);
+  expect(read().directory.error).toBeNull();
   expect(loadLocalBattleVoiceCatalogAsync).toHaveBeenCalledTimes(1);
 });
 
 test('voice and Korean text failures follow the current locale without reloading until retry', async () => {
   jest.mocked(readReaderAsset).mockRejectedValueOnce(failure);
   jest.mocked(readKoreanReaderScope!).mockRejectedValueOnce(failure).mockResolvedValueOnce(['이름', {}]);
-  let voice!: ReturnType<typeof useBundledVoiceAudioIds>;
-  let korean!: ReturnType<typeof useKoreanReaderLocales>;
-  function Reader() {
-    voice = useBundledVoiceAudioIds('character', 'ko-KR', true);
-    korean = useKoreanReaderLocales('character', '1', true);
-    return null;
-  }
+  const { Reader, read } = observeReader(function useLocales() {
+    return {
+      voice: useBundledVoiceAudioIds('character', 'ko-KR', true),
+      korean: useKoreanReaderLocales('character', '1', true),
+    };
+  });
   await act(async () => { view = create(createElement(Reader)); });
-  expect(voice.error).toBe('Voice audio unavailable.');
-  expect(korean.error).toBe('Retry loading Korean text');
+  expect(read().voice.error).toBe('Voice audio unavailable.');
+  expect(read().korean.error).toBe('Retry loading Korean text');
   expect(recordAppLog).toHaveBeenCalledTimes(2);
   mockLocale = 'zh';
   act(() => view.update(createElement(Reader)));
-  expect(voice.error).toBe('配音暂不可用。');
-  expect(korean.error).toBe('重新加载韩文文本');
+  expect(read().voice.error).toBe('配音暂不可用。');
+  expect(read().korean.error).toBe('重新加载韩文文本');
   expect(readReaderAsset).toHaveBeenCalledTimes(1);
   expect(readKoreanReaderScope).toHaveBeenCalledTimes(1);
-  await act(async () => korean.retry());
-  expect(korean.data).toEqual(['이름', {}]);
-  expect(korean.error).toBeUndefined();
+  await act(async () => read().korean.retry());
+  expect(read().korean.data).toEqual(['이름', {}]);
+  expect(read().korean.error).toBeUndefined();
 });
