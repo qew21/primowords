@@ -11,7 +11,7 @@ import { AppPreferenceProvider, PreferenceGate } from '../components/PreferenceG
 import { useOptionalAppPreferences } from '../lib/app-preferences';
 import { installAppLogger } from '../lib/app-logger';
 import { pruneKnownAudioCachesInBackground } from '../lib/audio-cache-eviction';
-import { restoreAuthentication, subscribeToAuthExpired, subscribeToAuthState, usesWebCookieSession, WEB_AUTH_CHANGE_KEY } from '../lib/api';
+import { restoreAuthentication, setNativeSessionForeground, subscribeToAuthExpired, subscribeToAuthState, usesWebCookieSession, WEB_AUTH_CHANGE_KEY } from '../lib/api';
 import { getWebAuthTokenStorageKey, hasStoredWebAuthToken } from '../lib/secure-store.web';
 import { PUSHED_SCREEN_OPTIONS } from '../lib/navigation';
 import { clearLegacyVoicedOnlyPreference } from '../lib/study-preferences';
@@ -96,6 +96,16 @@ function AppNavigation({ publicReadOnly }: { publicReadOnly: boolean }) {
     if (questReturn) router.replace({ pathname: '/login', params: { questReturn } });
     else router.replace('/login');
   }), [publicReadOnly, router]);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    setNativeSessionForeground(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
+    const subscription = AppState.addEventListener('change', state => setNativeSessionForeground(state === 'active'));
+    return () => {
+      subscription.remove();
+      setNativeSessionForeground(false);
+    };
+  }, []);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;

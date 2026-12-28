@@ -30,6 +30,11 @@ import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
 import { FeedbackSubmissionError } from './feedback-message';
 import { getNativeSessionExpired, updateNativeSession } from './native-session';
+import {
+  cancelDeviceSessionUpgrade, isLegacyJwt, notifyBusinessRequestSucceeded,
+  revokeLegacySession, startDeviceSessionUpgrade,
+} from './device-session-upgrade';
+export { setNativeSessionForeground } from './device-session-upgrade';
 export { getNativeSessionExpired } from './native-session';
 import { setStudyActivityAccount } from './study-activity-queue';
 import { hasBuiltinStudyCatalog } from './builtin-study-catalog';
@@ -205,8 +210,11 @@ let webAuthRestore: Promise<boolean> | null = null;
 let tokenRead: Promise<string | null> | null = null;
 let tokenRevision = 0;
 let authChange: Promise<void> | null = null;
+// Login and logout serialize behind a credential write. Readers can keep
+// using the current token while a background upgrade waits for SecureStore.
+let upgradeWrite: Promise<void> | null = null;
 function changeAuth(operation: () => Promise<void>): Promise<void> {
-  const previous = authChange;
+  const previous = authChange ?? upgradeWrite;
   const work = (previous ? previous.catch(() => undefined) : Promise.resolve()).then(operation);
   authChange = work;
   void work.finally(() => { if (authChange === work) authChange = null; }).catch(() => undefined);
@@ -366,7 +374,35 @@ async function requestWebSession(method: 'GET' | 'POST' | 'DELETE', credentials?
 }
 
 export async function restoreAuthentication(refresh = false): Promise<boolean> {
-  if (!usesWebCookieSession) return Boolean(await getToken());
+  if (!usesWebCookieSession) {
+    const token = await getToken();
+    if (Platform.OS !== 'web' && !publicClientConfig.localMode && isLegacyJwt(token) && token === tokenCache) {
+      const revision = tokenRevision;
+      const current = () => revision === tokenRevision && tokenCache === token && !authChange;
+      startDeviceSessionUpgrade({
+        revision,
+        jwt: token,
+        endpoint: () => getApiUrl('/api/auth/device-session'),
+        owner: async () => (await getStoredUser())?.id,
+        save: async (userId, replacement) => {
+          if ((await getStoredUser())?.id !== userId || !current()) return;
+          const write = SecureStore.setItemAsync('authToken', replacement);
+          upgradeWrite = write;
+          try {
+            await write;
+            if (!current()) return;
+            // This is the same owner. Changing tokenRevision would discard
+            // valid responses for in-flight ratings, preferences and favorites.
+            tokenCache = replacement;
+            updateNativeSession('renewed');
+          } finally {
+            upgradeWrite = null;
+          }
+        },
+      });
+    }
+    return Boolean(token);
+  }
   if (webAuthRestore && !refresh) return webAuthRestore;
   if (!refresh && webAuthInitialized) return Boolean(webSessionUserId || tokenCache);
 
@@ -442,11 +478,15 @@ export async function signOutSession(): Promise<void> {
   }
   const revision = tokenRevision;
   const token = await getToken();
+  if (revision !== tokenRevision) return;
   if (token?.startsWith('device1.')) {
     const response = await fetchWithDebug(getApiUrl('/api/auth/token'), {
       method: 'DELETE', headers: { Authorization: 'Bearer ' + token },
     }, 6000);
     if (!response.ok && response.status !== 401) throw new Error('设备会话注销未完成，请联网重试。');
+  } else if (Platform.OS !== 'web' && !publicClientConfig.localMode && isLegacyJwt(token)) {
+    cancelDeviceSessionUpgrade();
+    void revokeLegacySession(() => getApiUrl('/api/auth/token'), token);
   }
   if (revision === tokenRevision) await clearToken();
 }
@@ -469,6 +509,7 @@ export async function renewNativeSession(password: string): Promise<void> {
       throw new Error('账号已切换，本机记录已保留。');
     }
     await SecureStore.setItemAsync('authToken', data.token);
+    cancelDeviceSessionUpgrade();
     tokenRevision++;
     tokenCache = data.token;
     invalidateStudyPreferencesCache();
@@ -479,6 +520,7 @@ export async function renewNativeSession(password: string): Promise<void> {
 
 export function setToken(token: string, user?: MobileUser | string): Promise<void> {
   return changeAuth(async () => {
+    cancelDeviceSessionUpgrade();
     const userId = typeof user === 'string' ? user : user?.id;
     tokenRevision += 1;
     const previousUser = await getStoredUser();
@@ -505,6 +547,7 @@ export function setToken(token: string, user?: MobileUser | string): Promise<voi
 }
 
 async function resetLocalAuthentication(): Promise<void> {
+  cancelDeviceSessionUpgrade();
   tokenRevision += 1;
   tokenCache = null;
   webSessionUserId = null;
@@ -683,6 +726,7 @@ export async function apiFetch(
   };
   let requestAuthRevision: number | null = null;
   let requestWebUserId: string | null = null;
+  let requestToken: string | null = null;
 
   // Only string bodies are JSON. Avoid relying on `instanceof FormData` here:
   // React Native may provide FormData across a different JS realm, and adding
@@ -699,7 +743,6 @@ export async function apiFetch(
     if (token || webSessionUserId) {
       requestAuthRevision = tokenRevision;
       requestWebUserId = webSessionUserId;
-      if (token) headers.Authorization = `Bearer ${token}`;
     }
     // Keep local state available, but never replay a rejected credential.
     // Public version checks and login use skipAuth and still reach the server.
@@ -713,6 +756,11 @@ export async function apiFetch(
       return { ...clientBuildMetadata(), installationId: null };
     });
     if (revision !== tokenRevision) throw new Error('账号已切换，请重试；本机记录已保留。');
+    // An in-place session upgrade may have finished during metadata I/O.
+    if (token && tokenCache) {
+      requestToken = tokenCache;
+      headers.Authorization = `Bearer ${requestToken}`;
+    }
     if (client.installationId) headers['X-Mobile-Installation-Id'] = client.installationId;
     headers['X-Mobile-App-Version'] = client.appVersion;
     if (client.buildNumber) headers['X-Mobile-Build-Number'] = client.buildNumber;
@@ -730,10 +778,18 @@ export async function apiFetch(
     }
   }
   const response = await fetchWithDebug(url, { ...rest, headers, ...(usesWebCookieSession ? { credentials: 'include' } : {}) }, timeoutMs);
+  if (response.ok && requestAuthRevision === tokenRevision && isLegacyJwt(requestToken) && requestToken === tokenCache) {
+    notifyBusinessRequestSucceeded();
+  }
   if (response.status === 401 && !skipAuth && requestAuthRevision !== null
     && !['/api/auth/password', '/api/auth/account'].includes(path)) {
     if (Platform.OS === 'web') await expireSessionForRevision(requestAuthRevision);
     else if (requestAuthRevision === tokenRevision) {
+      if (requestToken !== tokenCache) {
+        // Never replay a write, expire the replacement or mark the offline
+        // queue as requiring login because of a late legacy response.
+        throw new ApiResponseError('登录状态已更新，请重试。', 503);
+      }
       recordAppLog('warn', ['[auth] native session rejected', path.split('?')[0]]);
       updateNativeSession('expired');
     }
