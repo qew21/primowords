@@ -151,10 +151,14 @@ test('a confirmed expiration keeps the title, content and files until a separate
   await press('选择图片');
   send.mockImplementationOnce(async () => { mockExpired = true; throw new FeedbackSubmissionError(401); });
   await press('提交');
-  expect(renewal()).toHaveLength(1);
+  expect(renewal()).toHaveLength(0);
   expect(content()).not.toMatch(/unauthorized|401|Please retry/);
-  expect(button('提交').disabled).toBe(true);
+  expect(content()).not.toContain('提交');
   expect(view.root.findAllByProps({ accessibilityLabel: '当前密码' })).toHaveLength(0);
+  await press('重新登录');
+  expect(renewal()).toHaveLength(1);
+  await press('返回反馈');
+  expect(input('反馈内容').value).toBe('draft');
   await press('重新登录');
   jest.mocked(renewNativeSession).mockRejectedValueOnce(new ApiResponseError('private detail', 401));
   enter('当前密码', 'first');
@@ -178,8 +182,9 @@ test('a known expired session offers recovery on open without sending anything',
   mockExpired = true;
   await mount('en');
   enter('Details', 'draft');
+  expect(content()).not.toContain('Submit');
+  await press('Sign in again');
   expect(renewal()[0].props.locale).toBe('en');
-  expect(button('Submit').disabled).toBe(true);
   expect(send).not.toHaveBeenCalled();
 });
 

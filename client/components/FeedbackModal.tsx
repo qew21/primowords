@@ -131,6 +131,8 @@ export function FeedbackModal({
   const [logLineCount, setLogLineCount] = useState(0);
   const [exportingLogs, setExportingLogs] = useState(false);
   const [logExported, setLogExported] = useState(false);
+  const [renewing, setRenewing] = useState(false);
+  const showLogin = visible && needsRenewal && renewing;
   const { versionInfo } = useUpdateManager();
   const insets = useSafeAreaInsets();
   const t = (key: string) => getTranslation(locale, key);
@@ -155,13 +157,14 @@ export function FeedbackModal({
     setNotice(null);
     setError(null);
     setNeedsRenewal(getNativeSessionExpired());
+    setRenewing(false);
     setLogLineCount(collectLogs().length);
     return () => { session.current += 1; };
   }, [visible]);
 
   useEffect(() => {
-    if (visible && needsRenewal) form.current?.scrollTo({ y: 0, animated: false });
-  }, [visible, needsRenewal]);
+    if (showLogin) form.current?.scrollTo({ y: 0, animated: false });
+  }, [showLogin]);
 
   const close = () => {
     session.current += 1;
@@ -306,12 +309,13 @@ export function FeedbackModal({
     }
   };
 
+  const backToDraft = () => { Keyboard.dismiss(); setRenewing(false); };
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={showLogin ? backToDraft : close}>
       <KeyboardViewport style={styles.keyboard}>
         <View style={styles.backdrop}>
           <View style={[styles.card, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
-            <Text style={styles.title}>{t('feedback.title')}</Text>
+            <Text style={styles.title}>{showLogin ? (locale === 'zh' ? '重新登录' : 'Sign in again') : t('feedback.title')}</Text>
             <FormScrollView
               ref={form}
               style={styles.formScroll}
@@ -319,11 +323,12 @@ export function FeedbackModal({
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              {visible && needsRenewal && <SessionRenewal locale={locale} onRenewed={() => {
+              {showLogin ? <SessionRenewal locale={locale} expanded onRenewed={() => {
+                backToDraft();
                 setNeedsRenewal(false);
                 setError(null);
                 setNotice(locale === 'zh' ? '已登录，请确认内容后提交。' : 'Signed in. Review your feedback and submit when ready.');
-              }} />}
+              }} /> : <>
               <Text style={styles.fieldLabel}>{t('feedback.typeLabel')}</Text>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -449,18 +454,22 @@ export function FeedbackModal({
               >
                 <Text style={styles.secondaryButtonText}>{t(exportingLogs ? 'feedback.exportingLogs' : logExported ? 'feedback.logsExported' : 'feedback.exportLogs')}</Text>
               </TouchableOpacity> : null}
+              </>}
             </FormScrollView>
-            {length > MAX_CONTENT_LENGTH ? <Text accessibilityLiveRegion="polite" style={styles.error}>
+            {showLogin ? null : length > MAX_CONTENT_LENGTH ? <Text accessibilityLiveRegion="polite" style={styles.error}>
               {locale === 'zh' ? '请将反馈内容缩短到 5000 字以内。' : 'Shorten the feedback to 5,000 characters or fewer.'}
             </Text> : error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
               : notice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text> : null}
             <View style={styles.actions}>
-              <TouchableOpacity accessibilityRole="button" style={styles.secondaryButton} onPress={close} activeOpacity={0.9}>
-                <Text style={styles.secondaryButtonText}>{t('feedback.close')}</Text>
+              <TouchableOpacity accessibilityRole="button" style={styles.secondaryButton} onPress={showLogin ? backToDraft : close} activeOpacity={0.9}>
+                <Text style={styles.secondaryButtonText}>{showLogin ? (locale === 'zh' ? '返回反馈' : 'Back to draft') : t('feedback.close')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, !canSubmit && styles.disabled]} onPress={() => void submit()} activeOpacity={0.9} disabled={!canSubmit}>
+              {showLogin ? null : needsRenewal ? <TouchableOpacity accessibilityRole="button" style={styles.primaryButton}
+                onPress={() => { Keyboard.dismiss(); setRenewing(true); }} activeOpacity={0.9}>
+                <Text style={styles.primaryButtonText}>{locale === 'zh' ? '重新登录' : 'Sign in again'}</Text>
+              </TouchableOpacity> : <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, !canSubmit && styles.disabled]} onPress={() => void submit()} activeOpacity={0.9} disabled={!canSubmit}>
                 <Text style={styles.primaryButtonText}>{submitting ? t('feedback.submitting') : t('feedback.submit')}</Text>
-              </TouchableOpacity>
+              </TouchableOpacity>}
             </View>
           </View>
         </View>
@@ -508,8 +517,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   notice: { marginTop: spacing.sm, color: colors.primaryDark, fontSize: typography.sizes.sm, lineHeight: 20 },
   disabled: { opacity: 0.55 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
-  primaryButton: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.full },
+  primaryButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.full },
   primaryButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  secondaryButton: { backgroundColor: colors.muted, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.full },
+  secondaryButton: { minHeight: 44, justifyContent: 'center', backgroundColor: colors.muted, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.full },
   secondaryButtonText: { color: colors.foreground, fontSize: typography.sizes.sm, fontWeight: typography.weights.medium },
 });
