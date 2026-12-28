@@ -414,6 +414,7 @@ function notifyOtherWebTabs() {
 export async function signIn(email: string, password: string): Promise<void> {
   if (!usesWebCookieSession) {
     const data = await login(email, password);
+    if (!data.token || !data.user?.id) throw new Error('登录信息不完整，请重试。');
     await setToken(data.token, data.user);
     return;
   }
@@ -1201,7 +1202,7 @@ function getGameVoiceUrl(path: string) {
   if (!['http:', 'https:'].includes(origin.protocol) || origin.pathname !== '/' || origin.username || origin.password || origin.search || origin.hash) {
     throw new Error('语音服务器地址必须是 HTTP(S) origin。');
   }
-  return new URL(path, origin).href;
+  return new URL(path, origin.href).href;
 }
 
 export function getQuestAudioUrl(dialogId: number, language: GameVoiceLanguage = 'en-US') {
