@@ -3,6 +3,7 @@ import { Alert, Linking, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { fetchMobileReleaseInfo } from '../lib/api';
+import { recordAppLog } from '../lib/app-logger';
 import {
   type AppVersionInfo,
   type MobileReleaseInfo,
@@ -28,6 +29,15 @@ type UpdateContextValue = {
 };
 
 const UpdateContext = createContext<UpdateContextValue | null>(null);
+
+async function openStoreLink(url: string) {
+  try {
+    await Linking.openURL(url);
+  } catch (error) {
+    recordAppLog('warn', ['[update] open store', error]);
+    Alert.alert('Please open the app store to update.');
+  }
+}
 
 function getReleaseChannel() {
   const releaseChannel = Constants.expoConfig?.extra?.releaseChannel;
@@ -73,7 +83,7 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    await Linking.openURL(release.storeUrl);
+    await openStoreLink(release.storeUrl);
   }, [release?.storeUrl]);
 
   const checkForUpdates = useCallback(
@@ -107,7 +117,7 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
             if (nextRelease?.storeUrl) {
               Alert.alert('Update available', `Install version ${nextRelease.version} from the app store?`, [
                 { text: 'Later', style: 'cancel' },
-                { text: 'Open store', onPress: () => { void Linking.openURL(nextRelease.storeUrl!); } },
+                { text: 'Open store', onPress: () => { void openStoreLink(nextRelease.storeUrl!); } },
               ]);
             } else {
               Alert.alert('Update available', `Version ${nextRelease?.version} is available from the app store.`);
@@ -120,11 +130,8 @@ export function UpdateProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to check for app store updates';
-        setStatusText(message);
-        if (manual) {
-          Alert.alert('Update check failed', message);
-        }
+        recordAppLog('warn', ['[update] check', error]);
+        if (manual) Alert.alert('Unable to check for updates. Please try again later.');
       } finally {
         checkingRef.current = false;
         setChecking(false);

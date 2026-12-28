@@ -1,4 +1,5 @@
 import { readVoicePlaybackRate, VoicePlaybackRateError } from '../lib/voice-playback-rate';
+import { actionFailure } from '../lib/action-message';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { claimAudioFocus, registerAudioFocus, releaseAudioFocus } from '../lib/audio-focus';
@@ -52,7 +53,7 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
     const request = ++requestId.current;
     onErrorChange(null);
     setLoading(true);
-    const fallbackError = locale === 'zh' ? '配音播放失败，请重试' : 'Could not play voice audio';
+    const fallbackError = locale === 'zh' ? '暂时无法播放，请重试。' : 'Could not play audio. Try again.';
     try {
       if (dialogue?.speechText !== undefined) {
         if (!dialogue.speechText.trim()) throw new Error(fallbackError);
@@ -60,7 +61,12 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
         if (request !== requestId.current) return;
         cancelSpeech.current = startLocalQuestSpeech(dialogue.speechText, dialogue.language, rate, {
           onDone: () => { if (request === requestId.current) { cancelSpeech.current = null; stop(); } },
-          onError: error => { if (request === requestId.current) { cancelSpeech.current = null; stop(); onErrorChange(error.message); } },
+          onError: error => {
+            if (request !== requestId.current) return;
+            cancelSpeech.current = null;
+            stop();
+            onErrorChange(actionFailure(error, fallbackError));
+          },
         });
         setPlaying(true);
         return;
@@ -75,16 +81,17 @@ export function SavedVoiceAudioButton({ uri, dialogue, locale, onErrorChange }: 
       audio.onended = stop;
       audio.onerror = () => {
         if (request !== requestId.current) return;
+        const error = audio.error;
         stop();
-        onErrorChange(fallbackError);
+        onErrorChange(actionFailure(error ?? 'Voice audio could not load', fallbackError));
       };
       await audio.play();
       if (request === requestId.current) setPlaying(true);
     } catch (error) {
       if (request !== requestId.current) return;
       stop();
-      onErrorChange(error instanceof VoicePlaybackRateError
-        ? error.messageFor(locale === 'en') : error instanceof Error ? error.message : fallbackError);
+      onErrorChange(actionFailure(error, error instanceof VoicePlaybackRateError
+        ? error.messageFor(locale === 'en') : fallbackError));
     } finally {
       if (request === requestId.current) setLoading(false);
     }

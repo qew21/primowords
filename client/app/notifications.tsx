@@ -1,7 +1,9 @@
 import { useAppPreferences } from '../lib/app-preferences';
 import { useThemeStyles, useAppTheme } from '../components/AppThemeProvider';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { recordAppLog } from '../lib/app-logger';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   fetchNotifications,
@@ -9,7 +11,6 @@ import {
   getStoredUser,
   markAllNotificationsRead,
   markNotificationRead,
-  type MobileUser,
 } from '../lib/api';
 import {
   readNotificationListCache,
@@ -21,6 +22,23 @@ import type { AppNotification, NotificationListResponse } from '../types/notific
 import type { AppLocale } from '../../shared/preferences';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import { useSafeBack } from '../hooks/useSafeBack';
+
+type LoadSource = 'initial' | 'retry' | 'refresh' | 'more';
+
+function checkPage(page: NotificationListResponse, cursor: string | null) {
+  if (!page || !Array.isArray(page.notifications)
+    || page.notifications.some(item => !item || typeof item.id !== 'string' || !item.id ||
+      typeof item.title !== 'string' || typeof item.body !== 'string' || typeof item.isRead !== 'boolean' ||
+      !Number.isFinite(Date.parse(item.publishedAt)))
+    || (page.nextCursor !== null && (typeof page.nextCursor !== 'string' || !page.nextCursor ||
+      page.nextCursor === cursor || !page.notifications.length))) {
+    throw new Error('Invalid notification page');
+  }
+}
+
+function logIssue(operation: string, error: unknown) {
+  recordAppLog('warn', [`[notifications] ${operation}`, error]);
+}
 
 function formatDate(value: string, locale: AppLocale) {
   try {
@@ -41,122 +59,145 @@ export default function NotificationsScreen() {
   const goBack = useSafeBack();
   const insets = useSafeAreaInsets();
   const { locale } = useAppPreferences();
-  const [user, setUser] = useState<MobileUser | null>(null);
-  const [items, setItems] = useState<AppNotification[]>([]);
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const router = useRouter();
+  const zh = locale === 'zh';
+  const [page, setPage] = useState<NotificationListResponse | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [loading, setLoading] = useState<LoadSource | null>('initial');
+  const [issue, setIssue] = useState<'login' | 'retry' | 'more' | null>(null);
+  const [markAll, setMarkAll] = useState<'busy' | 'retry' | null>(null);
+  const latest = useRef<NotificationListResponse | null>(null);
+  const owner = useRef<string | null>(null);
+  const request = useRef(0);
+  const busy = useRef(false);
+  const reading = useRef(new Set<string | null>());
+  const readVersion = useRef(0);
+  const writes = useRef(Promise.resolve());
+  const unreadCount = page ? page.notifications.filter(item => !item.isRead).length : 0;
 
-  const unreadCount = useMemo(() => items.filter((item) => !item.isRead).length, [items]);
+  // Serialize list snapshots and summary patches, including concurrent reads.
+  const persist = useCallback((id: string, write: () => Promise<void>) => {
+    writes.current = writes.current.then(async () => {
+      if (owner.current === id) await write();
+    }).catch(error => logIssue('cache write', error));
+  }, []);
+  const display = useCallback((value: NotificationListResponse | null) => {
+    latest.current = value;
+    setPage(value);
+  }, []);
 
-  const persistList = useCallback((currentUser: MobileUser, data: NotificationListResponse) => (
-    writeNotificationListCache(currentUser.id, data)
-  ), []);
-
-  const loadFirstPage = useCallback(async (currentUser: MobileUser, force = false) => {
-    if (!force) {
-      const cached = await readNotificationListCache(currentUser.id);
-      if (cached) {
-        setItems(cached.data.notifications);
-        setNextCursor(cached.data.nextCursor);
+  const load = useCallback(async (source: LoadSource, retryPage = false) => {
+    if (busy.current) return;
+    const more = source === 'more';
+    const cursor = more ? latest.current?.nextCursor : null;
+    if (more && !cursor) return;
+    busy.current = true;
+    const token = ++request.current;
+    const current = () => token === request.current;
+    setLoading(source);
+    try {
+      const user = await getStoredUser();
+      if (!current()) return;
+      if (!user || owner.current !== user.id) {
+        display(null);
+        setExpandedId(null);
+        setMarkAll(null);
+        owner.current = user?.id ?? null;
+        if (!user || more) {
+          setIssue(user ? 'retry' : 'login');
+          return;
+        }
       }
+      const id = user.id;
+      let force = source === 'retry' || source === 'refresh' || retryPage;
+      if (source === 'initial') {
+        try {
+          const cached = await readNotificationListCache(id);
+          if (!current()) return;
+          if (cached) {
+            checkPage(cached.data, null);
+            if (cached.data.notifications.length) display(cached.data);
+          }
+        } catch (error) {
+          logIssue('cache read', error);
+          if (!current()) return;
+          force = true;
+        }
+      }
+      if (!more) {
+        // The badge is independent of the list and must never hold it back.
+        const version = readVersion.current;
+        void fetchNotificationSummary(force).then(summary => {
+          if (current() && readVersion.current === version) persist(id, () => writeNotificationSummaryCache(id, summary));
+        }).catch(error => logIssue('summary', error));
+      }
+      const result = await fetchNotifications(cursor, 20, force);
+      if (!current()) return;
+      checkPage(result, cursor ?? null);
+      const previous = new Map(latest.current?.notifications.map(item => [item.id, item]));
+      const notifications = more ? [...previous.values()] : [];
+      for (const item of result.notifications) {
+        const prior = previous.get(item.id);
+        if (more && prior) continue;
+        // Opening a cached notification may finish before the first page.
+        notifications.push(prior?.isRead && !item.isRead ? { ...item, isRead: true, readAt: prior.readAt } : item);
+      }
+      const next = { notifications, nextCursor: result.nextCursor };
+      display(next);
+      setIssue(null);
+      persist(id, () => writeNotificationListCache(id, next));
+    } catch (error) {
+      logIssue(source, error);
+      if (current()) setIssue(more ? 'more' : 'retry');
+    } finally {
+      if (current()) { busy.current = false; setLoading(null); }
     }
-    const [result, summary] = await Promise.all([fetchNotifications(null, 20, force), fetchNotificationSummary(force)]);
-    setItems(result.notifications);
-    setNextCursor(result.nextCursor);
-    await Promise.all([
-      persistList(currentUser, result),
-      writeNotificationSummaryCache(currentUser.id, summary),
-    ]);
-  }, [persistList]);
+  }, [display, persist]);
 
   useEffect(() => {
-    let cancelled = false;
-    void getStoredUser().then(async (storedUser) => {
-      if (cancelled) return;
-      setUser(storedUser);
-      if (!storedUser) {
-        setLoading(false);
-        return;
-      }
-      try {
-        await loadFirstPage(storedUser);
-      } catch (error: unknown) {
-        if (!cancelled) Alert.alert(locale === 'zh' ? '加载失败' : 'Could not load', error instanceof Error ? error.message : 'Error');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    });
-    return () => { cancelled = true; };
-  }, [loadFirstPage, locale]);
+    void load('initial');
+    return () => { request.current += 1; busy.current = false; owner.current = null; };
+  }, [load]);
 
-  const refresh = async () => {
-    if (!user || refreshing) return;
-    setRefreshing(true);
+  const markRead = async (itemId: string | null) => {
+    const id = owner.current;
+    if (!id || reading.current.has(itemId) || reading.current.has(null)) return;
+    reading.current.add(itemId);
+    if (itemId === null) setMarkAll('busy');
     try {
-      await loadFirstPage(user, true);
-    } catch (error: unknown) {
-      Alert.alert(locale === 'zh' ? '刷新失败' : 'Refresh failed', error instanceof Error ? error.message : 'Error');
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
-  const loadMore = async () => {
-    if (!user || !nextCursor || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const result = await fetchNotifications(nextCursor);
-      setItems((current) => {
-        const merged = [...current, ...result.notifications.filter((next) => !current.some((item) => item.id === next.id))];
-        void persistList(user, { notifications: merged, nextCursor: result.nextCursor });
-        return merged;
+      const readAt = itemId === null
+        ? await markAllNotificationsRead().then(() => new Date().toISOString())
+        : (await markNotificationRead(itemId)).readAt;
+      if (owner.current !== id || !latest.current) return;
+      readVersion.current += 1;
+      const next = {
+        ...latest.current,
+        notifications: latest.current.notifications.map(item =>
+          !item.isRead && (itemId === null || item.id === itemId) ? { ...item, isRead: true, readAt } : item),
+      };
+      display(next);
+      if (itemId === null) setMarkAll(null);
+      persist(id, () => writeNotificationListCache(id, next));
+      persist(id, async () => {
+        const cached = await readNotificationSummaryCache(id);
+        if (cached && owner.current === id) {
+          await writeNotificationSummaryCache(id, {
+            ...cached.data,
+            unreadCount: itemId === null ? 0 : Math.max(0, cached.data.unreadCount - 1),
+          });
+        }
       });
-      setNextCursor(result.nextCursor);
-    } catch {
-      // The cached first page remains usable while offline.
+    } catch (error) {
+      logIssue(itemId === null ? 'mark all' : 'mark read', error);
+      if (itemId === null && owner.current === id) setMarkAll('retry');
     } finally {
-      setLoadingMore(false);
+      reading.current.delete(itemId);
     }
   };
 
-  const openItem = async (item: AppNotification) => {
-    setExpandedId((current) => current === item.id ? null : item.id);
-    if (!user || item.isRead) return;
-    try {
-      const { readAt } = await markNotificationRead(item.id);
-      const updated = items.map((current) => current.id === item.id ? { ...current, isRead: true, readAt } : current);
-      setItems(updated);
-      await persistList(user, { notifications: updated, nextCursor });
-      const cachedSummary = await readNotificationSummaryCache(user.id);
-      if (cachedSummary) {
-        await writeNotificationSummaryCache(user.id, {
-          ...cachedSummary.data,
-          unreadCount: Math.max(0, cachedSummary.data.unreadCount - 1),
-        });
-      }
-    } catch {
-      // Leave the item unread so it can be retried next time.
-    }
-  };
-
-  const markAllRead = async () => {
-    if (!user || unreadCount === 0) return;
-    try {
-      await markAllNotificationsRead();
-      const readAt = new Date().toISOString();
-      const updated = items.map((item) => ({ ...item, isRead: true, readAt: item.readAt || readAt }));
-      setItems(updated);
-      await persistList(user, { notifications: updated, nextCursor });
-      const cachedSummary = await readNotificationSummaryCache(user.id);
-      if (cachedSummary) {
-        await writeNotificationSummaryCache(user.id, { ...cachedSummary.data, unreadCount: 0 });
-      }
-    } catch (error: unknown) {
-      Alert.alert(locale === 'zh' ? '操作失败' : 'Could not update', error instanceof Error ? error.message : 'Error');
-    }
+  const openItem = (item: AppNotification) => {
+    setExpandedId(expandedId === item.id ? null : item.id);
+    if (expandedId !== item.id && !item.isRead) void markRead(item.id);
   };
 
   return (
@@ -167,23 +208,33 @@ export default function NotificationsScreen() {
         </TouchableOpacity>
         <View style={styles.headerCopy}>
           <Text style={styles.title}>{locale === 'zh' ? '通知与公告' : 'Notifications'}</Text>
-          {unreadCount > 0 && <Text style={styles.subtitle}>{locale === 'zh' ? `${unreadCount} 条未读` : `${unreadCount} unread`}</Text>}
+          {unreadCount > 0 && <Text style={styles.subtitle}>{zh ? `${unreadCount} 条未读` : `${unreadCount} unread`}</Text>}
         </View>
-        <TouchableOpacity accessibilityRole="button" disabled={unreadCount === 0} onPress={() => void markAllRead()} style={styles.markAllButton}>
-          <Text style={[styles.markAllText, unreadCount === 0 && styles.markAllDisabled]}>{locale === 'zh' ? '全部已读' : 'Read all'}</Text>
-        </TouchableOpacity>
+        {unreadCount > 0 ? <TouchableOpacity accessibilityRole="button" disabled={markAll === 'busy'} onPress={() => void markRead(null)} style={styles.markAllButton}>
+          {markAll === 'busy' ? <ActivityIndicator color={colors.primary} /> :
+            <Text style={styles.markAllText}>{markAll === 'retry' ? (zh ? '重试全部已读' : 'Retry read all') : (zh ? '全部已读' : 'Read all')}</Text>}
+        </TouchableOpacity> : <View style={styles.markAllButton} />}
       </View>
 
-      {loading ? (
-        <View style={styles.center}><ActivityIndicator color={colors.primary} /></View>
+      {!page || (issue === 'retry' && !page.notifications.length) ? (
+        <View style={styles.center}>
+          {loading ? <ActivityIndicator color={colors.primary} /> : <>
+            <Text style={styles.emptyText}>{issue === 'login'
+              ? (zh ? '登录后即可查看通知。' : 'Sign in to view notifications.')
+              : (zh ? '暂时无法查看通知。' : 'Notifications are unavailable.')}</Text>
+            <TouchableOpacity accessibilityRole="button" style={styles.actionButton} onPress={() => issue === 'login' ? router.push('/login') : void load('retry')}>
+              <Text style={styles.markAllText}>{issue === 'login' ? (zh ? '登录' : 'Sign in') : (zh ? '重新加载' : 'Reload')}</Text>
+            </TouchableOpacity>
+          </>}
+        </View>
       ) : (
         <FlatList
-          data={items}
+          data={page.notifications}
           keyExtractor={(item) => item.id}
-          contentContainerStyle={[styles.list, items.length === 0 && styles.emptyList]}
-          refreshing={refreshing}
-          onRefresh={() => void refresh()}
-          onEndReached={() => void loadMore()}
+          contentContainerStyle={[styles.list, !page.notifications.length && styles.emptyList]}
+          refreshing={loading === 'refresh'}
+          onRefresh={() => void load('refresh')}
+          onEndReached={() => { if (!issue) void load('more'); }}
           onEndReachedThreshold={0.35}
           ListEmptyComponent={(
             <View style={styles.empty}>
@@ -192,11 +243,16 @@ export default function NotificationsScreen() {
               <Text style={styles.emptyText}>{locale === 'zh' ? '有新公告时会在这里显示。' : 'New announcements will appear here.'}</Text>
             </View>
           )}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footerLoader} color={colors.primary} /> : null}
+          ListFooterComponent={loading === 'more' ? <ActivityIndicator style={styles.footerLoader} color={colors.primary} /> :
+            issue === 'retry' || page.nextCursor ? (
+              <TouchableOpacity accessibilityRole="button" disabled={loading !== null} style={styles.actionButton} onPress={() => void load(issue === 'retry' ? 'refresh' : 'more', issue === 'more')}>
+                <Text style={styles.markAllText}>{issue === 'retry' ? (zh ? '刷新通知' : 'Refresh notifications') : (zh ? '加载更多' : 'Load more')}</Text>
+              </TouchableOpacity>
+            ) : null}
           renderItem={({ item }) => {
             const expanded = expandedId === item.id;
             return (
-              <TouchableOpacity onPress={() => void openItem(item)} activeOpacity={0.78} style={[styles.card, !item.isRead && styles.cardUnread]}>
+              <TouchableOpacity accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => openItem(item)} activeOpacity={0.78} style={[styles.card, !item.isRead && styles.cardUnread]}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardTitleRow}>
                     {!item.isRead && <View style={styles.unreadDot} />}
@@ -223,9 +279,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   headerCopy: { flex: 1, alignItems: 'center' },
   title: { color: colors.foreground, fontSize: typography.sizes.lg, fontWeight: typography.weights.semibold },
   subtitle: { marginTop: 2, color: colors.error, fontSize: typography.sizes.xs },
-  markAllButton: { minWidth: 68, alignItems: 'flex-end', paddingVertical: spacing.sm },
+  markAllButton: { minWidth: 68, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
   markAllText: { color: colors.primary, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },
-  markAllDisabled: { color: colors.mutedForeground },
+  actionButton: { minWidth: 88, minHeight: 44, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: spacing.lg, paddingBottom: spacing['3xl'], gap: spacing.md },
   emptyList: { flexGrow: 1, justifyContent: 'center' },

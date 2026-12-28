@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import { Modal, ScrollView, Text, View, Button } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { exportSentencePoster } from '../lib/export-sentence-poster';
+import { actionFailure } from '../lib/action-message';
 import { storyShareContent } from './story-share';
 import type { StoryTurn } from './story-agent';
 
@@ -18,7 +19,7 @@ export function StorySharePreview({turn,english,onClose}: {turn:StoryTurn;englis
     setBusy(true);
     setError('');
     try { await exportSentencePoster(poster.current, true); }
-    catch (e) { setError(String(e)); }
+    catch (e) { setError(actionFailure(e, english ? 'Could not share the image. Please retry.' : '图片未能分享，请重试。')); }
     finally { setBusy(false); }
   }
   return <Modal visible onRequestClose={onClose} animationType="slide">

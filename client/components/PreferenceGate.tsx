@@ -4,8 +4,9 @@ import { usePathname, useRouter } from 'expo-router';
 import { useAppTheme } from './AppThemeProvider';
 import { StudySetup } from './StudySetup';
 import { AppPreferenceContext, isStudyRoute, useOptionalAppPreferences, type PreferenceUpdate } from '../lib/app-preferences';
-import { fetchStudyPreferences, getStoredUser, invalidateStudyPreferencesCache, saveStudyPreferences, signOutSession, subscribeToAuthState, type StudyPreferences } from '../lib/api';
-import { getStudyPreferencesCacheRevision, readStudyPreferencesCache, STUDY_PREFS_CACHE_KEY_PREFIX, subscribeStudyPreferencesCache } from '../lib/study-preferences-cache';
+import { ApiResponseError, fetchStudyPreferences, getStoredUser, invalidateStudyPreferencesCache, saveStudyPreferences, signOutSession, subscribeToAuthState, type StudyPreferences } from '../lib/api';
+import { beginStudyPreferencesCacheUpdate, getStudyPreferencesCacheRevision, readStudyPreferencesCache, STUDY_PREFS_CACHE_KEY_PREFIX, subscribeStudyPreferencesCache } from '../lib/study-preferences-cache';
+import { recordAppLog } from '../lib/app-logger';
 import { clearStudyWidgetCard } from '../lib/study-widget-native';
 import { flushStudySyncQueue } from '../lib/study-sync-queue';
 import { publicClientConfig } from '../lib/public-client-config';
@@ -21,91 +22,152 @@ function parseChoice(value: string | null) {
   return value === 'on';
 }
 
-const GateContext = createContext<{ error: string | null; retry: () => void }>({ error: null, retry: () => {} });
+const GateContext = createContext({ unavailable: false, retry: () => {} });
+const CHECK_INTERVAL = 60_000;
+const RETRY_DELAYS = [15_000, 60_000, 300_000];
+const webOffline = () => Platform.OS === 'web' && navigator.onLine === false;
 const publicScreens = new Set(['index', 'login', 'legal', 'shared-sentence', '+not-found']);
 
 export function AppPreferenceProvider({ authenticated, children }: PropsWithChildren<{ authenticated: boolean }>) {
   const pathname = usePathname();
   const needsAccount = authenticated && pathname !== '/' && !publicScreens.has(pathname.slice(1));
   const [account, setAccount] = useState<{ id: string; preferences: StudyPreferences } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
+  const [loadRequest, setLoadRequest] = useState<{ session: number; manual: boolean } | null>({ session: 0, manual: false });
   const [choice, setChoice] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
   const writing = useRef(false);
+  const onWriteFinished = useRef<((saved: boolean) => void) | null>(null);
+  const hasAccount = useRef(false);
   const session = useRef(0);
   const signedIn = useRef(false);
   const accountId = account?.id;
-  const retry = useCallback(() => setAttempt(value => value + 1), []);
+  const retry = useCallback(() => setLoadRequest({ session: session.current, manual: true }), []);
 
   useEffect(() => subscribeToAuthState(authenticated => {
     session.current++;
     signedIn.current = authenticated;
+    hasAccount.current = false;
     setAccount(null);
     setChoice(null);
-    setError(null);
+    setUnavailable(false);
+    setLoadRequest(authenticated ? { session: session.current, manual: false } : null);
     setSaving(false);
     writing.current = false;
   }), []);
 
   useEffect(() => {
-    if (!needsAccount) return;
-    const current = session.current;
+    if (!needsAccount || !loadRequest) return;
+    const current = loadRequest.session;
     let active = true;
-    let lastCheck = Date.now();
-    function report(caught: unknown) {
-      if (active && current === session.current) setError(caught instanceof Error ? caught.message : String(caught));
-    }
+    let foreground = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
+    let lastCheck = 0;
+    let loading = false;
+    let deferred = false;
+    let pending = false;
+    let failures = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const isCurrent = () => active && session.current === current;
+
     async function load(refresh: boolean) {
       const revision = getStudyPreferencesCacheRevision();
+      const validSession = () => isCurrent() && !writing.current && revision === getStudyPreferencesCacheRevision();
       const user = await getStoredUser();
+      if (!validSession()) return;
       if (!user) throw new Error('未找到登录账号，请重新登录。');
       const cached = refresh ? null : await readStudyPreferencesCache(user.id);
-      const validSession = () => active && session.current === current && !writing.current && revision === getStudyPreferencesCacheRevision();
       if (!validSession()) return;
-      // A saved plan is usable offline. A legacy cache cannot distinguish an
-      // unconfigured account from an existing one and needs one online check.
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      const key = choiceKey(user.id);
-      const localChoice = parseChoice(Platform.OS === 'web' ? window.localStorage.getItem(key) : await AsyncStorage.getItem(key));
-      if (!validSession()) return;
-      setChoice(localChoice);
-      const configured = cached?.value.hasStudyPreferences === true ||
-        (cached?.value.hasStudyPreferences === undefined && localChoice !== null && !!cached);
-      if (cached && configured && (offline || (!signedIn.current && !publicClientConfig.localMode))) {
-        setAccount({ id: user.id, preferences: cached.value });
-        if (offline || Date.now() - cached.cachedAt < 60_000) return;
-      }
-      let preferences: StudyPreferences;
-      try {
-        preferences = await fetchStudyPreferences({ forceRefresh: true });
-      } catch (caught) {
-        // An offline upgrade can still open its validated pre-switch cache.
-        // Keep the sync error and retry visible until the server confirms it.
-        if (validSession() && cached && cached.value.hasStudyPreferences === undefined &&
-          caught instanceof Error && /暂时无法连接服务器|连接服务器超时|network request failed|failed to fetch/i.test(caught.message)) {
+      const readChoice = async () => {
+        const key = choiceKey(user.id);
+        return parseChoice(Platform.OS === 'web' ? window.localStorage.getItem(key) : await AsyncStorage.getItem(key));
+      };
+      // Only a confirmed plan belonging to this account can open the app offline.
+      if (cached && (webOffline() || (!signedIn.current && !publicClientConfig.localMode))) {
+        const localChoice = cached.value.hasStudyPreferences === undefined ? await readChoice() : null;
+        if (!validSession()) return;
+        if (cached.value.hasStudyPreferences || localChoice !== null) {
+          setChoice(localChoice);
           setAccount({ id: user.id, preferences: cached.value });
+          hasAccount.current = true;
+          if (Date.now() - cached.cachedAt < CHECK_INTERVAL) return;
         }
-        throw caught;
       }
+      if (webOffline() && hasAccount.current) {
+        pending = true;
+        return;
+      }
+      const preferences = await fetchStudyPreferences({ forceRefresh: true });
       if (!validSession()) return;
       if (preferences.hasStudyPreferences === undefined) {
-        console.warn('[preferences] Legacy API: Vocabulary mode is stored per account on this device.');
+        const localChoice = await readChoice();
+        if (!validSession()) return;
+        setChoice(localChoice);
+        recordAppLog('info', ['[preferences] Legacy API: vocabulary mode is stored per account on this device.']);
       }
       signedIn.current = false;
-      setError(null);
+      hasAccount.current = true;
+      failures = 0;
+      setUnavailable(false);
       setAccount({ id: user.id, preferences });
     }
-    setError(null);
-    void load(attempt > 0).catch(report);
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active' && Date.now() - lastCheck > 60_000 && !writing.current) {
-        lastCheck = Date.now();
-        void load(true).catch(report);
+    // A failed refresh must never add UI to a usable screen. Use one bounded
+    // retry sequence, suspended while the app is hidden or the browser offline.
+    async function check(refresh: boolean) {
+      if (!isCurrent() || loading) return;
+      if (writing.current) { deferred = true; return; }
+      clearTimeout(timer);
+      pending = false;
+      loading = true;
+      lastCheck = Date.now();
+      const revision = getStudyPreferencesCacheRevision();
+      try {
+        await load(refresh);
+      } catch (caught) {
+        if (!isCurrent() || revision !== getStudyPreferencesCacheRevision()) return;
+        if (writing.current) { deferred = true; return; }
+        const ready = hasAccount.current;
+        recordAppLog('warn', [ready ? '[preferences] refresh' : '[preferences] initial load', caught]);
+        if (!ready) setUnavailable(true);
+        if (caught instanceof ApiResponseError && caught.status >= 400 && caught.status < 500 && caught.status !== 408) return;
+        pending = true;
+        if (ready && foreground && !webOffline() && failures < RETRY_DELAYS.length) {
+          timer = setTimeout(resume, RETRY_DELAYS[failures++]);
+        }
+      } finally {
+        loading = false;
       }
+    }
+    function resume() {
+      if (foreground && !webOffline() && (pending || Date.now() - lastCheck >= CHECK_INTERVAL)) void check(true);
+    }
+    onWriteFinished.current = saved => {
+      if (saved) {
+        clearTimeout(timer);
+        lastCheck = Date.now();
+        failures = 0;
+        pending = false;
+      } else if (deferred) {
+        pending = true;
+        resume();
+      }
+      deferred = false;
+    };
+    setUnavailable(false);
+    void check(loadRequest.manual && !hasAccount.current);
+    const subscription = AppState.addEventListener('change', state => {
+      foreground = state === 'active';
+      if (foreground) resume();
+      else clearTimeout(timer);
     });
-    return () => { active = false; subscription.remove(); };
-  }, [needsAccount, attempt]);
+    if (Platform.OS === 'web') window.addEventListener('online', resume);
+    return () => {
+      active = false;
+      onWriteFinished.current = null;
+      clearTimeout(timer);
+      subscription.remove();
+      if (Platform.OS === 'web') window.removeEventListener('online', resume);
+    };
+  }, [needsAccount, loadRequest]);
 
   useEffect(() => {
     if (!accountId) return;
@@ -114,14 +176,18 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     });
     const onStorage = (event: StorageEvent) => {
       if (event.key === choiceKey(accountId)) {
-        try { setChoice(parseChoice(event.newValue)); } catch (caught) { setError(String(caught)); }
+        try { setChoice(parseChoice(event.newValue)); }
+        catch (caught) { recordAppLog('warn', ['[preferences] invalid mode change in another tab', caught]); }
         return;
       }
       if (event.key !== STUDY_PREFS_CACHE_KEY_PREFIX + encodeURIComponent(accountId) || !event.newValue) return;
       invalidateStudyPreferencesCache();
+      const revision = beginStudyPreferencesCacheUpdate();
       void readStudyPreferencesCache(accountId).then(value => {
-        if (value && !writing.current) setAccount(previous => previous?.id === accountId ? { id: accountId, preferences: value.value } : previous);
-      }).catch(caught => setError(String(caught)));
+        if (value && !writing.current && revision === getStudyPreferencesCacheRevision()) {
+          setAccount(previous => previous?.id === accountId ? { id: accountId, preferences: value.value } : previous);
+        }
+      }).catch(caught => recordAppLog('warn', ['[preferences] could not read change from another tab', caught]));
     };
     if (Platform.OS === 'web') window.addEventListener('storage', onStorage);
     return () => {
@@ -137,7 +203,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     // Hiding Study must not strand reviews queued before the switch.
     void clearStudyWidgetCard().catch(caught => console.warn('[study-widget] clear', caught));
     void flushStudySyncQueue(true).catch(caught => console.warn('[preferences] Pending reviews retained for retry', caught));
-  }, [enabled, accountId, attempt]);
+  }, [enabled, accountId]);
 
   const updateAppPreferences = useCallback(async (change: PreferenceUpdate) => {
     if (writing.current || !accountId) throw new Error('请稍候重试。 / Please retry in a moment.');
@@ -146,6 +212,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     }
     const current = session.current;
     writing.current = true;
+    let confirmed = false;
     setSaving(true);
     try {
       const { wordStudyEnabled, ...serverFields } = change;
@@ -163,9 +230,14 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
         setChoice(wordStudyEnabled);
       }
       setAccount({ id: accountId, preferences: saved.value });
-      setError(null);
+      confirmed = true;
+      setUnavailable(false);
     } finally {
-      if (session.current === current) { writing.current = false; setSaving(false); }
+      if (session.current === current) {
+        writing.current = false;
+        setSaving(false);
+        onWriteFinished.current?.(confirmed);
+      }
     }
   }, [accountId, enabled, legacyApi]);
 
@@ -179,18 +251,18 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
     if (Platform.OS === 'web') document.documentElement.lang = value?.locale === 'en' ? 'en' : 'zh-CN';
   }, [value?.locale]);
 
-  return <GateContext.Provider value={{ error, retry }}>
+  return <GateContext.Provider value={{ unavailable, retry }}>
     <AppPreferenceContext.Provider value={value}>{children}</AppPreferenceContext.Provider>
   </GateContext.Provider>;
 }
 
 export function PreferenceGate({ name, children }: PropsWithChildren<{ name: string }>) {
   const app = useOptionalAppPreferences();
-  const { error, retry } = useContext(GateContext);
+  const { unavailable, retry } = useContext(GateContext);
   const { colors } = useAppTheme();
   const router = useRouter();
   const pathname = usePathname();
-  const [logoutError, setLogoutError] = useState('');
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const blocked = app?.wordStudyEnabled === false && isStudyRoute(name);
   useEffect(() => {
     if (blocked && pathname === '/' + name) router.replace('/quests');
@@ -198,20 +270,17 @@ export function PreferenceGate({ name, children }: PropsWithChildren<{ name: str
   if (publicScreens.has(name)) return <>{children}</>;
   if (blocked) return null;
   if (!app) return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-    {!error ? <ActivityIndicator color={colors.primary} accessibilityLabel="正在读取偏好" /> : <>
-      <Text style={{ color: colors.foreground, fontWeight: '600' }}>无法读取账号偏好</Text>
-      <Text accessibilityRole="alert" style={{ color: colors.error }}>{logoutError ? '暂时无法退出，请重试。' : '请检查网络后重试。'}</Text>
-      <TouchableOpacity accessibilityRole="button" onPress={retry}><Text style={{ padding: 12, color: colors.primary }}>重试</Text></TouchableOpacity>
-      <TouchableOpacity accessibilityRole="button" onPress={() => void signOutSession().then(() => router.replace('/login')).catch(e => setLogoutError(String(e)))}>
+    {!unavailable ? <ActivityIndicator color={colors.primary} accessibilityLabel="正在读取偏好" /> : <>
+      <Text accessibilityRole="alert" style={{ color: colors.foreground }}>{logoutFailed ? '暂时无法退出，请稍后重试。' : '暂时无法打开账号设置，请检查网络后重试。'}</Text>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="重试" onPress={() => { setLogoutFailed(false); retry(); }}><Text style={{ padding: 12, color: colors.primary }}>重试</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="重新登录" onPress={() => void signOutSession().then(() => router.replace('/login')).catch(caught => {
+        recordAppLog('warn', ['[preferences] sign out', caught]);
+        setLogoutFailed(true);
+      })}>
         <Text style={{ padding: 12, color: colors.primary }}>重新登录</Text>
       </TouchableOpacity>
     </>}
   </View>;
   if (app.needsSetup) return <StudySetup />;
-  return <>
-    {error ? <TouchableOpacity accessibilityRole="button" onPress={retry} style={{ backgroundColor: colors.primarySoft, padding: 12 }}>
-      <Text style={{ color: colors.foreground }}>{app.locale === 'zh' ? '偏好同步失败，点此重试' : 'Could not sync preferences. Tap to retry.'}</Text>
-    </TouchableOpacity> : null}
-    {children}
-  </>;
+  return <>{children}</>;
 }

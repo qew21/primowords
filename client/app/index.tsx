@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { getStoredUser, restoreAuthentication } from '../lib/api';
+import { recordAppLog } from '../lib/app-logger';
 import { readStudyPreferencesCache } from '../lib/study-preferences-cache';
 import { getQuestOfflineStatus } from '../lib/quest-content-store';
 import { initializeBundledWordAudio } from '../lib/bundled-word-audio.generated';
@@ -30,7 +31,7 @@ export default function Index() {
   const [fadeAnim] = useState(() => new Animated.Value(0));
   const [scaleAnim] = useState(() => new Animated.Value(0.8));
   const [progress, setProgress] = useState<StartupProgress>(INITIAL_STARTUP_PROGRESS);
-  const [startupError, setStartupError] = useState<string | null>(null);
+  const [startupError, setStartupError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
@@ -115,7 +116,9 @@ export default function Index() {
       if (!cancelled) router.replace(authenticated ? '/main' : '/login');
     };
     void prepare().catch((error: unknown) => {
-      if (!cancelled) setStartupError(error instanceof Error ? error.message : '本地内容准备失败，请重试');
+      if (cancelled) return;
+      recordAppLog('error', ['[startup] preparation failed', error]);
+      setStartupError(true);
     });
     return () => {
       cancelled = true;
@@ -148,7 +151,9 @@ export default function Index() {
               <Text style={styles.progressMeta}>{en ? 'Step' : '步骤'} {progress.step + 1} / {steps.length}</Text>
             </View>
             <Text accessibilityLiveRegion="polite" style={styles.progressMessage}>{en ? englishStartupMessage(progress) : startupError ? `未完成：${progress.message.replace(/^正在/, '').replace(/…$/, '')}` : progress.message}</Text>
-            {startupError ? <Text accessibilityLiveRegion="assertive" style={styles.errorText}>{startupError}</Text> : <>
+            {startupError ? <Text accessibilityLiveRegion="assertive" style={styles.errorText}>
+              {en ? 'Please retry. If this continues, check the available space on your device.' : '请重试。如果仍无法启动，请检查设备的可用空间。'}
+            </Text> : <>
               {progress.detail ? <Text style={styles.progressDetail}>{en ? progress.detail.replace('已处理', 'Processed') : progress.detail}</Text> : null}
               {progress.fraction !== undefined ? <>
                 <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.floor(progress.fraction * 100) }} style={styles.progressTrack}>
@@ -161,7 +166,7 @@ export default function Index() {
               <View style={[styles.stepLine, index <= progress.step && styles.stepLineActive]} />
               <Text style={[styles.stepLabel, index === progress.step && styles.stepLabelActive]}>{index < progress.step ? `✓ ${label}` : label}</Text>
             </View>)}</View>
-            {startupError ? <TouchableOpacity accessibilityRole="button" onPress={() => { setStartupError(null); setElapsedSeconds(0); setProgress(INITIAL_STARTUP_PROGRESS); setAttempt((value) => value + 1); }} style={styles.retryButton}>
+            {startupError ? <TouchableOpacity accessibilityRole="button" onPress={() => { setStartupError(false); setElapsedSeconds(0); setProgress(INITIAL_STARTUP_PROGRESS); setAttempt((value) => value + 1); }} style={styles.retryButton}>
               <Text style={styles.retryText}>{en ? 'Retry' : '重试'}</Text>
             </TouchableOpacity> : <Text style={styles.preparationHint}>{en ? (progress.operation === 'startup' ? 'The app will open when the checks finish.' : 'Keep the app open while we prepare quests for offline reading.') : progress.operation === 'startup' ? '正在检查本地内容，完成后自动进入应用。' : '首次安装或内容更新需要准备本地数据，请保持应用打开。完成后可离线查看任务文本。'}</Text>}
           </View>

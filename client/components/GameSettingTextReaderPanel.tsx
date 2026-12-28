@@ -3,6 +3,8 @@ import { SavedVoiceAudioButton } from './SavedVoiceAudioButton';
 import { gameSettingLabels } from './game-labels';
 import archiveIndex from '../lib/archive-links.json';
 import { useArchivePosition } from '../hooks/useArchivePosition';
+import { actionFailure } from '../lib/action-message';
+import { recordAppLog } from '../lib/app-logger';
 import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -52,9 +54,9 @@ function readerLanguageLabel(language: ReaderLanguage, japaneseEnabled: boolean)
 }
 
 const readerCopy = {
-  books: { label: '图书', labelEn: 'BOOK', missing: '这本图书', reading: '正在读取本地图书正文…', notIndexed: '图书条目不在本地索引中' },
-  documents: { label: '文书', labelEn: 'DOCUMENT', missing: '这份文书', reading: '正在读取本地文书正文…', notIndexed: '文书条目不在本地索引中' },
-  sceneTexts: { label: '场景文本', labelEn: 'SCENE TEXT', missing: '这段场景文本', reading: '正在读取本地场景文本…', notIndexed: '场景文本条目不在本地索引中' },
+  books: { label: '图书', labelEn: 'BOOK', missing: '这本图书', reading: '正在读取本地图书正文…' },
+  documents: { label: '文书', labelEn: 'DOCUMENT', missing: '这份文书', reading: '正在读取本地文书正文…' },
+  sceneTexts: { label: '场景文本', labelEn: 'SCENE TEXT', missing: '这段场景文本', reading: '正在读取本地场景文本…' },
 };
 
 export function GameSettingTextReaderPanel({
@@ -90,10 +92,10 @@ export function GameSettingTextReaderPanel({
   const english = useAppPreferences().locale === 'en';
   const [override,setOverride]=useState<ReaderLanguage|null>(null);
   const [retry,setRetry]=useState(0);
-  const [audioError,setAudioError]=useState<string|null>(null);
+  const [audioError, setAudioError] = useState<{ key: string; hint: string } | null>(null);
   const selectedLanguage = override ?? preferredReaderLanguage(language, japaneseEnabled);
   const label=gameSettingLabels.zh[category];
-  const copy = category==='books'||category==='documents'||category==='sceneTexts'? readerCopy[category] : {label,labelEn:gameSettingLabels.en[category],missing:label,reading:'正在读取'+label+'…',notIndexed:label+'未收录'};
+  const copy = category==='books'||category==='documents'||category==='sceneTexts'? readerCopy[category] : {label,labelEn:gameSettingLabels.en[category],missing:label,reading:'正在读取'+label+'…'};
   const [languagePickerVisible, setLanguagePickerVisible] = useState(false);
   const [wordSelection, setWordSelection] = useState<{ key: string; paragraph: GameTextParagraph; fragment: GameTextFragment } | null>(null);
   const [paragraphPicker, setParagraphPicker] = useState<{ key: string; paragraph: GameTextParagraph } | null>(null);
@@ -125,23 +127,30 @@ export function GameSettingTextReaderPanel({
     let active = true;
     void readLocalGameSettingText(entryId, category).then((result) => {
       if (!active) return;
-      setLoaded({ key: contentKey, value: result, error: result ? null : `${copy.notIndexed}，请更新本地内容资源后重试。` });
+      if (!result) recordAppLog('warn', ['[archive] entry missing', contentKey]);
+      setLoaded({ key: contentKey, value: result, error: result ? null : english
+        ? 'This entry is unavailable. Update game content and try again.'
+        : `本机暂未收录${copy.missing}，请更新游戏内容后重试。` });
     }).catch((caught) => {
-      if (active) setLoaded({ key: contentKey, value: null, error: caught instanceof Error ? caught.message : `${copy.label}正文读取失败，请更新本地内容资源后重试。` });
+      if (active) setLoaded({ key: contentKey, value: null, error: actionFailure(caught, english
+        ? 'Try again or update the game content.' : '请重试，若仍无法打开，请更新游戏内容。') });
     });
     return () => { active = false; };
-  }, [category, contentKey, entryId, copy.notIndexed, copy.label, retry]);
+  }, [category, contentKey, entryId, copy.missing, english, retry]);
 
   const textsByLanguage = useMemo(() => new Map(settingText?.texts.map((item) => [item.language, item]) ?? []), [settingText]);
   const savedTarget = useMemo(() => {
     if (!initialSelection || !settingText) return null;
     try {
       if (initialSelection.entryId !== entryId || initialSelection.category !== category) throw new Error('收藏来源与当前条目不一致，请返回收藏列表重新打开。');
-      const english = settingText.texts.find((item) => item.language === 'EN');
-      if (!english) throw new Error('收藏片段的英文正文未收录，请更新内容后重试。');
-      return { value: resolveGameTextFragment(english.content, initialSelection), error: null };
-    } catch (caught) { return { value: null, error: caught instanceof Error ? caught.message : '收藏片段定位失败，请重新打开。' }; }
+      const original = settingText.texts.find((item) => item.language === 'EN');
+      if (!original) throw new Error('收藏片段的英文正文未收录，请更新内容后重试。');
+      return { value: resolveGameTextFragment(original.content, initialSelection) };
+    } catch (cause) { return { value: null, cause }; }
   }, [category, entryId, initialSelection, settingText]);
+  useEffect(() => {
+    if (savedTarget?.value === null) recordAppLog('warn', ['[archive] locate saved passage', savedTarget.cause]);
+  }, [savedTarget]);
   const primaryLanguage: GameSettingTextLanguage = japaneseEnabled ? 'JP' : 'EN';
   const languageOptions = [...englishReaderOptions,japaneseReaderOptions[0],{code:'KR' as const,label:'한국어'}].filter(x=>textsByLanguage.has(x.code));
   const selectedText = selectedLanguage === 'BOTH' ? null : textsByLanguage.get(selectedLanguage);
@@ -198,12 +207,15 @@ export function GameSettingTextReaderPanel({
         </View>;
       }
       const dialogId=voices?.[item.language+':'+paragraph.index];
+      const audioKey = `${contentKey}:${item.language}:${paragraph.index}`;
       return <View key={paragraph.index} ref={paragraph.index === matchIndex ? matchRef : undefined} collapsable={false} onLayout={paragraph.index === matchIndex ? scrollToMatch : undefined}>
         {renderParagraph(paragraph, item.language)}
         {dialogId ? <View style={{flexDirection:'row',alignItems:'center',gap:spacing.sm}}>
-          <SavedVoiceAudioButton locale={english?'en':'zh'} dialogue={{id:dialogId,language:item.language==='JP'?'ja-JP':'en-US'}} onErrorChange={setAudioError}/>
-          <Text style={styles.meta}>{english?'Matching dialogue audio':'同句配音'}</Text>
-          {audioError && <Text accessibilityRole='alert' style={styles.messageText}>{audioError}</Text>}
+          <SavedVoiceAudioButton locale={english?'en':'zh'} dialogue={{id:dialogId,language:item.language==='JP'?'ja-JP':'en-US'}}
+            onErrorChange={hint => setAudioError(hint ? { key: audioKey, hint } : null)} />
+          {audioError?.key === audioKey
+            ? <Text accessibilityLiveRegion="polite" style={[styles.meta, { flex: 1 }]}>{audioError.hint}</Text>
+            : <Text style={styles.meta}>{english?'Matching dialogue audio':'同句配音'}</Text>}
         </View>:null}
       </View>;
     })}</View>;
@@ -227,9 +239,14 @@ export function GameSettingTextReaderPanel({
     </View>
     <ScrollView ref={scrollRef} style={styles.readerScroll} onContentSizeChange={(_,height)=>{scrollToMatch();position.onSize(height);}} onLayout={e=>position.onViewport(e.nativeEvent.layout.height)} onScroll={position.onScroll} scrollEventThrottle={160} showsVerticalScrollIndicator={false}><View key={`${contentKey}:${selectedLanguage}:${loading}`} ref={contentRef} collapsable={false} style={styles.content}>
 
-    {position.error && <Text accessibilityRole='alert' style={styles.messageText}>{position.error}</Text>}
     {loading ? <View style={styles.message}><ActivityIndicator color={colors.primary} /><Text style={styles.messageText}>{english ? 'Loading text…' : copy.reading}</Text></View> : null}
-    {!loading && error ? <View style={styles.message}><Text style={styles.errorTitle}>{english ? 'Text unavailable' : '正文暂不可用'}</Text><Text style={styles.messageText}>{error}</Text><TouchableOpacity onPress={()=>{setLoaded(null);setRetry(n=>n+1);}}><Text style={styles.languageButtonText}>{english?'Retry':'重试'}</Text></TouchableOpacity></View> : null}
+    {!loading && error ? <View style={styles.message}>
+      <Text style={styles.errorTitle}>{english ? 'Text unavailable' : '正文暂不可用'}</Text>
+      <Text style={styles.messageText}>{error}</Text>
+      <TouchableOpacity accessibilityRole="button" style={[styles.languageButton, { minHeight: 44 }]} onPress={() => { setLoaded(null); setRetry(n => n + 1); }}>
+        <Text style={styles.languageButtonText}>{english ? 'Retry' : '重试'}</Text>
+      </TouchableOpacity>
+    </View> : null}
     {!loading && !error && settingText && !settingText.texts.length ? (
       <View style={styles.message}>
         <Text style={styles.errorTitle}>{english ? 'Text not included' : '正文暂未收录'}</Text>
@@ -245,7 +262,9 @@ export function GameSettingTextReaderPanel({
         </TouchableOpacity>
       </View>
       {visibleTexts.some((item) => item.language === 'EN') || hiddenMatch?.language === 'EN' ? <Text style={styles.wordSelectionHint}>{english ? 'Long press a paragraph to look up words or save a passage. For longer paragraphs, choose a sentence.' : '长按英文段落，可选词或收藏片段；长段落可按句选择'}</Text> : null}
-      {savedTarget?.error ? <View style={styles.searchContext}><Text style={styles.errorTitle}>{english ? 'Could not locate the saved passage' : '收藏片段定位未完成'}</Text><Text style={styles.messageText}>{savedTarget.error}</Text></View> : null}
+      {savedTarget?.value === null ? <View style={styles.searchContext}><Text style={styles.messageText}>{english
+        ? 'Could not find the saved passage. Check the text and save the passage again.'
+        : '未能定位收藏片段，请核对原文后重新收藏。'}</Text></View> : null}
 
       {hiddenMatch ? <View ref={matchRef} collapsable={false} onLayout={scrollToMatch} style={styles.searchContext}>
         <Text style={styles.readerLabel}>{english ? `Match in ${hiddenMatch.language === 'CHS' ? 'Chinese' : 'English'}` : `命中位于${hiddenMatch.language === 'CHS' ? '简体中文' : 'English'}正文`}</Text>

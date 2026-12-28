@@ -6,6 +6,7 @@ import { acceptCurrentPrivacyPolicy, hasCurrentPrivacyConsent } from '../lib/pri
 import { borderRadius, spacing, typography, type ThemePalette } from '../theme';
 import { useAppTheme, useThemeStyles } from './AppThemeProvider';
 import { LegalDocumentView } from './LegalDocumentView';
+import { actionFailure } from '../lib/action-message';
 
 // Keep startup preparation, update requests and all account screens unmounted
 // until this installation has explicitly accepted the current bundled policy.
@@ -27,7 +28,7 @@ export function PrivacyGate({ children, publicReadOnly = false }: { children: Re
       if (active) setState(accepted ? 'accepted' : 'prompt');
     }).catch((reason: unknown) => {
       if (!active) return;
-      setError(reason instanceof Error ? reason.message : '无法读取隐私确认记录，请重试。');
+      setError(actionFailure(reason, '暂时无法读取确认记录，请重新检查。'));
       setState('prompt');
     });
     return () => { active = false; };
@@ -50,7 +51,7 @@ export function PrivacyGate({ children, publicReadOnly = false }: { children: Re
       await acceptCurrentPrivacyPolicy();
       setState('accepted');
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? `无法保存隐私确认：${reason.message}。请重试。` : '无法保存隐私确认，请重试。');
+      setError(actionFailure(reason, '未能保存确认记录，请检查设备可用空间后重试。'));
     } finally {
       setSaving(false);
     }

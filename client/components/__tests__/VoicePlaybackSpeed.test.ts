@@ -5,6 +5,7 @@ import { SavedVoiceAudioButton } from '../SavedVoiceAudioButton.web';
 import { DialoguePlaybackButton } from '../DialoguePlaybackButton';
 import { startLocalQuestSpeech } from '../../lib/local-quest-speech';
 import { getCachedQuestAudioUri } from '../../lib/quest-audio-cache';
+import { recordAppLog } from '../../lib/app-logger';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'web' }, StyleSheet: { create: (styles: unknown) => styles },
@@ -84,4 +85,37 @@ test('changing sentences while the recording is loading cannot start the old lin
   screen = null;
   await act(async () => finish('https://example.org/old.mp3'));
   expect(globalThis.Audio).not.toHaveBeenCalled();
+});
+
+test('speech synthesis diagnostics stay in the log and the user can play again', async () => {
+  const onErrorChange = jest.fn();
+  const failure = new Error('Audio device not available: internal-device-id');
+  jest.mocked(startLocalQuestSpeech).mockReturnValue(jest.fn());
+  await act(async () => {
+    screen = create(createElement(SavedVoiceAudioButton, {
+      dialogue: { id: 7, language: 'en-US', speechText: 'Hello' }, locale: 'zh', onErrorChange,
+    }));
+  });
+  const press = () => screen!.root.findByType(DialoguePlaybackButton).props.onPress();
+  await act(async () => press());
+  act(() => jest.mocked(startLocalQuestSpeech).mock.calls[0][3].onError(failure));
+  expect(recordAppLog).toHaveBeenCalledWith('warn', expect.arrayContaining([failure]));
+  expect(onErrorChange).toHaveBeenLastCalledWith('暂时无法播放，请重试。');
+  await act(async () => press());
+  expect(onErrorChange).toHaveBeenLastCalledWith(null);
+  expect(startLocalQuestSpeech).toHaveBeenCalledTimes(2);
+});
+
+test('a rejected recording request returns a localised retry prompt only', async () => {
+  const onErrorChange = jest.fn();
+  const failure = new Error('SQLITE_BUSY unable to open /private/cache/recording');
+  jest.mocked(getCachedQuestAudioUri).mockRejectedValueOnce(failure);
+  await act(async () => {
+    screen = create(createElement(SavedVoiceAudioButton, {
+      dialogue: { id: 9, language: 'en-US' }, locale: 'en', onErrorChange,
+    }));
+  });
+  await act(async () => screen!.root.findByType(DialoguePlaybackButton).props.onPress());
+  expect(recordAppLog).toHaveBeenCalledWith('warn', expect.arrayContaining([failure]));
+  expect(onErrorChange.mock.calls).toEqual([[null], ['Could not play audio. Try again.']]);
 });

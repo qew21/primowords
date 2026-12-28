@@ -501,9 +501,6 @@ function MainContent() {
   const [answerMode, setAnswerMode] = useState<AnswerMode>('after-answer');
   const [exampleAudioAutoplay, setExampleAudioAutoplay] = useState(false);
   const [autoplaySleepEnded, setAutoplaySleepEnded] = useState(false);
-  useEffect(() => { void getDifficultyMode().then(setDifficultyMode); }, []);
-  useEffect(() => { void getAnswerMode().then(setAnswerMode); }, []);
-  useEffect(() => { void getExampleAudioAutoplay().then(setExampleAudioAutoplay); }, []);
   const [sentenceContext, setSentenceContext] = useState<SentenceContext | null>(null);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -522,7 +519,8 @@ function MainContent() {
   const audioPlayer = useAudioPlayer(null, { downloadFirst: false });
   const wordAudioPlayer = useAudioPlayer(null, { downloadFirst: false });
   const audioStatus = useAudioPlayerStatus(audioPlayer);
-  const [wordAudioError, setWordAudioError] = useState<string | null>(null);
+  const [wordAudioError, setWordAudioError] = useState(false);
+  const manualWordAudio = useRef(false);
   const [missingWordRecording, setMissingWordRecording] = useState<string | null>(null);
   const wordAudioVisitRef = useRef<{ key: number; completion: Promise<WordAudioResult> } | null>(null);
   const wordAudio = useMemo(() => createStudyWordAudio({
@@ -556,11 +554,11 @@ function MainContent() {
       language: 'en-US', rate: 0.9, onStart: callbacks.onStart, onDone: callbacks.onDone, onStopped: callbacks.onCancel, onError: callbacks.onError,
     }) : undefined,
     report: ({ word }, event) => {
-      console[event.error ? 'error' : 'info']('[study-word-audio]', { word, ...event });
-      if (event.phase === 'loading') { setWordAudioError(null); }
+      recordAppLog(event.error ? 'warn' : 'info', ['[study-word-audio]', { word, ...event }]);
+      if (event.phase === 'loading') setWordAudioError(false);
       if (event.phase === 'failed') {
         if (!deviceSpeechEnabled && event.reason === 'no-recording') setMissingWordRecording(word);
-        else setWordAudioError(deviceSpeechEnabled ? '单词发音失败，请检查设备英语语音设置，或点击发音按钮重试。' : '单词录音播放失败，请点击发音按钮重试。');
+        else if (manualWordAudio.current) setWordAudioError(true);
       }
     },
   }), [wordAudioPlayer]);
@@ -628,11 +626,15 @@ function MainContent() {
   const [favoriteUpdating, setFavoriteUpdating] = useState(false);
   const [savingRating, setSavingRating] = useState(false);
   const [favoriteError, setFavoriteError] = useState<string | null>(null);
-  const [favoriteReadError, setFavoriteReadError] = useState<string | null>(null);
+  const [readingFavorites, setReadingFavorites] = useState(false);
   const [loadingExtraCards, setLoadingExtraCards] = useState(false);
   const [extraStudyMessage, setExtraStudyMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { if (error) recordAppLog('error', ['[study]', error]); }, [error]);
+  const [sessionUnavailable, setSessionUnavailable] = useState(false);
+  useEffect(() => {
+    if (!favoriteError) return;
+    const timer = setTimeout(() => setFavoriteError(null), 4000);
+    return () => clearTimeout(timer);
+  }, [favoriteError]);
   const [startupRetryAttempt, setStartupRetryAttempt] = useState(0);
   const [playingExampleDialogId, setPlayingExampleDialogId] = useState<number | null>(null);
   const [loadingExampleDialogId, setLoadingExampleDialogId] = useState<number | null>(null);
@@ -677,7 +679,7 @@ function MainContent() {
       const index = findNextStudyQueueIndex(filtered.visibleCards, fullQueue.answeredCount);
       setStudyNavigation(createStudyNavigation(index >= 0 ? filtered.visibleCards[index].card : null));
       setShowBack(false);
-      setError(null);
+      setSessionUnavailable(false);
       sessionDateRef.current = studyDateKey(new Date());
       lastWidgetRatingEventRef.current = eventId;
     } finally {
@@ -719,23 +721,31 @@ function MainContent() {
   const currentFavorite = currentCard ? updateStudyFavorite(currentCard, favoriteSnapshot).study.isFavorite : false;
   const currentFavoriteKnown = currentCard?.study.kind !== 'phrase'
     || Boolean(currentPhraseId && (favoriteSnapshot.phrasesComplete || typeof favoriteSnapshot.phrases?.[currentPhraseId] === 'boolean'));
-  const hasPhraseStudy = Boolean(todayStudy?.phraseStudy);
+  const needsPhraseFavorites = Boolean(todayStudy?.phraseStudy) || !currentFavoriteKnown;
   const favoriteReadRequest = useRef(0);
-  const readStudyFavorites = useCallback(async () => {
+  const readStudyFavorites = useCallback(async (retry = false) => {
     const requestId = ++favoriteReadRequest.current;
-    setFavoriteReadError(null);
+    const visit = currentVisitKeyRef.current;
+    setReadingFavorites(true);
+    if (retry) setFavoriteError(null);
     try {
       // This is the shared, account-scoped word/phrase snapshot with its normal
       // cache lifetime and in-flight deduplication, never a per-card lookup.
-      await fetchPhraseFavorites();
+      await fetchPhraseFavorites({ forceRefresh: retry });
     } catch (caught) {
-      if (requestId === favoriteReadRequest.current) setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。');
+      recordAppLog('warn', ['[study] read favorites', caught]);
+      if (retry && requestId === favoriteReadRequest.current && visit === currentVisitKeyRef.current) {
+        setFavoriteError(en ? 'Tap refresh to check favorites again.' : '请点刷新按钮重新读取收藏。');
+      }
+    } finally {
+      if (requestId === favoriteReadRequest.current) setReadingFavorites(false);
     }
-  }, []);
+  }, [en]);
   useEffect(() => {
-    if (hasPhraseStudy) void readStudyFavorites();
+    if (needsPhraseFavorites) void readStudyFavorites();
+    else setReadingFavorites(false);
     return () => { favoriteReadRequest.current += 1; };
-  }, [hasPhraseStudy, readStudyFavorites]);
+  }, [needsPhraseFavorites, readStudyFavorites]);
   const reviewPreview = useMemo(() => {
     const result: Record<Difficulty, string> = { again: '', hard: '', good: '', easy: '' };
     if (!currentCard || !currentQueueItem || !todayStudy || currentRating) return result;
@@ -861,10 +871,13 @@ function MainContent() {
 
   useFocusEffect(useCallback(() => {
     studyFocusedRef.current = true;
-    void getDifficultyMode().then(setDifficultyMode);
-    void getAnswerMode().then(setAnswerMode);
-    void getExampleAudioAutoplay().then(setExampleAudioAutoplay);
+    let active = true;
+    const report = (caught: unknown) => recordAppLog('warn', ['[study] read local preference', caught]);
+    void getDifficultyMode().then(value => { if (active) setDifficultyMode(value); }).catch(report);
+    void getAnswerMode().then(value => { if (active) setAnswerMode(value); }).catch(report);
+    void getExampleAudioAutoplay().then(value => { if (active) setExampleAudioAutoplay(value); }).catch(report);
     void getFilterNonGenshinExamples().then((enabled) => {
+      if (!active) return;
       const previous = filterNonGenshinExamplesRef.current;
       filterNonGenshinExamplesRef.current = enabled;
       if (previous === null || previous === enabled) return;
@@ -877,14 +890,12 @@ function MainContent() {
       setStudyHistory(fullQueue.history);
       const initialIndex = findNextStudyQueueIndex(visibleCards, fullQueue.answeredCount);
       setStudyNavigation(createStudyNavigation(initialIndex >= 0 ? visibleCards[initialIndex].card : null));
-    }).catch((caught) => {
-      recordAppLog('warn', ['[study] filter preference', caught]);
-      setError('无法读取例句筛选设置。');
-    });
+    }).catch(report);
     if (appStateRef.current === 'active' && cardActiveSinceRef.current === null) {
       cardActiveSinceRef.current = Date.now();
     }
     return () => {
+      active = false;
       const blurredAt = Date.now();
       if (cardActiveSinceRef.current !== null) {
         cardElapsedMsRef.current += Math.max(0, blurredAt - cardActiveSinceRef.current);
@@ -1139,7 +1150,7 @@ function MainContent() {
     setPhraseProgressMap(phraseQueue.progress);
     setDeck(matchedDeck);
     setShowBack(false);
-    setError(null);
+    setSessionUnavailable(false);
     void AsyncStorage.setItem(SELECTED_DECK_KEY, response.deck.id)
       .catch(error => recordAppLog('warn', ['[study] could not remember selected deck', error]));
     return { addedNewCount };
@@ -1177,7 +1188,7 @@ function MainContent() {
     setPhraseProgressMap(phraseProgress);
     setDeck(deckSummary);
     setShowBack(false);
-    setError(null);
+    setSessionUnavailable(false);
   }, []);
 
   useEffect(() => {
@@ -1186,7 +1197,8 @@ function MainContent() {
     void loadPhraseCatalogModule().then(catalog => {
       if (active) setPhraseCatalogModule(catalog);
     }).catch((error: unknown) => {
-      if (active) setError(error instanceof Error ? error.message : '本机词组内容加载失败，请重试。');
+      // Review previews are optional. Rating retries the catalog read itself.
+      if (active) recordAppLog('warn', ['[study] phrase review preview', error]);
     });
     return () => { active = false; };
   }, [currentCard?.study.kind, phraseCatalogModule]);
@@ -1217,7 +1229,7 @@ function MainContent() {
     void getNewWordOrder().then(async (order) => {
       if (active && order !== activeWordOrder) await openDeck(activeDeckId, undefined, true, true);
     }).catch(error => {
-      if (active) setError(error instanceof Error ? error.message : '应用新词顺序失败，请重试。');
+      if (active) recordAppLog('warn', ['[study] refresh new word order', error]);
     });
     return () => { active = false; };
   }, [activeDeckId, activeWordOrder, openDeck]));
@@ -1227,13 +1239,14 @@ function MainContent() {
     const timing = beginPreparation('refresh');
     timing.path = 'server';
     setLoadingDecks(true);
-    setError(null);
+    setSessionUnavailable(false);
     try {
       const replaceUnstartedWords = await getNewWordOrder() !== activeWordOrder;
       await openDeck(deck.id, timing, replaceUnstartedWords, replaceUnstartedWords);
     } catch (caught) {
       timing.finish('failed');
-      setError(caught instanceof Error ? caught.message : '刷新今日学习内容失败，请重试。');
+      recordAppLog('error', ['[study] reload deck', caught]);
+      setSessionUnavailable(true);
     } finally {
       setLoadingDecks(false);
     }
@@ -1247,12 +1260,13 @@ function MainContent() {
     timing.path = 'server';
     stopStudyAudio();
     setStudyNavigation(createStudyNavigation<StudyQueueCard>());
-    setStudyQueue([]); setStudyHistory([]); setError(null); setLoadingDecks(true);
+    setStudyQueue([]); setStudyHistory([]); setSessionUnavailable(false); setLoadingDecks(true);
     try {
       await openDeck(deck.id, timing);
     } catch (caught) {
       timing.finish('failed');
-      setError(`新一天的学习内容尚未准备好：${caught instanceof Error ? caught.message : '请检查网络后重试。'}`);
+      recordAppLog('error', ['[study] prepare new study day', caught]);
+      setSessionUnavailable(true);
     } finally {
       refreshingDayRef.current = false;
       setLoadingDecks(false);
@@ -1263,7 +1277,7 @@ function MainContent() {
     const checkDay = () => {
       void refreshStudyDay();
       void reconcileWidgetRating().catch(caught => {
-        setError(caught instanceof Error ? caught.message : '无法读取桌面评分后的学习记录。');
+        recordAppLog('warn', ['[study-widget] refresh rating', caught]);
       });
       if (Platform.OS === 'android') {
         void recoverPendingWidgetRatingIfNeeded().then(recovered => {
@@ -1313,7 +1327,7 @@ function MainContent() {
     let active = true;
     void (async () => {
       setLoadingDecks(true);
-      setError(null);
+      setSessionUnavailable(false);
       let cachedDecks: DeckSummary[] = [];
       let storedDeckId: string | null = null;
       try {
@@ -1442,7 +1456,8 @@ function MainContent() {
       } catch (err) {
         timing.finish('failed');
         if (active && requestId === openDeckRequestIdRef.current) {
-          setError(err instanceof Error ? err.message : 'Failed to load decks');
+          recordAppLog('error', ['[study] open session', err]);
+          setSessionUnavailable(true);
         }
       } finally {
         if (active && requestId === openDeckRequestIdRef.current) setLoadingDecks(false);
@@ -1464,7 +1479,7 @@ function MainContent() {
     const dailyNewChanged = preferences.dailyNewCards !== todayStudy.dailyNewCards;
     if (levelChanged || dailyNewChanged || todayStudy.memoryNotesEnabled !== nextEnabled) {
       void openDeck(deck.id, undefined, true).catch((error) => {
-        setError(error instanceof Error ? error.message : '今日学习内容加载失败，请重试。');
+        recordAppLog('warn', ['[study] refresh from preferences', error]);
       });
     }
   }), [deck, openDeck, todayStudy]);
@@ -1479,7 +1494,7 @@ function MainContent() {
     setMemoryEditorOpen(false);
     setFavoriteError(null);
     setRatingError(null);
-    setWordAudioError(null);
+    setWordAudioError(false);
     unloadAudio();
   }, [currentVisit?.key, unloadAudio]);
 
@@ -1493,7 +1508,7 @@ function MainContent() {
     const retrySync = (force = false) => {
       void flushStudySyncQueue(force).catch(error => recordAppLog('warn', ['[study] sync deferred', error]));
       void flushStudyActivityQueue().catch(error => console.warn('[study-activity] deferred sync', error));
-      void flushFavoriteMutations().catch(() => undefined);
+      void flushFavoriteMutations().catch(error => recordAppLog('warn', ['[favorites] deferred sync', error]));
     };
     const retryOnReconnect = () => retrySync(true);
     retrySync();
@@ -1527,11 +1542,12 @@ function MainContent() {
   const pronunciationFilename = currentCard?.audio?.[0] || '';
   const pronunciationVisitKey = currentVisit?.key;
   const canPlayWord = hasWordRecording(pronunciationWord, pronunciationFilename) && missingWordRecording !== pronunciationWord;
-  const playAudio = useCallback((): Promise<WordAudioResult> => {
+  const playAudio = useCallback((manual = false): Promise<WordAudioResult> => {
     if (!canPlayWord || !studyFocusedRef.current || !pronunciationWord || pronunciationVisitKey === undefined) return Promise.resolve('cancelled');
     claimAudioFocus(audioFocusOwnerRef.current);
     audioRequestIdRef.current += 1;
     unloadAudio();
+    manualWordAudio.current = manual;
     const completion = wordAudio.play({ word: pronunciationWord, filename: pronunciationFilename });
     wordAudioVisitRef.current = { key: pronunciationVisitKey, completion };
     return completion;
@@ -1607,7 +1623,10 @@ function MainContent() {
         const latestWidgetEvent = await getLastStudyWidgetRatingEventId();
         if (latestWidgetEvent && latestWidgetEvent !== lastWidgetRatingEventRef.current) {
           try { await reconcileWidgetRating(); }
-          catch (caught) { setError(caught instanceof Error ? caught.message : '无法刷新桌面评分后的学习记录。'); }
+          catch (caught) {
+            recordAppLog('warn', ['[study-widget] reconcile before rating', caught]);
+            setRatingError(en ? 'Check the widget rating and try again.' : '请确认桌面卡片的评分后重试。');
+          }
           return;
         }
       }
@@ -1807,7 +1826,7 @@ function MainContent() {
         } });
         if (!studyFocusedRef.current || appStateRef.current === 'background') finishMastery();
       } else scheduleSync();
-      void flushFavoriteMutations().catch(() => undefined);
+      void flushFavoriteMutations().catch(error => recordAppLog('warn', ['[favorites] deferred sync', error]));
     } catch (err) {
       recordAppLog('error', ['[study] rating failed', err]);
       setRatingError(String(err).includes('其他窗口')
@@ -2021,7 +2040,7 @@ function MainContent() {
         setLoadingExampleDialogId(null);
         setIsExampleAudioLoading(false);
         recordAppLog('warn', ['[study] playback unavailable', caught]);
-        setExampleAudioProblem(caught instanceof VoicePlaybackRateError
+        if (!automatic) setExampleAudioProblem(caught instanceof VoicePlaybackRateError
           ? caught.messageFor(en) : en ? 'Could not play the example.' : '暂时无法播放');
       }
       return;
@@ -2043,8 +2062,7 @@ function MainContent() {
           if (!ownsRequest()) return;
           finished();
           setExampleUsesSpeech(false);
-          setExampleAudioUnavailable(true);
-          setExampleAudioProblem('系统朗读失败，请检查设备英语语音设置。');
+          if (!automatic) setExampleAudioProblem(en ? 'Check device speech settings.' : '请检查设备朗读设置');
           recordAppLog('warn', ['[study-example-audio] device speech failed', { word, target }, caught]);
         },
       });
@@ -2072,7 +2090,7 @@ function MainContent() {
       if (deviceSpeechEnabled) speakWithDevice();
       else if (ownsRequest()) {
         if (isMissingRecording(caught)) setExampleAudioUnavailable(true);
-        else setExampleAudioProblem('例句录音播放失败');
+        else if (!automatic) setExampleAudioProblem(en ? 'Could not play the example.' : '暂时无法播放');
       }
     } finally {
       if (requestId === audioRequestIdRef.current) {
@@ -2174,11 +2192,11 @@ function MainContent() {
           <View style={styles.centerCard}><ActivityIndicator color={colors.primary} /><Text style={styles.centerText}>{en ? 'Preparing your study session…' : '正在准备今天的学习内容…'}</Text></View>
         )}
 
-        {!loadingDecks && !deck && !error && (
+        {!loadingDecks && !deck && !sessionUnavailable && (
           <View style={styles.centerCard}><Text style={styles.centerText}>{en ? 'No deck available. Check your study settings in Me.' : '还没有可用词库，请在“我的”中检查学习偏好。'}</Text></View>
         )}
 
-        {!!error && <View style={styles.errorCard}><Text style={styles.errorText}>{en ? 'Could not load your study session. Try again.' : '学习内容暂时无法加载，请重试。'}</Text><PressableButton onPress={() => {
+        {sessionUnavailable && !currentCard && <View style={styles.errorCard}><Text style={styles.errorText}>{en ? 'Could not load your study session. Try again.' : '学习内容暂时无法加载，请重试。'}</Text><PressableButton onPress={() => {
           if (deck) void (sessionDateRef.current !== studyDateKey(new Date()) ? refreshStudyDay() : reloadDeck());
           else setStartupRetryAttempt(attempt => attempt + 1);
         }} disabled={loadingDecks}>{en ? 'Retry' : '重试'}</PressableButton></View>}
@@ -2257,22 +2275,24 @@ function MainContent() {
                   </TouchableOpacity>}
                   <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={`${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}${!currentFavoriteKnown ? (en ? ', checking favorites' : '，正在读取收藏状态') : ''}`}
-                    accessibilityState={{ selected: currentFavorite, disabled: favoriteUpdating || !currentFavoriteKnown }}
-                    disabled={favoriteUpdating || !currentFavoriteKnown}
-                    onPress={() => void toggleCurrentFavorite()}
+                    accessibilityLabel={!currentFavoriteKnown ? (en ? 'Refresh favorites' : '刷新收藏状态')
+                      : `${currentFavorite ? (en ? 'Remove favorite' : '取消收藏') : (en ? 'Favorite' : '收藏')} ${word}`}
+                    accessibilityState={{ selected: currentFavoriteKnown ? currentFavorite : undefined, disabled: favoriteUpdating || (!currentFavoriteKnown && readingFavorites) }}
+                    disabled={favoriteUpdating || (!currentFavoriteKnown && readingFavorites)}
+                    onPress={() => void (currentFavoriteKnown ? toggleCurrentFavorite() : readStudyFavorites(true))}
                     style={styles.wordActionButton}
                   >
-                    <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || (!currentFavoriteKnown && !favoriteReadError)} />
+                    {!currentFavoriteKnown && !readingFavorites
+                      ? <Ionicons name="refresh-outline" size={18} color={colors.primary} />
+                      : <FavoriteIcon selected={currentFavorite} loading={favoriteUpdating || !currentFavoriteKnown} />}
                   </TouchableOpacity>
-                  {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio()} />}
+                  {!isPhraseCard && canPlayWord && <DialoguePlaybackButton source="speech" isPlaying={false} accessibilityLabel={`播放 ${word} 发音`} onPress={() => void playAudio(true)} />}
                 </View>
               </View>
               {savingRating && <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Saving…' : '正在保存评分…'}</Text>}
               {ratingError && <Text accessibilityRole="alert" style={styles.favoriteError}>{ratingError}</Text>}
               {!!favoriteError && <Text style={styles.favoriteError}>{favoriteError}</Text>}
-              {!currentFavoriteKnown && !!favoriteReadError && <TouchableOpacity accessibilityRole="button" onPress={() => void readStudyFavorites()}><Text style={styles.favoriteError}>{en ? 'Favorites unavailable' : '收藏暂时不可用'}{en ? ' · Tap to retry' : ' · 点击重试'}</Text></TouchableOpacity>}
-              {!isPhraseCard && wordAudioError && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{wordAudioError}</Text>}
+              {!isPhraseCard && wordAudioError && <Text accessibilityLiveRegion="polite" style={styles.favoriteError}>{en ? 'Tap play to try again.' : '请点发音按钮重试。'}</Text>}
               {autoplaySleepEnded && <Text accessibilityLiveRegion="polite" style={styles.actionHint}>{en ? 'Sleep timer ended. Playback paused.' : '自动播放定时结束，已暂停播放。'}</Text>}
 
               {!showBack ? (
@@ -2411,7 +2431,7 @@ function MainContent() {
           </View>
         )}
 
-        {deck && !loadingDecks && !error && !currentCard && activeStudyQueue.length > 0 && (
+        {deck && !loadingDecks && !sessionUnavailable && !currentCard && activeStudyQueue.length > 0 && (
           <View style={styles.centerCard}>
             <Text style={styles.completedTitle}>{en ? 'Practice continues' : '正在继续本轮巩固'}</Text>
             <Text style={styles.centerText}>{en ? 'Remaining cards will return at their scheduled intervals.' : '剩余学习条目将按设定的间隔继续出现。'}</Text>
@@ -2419,7 +2439,7 @@ function MainContent() {
           </View>
         )}
 
-        {deck && !loadingDecks && !error && !currentCard && activeStudyQueue.length === 0 && (
+        {deck && !loadingDecks && !sessionUnavailable && !currentCard && activeStudyQueue.length === 0 && (
           <View style={styles.centerCard}>
             <Text style={styles.completedTitle}>{noMatchesForExampleFilter ? (en ? 'No words match your filters' : '没有符合筛选条件的单词') : deferredCount > 0 ? (en ? 'Session complete' : '本轮学习已结束') : (en ? 'All done for today' : '今日任务已完成')}</Text>
             <Text style={styles.centerText}>

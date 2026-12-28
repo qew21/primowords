@@ -2180,12 +2180,6 @@ function QuestsContent() {
       if (!active || questStudyWordHighlightsRevisionRef.current !== revisionAtRead) return;
       setQuestStudyWordHighlightsReady(false);
       recordAppLog('error', ['[quest-reader] learnable word highlight preference could not be read', caught]);
-      Alert.alert(
-        localeRef.current === 'zh' ? '剧情词汇标记设置读取失败' : 'Could not read story vocabulary setting',
-        localeRef.current === 'zh'
-          ? '本次不显示词汇标记。请在「我的」中找到「剧情中标记可学词」，恢复默认设置后重试。'
-          : 'Vocabulary markers are off for this session. Go to Me and restore the default for “Mark learnable words in quests”.',
-      );
     });
     return () => {
       active = false;
@@ -2195,24 +2189,21 @@ function QuestsContent() {
 
   useEffect(() => {
     let active = true;
-    void initializeQuestAudioAvailability().catch(() => undefined);
+    void initializeQuestAudioAvailability().catch(caught => recordAppLog('warn', ['[quest-audio] availability', caught]));
     // A manual language choice takes precedence over the pending storage read.
     const readerLanguageRevisionAtRead = readerLanguageRevisionRef.current;
-    void Promise.all([
+    void Promise.allSettled([
       getVoiceLanguagePreference(),
       readReaderLanguagePreference(),
-    ]).then(([storedVoiceLanguage, storedLanguage]) => {
+    ]).then(([voice, text]) => {
       if (!active) return;
-      applyVoiceLanguage(storedVoiceLanguage);
-      if (readerLanguageRevisionRef.current === readerLanguageRevisionAtRead && storedLanguage) {
-        setLanguage(storedLanguage);
+      if (voice.status === 'fulfilled') applyVoiceLanguage(voice.value);
+      else recordAppLog('warn', ['[reader-language] voice preference', voice.reason]);
+      if (text.status === 'rejected') recordAppLog('warn', ['[reader-language] text preference', text.reason]);
+      else if (readerLanguageRevisionRef.current === readerLanguageRevisionAtRead && text.value) {
+        setLanguage(text.value);
       }
       setReaderLanguageHydrated(true);
-    }).catch((caught) => {
-      if (!active) return;
-      setReaderLanguageHydrated(true);
-      recordAppLog('error', ['[reader-language] 无法读取阅读语言', caught]);
-      Alert.alert((localeRef.current === 'en' ? 'Could not load reading language' : '阅读语言读取失败'), (localeRef.current === 'en' ? 'Select a reading language again to update your local preferences.' : '请重新选择阅读语言以修复本机的阅读偏好。'));
     });
     return () => { active = false; };
   }, [applyVoiceLanguage]);

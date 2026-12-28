@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ActivityIndicator, Platform, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { confirmAction, showActionError } from '../lib/confirm-action';
+import { confirmAction } from '../lib/confirm-action';
+import { recordAppLog } from '../lib/app-logger';
 import Feather from '@expo/vector-icons/Feather';
 import { useThemeStyles, useAppTheme } from './AppThemeProvider';
 import { useAppPreferences } from '../lib/app-preferences';
@@ -165,48 +166,52 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
   const [data, setData] = useState<StatsData | null>(null);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [syncError, setSyncError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState<'focus' | 'button' | 'pull' | null>(null);
+  const [stale, setStale] = useState(false);
+  const [uploadPending, setUploadPending] = useState(false);
+  const [retryLater, setRetryLater] = useState(false);
   const [syncAction, setSyncAction] = useState(false);
   const [activityRecovery, setActivityRecovery] = useState(false);
   const router = useRouter();
   const [syncStatus, setSyncStatus] = useState<StudySyncStatus>({ pendingCount: 0, failedCount: 0, authRequired: false, lastSuccessfulSyncAt: null });
   const request = useRef(0);
   const activeLoad = useRef<Promise<void> | null>(null);
-  const loadStats = useCallback((manual = false) => {
+  const loadStats = useCallback((source: 'focus' | 'button' | 'pull' = 'focus') => {
     if (activeLoad.current) return activeLoad.current;
     const id = ++request.current;
-    setRefreshing(true);
-    setError(null);
-    setSyncError(null);
+    setRefreshing(source);
+    setRetryLater(false);
     const work = (async () => {
+      let snapshotTime: string | null = null;
       try {
         const result = await refreshStudyStats<unknown>({
-          manual,
+          manual: source !== 'focus',
           onData: value => {
             if (request.current !== id) return;
             setData(parseStatsData(value, locale));
+            setUpdatedAt(snapshotTime);
+            snapshotTime = null;
+            setStale(false);
             setLoading(false);
           },
-          onUpdatedAt: value => { if (request.current === id) setUpdatedAt(value); },
-          onSyncError: value => { if (request.current === id) setSyncError(value); },
+          onUpdatedAt: value => { snapshotTime = value; },
+          onSyncError: value => { if (request.current === id) setUploadPending(value !== null); },
         });
         if (request.current !== id) return;
         setSyncStatus(result.syncStatus);
         setActivityRecovery(result.activityRecovery);
       } catch (caught) {
         if (request.current === id) {
-          console.warn('[statistics] load failed', caught);
-          setError(zh ? '请检查网络后重试。' : 'Check your connection and try again.');
+          recordAppLog('warn', ['[statistics] load', caught]);
+          setStale(true);
         }
       } finally {
-        if (request.current === id) { setLoading(false); setRefreshing(false); }
+        if (request.current === id) { setLoading(false); setRefreshing(null); }
       }
     })().finally(() => { if (activeLoad.current === work) activeLoad.current = null; });
     activeLoad.current = work;
     return work;
-  }, [locale, zh]);
+  }, [locale]);
   useEffect(() => {
     const unsubscribe = subscribeStudySyncStatus(setSyncStatus);
     return unsubscribe;
@@ -217,32 +222,32 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
   }, [loadStats]));
   const retrySync = async () => {
     setSyncAction(true);
-    try { await retryFailedStudyReviews(); await loadStats(true); }
-    catch (caught) { showActionError(zh ? '重新提交失败' : 'Could not retry sync', caught instanceof Error ? caught.message : (zh ? '请稍后重试。' : 'Try again later.')); }
+    setRetryLater(false);
+    try { await retryFailedStudyReviews(); await loadStats('button'); }
+    catch (caught) {
+      recordAppLog('warn', ['[statistics] retry', caught]);
+      setRetryLater(true);
+    }
     finally { setSyncAction(false); }
   };
-  const discardSync = () => confirmAction(!zh, zh ? '丢弃失败记录？' : 'Discard failed records?',
+  const discardSync = () => confirmAction(!zh, zh ? `丢弃这 ${syncStatus.failedCount} 条记录？` : `Discard these records (${syncStatus.failedCount})?`,
     zh ? '这些学习记录将无法恢复，也不会再同步。' : 'These study records cannot be recovered or synced later.',
     zh ? '丢弃' : 'Discard', () => {
       setSyncAction(true);
+      setRetryLater(false);
       void discardFailedStudyReviews().then(setSyncStatus).catch(caught => {
-        console.warn('[statistics] discard failed', caught);
-        showActionError(zh ? '丢弃失败' : 'Could not discard records', zh ? '请稍后重试。' : 'Try again later.');
+        recordAppLog('warn', ['[statistics] discard', caught]);
+        setRetryLater(true);
       }).finally(() => setSyncAction(false));
     });
   const needsRecovery = syncStatus.recoveryRequired || activityRecovery;
-  const pending = !refreshing && (syncStatus.failedCount > 0 || syncStatus.authRequired || needsRecovery || Boolean(syncError));
-  const syncLabel = needsRecovery ? (zh ? '旧记录待恢复' : 'Recovery needed')
-    : syncStatus.authRequired ? (zh ? '登录后同步' : 'Sign in to sync')
-    : syncStatus.failedCount > 0 ? (zh ? `${syncStatus.failedCount}条同步失败` : `${syncStatus.failedCount} failed`)
-    : syncError ? (zh ? '同步未完成' : 'Sync incomplete') : (zh ? '已更新' : 'Up to date');
-  const syncNotice = needsRecovery
-    ? (zh ? '旧版待同步记录缺少可确认的账号，已保留在本机，请联系支持恢复。' : 'Older records are saved on this device. Contact support to recover them because their original account is unknown.')
-    : syncStatus.authRequired
-      ? (zh ? '学习记录已保存在本机。登录原账号即可继续同步。' : 'Your records are saved on this device. Sign in to the original account to sync.')
-      : syncStatus.failedCount > 0
-        ? (zh ? `${syncStatus.failedCount}条记录未能同步，云端统计可能尚未包含这些记录` : `Failed to sync ${syncStatus.failedCount} ${syncStatus.failedCount === 1 ? 'record' : 'records'}. Statistics may be incomplete.`)
-        : (zh ? '同步未完成，学习记录已保存在本机。' : 'Sync is incomplete. Records are saved on this device.');
+  const busy = refreshing !== null || syncAction;
+  const syncLabel = busy ? (zh ? '更新中' : 'Updating…')
+    : uploadPending || syncStatus.pendingCount > 0 ? (zh ? '待同步' : 'Sync pending')
+    : zh ? '刷新' : 'Refresh';
+  const signIn = <TouchableOpacity accessibilityRole="button" style={styles.syncButton} onPress={() => router.push('/login')}>
+    <Text style={styles.linkText}>{zh ? '登录原账号同步' : 'Sign in to the original account to sync'}</Text>
+  </TouchableOpacity>;
   const today = data?.insights.today;
   const progress = today && today.dailyNewGoal > 0 ? Math.min(100, today.newCards / today.dailyNewGoal * 100) : null;
   return <View style={[styles.screen, mode === 'modal' && styles.modalSurface]}>
@@ -253,11 +258,41 @@ export function StatsPanel({ onClose, onStudy, onChangeDeck, mode = 'page' }: St
       <Text style={styles.pageTitle}>{zh ? '学习数据' : 'Study stats'}</Text>
     </View>}
     {mode === 'modal' && onClose ? <View style={styles.modalToolbar}><TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '关闭学习数据' : 'Close statistics'} onPress={onClose} style={styles.iconButton}><Feather name="x" size={22} color={colors.foreground} /></TouchableOpacity></View> : null}
-    {loading ? <View style={styles.centerState}><ActivityIndicator color={colors.primary} /><Text style={styles.smallLabel}>{zh ? '正在读取学习数据…' : 'Loading statistics…'}</Text></View> : !data ? <View style={styles.centerState}><Feather name="alert-circle" size={30} color={colors.mutedForeground} /><Text style={styles.sectionTitle}>{zh ? '学习数据暂时无法读取' : 'Could not load statistics'}</Text><Text style={styles.stateMessage}>{error}</Text><TouchableOpacity accessibilityRole="button" disabled={refreshing} onPress={() => void loadStats(true)} style={styles.primaryButton}><Text style={styles.primaryButtonText}>{refreshing ? (zh ? '正在重试…' : 'Retrying…') : (zh ? '重新加载' : 'Reload')}</Text></TouchableOpacity></View> : <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void loadStats(true)} colors={[colors.primary]} tintColor={colors.primary} />}>
-      <View style={styles.pageHeader}>{(!onClose || mode === 'modal') && <Text style={styles.pageTitle}>{zh ? '学习数据' : 'Study stats'}</Text>}<View style={styles.headerMeta}><Text style={styles.smallLabel}>{shortDate(data.insights.today.date)} · {localDate(data.insights.today.date).toLocaleDateString(region, { weekday: 'short' })}</Text><TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '刷新学习数据' : 'Refresh statistics'} disabled={refreshing} onPress={() => void loadStats(true)} style={styles.syncButton}>{refreshing ? <ActivityIndicator size="small" color={colors.primary} /> : <Feather name={pending ? 'alert-circle' : 'check-circle'} size={13} color={pending ? colors.warning : colors.primary} />}<Text style={[styles.syncText, pending && styles.warningText]}>{refreshing ? (zh ? '更新中' : 'Updating…') : syncLabel}</Text>{!refreshing ? <Feather name="refresh-cw" size={12} color={colors.mutedForeground} /> : null}</TouchableOpacity></View></View>
-      {error ? <View style={styles.errorCard}><Text style={styles.errorText}>{zh ? '暂时无法更新，以下是上次的学习数据。' : 'Showing the last update.'}</Text><TouchableOpacity accessibilityRole="button" onPress={() => void loadStats(true)}><Text style={styles.linkText}>{zh ? '重新加载' : 'Reload'}</Text></TouchableOpacity></View> : null}
-      {updatedAt ? <Text style={styles.smallLabel}>{zh ? '数据更新于' : 'Last updated'} {new Date(updatedAt).toLocaleString(region, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</Text> : null}
-      {pending ? <View style={styles.notice}><Feather name="cloud-off" size={17} color={colors.warning} /><View style={styles.noticeCopy}><Text style={styles.noticeText}>{syncNotice}</Text>{!needsRecovery && syncStatus.authRequired && <TouchableOpacity onPress={() => router.push('/login')}><Text style={styles.linkText}>{zh ? '重新登录' : 'Sign in again'}</Text></TouchableOpacity>}{!needsRecovery && !syncStatus.authRequired ? <View style={styles.noticeActions}><TouchableOpacity disabled={syncAction} onPress={() => void retrySync()}><Text style={styles.linkText}>{syncAction ? (zh ? '重试中…' : 'Retrying…') : (zh ? '重试同步' : 'Retry sync')}</Text></TouchableOpacity>{syncStatus.failedCount > 0 ? <TouchableOpacity disabled={syncAction} onPress={discardSync}><Text style={styles.smallLabel}>{zh ? '丢弃记录' : 'Discard records'}</Text></TouchableOpacity> : null}</View> : null}</View></View> : null}
+    {loading ? <View style={styles.centerState}><ActivityIndicator color={colors.primary} /><Text style={styles.smallLabel}>{zh ? '正在读取学习数据…' : 'Loading statistics…'}</Text></View> : !data ? <View style={styles.centerState}>
+      <Feather name="bar-chart-2" size={30} color={colors.mutedForeground} />
+      <Text style={styles.stateMessage}>{zh ? '暂时无法查看学习数据，请稍后重试。' : 'Statistics are unavailable. Try again later.'}</Text>
+      {syncStatus.authRequired ? signIn : null}
+      <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => void loadStats('button')} style={styles.primaryButton}>
+        <Text style={styles.primaryButtonText}>{busy ? (zh ? '正在重试…' : 'Retrying…') : (zh ? '重新加载' : 'Reload')}</Text>
+      </TouchableOpacity>
+    </View> : <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing === 'pull'} onRefresh={() => { if (!syncAction) void loadStats('pull'); }} colors={[colors.primary]} tintColor={colors.primary} />}>
+      <View style={styles.pageHeader}>
+        {(!onClose || mode === 'modal') && <Text style={styles.pageTitle}>{zh ? '学习数据' : 'Study stats'}</Text>}
+        <View style={styles.headerMeta}>
+          <View style={styles.dateCopy}>
+            <Text style={styles.smallLabel}>{shortDate(data.insights.today.date)} · {localDate(data.insights.today.date).toLocaleDateString(region, { weekday: 'short' })}</Text>
+            {updatedAt || stale ? <Text style={styles.caption}>
+              {stale ? (zh ? '上次数据' : 'Last available data') : (zh ? '数据更新于' : 'Last updated')}
+              {updatedAt ? ' ' + new Date(updatedAt).toLocaleString(region, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+            </Text> : null}
+          </View>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={zh ? '刷新学习数据' : 'Refresh statistics'} disabled={busy} onPress={() => void loadStats('button')} style={styles.syncButton}>
+            {busy ? <ActivityIndicator size="small" color={colors.primary} /> : <Feather name="refresh-cw" size={14} color={colors.primaryDark} />}
+            <Text style={styles.linkText}>{syncLabel}</Text>
+          </TouchableOpacity>
+        </View>
+        {needsRecovery ? <Text style={styles.smallLabel}>{zh ? '旧记录保存在本机，请联系支持确认归属并恢复。' : 'Contact support to recover older records saved on this device.'}</Text>
+        : syncStatus.authRequired ? signIn : syncStatus.failedCount > 0 ? <View style={styles.syncActions}>
+          <Text style={styles.smallLabel}>{zh ? `${syncStatus.failedCount} 条记录待同步` : `${syncStatus.failedCount} pending`}</Text>
+          <TouchableOpacity accessibilityRole="button" disabled={busy} style={styles.syncButton} onPress={() => void retrySync()}>
+            <Text style={styles.linkText}>{zh ? '重试同步' : 'Retry sync'}</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" disabled={busy} style={styles.syncButton} onPress={discardSync}>
+            <Text style={styles.smallLabel}>{zh ? '丢弃记录' : 'Discard records'}</Text>
+          </TouchableOpacity>
+        </View> : null}
+        {retryLater ? <Text style={styles.smallLabel}>{zh ? '请稍后重试。' : 'Please try again later.'}</Text> : null}
+      </View>
       <View style={styles.todayCard}>
         <View style={styles.sectionHeading}><Text style={styles.todayTitle}>{zh ? '今日学习' : 'Today'}</Text><View style={styles.streak}><Feather name="zap" size={13} color={colors.primaryDark} /><Text style={styles.streakText}>{zh ? `连续 ${data.summary.streak} 天` : `${data.summary.streak}-day streak`}</Text></View></View>
         <View style={styles.todayMetrics}><View style={styles.todayMain}><Text style={styles.todayValue}>{formatStudyDuration(data.insights.today.durationSecs)}</Text><Text style={styles.smallLabel}>{zh ? '学习时长' : 'Study time'}</Text></View><View style={styles.todaySide}><View><Text style={styles.todayCount}>{number(data.insights.today.newCards)}</Text><Text style={styles.smallLabel}>{zh ? '新学' : 'New'}</Text></View><View><Text style={styles.todayCount}>{number(data.insights.today.reviewCards)}</Text><Text style={styles.smallLabel}>{zh ? '复习' : 'Reviewed'}</Text></View></View></View>
@@ -286,9 +321,9 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   pageHeader: { gap: spacing.xs },
   pageTitle: { color: colors.foreground, fontSize: typography.sizes['2xl'], fontWeight: '700' },
   headerMeta: { flexWrap: 'wrap', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
-  syncButton: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 32 },
-  syncText: { color: colors.primaryDark, fontSize: 11 },
-  warningText: { color: colors.warning },
+  dateCopy: { flex: 1, gap: 2 },
+  syncButton: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, minWidth: 44, alignSelf: 'flex-start' },
+  syncActions: { flexWrap: 'wrap', flexDirection: 'row', columnGap: spacing.xl, alignItems: 'center' },
   todayCard: { padding: spacing.md + 2, borderRadius: surfaceRadius.emphasis, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: blendStatColor(colors.primarySoft, colors.primary, 0.22), gap: spacing.md },
   todayTitle: { color: colors.primaryDark, fontSize: typography.sizes.sm, fontWeight: '600' },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: spacing.sm, paddingVertical: 5, borderRadius: borderRadius.full, backgroundColor: colors.surface },
@@ -374,12 +409,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   achievementCopy: { flex: 1, gap: 4 },
   achievementDate: { color: colors.mutedForeground, fontSize: 10, marginTop: 3 },
   pageFootnote: { color: colors.mutedForeground, textAlign: 'center', fontSize: 10, lineHeight: 17 },
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, backgroundColor: colors.warningLight, borderRadius: borderRadius.md },
-  noticeCopy: { flex: 1, gap: spacing.sm },
-  noticeText: { color: colors.foreground, fontSize: typography.sizes.xs, lineHeight: 19 },
-  noticeActions: { flexWrap: 'wrap', flexDirection: 'row', gap: spacing.xl, alignItems: 'center' },
-  errorCard: { padding: spacing.md, backgroundColor: colors.primarySoft, borderRadius: borderRadius.md, gap: spacing.sm },
-  errorText: { color: colors.mutedForeground, fontSize: typography.sizes.xs, lineHeight: 19 },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
   stateMessage: { color: colors.mutedForeground, fontSize: typography.sizes.sm, textAlign: 'center', lineHeight: 22 },
   primaryButton: { paddingHorizontal: spacing.xl, paddingVertical: spacing.md, borderRadius: borderRadius.full, backgroundColor: colors.primary },

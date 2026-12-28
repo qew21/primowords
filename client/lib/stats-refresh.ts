@@ -1,9 +1,9 @@
 import { fetchStats } from './api';
+import { recordAppLog } from './app-logger';
 import { getStudySyncStatus, flushStudySyncQueue, type StudySyncStatus } from './study-sync-queue';
 import { flushStudyActivityQueue, getLastStudyActivitySyncAt, hasUnownedStudyActivity } from './study-activity-queue';
 
 const syncStamp = (review: string | null, activity: string | null) => `${review ?? ''}:${activity ?? ''}`;
-const message = (error: unknown) => error instanceof Error ? error.message : '同步失败，记录已保存在本机，请重试。';
 
 /** Render cached/available statistics while durable uploads run independently. */
 export async function refreshStudyStats<T>(options: {
@@ -28,12 +28,11 @@ export async function refreshStudyStats<T>(options: {
     reviews.status === 'fulfilled' ? Promise.resolve(reviews.value) : getStudySyncStatus(),
     getLastStudyActivitySyncAt(), hasUnownedStudyActivity(),
   ]);
-  const failures = [
-    ...(reviews.status === 'rejected' ? [message(reviews.reason)] : []),
-    ...(activity.status === 'rejected' ? [message(activity.reason)] : []),
-    ...(after.pendingCount > 0 && !after.authRequired ? ['部分学习记录同步未完成，记录已保存在本机，请检查网络后重试。'] : []),
-  ];
-  options.onSyncError(failures.length ? [...new Set(failures)].join('\n') : null);
+  if (reviews.status === 'rejected') recordAppLog('warn', ['[statistics] review sync', reviews.reason]);
+  if (activity.status === 'rejected') recordAppLog('warn', ['[statistics] activity sync', activity.reason]);
+  // Queued reviews have a live status subscription. Only signal rejected
+  // uploads separately, without copying transport or storage errors into UI state.
+  options.onSyncError(reviews.status === 'rejected' || activity.status === 'rejected' ? '本机记录待同步' : null);
   // The initial read can paint immediately. Await it only before a final fresh
   // snapshot, so an earlier response cannot replace post-upload statistics.
   await initialRead;

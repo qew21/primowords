@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
+import { recordAppLog } from '../lib/app-logger';
+import { useAppPreferences } from '../lib/app-preferences';
 import { readLocalQuestVersions } from '../lib/quest-content-store';
 import type { QuestCatalogResponse } from '../types/genshin';
 
 type Snapshot = { key: string } & (
   { status: 'ready'; versions: QuestCatalogResponse['versions'] }
-  | { status: 'error'; error: string }
+  | { status: 'error' }
 );
 
 // Preload independently of the current directory, list filters, or reader route.
 export function useQuestVersions(archiveAccess: boolean, accessThroughVersion: string) {
+  const english = useAppPreferences().locale === 'en';
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt(value => value + 1), []);
@@ -19,7 +22,9 @@ export function useQuestVersions(archiveAccess: boolean, accessThroughVersion: s
       if (!versions.length) throw new Error('本地任务版本目录为空，请重新启动应用检查任务内容后重试。');
       if (active) setSnapshot({ key, status: 'ready', versions });
     }).catch(caught => {
-      if (active) setSnapshot({ key, status: 'error', error: caught instanceof Error ? caught.message : '读取本地任务版本失败，请重试。' });
+      if (!active) return;
+      recordAppLog('warn', ['[quests] read version directory', caught]);
+      setSnapshot({ key, status: 'error' });
     });
     return () => { active = false; };
   }, [archiveAccess, accessThroughVersion, key]);
@@ -27,7 +32,7 @@ export function useQuestVersions(archiveAccess: boolean, accessThroughVersion: s
   return {
     versions: current?.status === 'ready' ? current.versions : [],
     loading: current === null,
-    error: current?.status === 'error' ? current.error : null,
+    error: current?.status === 'error' ? (english ? 'Could not load the version list.' : '暂时无法读取版本列表。') : null,
     retry,
   };
 }

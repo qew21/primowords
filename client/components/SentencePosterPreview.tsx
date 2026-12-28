@@ -1,4 +1,5 @@
 import { useAppPreferences } from '../lib/app-preferences';
+import { actionFailure } from '../lib/action-message';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import qrcode from 'qrcode-generator';
@@ -114,17 +115,19 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     if (!source) return;
     let current = true;
     setLoading(true);
+    setDetails(null);
     setSourceError('');
+    setExportError('');
     void resolveSavedSentenceContent(source, 'zh', presentation).then(async (result) => {
       if (!result || !presentSentence(result, presentation).primary) throw new Error('找不到这句所选语言的原文。');
       if (!current) return;
       const audioUrl = await resolveSharedSentenceAudioUrl(source, result, presentation);
       if (current) setDetails({ ...result, hasAudio: Boolean(audioUrl) });
     }).catch((error: unknown) => {
-      if (current) setSourceError(error instanceof Error ? error.message : '无法读取出处，请重试。');
+      if (current) setSourceError(actionFailure(error, english ? 'Could not load the source. Try again.' : '无法读取出处，请重试。'));
     }).finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [attempt, presentation, source]);
+  }, [attempt, english, presentation, source]);
 
   const send = async () => {
     if (!poster.current || exportPending.current) return;
@@ -134,7 +137,7 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
     try {
       await exportSentencePoster(poster.current, Boolean(sentence.excerptLabel));
     } catch (error: unknown) {
-      setExportError(error instanceof Error ? error.message : '图片生成失败，请重试。');
+      setExportError(actionFailure(error, english ? 'Could not export the image. Try again.' : '图片导出未完成，请重试。'));
     } finally {
       exportPending.current = false;
       setBusy(false);
@@ -151,8 +154,8 @@ export function SentencePosterPreview({ sentence, source, onBack }: {
   const qrLoading = USE_QR_IMAGE && Boolean(source && details) && qrStatus === 'loading';
   const artError = Object.values(artStatus).includes('error');
   const preparing = !width || loading || qrLoading || !artStatus.book || !artStatus.star || !artStatus.hills;
-  const previewError = sourceError || (artError ? '海报图案未能加载，请重试。'
-    : USE_QR_IMAGE && qrStatus === 'error' ? '二维码生成失败，请重试。' : '');
+  const previewError = sourceError || (artError ? (english ? 'Could not load the artwork. Try again.' : '海报图案未能加载，请重试。')
+    : USE_QR_IMAGE && qrStatus === 'error' ? (english ? 'Could not create the QR code. Try again.' : '二维码生成失败，请重试。') : '');
   return <View style={styles.preview}>
     <View style={styles.toolbar}>
       <Pressable accessibilityRole="button" onPress={onBack} style={styles.back}><Text style={styles.backText}>{english ? '‹ Back' : '‹ 返回'}</Text></Pressable>

@@ -111,7 +111,7 @@ type SavedMemoryNote = { id: string; content: string; isPublic: boolean; updated
 
 const STUDY_PREFERENCES_TTL_MS = READ_CACHE_TTL.preferences;
 let studyPreferencesCache: { value: StudyPreferences; fetchedAt: number; authRevision: number } | null = null;
-let studyPreferencesRequest: Promise<StudyPreferences> | null = null;
+let studyPreferencesRequest: { promise: Promise<StudyPreferences>; forceRefresh: boolean; authRevision: number } | null = null;
 let studyPreferencesGeneration = 0;
 
 export type MobileUser = {
@@ -414,8 +414,7 @@ function notifyOtherWebTabs() {
 export async function signIn(email: string, password: string): Promise<void> {
   if (!usesWebCookieSession) {
     const data = await login(email, password);
-    await setToken(data.token, data.user.id);
-    await setStoredUser(data.user);
+    await setToken(data.token, data.user);
     return;
   }
   const result = await requestWebSession('POST', { email, password });
@@ -446,8 +445,9 @@ export async function signOutSession(): Promise<void> {
   if (revision === tokenRevision) await clearToken();
 }
 
-export function setToken(token: string, userId?: string): Promise<void> {
+export function setToken(token: string, user?: MobileUser | string): Promise<void> {
   return changeAuth(async () => {
+    const userId = typeof user === 'string' ? user : user?.id;
     tokenRevision += 1;
     const previousUser = await getStoredUser();
     if (previousUser?.id && previousUser.id !== userId) await clearStudyWidgetCard();
@@ -465,6 +465,8 @@ export function setToken(token: string, userId?: string): Promise<void> {
     setSavedSentenceAccount(userId ?? null);
     await Promise.all([resetFavorites(), resetSavedSentences()]);
     await SecureStore.setItemAsync('authToken', token);
+    // A protected screen may start reading immediately on this event.
+    if (user && typeof user !== 'string') await setStoredUser(user);
     publishAuthState(true);
   });
 }
@@ -1004,10 +1006,13 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
     && now - studyPreferencesCache.fetchedAt < STUDY_PREFERENCES_TTL_MS) {
     return studyPreferencesCache.value;
   }
-  if (!options.forceRefresh && studyPreferencesRequest) return studyPreferencesRequest;
+  // A foreground check may overlap an earlier refresh. Share the network
+  // read, but never satisfy a forced refresh from a local-only lookup.
+  if (studyPreferencesRequest?.authRevision === tokenRevision &&
+    (!options.forceRefresh || studyPreferencesRequest.forceRefresh)) return studyPreferencesRequest.promise;
+  const authRevision = tokenRevision;
 
   const request = (async () => {
-    const authRevision = tokenRevision;
     const generation = studyPreferencesGeneration;
     const cacheRevision = getStudyPreferencesCacheRevision();
     const user = await getStoredUser();
@@ -1015,13 +1020,13 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
       const cached = await readStudyPreferencesCache(user.id);
       if (cached && isStudyPreferencesCacheFresh(cached.cachedAt)) {
         if (authRevision !== tokenRevision) throw new Error('账号已切换，请重试');
-        studyPreferencesCache = { value: cached.value, fetchedAt: cached.cachedAt, authRevision };
+        if (generation === studyPreferencesGeneration) studyPreferencesCache = { value: cached.value, fetchedAt: cached.cachedAt, authRevision };
         return cached.value;
       }
     }
-    const response = await apiFetch('/api/study/preferences');
+    const response = await apiFetch('/api/study/preferences', { timeoutMs: 15_000 });
     const data = await readApiResponse<StudyPreferencesApiResponse>(response);
-    if (!response.ok) throw new Error(data.error || 'Failed to load preferences');
+    if (!response.ok) throw new ApiResponseError(data.error || 'Failed to load preferences', response.status);
     if (!isAppLocale(data.locale) || !data.capabilities ||
       ((data.hasStudyPreferences !== undefined || data.wordStudyEnabled !== undefined) &&
         (typeof data.hasStudyPreferences !== 'boolean' || typeof data.wordStudyEnabled !== 'boolean'))) {
@@ -1038,11 +1043,11 @@ export async function fetchStudyPreferences(options: { forceRefresh?: boolean } 
     }
     return value;
   })();
-  studyPreferencesRequest = request;
+  studyPreferencesRequest = { promise: request, forceRefresh: !!options.forceRefresh, authRevision };
   try {
     return await request;
   } finally {
-    if (studyPreferencesRequest === request) studyPreferencesRequest = null;
+    if (studyPreferencesRequest?.promise === request) studyPreferencesRequest = null;
   }
 }
 
@@ -1062,6 +1067,7 @@ export async function saveStudyPreferences(preferences: {
   const authRevision = tokenRevision;
   const response = await apiFetch('/api/study/preferences', {
     method: 'POST',
+    timeoutMs: 15_000,
     body: JSON.stringify(preferences),
   });
   const data = await readApiResponse<StudyPreferencesApiResponse>(response);
@@ -1893,10 +1899,8 @@ export async function flushFavoriteMutations(force = false): Promise<void> {
       if (authRevision !== tokenRevision) return;
       const failures = (clock?.failures ?? 0) + 1;
       await writeRequestCache(clockKey, { readyAt: 0, retryAt: Date.now() + Math.min(3_600_000, 300_000 * 2 ** Math.min(failures - 1, 4)), failures });
-      const message = error instanceof Error && error.message.includes('逐词收藏能力')
-        ? error.message
-        : '收藏尚未同步，操作已保存在本机，将稍后重试。';
-      favoriteState.setSyncError(message);
+      recordAppLog('warn', ['[favorites] sync', error]);
+      favoriteState.setSyncError('收藏尚未同步，操作已保存在本机，将稍后重试。');
       await persistFavorites();
       throw error;
     }
@@ -1914,7 +1918,10 @@ async function beginFavoriteRead() {
 function receiveFavorites(words: Record<string, boolean>, checkpoint: { revision: number; authRevision: number }, complete = false) {
   if (checkpoint.authRevision !== tokenRevision) return;
   favoriteState.receive(words, checkpoint.revision, complete);
-  void persistFavorites().catch(error => favoriteState.setSyncError(error instanceof Error ? error.message : '收藏缓存保存失败，请重试。'));
+  void persistFavorites().catch(error => {
+    recordAppLog('warn', ['[favorites] cache', error]);
+    favoriteState.setSyncError('收藏未保存，请重试。');
+  });
 }
 
 function receiveStudyFavorites(data: TodayStudyResponse, checkpoint: { revision: number; authRevision: number }) {

@@ -1,4 +1,5 @@
 import { ArchiveThumbnail } from './ArchiveThumbnail';
+import { recordAppLog } from '../lib/app-logger';
 import { useAppPreferences } from '../lib/app-preferences';
 import { ReaderControlIcon } from './ReaderControlIcon';
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
@@ -23,7 +24,7 @@ export type GameContentSearchSession = {
   facets: Partial<Record<GameContentFilterKey, number>>;
   page: number;
   hasMore: boolean;
-  error: string | null;
+  failed: boolean;
   scrollOffset: number;
 };
 type SearchProps = {
@@ -60,7 +61,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
   const [hasMore, setHasMore] = useState(initialSession?.hasMore ?? false);
   const [loading, setLoading] = useState(!initialSession);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(initialSession?.error ?? null);
+  const [failed, setFailed] = useState(initialSession?.failed ?? false);
   const [filterOpen, setFilterOpen] = useState(false);
   const resultsRef = useRef(results);
   const initialScrollOffset = useRef(initialSession?.scrollOffset ?? 0).current;
@@ -80,14 +81,14 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       setFacets({});
       setPage(0);
       setHasMore(false);
-      setError(null);
+      setFailed(false);
       loadingRef.current = false;
       sessionRef.current = null;
       return;
     }
     if (nextPage === 1) { setLoading(true); setResults([]); setCounts({ quests: 0, settings: 0 }); setFacets({}); }
     else setLoadingMore(true);
-    setError(null);
+    setFailed(false);
     try {
       const { quests, settings, voices, facetCounts } = await searchGameContent({
         query,
@@ -126,7 +127,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       const nextFacets = facetCounts ?? {};
       const nextHasMore = nextPage < Math.max(quests.pagination.totalPages, settings.pagination.totalPages, voices.totalPages);
       resultsRef.current = nextResults;
-      sessionRef.current = { key: sessionKey, results: nextResults, counts: nextCounts, facets: nextFacets, page: nextPage, hasMore: nextHasMore, error: null, scrollOffset: scrollOffset.current };
+      sessionRef.current = { key: sessionKey, results: nextResults, counts: nextCounts, facets: nextFacets, page: nextPage, hasMore: nextHasMore, failed: false, scrollOffset: scrollOffset.current };
       setResults(nextResults);
       setCounts(nextCounts);
       setFacets(nextFacets);
@@ -134,9 +135,9 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
       setHasMore(nextHasMore);
     } catch (caught) {
       if (id === request.current.generation) {
-        const message = caught instanceof Error ? caught.message : '本地搜索失败，请重试。';
-        setError(message);
-        if (sessionRef.current?.key === sessionKey) sessionRef.current.error = message;
+        recordAppLog('warn', ['[game-search] load page', nextPage, caught]);
+        setFailed(true);
+        if (sessionRef.current?.key === sessionKey) sessionRef.current.failed = true;
       }
     } finally {
       if (id === request.current.generation) { setLoading(false); setLoadingMore(false); loadingRef.current = false; }
@@ -150,7 +151,7 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     return () => { counter.generation++; loadingRef.current = false; };
   }, [initialSession, load]);
   const loadMore = () => {
-    if (userScrolled.current && hasMore && !loadingRef.current && !error) void load(page + 1);
+    if (userScrolled.current && hasMore && !loadingRef.current && !failed) void load(page + 1);
   };
   const activeFilterCount = filters.length + (audioOnly ? 1 : 0);
 
@@ -171,7 +172,14 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
     keyExtractor={(item) => item.kind === 'voice' ? `voice:${item.value.voiceKind}:${item.value.characterId}:${item.value.lineId}` : `${item.kind}:${item.value.id}`}
     contentContainerStyle={styles.content}
     ListHeaderComponent={<>{header}<View style={styles.heading}>
-      <View style={styles.headingCopy}><Text style={styles.title}>{english ? (activeFilterCount ? 'Filtered results' : 'All results') : activeFilterCount ? '筛选结果' : '全部搜索结果'}</Text><Text style={styles.count}>{english ? (loading ? 'Searching…' : `${counts.quests} quests · ${counts.settings} archive entries`) : loading ? '正在搜索本地内容…' : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}</Text></View>
+      <View style={styles.headingCopy}>
+        <Text style={styles.title}>{english ? (activeFilterCount ? 'Filtered results' : 'All results') : activeFilterCount ? '筛选结果' : '全部搜索结果'}</Text>
+        {!failed || results.length > 0 ? <Text style={styles.count}>
+          {loading ? (english ? 'Searching…' : '正在搜索本地内容…') : english
+            ? `${counts.quests} quests · ${counts.settings} archive entries`
+            : `${counts.quests + counts.settings} 项 · 任务 ${counts.quests} · 设定与语音 ${counts.settings}`}
+        </Text> : null}
+      </View>
       <TouchableOpacity accessibilityRole="button" accessibilityLabel={english ? 'Filter results' : '筛选搜索结果'} accessibilityState={{ selected: activeFilterCount > 0 }} onPress={() => { Keyboard.dismiss(); setFilterOpen(true); }} activeOpacity={0.82} style={[styles.filterButton, activeFilterCount > 0 && styles.filterButtonActive]}>
         <Feather name="sliders" size={17} color={activeFilterCount > 0 ? colors.primaryDark : colors.mutedForeground} />
         <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>{english ? 'Filter' : '筛选'}</Text>
@@ -199,8 +207,19 @@ function SearchResultsList({ header, query, onOpenQuest, onOpenSetting, onOpenVo
         </View>
       </TouchableOpacity>;
     }}
-    ListEmptyComponent={<View style={styles.empty}>{loading ? <ActivityIndicator color={colors.primary} /> : <Feather name={error ? 'alert-circle' : 'search'} size={28} color={colors.mutedForeground} />}<Text style={styles.emptyText}>{english ? (loading ? 'Searching…' : error || (query.trim() ? 'No matches. Try another search.' : 'Search in English or Chinese.')) : loading ? '正在搜索任务与游戏设定…' : error || (query.trim() ? '没有匹配的内容，试试另一段中文或英文。' : '输入中文或英文，搜索任务、游戏设定和语音。')}</Text>{error ? <TouchableOpacity onPress={() => void load(1)}><Text style={styles.action}>{english ? 'Search again' : '重新搜索'}</Text></TouchableOpacity> : null}</View>}
-    ListFooterComponent={results.length && error ? <TouchableOpacity style={styles.empty} onPress={() => void load(page + 1)}><Text style={styles.emptyText}>{error}</Text><Text style={styles.action}>{english ? 'Retry' : '重试加载'}</Text></TouchableOpacity> : loadingMore ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : null}
+    ListEmptyComponent={<View style={styles.empty}>
+      {loading ? <ActivityIndicator color={colors.primary} /> : <Feather name="search" size={28} color={colors.mutedForeground} />}
+      <Text style={styles.emptyText}>{loading ? (english ? 'Searching…' : '正在搜索任务与游戏设定…')
+        : failed ? (english ? 'Search is temporarily unavailable.' : '搜索暂时不可用。')
+        : query.trim() ? (english ? 'No matches. Try another search.' : '没有匹配的内容，试试另一段中文或英文。')
+        : (english ? 'Search in English or Chinese.' : '输入中文或英文，搜索任务、游戏设定和语音。')}</Text>
+      {failed ? <TouchableOpacity accessibilityRole="button" style={styles.retry} onPress={() => void load(1)}>
+        <Text style={styles.action}>{english ? 'Search again' : '重新搜索'}</Text>
+      </TouchableOpacity> : null}
+    </View>}
+    ListFooterComponent={results.length && failed ? <TouchableOpacity accessibilityRole="button" style={styles.retry} onPress={() => void load(page + 1)}>
+      <Text style={styles.action}>{english ? 'Retry loading more results' : '重新加载更多结果'}</Text>
+    </TouchableOpacity> : loadingMore ? <ActivityIndicator style={styles.loader} color={colors.primary} /> : null}
     onEndReached={loadMore}
     onEndReachedThreshold={0.35}
   />
@@ -326,6 +345,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   snippet: { color: colors.foreground, fontSize: typography.sizes.sm, lineHeight: 22 },
   snippetZh: { color: colors.mutedForeground, fontSize: typography.sizes.sm, lineHeight: 21 },
   action: { color: colors.primaryDark, fontSize: typography.sizes.xs, fontWeight: '600' },
+  retry: { minHeight: 44, paddingHorizontal: spacing.md, alignItems: 'center', justifyContent: 'center' },
   empty: { minHeight: 180, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.lg },
   emptyText: { color: colors.mutedForeground, lineHeight: 22, textAlign: 'center' },
   loader: { padding: spacing.lg },

@@ -18,4 +18,7 @@ test('login preserves actionable messages without exposing browser internals', (
   expect(message('Invalid credentials')).toContain('账号或密码');
   expect(message('SQLiteErrorException: sqlite3_open_v2')).not.toMatch(/sqlite/i);
   expect(message('Error: 服务器返回 JSON 错误')).toBe('登录失败，请重试。');
+  expect(message('请求处理失败，内部节点 db-prod-7 连接中断')).toBe('登录失败，请重试。');
+  expect(message('验证码无效，内部节点 db-prod-7')).toBe('验证码无效或已过期，请重新获取。');
+  expect(message('Too many requests. Retry in 39s')).toBe('操作过于频繁，请稍后再试。');
 });

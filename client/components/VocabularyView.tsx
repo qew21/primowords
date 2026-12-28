@@ -255,8 +255,9 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failedPage, setFailedPage] = useState<number | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
   const favoritesAccess = preferences.capabilities.favorites;
-  const [favoriteReadError, setFavoriteReadError] = useState<string | null>(null);
   const [resetTarget, setResetTarget] = useState<BrowseItem | null>(null);
   const [showSavedList, setShowSavedList] = useState(false);
   useFocusEffect(useCallback(() => () => setResetTarget(null), []));
@@ -271,8 +272,24 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     words?: BrowseItem[];
     phrases?: LocalVocabularyEntry[];
   } | null>(null);
-  const resultKey = JSON.stringify([scope, kind, initialLetter, debouncedQuery, filterActive]);
+  const resultKey = JSON.stringify([scope, kind, initialLetter, debouncedQuery, filterActive, scope === 'selected' ? studyLevels : null]);
+  const loadedKey = useRef<string | null>(null);
   const audio = useVocabularyAudio(locale === 'en', resultKey);
+  // Only direct actions need feedback. Reuse the subtitle instead of moving
+  // the list, hiding its index or leaving a warning above every result.
+  useEffect(() => { setActionMessage(null); }, [resultKey]);
+  useEffect(() => {
+    if (audio.problem) setActionMessage(audio.problem);
+  }, [audio.problem]);
+  useEffect(() => {
+    if (!actionMessage) return;
+    const timer = setTimeout(() => setActionMessage(null), 4000);
+    return () => clearTimeout(timer);
+  }, [actionMessage]);
+  const favoritesRejected = isFavoritesPage && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
+  useEffect(() => {
+    if (favoritesRejected) setActionMessage(locale === 'zh' ? '部分收藏未保存，请重新收藏。' : 'Some favorites were not saved. Try adding them again.');
+  }, [favoritesRejected, locale]);
   // An exact lookup opens immediately. A manual collapse lasts for this result set only.
   const [selection, setSelection] = useState<{ key: string; word: string | null } | null>(null);
   useEffect(() => setSelection(null), [resultKey]);
@@ -308,7 +325,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
 
   useEffect(() => {
     const levels = normalizeStudyLevels(preferences.studyLevels ?? preferences.wordLevels);
-    setStudyLevels(levels);
+    setStudyLevels(previous => previous.length === levels.length && previous.every((level, i) => level === levels[i]) ? previous : levels);
     if (!lookup && !initialKindResolved.current) {
       const selectedWords = wordLevelsFromStudyLevels(levels);
       const selectedPhrases = levels.filter((level) => PHRASE_LEVELS.includes(level as PhraseStudyLevel));
@@ -317,6 +334,10 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     }
     setKindPreferenceResolved(true);
     if (isFavoritesPage && !preferences.capabilities.favorites) {
+      requestId.current++;
+      loadedKey.current = null;
+      setWords([]);
+      setTotal(0);
       setError(preferences.locale === 'zh' ? '当前账号暂不能使用收藏词库，请检查账号权限。' : 'Favorites are unavailable for this account.');
       setLoading(false);
     }
@@ -326,26 +347,26 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
   // Star lookups below are in-memory map/Set reads, with no per-row API calls.
   useEffect(() => {
     if (!favoritesAccess || isFavoritesPage) return;
-    let active = true;
-    void fetchPhraseFavorites().then(() => { if (active) setFavoriteReadError(null); }).catch((caught: unknown) => {
-      if (active) setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。');
-    });
-    return () => { active = false; };
+    void fetchPhraseFavorites().catch(caught => recordAppLog('warn', ['[vocabulary] read favorites', caught]));
   }, [favoritesAccess, isFavoritesPage]);
 
-  const load = useCallback(async (page = 1, refresh = false) => {
+  const load = useCallback(async (page = 1, refresh = false, manual = false) => {
     if (!kindPreferenceResolved) return;
     if ((scope === 'selected' || scope === 'favorites') && favoritesAccess === null) return;
     if (scope === 'favorites' && !favoritesAccess) return;
     if (refresh && scope !== 'favorites' && favoritesAccess) {
-      void fetchPhraseFavorites({ forceRefresh: true }).then(() => setFavoriteReadError(null)).catch((caught: unknown) => setFavoriteReadError(caught instanceof Error ? caught.message : '收藏状态读取失败，请重试。'));
+      void fetchPhraseFavorites({ forceRefresh: true }).catch(caught => recordAppLog('warn', ['[vocabulary] refresh favorites', caught]));
     }
     const currentRequest = ++requestId.current;
     const startedAt = Date.now();
     const mutation = favoriteState.getSnapshot().mutationRevision;
-    if (refresh) setRefreshing(true);
-    else if (page > 1) setLoadingMore(true);
-    else setLoading(true);
+    // Never reuse rows from a different search, level selection or list.
+    const sameResult = loadedKey.current === resultKey;
+    if (manual) setActionMessage(null);
+    if (page === 1) setFailedPage(null);
+    if (refresh && manual) setRefreshing(true);
+    if (page > 1) setLoadingMore(true);
+    else if (!sameResult) setLoading(true);
     const loadSavedPosition = page === 1 && rememberBrowsePosition;
     let savedPosition: { page: number; index: number; itemKey: string } | null = null;
     try {
@@ -556,6 +577,8 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
       }
       if (currentRequest !== requestId.current) return;
       loadedMutation.current = mutation;
+      loadedKey.current = resultKey;
+      setFailedPage(null);
       setTotal(resultTotal);
       setPageInfo({ page: resultPage, totalPages });
       setWords((current) => page === 1 ? pageWords : [...current, ...pageWords]);
@@ -565,10 +588,16 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     } catch (caught) {
       if (currentRequest !== requestId.current) return;
       recordAppLog('error', ['[vocabulary] load failed', caught]);
-      setError(locale === 'zh' ? '词库暂时无法加载，请重试。' : 'Could not load vocabulary. Try again.');
-      if (page === 1) {
+      if (sameResult) {
+        if (page > 1) setFailedPage(page);
+        else if (manual) setActionMessage(locale === 'zh' ? '未能刷新，请稍后重试。' : 'Could not refresh. Try again later.');
+      } else {
+        loadedKey.current = null;
+        setError(locale === 'zh' ? '词库暂时无法加载。' : 'Could not load vocabulary.');
         setWords([]);
-        restoreListPosition(loadSavedPosition ? savedPosition : null);
+        setTotal(0);
+        setPageInfo({ page: 1, totalPages: 1 });
+        restoreListPosition(null);
       }
     } finally {
       if (currentRequest === requestId.current) {
@@ -577,7 +606,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         setRefreshing(false);
       }
     }
-  }, [filterActive, lookup, debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, scope, studyLevels]);
+  }, [filterActive, lookup, debouncedQuery, favoritesAccess, initialLetter, kind, kindPreferenceResolved, readListPosition, rememberBrowsePosition, restoreListPosition, locale, resultKey, scope, studyLevels]);
 
   useEffect(() => { void load(); }, [load]);
   const loadRef = useRef(load);
@@ -603,6 +632,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
 
   const switchScope = (next: 'selected' | 'all' | 'completed') => {
     if (next === scope) return;
+    loadedKey.current = null;
     setBrowseScope(next);
     setInitialLetter(null);
     setAvailableInitials([]);
@@ -615,6 +645,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
 
   const switchKind = (next: VocabularyKind) => {
     if (next === kind) return;
+    loadedKey.current = null;
     initialKindResolved.current = true;
     setKindPreferenceResolved(true);
     setKind(next);
@@ -627,14 +658,20 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     setShowSavedList(false);
   };
 
-  const toggleFavorite = useCallback(async (item: BrowseItem) => {
+  const toggleFavorite = useCallback(async (item: BrowseItem, refreshOnly: boolean) => {
     const favoriteKey = item.phraseId ?? item.word;
     if (updatingFavorite) return;
     setUpdatingFavorite(favoriteKey);
-    setError(null);
+    setActionMessage(null);
     try {
       let nextFavorite = !item.isFavorite;
       if (item.kind === 'phrase' && item.phraseId) {
+        if (refreshOnly || !favoriteState.getSnapshot().phrasesComplete) {
+          // An unknown star is not an unfavorited item. Refresh without
+          // submitting a mutation on behalf of the user.
+          await fetchPhraseFavorites({ forceRefresh: true });
+          return;
+        }
         await updatePhraseFavorite(item.phraseId, nextFavorite ? 'add' : 'remove');
       } else {
         const catalog = await fetchFavoriteCatalog();
@@ -648,11 +685,13 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
       if (scopeRef.current === 'favorites' && kindRef.current === item.kind && !nextFavorite) void loadRef.current();
     } catch (caught) {
       recordAppLog('warn', ['[vocabulary] favorite', caught]);
-      setError(locale === 'zh' ? '收藏未更新，请稍后重试。' : 'Could not update favorite. Try again.');
+      if (scopeRef.current === scope && kindRef.current === item.kind) {
+        setActionMessage(locale === 'zh' ? '收藏未更新，请稍后重试。' : 'Could not update favorites. Try again.');
+      }
     } finally {
       setUpdatingFavorite(null);
     }
-  }, [locale, updatingFavorite]);
+  }, [locale, scope, updatingFavorite]);
 
   const submitSearch = useCallback(() => {
     const trimmed = query.trim();
@@ -674,7 +713,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     setResetTarget(null);
     void (async () => {
       setProgressUpdating(itemId);
-      setError(null);
+      setActionMessage(null);
       try {
         const result = item.kind === 'phrase' && item.phraseId
           ? await cancelCompletedVocabulary({ kind: 'phrase', phraseId: item.phraseId })
@@ -699,7 +738,7 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         }
       } catch (caught) {
         recordAppLog('warn', ['[vocabulary] reset', caught]);
-        if (scopeRef.current === 'completed' && kindRef.current === item.kind) setError(locale === 'zh' ? '未能确认学习状态，请刷新后重试。' : 'Could not confirm this change. Refresh and try again.');
+        if (scopeRef.current === 'completed' && kindRef.current === item.kind) setActionMessage(locale === 'zh' ? '未能确认学习状态，请刷新后重试。' : 'Could not confirm this change. Refresh and try again.');
       } finally {
         setProgressUpdating(null);
       }
@@ -730,11 +769,8 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
     : scopeSubtitle;
   const showInitialRail = (!lookup || !query.trim()) && (initialLetter !== null || availableInitials.length > 0) && !error;
   const shortQueryNeedsSubmit = !lookup && Boolean(query.trim() && !isSearchQueryLongEnough(query) && submittedQuery !== query.trim());
-  const favoritesUnavailable = kind === 'phrase' && !favoriteSnapshot.phrasesComplete && !!favoriteReadError && words.length > 0;
-  const favoritesRejected = scope === 'favorites' && favoriteSnapshot.syncError?.startsWith('部分收藏未被服务器接受');
-  const listNotice = favoritesUnavailable
-    ? (locale === 'zh' ? '暂时无法读取收藏' : 'Favorites unavailable')
-    : scope === 'completed' && showSavedList ? (locale === 'zh' ? '上次同步的记录' : 'Last synced list') : null;
+  const savedList = scope === 'completed' && showSavedList;
+  const checkPhraseFavorites = kind === 'phrase' && !favoriteSnapshot.phrasesComplete;
   const emptyCompleted = initialLetter || debouncedQuery
     ? (locale === 'zh' ? '没有匹配的结果' : 'No matches')
     : locale === 'zh' ? '暂无可显示的已掌握内容' : 'No mastered items to display';
@@ -747,7 +783,11 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
         {!lookup && <TouchableOpacity accessibilityRole="button" accessibilityLabel={locale === 'zh' ? '返回' : 'Go back'} onPress={goBack} style={styles.backButton}><Text style={styles.backText}>‹</Text></TouchableOpacity>}
         <View style={styles.headerCopy}>
           <Text style={styles.title}>{lookup ? (locale === 'zh' ? '查词' : 'Lookup') : locale === 'zh' ? (isFavoritesPage ? '收藏词库' : '浏览词库') : (isFavoritesPage ? 'Favorite vocabulary' : 'Vocabulary')}</Text>
-          <Text style={styles.subtitle}>{loading || error ? null : subtitle}</Text>
+          {actionMessage ? <Text accessibilityLiveRegion="polite" style={styles.subtitle}>{actionMessage}</Text>
+            : savedList && !loading && !error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true, true)}>
+                <Text style={styles.subtitle}>{locale === 'zh' ? '上次同步的记录 · 刷新' : 'Last synced list · Refresh'}</Text>
+              </TouchableOpacity>
+            : <Text style={styles.subtitle}>{loading || error ? null : subtitle}</Text>}
         </View>
         <View style={styles.kindSwitch}>
           {(['word', 'phrase'] as const).map((value) => <TouchableOpacity
@@ -837,12 +877,6 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
       </View>}
       {shortQueryNeedsSubmit && <Text style={styles.searchHint}>{locale === 'zh' ? '短词输入完成后，点“搜索”或键盘搜索键。' : 'For short words, press Search or the keyboard search key.'}</Text>}
 
-      {audio.problem && <Text accessibilityRole="alert" style={styles.errorBanner}>{audio.problem}</Text>}
-      {error ? <Text accessibilityRole="alert" style={styles.errorBanner}>{error}</Text>
-        : favoritesRejected ? <Text style={styles.searchHint}>{locale === 'zh' ? '部分收藏未保存，请重新收藏。' : 'Some favorites were not saved. Try adding them again.'}</Text>
-        : listNotice ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
-          <Text style={styles.searchHint}>{listNotice} · {locale === 'zh' ? '刷新' : 'Refresh'}</Text>
-        </TouchableOpacity> : null}
       <View style={styles.listRegion}>
       {loading ? <View style={styles.center}><ActivityIndicator color={colors.primary} /></View> : (
         <FlatList
@@ -871,10 +905,10 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
           scrollEventThrottle={32}
           contentContainerStyle={[styles.list, showInitialRail && styles.listWithInitialRail]}
           refreshControl={<RefreshControl enabled={!listPosition.hasEarlierItems} refreshing={refreshing} onRefresh={() => {
-            if (!listPosition.hasEarlierItems) void load(1, true);
+            if (!listPosition.hasEarlierItems) void load(1, true, true);
           }} tintColor={colors.primary} />}
           onEndReached={() => {
-            if (!loadingMore && pageInfo.page < pageInfo.totalPages) void load(pageInfo.page + 1);
+            if (!loadingMore && !refreshing && !failedPage && pageInfo.page < pageInfo.totalPages) void load(pageInfo.page + 1);
           }}
           onEndReachedThreshold={0.35}
           renderItem={({ item }) => (
@@ -886,13 +920,16 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
                   {item.level ? <View style={styles.levelBadge}><Text style={styles.levelBadgeText}>{STUDY_LEVEL_LABELS[item.level][locale]}</Text></View> : null}
                   {favoritesAccess && (item.kind === 'phrase' || isStandardVocabularyWord(item.word)) && <TouchableOpacity
                     accessibilityRole="button"
-                    accessibilityLabel={locale === 'zh' ? `${item.isFavorite ? '取消收藏' : '收藏'} ${item.word}` : `${item.isFavorite ? 'Remove' : 'Add'} ${item.word} ${item.isFavorite ? 'from' : 'to'} favorites`}
-                    accessibilityState={{ selected: item.isFavorite, disabled: updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete) }}
-                    disabled={updatingFavorite === (item.phraseId ?? item.word) || (item.kind === 'phrase' && !favoriteSnapshot.phrasesComplete)}
-                    onPress={() => void toggleFavorite(item)}
+                    accessibilityLabel={checkPhraseFavorites ? (locale === 'zh' ? '刷新收藏状态' : 'Refresh favorites')
+                      : locale === 'zh' ? `${item.isFavorite ? '取消收藏' : '收藏'} ${item.word}` : `${item.isFavorite ? 'Remove' : 'Add'} ${item.word} ${item.isFavorite ? 'from' : 'to'} favorites`}
+                    accessibilityState={{ selected: checkPhraseFavorites ? undefined : item.isFavorite, disabled: updatingFavorite !== null }}
+                    disabled={updatingFavorite !== null}
+                    onPress={() => void toggleFavorite(item, checkPhraseFavorites)}
                     style={styles.favoriteButton}
                   >
-                    <FavoriteIcon selected={item.isFavorite} loading={updatingFavorite === (item.phraseId ?? item.word)} />
+                    {checkPhraseFavorites && updatingFavorite !== item.phraseId
+                      ? <Feather name="refresh-cw" size={16} color={colors.primary} />
+                      : <FavoriteIcon selected={item.isFavorite} loading={updatingFavorite === (item.phraseId ?? item.word)} />}
                   </TouchableOpacity>}
                   </View>
                 </View>
@@ -967,10 +1004,16 @@ function VocabularyContent({ lookup, goBack, routeScope }: VocabularyProps) {
               </TouchableOpacity> : null}
             </View>
           )}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} /> : null}
-          ListEmptyComponent={error ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true)}>
-            <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
-          </TouchableOpacity> : <Text style={styles.empty}>{filterActive && !(scope === 'selected' && !selectedWordLevels.length)
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footer} color={colors.primary} />
+            : failedPage ? <TouchableOpacity accessibilityRole="button" onPress={() => void load(failedPage)}>
+              <Text style={styles.empty}>{locale === 'zh' ? '重新加载更多' : 'Retry loading more'}</Text>
+            </TouchableOpacity> : null}
+          ListEmptyComponent={error ? <View>
+            <Text accessibilityRole="alert" style={styles.empty}>{error}</Text>
+            {(!isFavoritesPage || favoritesAccess) && <TouchableOpacity accessibilityRole="button" onPress={() => void load(1, true, true)}>
+              <Text style={styles.empty}>{locale === 'zh' ? '重新加载' : 'Retry'}</Text>
+            </TouchableOpacity>}
+          </View> : <Text style={styles.empty}>{filterActive && !(scope === 'selected' && !selectedWordLevels.length)
             ? (locale === 'zh' ? '当前范围没有带原神例句的单词，可关闭例句筛选。' : 'No words with Genshin examples here. Try turning off the example filter.')
             : scope === 'completed'
             ? emptyCompleted
@@ -1063,7 +1106,6 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   initialOptionText: { color: colors.foreground, fontSize: 10, fontWeight: typography.weights.semibold },
   initialOptionTextActive: { color: colors.primary },
   initialOptionTextDisabled: { color: colors.border },
-  errorBanner: { marginHorizontal: spacing.md, marginBottom: spacing.sm, padding: spacing.sm, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft, color: colors.foreground, fontSize: typography.sizes.xs },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { flexGrow: 1, padding: spacing.md, paddingBottom: spacing['2xl'] },
   card: { padding: spacing.md, borderRadius: borderRadius.lg, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, ...shadows.sm },

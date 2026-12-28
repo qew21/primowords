@@ -1,5 +1,7 @@
 import type { GameVoiceLanguage } from './voice-preferences';
 import { useCallback, useEffect, useState } from 'react';
+import { recordAppLog } from './app-logger';
+import { useAppPreferences } from './app-preferences';
 import { readReaderAsset, readKoreanReaderScope } from './reader-locale-asset';
 import { gunzipSync, strFromU8 } from 'fflate';
 import type { CharacterVoice, QuestDetail } from '../types/genshin';
@@ -121,8 +123,9 @@ export async function bundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceL
 }
 
 export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLanguage, enabled: boolean) {
+  const english = useAppPreferences().locale === 'en';
   const key = `${kind}:${language}`;
-  const [loaded, setLoaded] = useState<{ key: string; ids?: ReadonlySet<string>; error?: string }>();
+  const [loaded, setLoaded] = useState<{ key: string; ids?: ReadonlySet<string>; failed?: boolean }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!enabled) return;
@@ -130,7 +133,9 @@ export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLang
     void bundledVoiceAudioIds(kind, language).then((ids) => {
       if (active) setLoaded({ key, ids });
     }).catch((caught) => {
-      if (active) setLoaded({ key, error: caught instanceof Error ? caught.message : '语音索引读取失败。' });
+      if (!active) return;
+      recordAppLog('warn', ['[reader] load voice availability', key, caught]);
+      setLoaded({ key, failed: true });
     });
     return () => { active = false; };
   }, [attempt, enabled, key, kind, language]);
@@ -138,12 +143,15 @@ export function useBundledVoiceAudioIds(kind: VoiceKind, language: GameVoiceLang
     setLoaded(undefined);
     setAttempt((value) => value + 1);
   }, []);
-  return { ...(enabled && loaded?.key === key ? loaded : undefined), retry };
+  const current = enabled && loaded?.key === key ? loaded : undefined;
+  const error = current?.failed ? (english ? 'Voice audio unavailable.' : '配音暂不可用。') : undefined;
+  return { key: current?.key, ids: current?.ids, error, retry };
 }
 
 export function useKoreanReaderLocales(kind: KoreanReaderKind, id: string | undefined, enabled: boolean) {
+  const english = useAppPreferences().locale === 'en';
   const key = enabled && id ? `${kind}:${id}` : null;
-  const [loaded, setLoaded] = useState<{ key: string; data?: KoreanReaderScope | null; error?: string }>();
+  const [loaded, setLoaded] = useState<{ key: string; data?: KoreanReaderScope | null; failed?: boolean }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!key || !id) return;
@@ -151,7 +159,9 @@ export function useKoreanReaderLocales(kind: KoreanReaderKind, id: string | unde
     void loadKoreanReaderScope(kind, id).then((data) => {
       if (active) setLoaded({ key, data });
     }).catch((error: unknown) => {
-      if (active) setLoaded({ key, error: error instanceof Error ? error.message : '韩文文本加载失败，请重试。' });
+      if (!active) return;
+      recordAppLog('warn', ['[reader] load Korean text', key, error]);
+      setLoaded({ key, failed: true });
     });
     return () => { active = false; };
   }, [attempt, id, key, kind]);
@@ -160,7 +170,8 @@ export function useKoreanReaderLocales(kind: KoreanReaderKind, id: string | unde
     setAttempt((value) => value + 1);
   }, []);
   const current = loaded?.key === key ? loaded : undefined;
-  return { data: current?.data, error: current?.error, pending: Boolean(key && !current), retry };
+  const error = current?.failed ? (english ? 'Retry loading Korean text' : '重新加载韩文文本') : undefined;
+  return { data: current?.data, error, pending: Boolean(key && !current), retry };
 }
 
 export function addKoreanQuestText(detail: QuestDetail, [header, lines]: KoreanReaderScope): QuestDetail {

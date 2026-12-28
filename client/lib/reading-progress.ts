@@ -1,6 +1,7 @@
 import { type SQLiteDatabase } from 'expo-sqlite';
 import { openAppDatabaseAsync } from './web-sqlite';
 import { withPlatformTransactionAsync } from './sqlite-transaction';
+import { recordAppLog } from './app-logger';
 
 export type ReadingPosition = { index?: number; itemId?: string; offset?: number; fraction?: number; geometry?: string; orderRevision?: string };
 export type ReadingProgress = {
@@ -91,7 +92,8 @@ export function loadReadingProgress(): Promise<void> {
       if (snapshot.account === account && accountRevision === revision) publish({ account, ready: true,
         error: [...failedWrites.values()].some(value => value.account === account) ? '上次阅读进度未能保存，请点击圆环重试。' : null, records });
     } catch (error) {
-      const message = `本机阅读进度读取失败，原记录已保留，请重试。${error instanceof Error ? ` ${error.message}` : ''}`;
+      recordAppLog('warn', ['[reading-progress] load', error]);
+      const message = '暂时无法读取阅读进度，请点击圆环重试。';
       if (snapshot.account === account && accountRevision === revision) publish({ ...snapshot, error: message });
       throw new Error(message);
     }
@@ -138,8 +140,9 @@ export function saveReadingProgress(account: string, kind: 'quest', id: string, 
   }).catch(error => {
     const previousFailure = failedWrites.get(operationKey);
     if (!previousFailure?.reset || reset) failedWrites.set(operationKey, { account, kind, id, reset, patch: { ...previousFailure?.patch, ...patch } });
+    recordAppLog('warn', ['[reading-progress] save', error]);
     if (snapshot.account === account) {
-      publish({ ...snapshot, error: `阅读进度未能保存，请重试。${error instanceof Error ? ` ${error.message}` : ''}` });
+      publish({ ...snapshot, error: '阅读进度未保存，请点击圆环重试。' });
     }
     throw error;
   });

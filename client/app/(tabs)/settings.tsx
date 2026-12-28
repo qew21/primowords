@@ -1,6 +1,7 @@
 import { VoicePlaybackRateSheet } from '../../components/VoicePlaybackRateSheet';
 import { playbackRateLabel, useVoicePlaybackRate } from '../../lib/voice-playback-rate';
 import { actionFailure } from '../../lib/action-message';
+import { recordAppLog } from '../../lib/app-logger';
 import { confirmAction, showActionError } from '../../lib/confirm-action';
 import { SettingToggle } from '../../components/SettingsControls';
 import { KeyboardViewport, FormScrollView, FormInput } from '../../components/KeyboardViewport';
@@ -127,18 +128,18 @@ export default function SettingsScreen() {
   const dailyNewCards = dailyDraft ?? String(preferences.dailyNewCards);
   const validDailyGoal = /^\d{1,3}$/.test(dailyNewCards) && Number(dailyNewCards) >= 1 && Number(dailyNewCards) <= 200;
   const memoryNotesEnabled = Platform.OS === 'web' ? webPreferences.notes : preferences.memoryNotesEnabled === true;
-  const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState(false);
+  const [oxfordDefinitionsEnabled, setOxfordDefinitionsEnabledState] = useState<boolean | null>(null);
   const [savingOxfordDefinitions, setSavingOxfordDefinitions] = useState(false);
-  const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode>('four');
-  const [answerMode, setAnswerModeState] = useState<AnswerMode>('after-answer');
-  const [exampleAudioAutoplay, setExampleAudioAutoplayState] = useState(false);
+  const [difficultyMode, setDifficultyModeState] = useState<DifficultyMode | null>(null);
+  const [answerMode, setAnswerModeState] = useState<AnswerMode | null>(null);
+  const [exampleAudioAutoplay, setExampleAudioAutoplayState] = useState<boolean | null>(null);
   const [autoplaySleepTimer, setAutoplaySleepTimer] = useState<AutoplaySleepTimerSnapshot>({ durationMinutes: 0, endsAt: null, expired: false });
   const [autoplaySleepTimerOpen, setAutoplaySleepTimerOpen] = useState(false);
   const playbackRate = useVoicePlaybackRate();
   const [speedOpen, setSpeedOpen] = useState(false);
   const [customSleepMinutes, setCustomSleepMinutes] = useState('90');
   const [autoplaySleepTimerError, setAutoplaySleepTimerError] = useState<string | null>(null);
-  const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState(false);
+  const [filterNonGenshinExamples, setFilterNonGenshinExamplesState] = useState<boolean | null>(null);
   const [levelOpen, setLevelOpen] = useState(false);
   const [fontSizeOpen, setFontSizeOpen] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -178,10 +179,10 @@ export default function SettingsScreen() {
     void getNewWordOrder().then(order => {
       if (active) setNewWordOrderState(current => current ?? order);
     }).catch(error => {
-      if (active) setPreferenceError(actionFailure(error, zh ? '读取新词顺序失败，请重新选择。' : 'Could not load the word order. Please choose it again.'));
+      if (active) recordAppLog('warn', ['[settings] word order', error]);
     });
     return () => { active = false; };
-  }, [wordStudyEnabled, zh]);
+  }, [wordStudyEnabled]);
 
   const chooseNewWordOrder = async (order: NewWordOrder) => {
     if (savingNewWordOrder) return;
@@ -269,33 +270,36 @@ export default function SettingsScreen() {
 
   useEffect(() => {
     let active = true;
-    void Promise.all([getStoredUser(), getVoiceLanguagePreference()])
-      .then(([storedUser, voice]) => {
-        if (!active) return;
-        setUser(storedUser);
-        setVoiceLanguage(voice);
-      }).catch((error: unknown) => {
-        if (active) setPreferenceError(actionFailure(error, (zh ? '设置读取失败，请重试。' : 'Could not load settings. Please try again.')));
-      });
+    void getStoredUser().then(value => { if (active) setUser(value); })
+      .catch(error => recordAppLog('warn', ['[settings] profile', error]));
+    void getVoiceLanguagePreference().then(value => { if (active) setVoiceLanguage(value); })
+      .catch(error => recordAppLog('warn', ['[settings] voice', error]));
     return () => { active = false; };
-  }, [zh]);
+  }, []);
 
   useEffect(() => {
     if (!wordStudyEnabled) return;
     let active = true;
-    void Promise.all([getDifficultyMode(), getAnswerMode(), getExampleAudioAutoplay(), getFilterNonGenshinExamples(), getOxfordDefinitionsEnabled()])
-      .then(([difficulty, answer, autoplay, filter, oxford]) => {
-        if (!active) return;
-        setDifficultyModeState(difficulty);
-        setAnswerModeState(answer);
-        setExampleAudioAutoplayState(autoplay);
-        setFilterNonGenshinExamplesState(filter);
-        setOxfordDefinitionsEnabledState(oxford);
-      }).catch((error: unknown) => {
-        if (active) setPreferenceError(actionFailure(error, (zh ? '学习设置读取失败，请重试。' : 'Could not load study settings. Please try again.')));
-      });
+    // One unreadable setting must not reset the other controls. Leave its
+    // choices unselected so the user can explicitly select either value.
+    const report = (error: unknown) => recordAppLog('warn', ['[settings] local preference', error]);
+    void getDifficultyMode().then(value => { if (active) setDifficultyModeState(value); }).catch(report);
+    void getAnswerMode().then(value => { if (active) setAnswerModeState(value); }).catch(report);
+    void getExampleAudioAutoplay().then(value => { if (active) setExampleAudioAutoplayState(value); }).catch(report);
+    void getFilterNonGenshinExamples().then(value => { if (active) setFilterNonGenshinExamplesState(value); }).catch(report);
+    void getOxfordDefinitionsEnabled().then(value => { if (active) setOxfordDefinitionsEnabledState(value); }).catch(report);
     return () => { active = false; };
-  }, [wordStudyEnabled, zh]);
+  }, [wordStudyEnabled]);
+
+  useEffect(() => {
+    if (!preferenceError || levelOpen || newWordOrderOpen) return;
+    const timer = setTimeout(() => setPreferenceError(null), 5000);
+    return () => clearTimeout(timer);
+  }, [preferenceError, levelOpen, newWordOrderOpen]);
+
+  const reportSave = (error: unknown) => {
+    setPreferenceError(actionFailure(error, zh ? '设置未保存，请重试。' : 'Settings not saved. Please try again.'));
+  };
 
   useFocusEffect(useCallback(() => {
     if (!user?.id || isLocalWebDemo) return;
@@ -329,13 +333,7 @@ export default function SettingsScreen() {
       }
       return true;
     } catch (error) {
-      console.warn('[settings] preference save failed', error);
-      const title = zh ? '保存失败，请重试。' : 'Could not save. Please try again.';
-      if (Platform.OS === 'web' || next.locale || next.wordStudyEnabled !== undefined) {
-        setPreferenceError(title);
-      } else {
-        Alert.alert(title);
-      }
+      reportSave(error);
       return false;
     }
   };
@@ -471,8 +469,8 @@ export default function SettingsScreen() {
           ? (locale === 'zh' ? '新密码不能与当前密码相同。' : 'Choose a password different from your current one.')
           : message === 'New password must be 8–128 characters'
             ? (locale === 'zh' ? '新密码需要 8–128 位。' : 'The new password must be 8–128 characters.')
-            : (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.'));
-      Alert.alert(locale === 'zh' ? '修改失败' : 'Could not change password', friendlyMessage);
+            : actionFailure(error, zh ? '请稍后重试。' : 'Please try again later.');
+      showActionError(zh ? '密码未修改' : 'Could not change password', friendlyMessage);
     } finally {
       setChangingPassword(false);
     }
@@ -508,7 +506,7 @@ export default function SettingsScreen() {
         locale === 'zh' ? '删除失败' : 'Could not delete account',
         invalidPassword
           ? (locale === 'zh' ? '密码不正确，请重新输入。' : 'The password is incorrect. Please try again.')
-          : (message || (locale === 'zh' ? '请检查网络后重试。' : 'Check your connection and try again.')),
+          : actionFailure(error, zh ? '请稍后重试。' : 'Please try again later.'),
       );
     } finally {
       setDeletingAccount(false);
@@ -539,9 +537,9 @@ export default function SettingsScreen() {
       setUser(await updateProfileName(name));
       setEditingName(false);
     } catch (error) {
-      Alert.alert(
-        locale === 'zh' ? '保存失败' : 'Could not save',
-        error instanceof Error ? error.message : (locale === 'zh' ? '请稍后重试。' : 'Please try again later.'),
+      showActionError(
+        zh ? '昵称未保存' : 'Could not save nickname',
+        actionFailure(error, zh ? '请检查昵称后重试。' : 'Check the nickname and try again.'),
       );
     } finally {
       setNameSaving(false);
@@ -614,7 +612,7 @@ export default function SettingsScreen() {
               <Text style={styles.settingTitle}>{locale === 'zh' ? '外观' : 'Appearance'}</Text>
               <View style={styles.segment}>
                 {(['system', 'light', 'dark'] as const).map((item) => (
-                  <TouchableOpacity key={item} onPress={() => void setAppearance(item)} style={[styles.segmentButton, appearance === item && styles.segmentButtonActive]}>
+                  <TouchableOpacity key={item} onPress={() => void setAppearance(item).catch(reportSave)} style={[styles.segmentButton, appearance === item && styles.segmentButtonActive]}>
                     <Text style={[styles.segmentText, appearance === item && styles.segmentTextActive]}>{item === 'system' ? (locale === 'zh' ? '系统' : 'System') : item === 'light' ? (locale === 'zh' ? '浅色' : 'Light') : (locale === 'zh' ? '深色' : 'Dark')}</Text>
                   </TouchableOpacity>
                 ))}
@@ -744,7 +742,7 @@ export default function SettingsScreen() {
               </View>
               <View style={styles.segment}>
                 {(['after-answer', 'skip-answer'] as const).map((value) => (
-                  <TouchableOpacity key={value} onPress={() => { setAnswerModeState(value); void setAnswerMode(value); }} style={[styles.segmentButton, answerMode === value && styles.segmentButtonActive]}>
+                  <TouchableOpacity key={value} onPress={() => void setAnswerMode(value).then(() => setAnswerModeState(value)).catch(reportSave)} style={[styles.segmentButton, answerMode === value && styles.segmentButtonActive]}>
                     <Text style={[styles.segmentText, answerMode === value && styles.segmentTextActive]}>{value === 'after-answer' ? (locale === 'zh' ? '先看答案' : 'Show') : (locale === 'zh' ? '跳过答案' : 'Skip')}</Text>
                   </TouchableOpacity>
                 ))}
@@ -756,7 +754,7 @@ export default function SettingsScreen() {
               </View>
               <View style={styles.segment}>
                 {(['four', 'two'] as const).map((value) => (
-                  <TouchableOpacity key={value} onPress={() => { setDifficultyModeState(value); void setDifficultyMode(value); }} style={[styles.segmentButton, difficultyMode === value && styles.segmentButtonActive]}>
+                  <TouchableOpacity key={value} onPress={() => void setDifficultyMode(value).then(() => setDifficultyModeState(value)).catch(reportSave)} style={[styles.segmentButton, difficultyMode === value && styles.segmentButtonActive]}>
                     <Text style={[styles.segmentText, difficultyMode === value && styles.segmentTextActive]}>{value === 'four' ? (locale === 'zh' ? '四档' : '4') : (locale === 'zh' ? '二档' : '2')}</Text>
                   </TouchableOpacity>
                 ))}

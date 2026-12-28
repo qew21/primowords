@@ -6,7 +6,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Keyboard, Platform, Animated,
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import appIcon from '../assets/icon.png';
-import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setStoredUser, setToken } from '../lib/api';
+import { signIn, register, resetPassword, sendPasswordResetCode, sendRegistrationCode, setToken } from '../lib/api';
 import { getTranslation, defaultLocale } from '../lib/i18n';
 import { publicClientConfig } from '../lib/public-client-config';
 import { readSharedSentenceParams, sharedSentenceParams, sharedSentenceReaderHref, SHARED_SENTENCE_PATH } from '../lib/shared-sentence';
@@ -127,9 +127,9 @@ export default function Login() {
     }
     setError(null); setNotice(null); setSendingCode(true);
     try {
-      const result = await sendPasswordResetCode(identifier);
+      await sendPasswordResetCode(identifier);
       setCodeCooldown(60);
-      setNotice(result.message);
+      setNotice('如果账号存在，验证码将发送到绑定的邮箱或手机号。');
     } catch (error: unknown) {
       setError(authFailure(error, '验证码发送失败'));
     } finally {
@@ -213,8 +213,7 @@ export default function Login() {
     setLoading(true);
     try {
       const localUser = { id: 'local-user', email: 'local@example.invalid', name: '本地账户', phone: null };
-      await setToken('local-token', localUser.id);
-      await setStoredUser(localUser);
+      await setToken('local-token', localUser);
       navigateAfterAuthentication();
     } catch (caught: unknown) {
       setError(authFailure(caught, '无法进入学习，请重试。'));

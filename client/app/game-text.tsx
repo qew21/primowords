@@ -1,6 +1,7 @@
 import { useAppPreferences } from '../lib/app-preferences';
+import { recordAppLog } from '../lib/app-logger';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { parseSavedSentenceSource } from '../../shared/saved-sentences';
@@ -22,7 +23,8 @@ export default function GameTextScreen() {
   // Explicit subsequent choices are shared with the other readers.
   const [language, setLanguage] = useState<Exclude<ReaderLanguageMode, 'none' | 'ko'>>('en');
   const chooseLanguage = (next: Exclude<ReaderLanguageMode, 'none' | 'ko'>) => {
-    void saveReaderLanguagePreference(next).then(() => setLanguage(next)).catch((caught) => Alert.alert(english ? 'Could not save language' : '语言保存失败', caught instanceof Error ? caught.message : english ? 'Try again.' : '请重试。'));
+    setLanguage(next);
+    void saveReaderLanguagePreference(next).catch(caught => recordAppLog('warn', ['[game-text] remember reading language', caught]));
   };
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     {source?.kind === 'gameText' ? <GameSettingTextReaderPanel header={<></>} entryId={source.entryId} category={source.category} language={language} onLanguageChange={chooseLanguage} japaneseEnabled={false} initialSelection={source} backLabel={english ? 'Back to saved sentences' : '返回收藏列表'} onBack={goBack} /> : <View style={styles.error}>
