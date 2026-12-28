@@ -1,12 +1,14 @@
 import { actionFailure } from '../lib/action-message';
 import { KeyboardViewport, FormScrollView, FormInput } from './KeyboardViewport';
 import { useThemeStyles } from './AppThemeProvider';
-import { useEffect, useState } from 'react';
-import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SessionRenewal } from './SessionRenewal';
+import { useEffect, useRef, useState } from 'react';
+import { Keyboard, Modal, Platform, StyleSheet, Text, TouchableOpacity, View, type ScrollView } from 'react-native';
 import { File as ExpoFile } from 'expo-file-system';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { launchImageLibraryAsync, type ImagePickerAsset } from 'expo-image-picker';
-import { submitFeedback } from '../lib/api';
+import { getNativeSessionExpired, submitFeedback } from '../lib/api';
+import { feedbackFailureMessage } from '../lib/feedback-message';
 import { getTranslation } from '../lib/i18n';
 import { borderRadius, shadows, spacing, typography, type ThemePalette } from '../theme';
 import type { AppLocale } from '../../shared/preferences';
@@ -19,9 +21,10 @@ import {
   type FeedbackMediaKind,
 } from '../../shared/feedback-attachment';
 import { useUpdateManager } from './UpdateProvider';
-import { getRecentAppLogs, PERF_DEBUG_ENABLED } from '../lib/app-logger';
+import { getRecentAppLogs, PERF_DEBUG_ENABLED, recordAppLog } from '../lib/app-logger';
 import { exportPersistentAppLogs } from '../lib/app-log-file';
 
+const MAX_CONTENT_LENGTH = 5_000;
 const FEEDBACK_TYPES = [
   { value: 'bug', label: 'feedback.typeBug' },
   { value: 'feature', label: 'feedback.typeFeature' },
@@ -32,7 +35,6 @@ const FEEDBACK_TYPES = [
 type FeedbackAttachment = {
   kind: FeedbackMediaKind;
   name: string;
-  mimeType: string | null | undefined;
   size: number;
   body: Blob | { uri: string; name: string; type: string };
 };
@@ -73,10 +75,27 @@ function pickFeedbackFilesOnWeb(kind: FeedbackMediaKind): Promise<File[]> {
   });
 }
 
+// The Web build of expo-file-system lacks the native file handle API.
+// Browser-selected File objects always take the Blob path below.
+function nativeAttachmentFile(uri: string) {
+  const file = new ExpoFile(uri);
+  if (!('open' in file) || typeof file.open !== 'function' || !('size' in file)
+    || typeof file.size !== 'number' || !Number.isSafeInteger(file.size) || file.size <= 0) {
+    throw new Error('Cannot read selected media');
+  }
+  return { size: file.size, open: file.open.bind(file) };
+}
+
 async function readFeedbackAttachmentHeader(attachment: FeedbackAttachment) {
   if ('uri' in attachment.body) {
-    const file = new ExpoFile(attachment.body.uri);
-    return new Uint8Array(await file.slice(0, 128).arrayBuffer());
+    // Expo File.slice reads the entire file and builds a Blob from typed
+    // bytes, which the native React Native Blob constructor rejects.
+    const handle = nativeAttachmentFile(attachment.body.uri).open();
+    try {
+      return handle.readBytes(Math.min(128, attachment.size));
+    } finally {
+      handle.close();
+    }
   }
   return new Uint8Array(await attachment.body.slice(0, 128).arrayBuffer());
 }
@@ -96,10 +115,15 @@ export function FeedbackModal({
 
   const [type, setType] = useState<(typeof FEEDBACK_TYPES)[number]['value']>(reportTitle ? 'other' : 'suggestion');
   const [typeMenuOpen, setTypeMenuOpen] = useState(false);
-  const [title, setTitle] = useState(() => reportTitle ?? getTranslation(locale, 'feedback.defaultTitle'));
+  const [title, setTitle] = useState<string | null>(null);
   const [content, setContent] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<FeedbackMediaKind | null>(null);
+  const [needsRenewal, setNeedsRenewal] = useState(false);
+  const form = useRef<ScrollView>(null);
+  const session = useRef(0);
+  const sending = useRef(false);
+  const selecting = useRef(false);
   const [attachments, setAttachments] = useState<FeedbackAttachment[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,6 +136,9 @@ export function FeedbackModal({
   const t = (key: string) => getTranslation(locale, key);
   const defaultTitle = reportTitle ?? t('feedback.defaultTitle');
   const selectedFeedbackType = FEEDBACK_TYPES.find((item) => item.value === type) ?? FEEDBACK_TYPES[2];
+  const hasPicker = (Platform.OS as string) !== 'harmony';
+  const length = content.trim().length;
+  const canSubmit = !submitting && !picking && !needsRenewal && length > 0 && length <= MAX_CONTENT_LENGTH;
 
   // Email attachments keep the same short window in every build. Debug builds
   // can export the larger persisted log separately without overflowing email.
@@ -119,45 +146,64 @@ export function FeedbackModal({
 
   useEffect(() => {
     if (!visible) return;
+    selecting.current = false;
+    setPicking(null);
     setTypeMenuOpen(false);
     setIncludeLogs(false);
+    setExportingLogs(false);
     setLogExported(false);
     setNotice(null);
-    setTitle(defaultTitle);
+    setError(null);
+    setNeedsRenewal(getNativeSessionExpired());
     setLogLineCount(collectLogs().length);
-  }, [visible, defaultTitle]);
+    return () => { session.current += 1; };
+  }, [visible]);
+
+  useEffect(() => {
+    if (visible && needsRenewal) form.current?.scrollTo({ y: 0, animated: false });
+  }, [visible, needsRenewal]);
+
+  const close = () => {
+    session.current += 1;
+    Keyboard.dismiss();
+    onClose();
+  };
 
   const exportLogs = async () => {
+    const opened = session.current;
     setExportingLogs(true);
     setError(null);
     setLogExported(false);
     try {
       const uri = await exportPersistentAppLogs();
-      if (uri) setLogExported(true);
+      if (uri && session.current === opened) setLogExported(true);
     } catch (caught) {
-      setError(actionFailure(caught, locale === 'zh' ? '日志导出失败，请重试。' : 'Could not export logs. Try again.'));
+      const message = actionFailure(caught, locale === 'zh' ? '日志导出失败，请重试。' : 'Could not export logs. Try again.');
+      if (session.current === opened) setError(message);
     } finally {
-      setExportingLogs(false);
+      if (session.current === opened) setExportingLogs(false);
     }
   };
 
   const pickAttachments = async (kind: FeedbackMediaKind) => {
+    if (selecting.current || sending.current) return;
+    const opened = session.current;
     const currentKind = attachments[0]?.kind;
     if (currentKind && currentKind !== kind) {
       setError(t('feedback.attachmentModeConflict'));
       return;
     }
-    setPicking(true);
+    selecting.current = true;
+    setPicking(kind);
     setError(null);
     try {
       let nextAttachments: FeedbackAttachment[];
       if (Platform.OS === 'web') {
         const files = await pickFeedbackFilesOnWeb(kind);
-        if (!files.length) return;
+        if (!files.length || session.current !== opened) return;
         nextAttachments = files.map((file) => ({
           kind,
           name: file.name,
-          mimeType: file.type,
           size: file.size,
           body: file,
         }));
@@ -168,62 +214,65 @@ export function FeedbackModal({
           ...(kind === 'image' ? { selectionLimit: FEEDBACK_MAX_IMAGE_ATTACHMENTS } : {}),
           quality: 1,
         });
-        if (result.canceled) return;
-        if (!result.assets.length || result.assets.some(asset => asset.type !== kind)) {
-          throw new Error(t('feedback.attachmentUnavailable'));
+        if (result.canceled || session.current !== opened) return;
+        if (!result.assets.length || result.assets.some(asset => !asset.uri || (asset.type && asset.type !== kind))) {
+          return setError(t('feedback.attachmentUnavailable'));
         }
         nextAttachments = result.assets.map((asset: ImagePickerAsset): FeedbackAttachment => {
-          const name = asset.fileName || asset.file?.name || (kind === 'video' ? 'video' : 'image');
-          const size = asset.file?.size ?? asset.fileSize;
-          if (typeof size !== 'number' || !Number.isSafeInteger(size) || size <= 0) {
-            throw new Error(t('feedback.attachmentUnavailable'));
-          }
+          const name = asset.fileName || kind;
           return {
             kind,
             name,
-            size,
-            mimeType: asset.mimeType,
-            body: asset.file ?? { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
+            size: nativeAttachmentFile(asset.uri).size,
+            body: { uri: asset.uri, name, type: asset.mimeType || 'application/octet-stream' },
           };
         });
       }
+      const selectionError = validateFeedbackAttachmentSelection(nextAttachments);
+      if (selectionError === 'too-many') return setError(t('feedback.attachmentTooMany'));
+      if (selectionError === 'images-too-large') return setError(t('feedback.attachmentImagesTooLarge'));
+      if (selectionError === 'video-too-large') return setError(t('feedback.attachmentVideoTooLarge'));
+      if (selectionError === 'invalid-size') return setError(t('feedback.attachmentUnavailable'));
+      if (selectionError) return setError(t('feedback.attachmentModeConflict'));
       for (const attachment of nextAttachments) {
-        let header: Uint8Array;
-        try {
-          header = await readFeedbackAttachmentHeader(attachment);
-        } catch {
-          throw new Error(t('feedback.attachmentUnavailable'));
-        }
+        const header = await readFeedbackAttachmentHeader(attachment);
+        if (session.current !== opened) return;
         if (!isSupportedFeedbackAttachmentSignature(kind, header)) {
-          throw new Error(t('feedback.attachmentUnsupported'));
+          return setError(t('feedback.attachmentUnsupported'));
         }
       }
-      const selectionError = validateFeedbackAttachmentSelection(nextAttachments);
-      if (selectionError === 'too-many') throw new Error(t('feedback.attachmentTooMany'));
-      if (selectionError === 'images-too-large') throw new Error(t('feedback.attachmentImagesTooLarge'));
-      if (selectionError === 'video-too-large') throw new Error(t('feedback.attachmentVideoTooLarge'));
-      if (selectionError) throw new Error(t('feedback.attachmentModeConflict'));
       setAttachments(nextAttachments);
     } catch (caught) {
-      const validation = ['Unavailable', 'Unsupported', 'TooMany', 'ImagesTooLarge', 'VideoTooLarge', 'ModeConflict']
-        .map(key => t('feedback.attachment' + key));
-      setError(caught instanceof Error && validation.includes(caught.message)
-        ? caught.message : actionFailure(caught, t('feedback.attachmentUnavailable')));
+      const message = actionFailure(caught, t('feedback.attachmentUnavailable'));
+      if (session.current === opened) setError(message);
     } finally {
-      setPicking(false);
+      if (session.current === opened) {
+        selecting.current = false;
+        setPicking(null);
+      }
     }
   };
 
   const submit = async () => {
-    if (picking || submitting || !content.trim()) return;
-    setSubmitting(true);
+    if (!canSubmit || selecting.current || sending.current) return;
+    Keyboard.dismiss();
     setError(null);
     setNotice(null);
+    setTypeMenuOpen(false);
+    if (getNativeSessionExpired()) {
+      setNeedsRenewal(true);
+      return;
+    }
+    const opened = session.current;
+    // A submitted draft stays locked until the response, even when the user
+    // closes the modal. A late response must never close a reopened modal.
+    sending.current = true;
+    setSubmitting(true);
     try {
       const diagnosticLogs = includeLogs ? collectLogs().join('\n') : undefined;
       const result = await submitFeedback({
         type: type.trim(),
-        title: title.trim() || defaultTitle,
+        title: title?.trim() || defaultTitle,
         content: content.trim(),
         appVersion: versionInfo.appVersion,
         buildNumber: versionInfo.buildNumber,
@@ -232,36 +281,49 @@ export function FeedbackModal({
         diagnosticLogs,
       }, attachments.map(attachment => attachment.body));
       if (result?.localMode === true) {
-        setNotice('离线时无法发送反馈。');
+        if (session.current === opened) setNotice(locale === 'zh' ? '联网后再提交反馈。' : 'Connect to the internet to send feedback.');
         return;
       }
-      setTitle(defaultTitle);
+      if (result?.notificationSent === false) recordAppLog('warn', ['[feedback] saved without notification']);
+      setType(reportTitle ? 'other' : 'suggestion');
+      setTitle(null);
       setContent('');
       setAttachments([]);
-      if (attachments.length && result?.notificationSent === false) {
-        setNotice(t('feedback.attachmentSaved'));
-        return;
-      }
-      onClose();
+      setIncludeLogs(false);
+      if (session.current === opened) close();
+      else setNotice(locale === 'zh' ? '反馈已提交。' : 'Feedback sent.');
     } catch (caught) {
-      setError(actionFailure(caught, locale === 'zh' ? '反馈未提交，请稍后重试。' : 'Could not send feedback. Try again later.'));
+      if (getNativeSessionExpired()) {
+        recordAppLog('warn', ['[feedback] sign-in required']);
+        setNeedsRenewal(true);
+      } else {
+        const message = feedbackFailureMessage(caught, locale);
+        if (session.current === opened) setError(message);
+      }
     } finally {
+      sending.current = false;
       setSubmitting(false);
     }
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={close}>
       <KeyboardViewport style={styles.keyboard}>
         <View style={styles.backdrop}>
           <View style={[styles.card, { paddingBottom: Math.max(spacing.md, insets.bottom) }]}>
             <Text style={styles.title}>{t('feedback.title')}</Text>
             <FormScrollView
+              ref={form}
               style={styles.formScroll}
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
+              {visible && needsRenewal && <SessionRenewal locale={locale} onRenewed={() => {
+                setNeedsRenewal(false);
+                setError(null);
+                setNotice(locale === 'zh' ? '已登录，请确认内容后提交。' : 'Signed in. Review your feedback and submit when ready.');
+              }} />}
               <Text style={styles.fieldLabel}>{t('feedback.typeLabel')}</Text>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -294,7 +356,7 @@ export function FeedbackModal({
               </View> : null}
               <Text style={styles.fieldLabel}>{t('feedback.titleLabel')}</Text>
               <FormInput
-                value={title}
+                value={title ?? defaultTitle}
                 onChangeText={setTitle}
                 style={styles.input}
                 placeholder={t('feedback.titlePlaceholder')}
@@ -302,33 +364,38 @@ export function FeedbackModal({
                 editable={!submitting}
                 maxLength={200}
               />
-              <Text style={styles.fieldLabel}>{t('feedback.contentLabel')}</Text>
+              <View style={styles.contentLabel}>
+                <Text style={styles.fieldLabel}>{t('feedback.contentLabel')}</Text>
+                {length >= MAX_CONTENT_LENGTH * 0.9 &&
+                  <Text style={styles.logNotice}>{length} / {MAX_CONTENT_LENGTH}</Text>}
+              </View>
               <FormInput
                 value={content}
                 onChangeText={setContent}
                 style={[styles.input, styles.textarea]}
                 multiline
+                accessibilityLabel={t('feedback.contentLabel')}
                 textAlignVertical="top"
                 placeholder={t('feedback.contentPlaceholder')}
                 editable={!submitting}
               />
-              <View style={styles.attachment}>
+              {hasPicker && <View style={styles.attachment}>
                 <View style={styles.attachmentActions}>
                   <TouchableOpacity
                     accessibilityRole="button"
                     style={[styles.secondaryButton, styles.attachmentAction]}
-                    disabled={picking || submitting}
+                    disabled={!!picking || submitting}
                     onPress={() => void pickAttachments('image')}
                   >
-                    <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingImages' : 'feedback.attachImages')}</Text>
+                    <Text style={styles.secondaryButtonText}>{t(picking === 'image' ? 'feedback.pickingImages' : 'feedback.attachImages')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     accessibilityRole="button"
                     style={[styles.secondaryButton, styles.attachmentAction]}
-                    disabled={picking || submitting}
+                    disabled={!!picking || submitting}
                     onPress={() => void pickAttachments('video')}
                   >
-                    <Text style={styles.secondaryButtonText}>{t(picking ? 'feedback.pickingVideo' : 'feedback.attachVideo')}</Text>
+                    <Text style={styles.secondaryButtonText}>{t(picking === 'video' ? 'feedback.pickingVideo' : 'feedback.attachVideo')}</Text>
                   </TouchableOpacity>
                 </View>
                 {attachments.length ? <>
@@ -350,15 +417,16 @@ export function FeedbackModal({
                       accessibilityRole="button"
                       accessibilityLabel={t('feedback.removeAttachment')}
                       onPress={() => setAttachments(current => current.filter((_, itemIndex) => itemIndex !== index))}
-                      disabled={picking || submitting}
+                      disabled={!!picking || submitting}
                     >
                       <Text style={styles.secondaryButtonText}>{t('feedback.removeAttachment')}</Text>
                     </TouchableOpacity>
                   </View>)}
                 </> : <Text style={styles.attachmentLimit}>{t('feedback.attachmentLimit')}</Text>}
-              </View>
+              </View>}
               <TouchableOpacity
                 accessibilityRole="checkbox"
+                disabled={submitting}
                 accessibilityState={{ checked: includeLogs }}
                 onPress={() => {
                   const logs = collectLogs();
@@ -377,18 +445,20 @@ export function FeedbackModal({
               {PERF_DEBUG_ENABLED && Platform.OS === 'android' ? <TouchableOpacity
                 style={styles.secondaryButton}
                 onPress={() => void exportLogs()}
-                disabled={exportingLogs}
+                disabled={exportingLogs || submitting}
               >
                 <Text style={styles.secondaryButtonText}>{t(exportingLogs ? 'feedback.exportingLogs' : logExported ? 'feedback.logsExported' : 'feedback.exportLogs')}</Text>
               </TouchableOpacity> : null}
             </FormScrollView>
-            {notice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text> : null}
-            {!!error && <Text accessibilityLiveRegion="assertive" style={styles.error}>{error}</Text>}
+            {length > MAX_CONTENT_LENGTH ? <Text accessibilityLiveRegion="polite" style={styles.error}>
+              {locale === 'zh' ? '请将反馈内容缩短到 5000 字以内。' : 'Shorten the feedback to 5,000 characters or fewer.'}
+            </Text> : error ? <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
+              : notice ? <Text accessibilityLiveRegion="polite" style={styles.notice}>{notice}</Text> : null}
             <View style={styles.actions}>
-              <TouchableOpacity style={styles.secondaryButton} onPress={onClose} activeOpacity={0.9}>
+              <TouchableOpacity accessibilityRole="button" style={styles.secondaryButton} onPress={close} activeOpacity={0.9}>
                 <Text style={styles.secondaryButtonText}>{t('feedback.close')}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.primaryButton} onPress={() => void submit()} activeOpacity={0.9} disabled={submitting || picking || !content.trim()}>
+              <TouchableOpacity accessibilityRole="button" style={[styles.primaryButton, !canSubmit && styles.disabled]} onPress={() => void submit()} activeOpacity={0.9} disabled={!canSubmit}>
                 <Text style={styles.primaryButtonText}>{submitting ? t('feedback.submitting') : t('feedback.submit')}</Text>
               </TouchableOpacity>
             </View>
@@ -402,6 +472,7 @@ export function FeedbackModal({
 const createStyles = (colors: ThemePalette) => StyleSheet.create({
   keyboard: { flex: 1 },
   attachment: { gap: spacing.sm },
+  contentLabel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   attachmentActions: { flexDirection: 'row', gap: spacing.sm },
   attachmentAction: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm },
   attachmentRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -434,7 +505,8 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   logButtonTextActive: { color: colors.primaryDark },
   logNotice: { color: colors.mutedForeground, fontSize: typography.sizes.xs },
   error: { marginTop: spacing.sm, color: colors.error, fontSize: typography.sizes.sm },
-  notice: { marginTop: spacing.sm, color: colors.primaryDark, fontSize: typography.sizes.sm, lineHeight: 20, padding: spacing.md, borderRadius: borderRadius.md, backgroundColor: colors.primarySoft },
+  notice: { marginTop: spacing.sm, color: colors.primaryDark, fontSize: typography.sizes.sm, lineHeight: 20 },
+  disabled: { opacity: 0.55 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
   primaryButton: { backgroundColor: colors.primary, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: borderRadius.full },
   primaryButtonText: { color: colors.primaryForeground, fontSize: typography.sizes.sm, fontWeight: typography.weights.semibold },

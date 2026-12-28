@@ -28,7 +28,9 @@ import type { GameVoiceLanguage } from './voice-preferences';
 import type { StudyReviewPayload } from '../../shared/study-review';
 import type { OfflineStudyBootstrap } from '../../shared/offline-study';
 import type { StudyActivityPayload } from '../../shared/study-activity';
-import { feedbackSubmissionErrorMessage } from '../../shared/feedback-response';
+import { FeedbackSubmissionError } from './feedback-message';
+import { getNativeSessionExpired, updateNativeSession } from './native-session';
+export { getNativeSessionExpired } from './native-session';
 import { setStudyActivityAccount } from './study-activity-queue';
 import { hasBuiltinStudyCatalog } from './builtin-study-catalog';
 import { setStudySyncAccount, syncBeforeMasteryReset } from './study-sync-queue';
@@ -141,6 +143,22 @@ type MobileClientMetadata = {
 let mobileClientMetadataPromise: Promise<MobileClientMetadata> | null = null;
 let clientPresenceReport: Promise<void> | null = null;
 
+function clientBuildMetadata(): Omit<MobileClientMetadata, 'installationId'> {
+  const expoVersion = Constants.expoConfig?.version || 'unknown';
+  const buildNumber = Application.nativeBuildVersion
+    || (typeof Constants.expoConfig?.android?.versionCode === 'number' ? String(Constants.expoConfig.android.versionCode) : null)
+    || (typeof Constants.expoConfig?.ios?.buildNumber === 'string' ? Constants.expoConfig.ios.buildNumber : null);
+  const channel = Constants.expoConfig?.extra?.releaseChannel;
+  return {
+    appVersion: Application.nativeApplicationVersion || expoVersion,
+    buildNumber,
+    platform: Platform.OS,
+    channel: typeof channel === 'string' && channel ? channel : 'production',
+    apiCapabilityVersion: CLIENT_API_CAPABILITY_VERSION,
+    vocabularyContentRevision: STUDY_API_VOCABULARY_REVISION,
+  };
+}
+
 function getMobileClientMetadata(): Promise<MobileClientMetadata> {
   if (!mobileClientMetadataPromise) {
     mobileClientMetadataPromise = (async () => {
@@ -149,20 +167,7 @@ function getMobileClientMetadata(): Promise<MobileClientMetadata> {
         installationId = Crypto.randomUUID();
         await SecureStore.setItemAsync(CLIENT_INSTALLATION_ID_KEY, installationId);
       }
-      const expoVersion = Constants.expoConfig?.version || 'unknown';
-      const buildNumber = Application.nativeBuildVersion
-        || (typeof Constants.expoConfig?.android?.versionCode === 'number' ? String(Constants.expoConfig.android.versionCode) : null)
-        || (typeof Constants.expoConfig?.ios?.buildNumber === 'string' ? Constants.expoConfig.ios.buildNumber : null);
-      const channel = Constants.expoConfig?.extra?.releaseChannel;
-      return {
-        installationId,
-        appVersion: Application.nativeApplicationVersion || expoVersion,
-        buildNumber,
-        platform: Platform.OS,
-        channel: typeof channel === 'string' && channel ? channel : 'production',
-        apiCapabilityVersion: CLIENT_API_CAPABILITY_VERSION,
-        vocabularyContentRevision: STUDY_API_VOCABULARY_REVISION,
-      };
+      return { installationId, ...clientBuildMetadata() };
     })().catch((error) => {
       mobileClientMetadataPromise = null;
       throw error;
@@ -446,6 +451,32 @@ export async function signOutSession(): Promise<void> {
   if (revision === tokenRevision) await clearToken();
 }
 
+// Reauthenticate the current owner in place. Ordinary sign-in rebuilds
+// account stores and remounts protected screens, discarding unsent drafts.
+export async function renewNativeSession(password: string): Promise<void> {
+  const revision = tokenRevision;
+  const account = await getStoredUser();
+  const identifier = account?.phone || account?.email;
+  if (!identifier || !account || !password || !getNativeSessionExpired() || revision !== tokenRevision) {
+    throw new Error('无法确认当前账号，请重新登录。');
+  }
+  const data = await login(identifier, password);
+  if (data.user?.id !== account.id || !data.token || typeof data.token !== 'string') {
+    throw new Error('登录账号不匹配，本机记录已保留。');
+  }
+  await changeAuth(async () => {
+    if (revision !== tokenRevision || !getNativeSessionExpired() || (await getStoredUser())?.id !== account.id) {
+      throw new Error('账号已切换，本机记录已保留。');
+    }
+    await SecureStore.setItemAsync('authToken', data.token);
+    tokenRevision++;
+    tokenCache = data.token;
+    invalidateStudyPreferencesCache();
+    beginStudyPreferencesCacheUpdate();
+    updateNativeSession('renewed');
+  });
+}
+
 export function setToken(token: string, user?: MobileUser | string): Promise<void> {
   return changeAuth(async () => {
     const userId = typeof user === 'string' ? user : user?.id;
@@ -468,6 +499,7 @@ export function setToken(token: string, user?: MobileUser | string): Promise<voi
     await SecureStore.setItemAsync('authToken', token);
     // A protected screen may start reading immediately on this event.
     if (user && typeof user !== 'string') await setStoredUser(user);
+    updateNativeSession('reset');
     publishAuthState(true);
   });
 }
@@ -476,6 +508,7 @@ async function resetLocalAuthentication(): Promise<void> {
   tokenRevision += 1;
   tokenCache = null;
   webSessionUserId = null;
+  updateNativeSession('reset');
   publishAuthState(false);
   await Promise.all([
     SecureStore.deleteItemAsync('authToken'),
@@ -668,8 +701,19 @@ export async function apiFetch(
       requestWebUserId = webSessionUserId;
       if (token) headers.Authorization = `Bearer ${token}`;
     }
-    const client = await getMobileClientMetadata();
-    headers['X-Mobile-Installation-Id'] = client.installationId;
+    // Keep local state available, but never replay a rejected credential.
+    // Public version checks and login use skipAuth and still reach the server.
+    if (getNativeSessionExpired()) {
+      throw new ApiResponseError('请重新登录后继续。', 401);
+    }
+    // The installation ID is for analytics. Its storage must not prevent
+    // authenticated requests or remove the mandatory study revision header.
+    const client = await getMobileClientMetadata().catch(error => {
+      recordAppLog('warn', ['[api] optional installation ID unavailable', error]);
+      return { ...clientBuildMetadata(), installationId: null };
+    });
+    if (revision !== tokenRevision) throw new Error('账号已切换，请重试；本机记录已保留。');
+    if (client.installationId) headers['X-Mobile-Installation-Id'] = client.installationId;
     headers['X-Mobile-App-Version'] = client.appVersion;
     if (client.buildNumber) headers['X-Mobile-Build-Number'] = client.buildNumber;
     headers['X-Mobile-Platform'] = client.platform;
@@ -687,9 +731,12 @@ export async function apiFetch(
   }
   const response = await fetchWithDebug(url, { ...rest, headers, ...(usesWebCookieSession ? { credentials: 'include' } : {}) }, timeoutMs);
   if (response.status === 401 && !skipAuth && requestAuthRevision !== null
-    && (usesWebCookieSession || Platform.OS === 'web')
     && !['/api/auth/password', '/api/auth/account'].includes(path)) {
-    await expireSessionForRevision(requestAuthRevision);
+    if (Platform.OS === 'web') await expireSessionForRevision(requestAuthRevision);
+    else if (requestAuthRevision === tokenRevision) {
+      recordAppLog('warn', ['[auth] native session rejected', path.split('?')[0]]);
+      updateNativeSession('expired');
+    }
   }
   return response;
 }
@@ -762,6 +809,7 @@ export async function login(email: string, password: string): Promise<LoginApiRe
     const response = await apiFetch(Platform.OS === 'web' ? '/api/auth/token' : '/api/auth/token?session=device-v1', {
       method: 'POST',
       skipAuth: true,
+      timeoutMs: 20_000,
       body: JSON.stringify(includeClient && client ? { email, password, client } : { email, password }),
     });
     return { response, data: await readApiResponse<LoginApiResponse>(response) };
@@ -774,7 +822,7 @@ export async function login(email: string, password: string): Promise<LoginApiRe
     recordAppLog('warn', ['[auth] server rejected optional client metadata; retrying sign-in without it']);
     ({ response, data } = await requestLogin(false));
   }
-  if (!response.ok) throw new Error(data.error || 'Login failed');
+  if (!response.ok) throw new ApiResponseError(data.error || 'Login failed', response.status);
   return data;
 }
 
@@ -1958,7 +2006,7 @@ export async function submitFeedback(payload: {
   const response = await apiFetch('/api/feedback', {
     method: 'POST',
     body,
-    ...(attachments.length ? { timeoutMs: 90_000 } : {}),
+    timeoutMs: attachments.length ? 90_000 : 30_000,
   });
   let data: Record<string, unknown> = {};
   try {
@@ -1973,12 +2021,13 @@ export async function submitFeedback(payload: {
   }
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('retry-after'));
-    throw new Error(feedbackSubmissionErrorMessage(
+    throw new FeedbackSubmissionError(
       response.status,
-      data,
+      typeof data.code === 'string' ? data.code : undefined,
       Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined,
-    ));
+    );
   }
+  if (data.localMode !== true && data.success !== true) throw new FeedbackSubmissionError(response.status);
   return data;
 }
 

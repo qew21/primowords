@@ -9,6 +9,8 @@ import { publicClientConfig } from '../lib/public-client-config';
 import type { StudyLevel } from '../../shared/preferences';
 import { AppLanguageSwitch } from './AppLanguageSwitch';
 import { StudyLevelPicker, studyLevelSummary } from './StudyLevelPicker';
+import { SessionRenewal } from './SessionRenewal';
+import { getNativeSessionExpired } from '../lib/native-session';
 import type { ThemePalette } from '../theme';
 
 const initialLevels: StudyLevel[] = ['cet', 'cet6'];
@@ -125,9 +127,9 @@ export function StudySetup() {
           ? (zh ? '学习范围和语言随账号同步，单词模式保存在当前浏览器。' : 'Levels and language sync with your account. Vocabulary mode is saved in this browser.')
           : (zh ? '学习范围和语言随账号同步，单词模式保存在当前设备。' : 'Levels and language sync with your account. Vocabulary mode is saved on this device.')}
       </Text>}
-      {!!error && <Text accessibilityRole="alert" style={styles.error}>
+      {!!error && (getNativeSessionExpired() ? <SessionRenewal locale={locale} onRenewed={() => setError('')} /> : <Text accessibilityRole="alert" style={styles.error}>
         {error}
-      </Text>}
+      </Text>)}
       <Pressable accessibilityRole="button" accessibilityLabel={startLabel} accessibilityState={{ disabled: saving, busy: saving }}
         disabled={saving} onPress={() => void save()}
         style={({ pressed }) => [styles.start, saving && styles.disabled, pressed && styles.pressed]}>

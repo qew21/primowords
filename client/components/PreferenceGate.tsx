@@ -3,8 +3,11 @@ import { ActivityIndicator, AppState, Platform, Text, TouchableOpacity, View } f
 import { usePathname, useRouter } from 'expo-router';
 import { useAppTheme } from './AppThemeProvider';
 import { StudySetup } from './StudySetup';
+import { SessionRenewal } from './SessionRenewal';
+import { getNativeSessionExpired, subscribeNativeSession } from '../lib/native-session';
 import { AppPreferenceContext, isStudyRoute, useOptionalAppPreferences, type PreferenceUpdate } from '../lib/app-preferences';
-import { ApiResponseError, fetchStudyPreferences, getStoredUser, invalidateStudyPreferencesCache, saveStudyPreferences, signOutSession, subscribeToAuthState, type StudyPreferences } from '../lib/api';
+import { ApiResponseError, fetchStudyPreferences, flushFavoriteMutations, getStoredUser, invalidateStudyPreferencesCache, saveStudyPreferences, signOutSession, subscribeToAuthState, type StudyPreferences } from '../lib/api';
+import { flushStudyActivityQueue } from '../lib/study-activity-queue';
 import { beginStudyPreferencesCacheUpdate, getStudyPreferencesCacheRevision, readStudyPreferencesCache, STUDY_PREFS_CACHE_KEY_PREFIX, subscribeStudyPreferencesCache } from '../lib/study-preferences-cache';
 import { recordAppLog } from '../lib/app-logger';
 import { clearStudyWidgetCard } from '../lib/study-widget-native';
@@ -43,6 +46,16 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
   const signedIn = useRef(false);
   const accountId = account?.id;
   const retry = useCallback(() => setLoadRequest({ session: session.current, manual: true }), []);
+
+  useEffect(() => subscribeNativeSession(change => {
+    if (change !== 'renewed') return;
+    // Refresh even a fresh local plan. Preserve the current screen and let
+    // each account-scoped queue acknowledge its own pending records.
+    retry();
+    void flushStudySyncQueue(true).catch(error => recordAppLog('warn', ['[auth] pending ratings', error]));
+    void flushStudyActivityQueue(true).catch(error => recordAppLog('warn', ['[auth] pending activity', error]));
+    void flushFavoriteMutations(true).catch(error => recordAppLog('warn', ['[auth] pending favorites', error]));
+  }), [retry]);
 
   useEffect(() => subscribeToAuthState(authenticated => {
     session.current++;
@@ -153,7 +166,7 @@ export function AppPreferenceProvider({ authenticated, children }: PropsWithChil
       deferred = false;
     };
     setUnavailable(false);
-    void check(loadRequest.manual && !hasAccount.current);
+    void check(loadRequest.manual);
     const subscription = AppState.addEventListener('change', state => {
       foreground = state === 'active';
       if (foreground) resume();
@@ -271,13 +284,15 @@ export function PreferenceGate({ name, children }: PropsWithChildren<{ name: str
   if (blocked) return null;
   if (!app) return <View style={{ flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
     {!unavailable ? <ActivityIndicator color={colors.primary} accessibilityLabel="正在读取偏好" /> : <>
-      <Text accessibilityRole="alert" style={{ color: colors.foreground }}>{logoutFailed ? '暂时无法退出，请稍后重试。' : '暂时无法打开账号设置，请检查网络后重试。'}</Text>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="重试" onPress={() => { setLogoutFailed(false); retry(); }}><Text style={{ padding: 12, color: colors.primary }}>重试</Text></TouchableOpacity>
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="重新登录" onPress={() => void signOutSession().then(() => router.replace('/login')).catch(caught => {
+      {getNativeSessionExpired() ? <SessionRenewal locale="zh" expanded onRenewed={() => setLogoutFailed(false)} /> : <>
+        <Text accessibilityRole="alert" style={{ color: colors.foreground }}>{logoutFailed ? '暂时无法退出，请稍后重试。' : '暂时无法打开账号设置，请检查网络后重试。'}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="重试" onPress={() => { setLogoutFailed(false); retry(); }}><Text style={{ padding: 12, color: colors.primary }}>重试</Text></TouchableOpacity>
+      </>}
+      <TouchableOpacity accessibilityRole="button" onPress={() => void signOutSession().then(() => router.replace('/login')).catch(caught => {
         recordAppLog('warn', ['[preferences] sign out', caught]);
         setLogoutFailed(true);
       })}>
-        <Text style={{ padding: 12, color: colors.primary }}>重新登录</Text>
+        <Text style={{ padding: 12, color: colors.primary }}>{getNativeSessionExpired() ? '切换账号或找回密码' : '重新登录'}</Text>
       </TouchableOpacity>
     </>}
   </View>;

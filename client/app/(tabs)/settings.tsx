@@ -8,7 +8,9 @@ import { KeyboardViewport, FormScrollView, FormInput } from '../../components/Ke
 import { ReaderControlIcon } from '../../components/ReaderControlIcon';
 import { updateWebDesktopPreferences, useDesktopWeb, useWebDesktopPreferences } from '../../lib/web-desktop';
 import { useThemeStyles, useAppTheme } from '../../components/AppThemeProvider';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { getNativeSessionExpired, subscribeNativeSession } from '../../lib/native-session';
+import { SessionRenewal } from '../../components/SessionRenewal';
 import { Alert, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { AppLanguageSwitch } from '../../components/AppLanguageSwitch';
 import { StudyLevelPicker, studyLevelSummary } from '../../components/StudyLevelPicker';
@@ -145,6 +147,8 @@ export default function SettingsScreen() {
   const [showFeedback, setShowFeedback] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const sessionExpired = useSyncExternalStore(subscribeNativeSession, getNativeSessionExpired, getNativeSessionExpired);
+  const [renewOpen, setRenewOpen] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -160,7 +164,7 @@ export default function SettingsScreen() {
   const questStudyWordHighlightsRevisionRef = useRef(0);
   const [announcementState, setAnnouncementState] = useState<NotificationSummary>({ total: 0, unreadCount: 0, latestPublishedAt: null });
   const accountMenuInPage = (Platform.OS as string) === 'harmony';
-  const closeAccountMenu = useCallback(() => setAccountOpen(false), []);
+  const closeAccountMenu = useCallback(() => { setAccountOpen(false); setRenewOpen(false); }, []);
   const closeAccountMenuOnBack = useCallback(() => {
     if (!accountMenuInPage || !accountOpen) return false;
     closeAccountMenu();
@@ -298,7 +302,9 @@ export default function SettingsScreen() {
   }, [preferenceError, levelOpen, newWordOrderOpen]);
 
   const reportSave = (error: unknown) => {
-    setPreferenceError(actionFailure(error, zh ? '设置未保存，请重试。' : 'Settings not saved. Please try again.'));
+    setPreferenceError(actionFailure(error, getNativeSessionExpired()
+      ? (zh ? '请在账户管理中重新登录后保存。' : 'Sign in again under Account to save changes.')
+      : (zh ? '设置未保存，请重试。' : 'Settings not saved. Please try again.')));
   };
 
   useFocusEffect(useCallback(() => {
@@ -574,9 +580,9 @@ export default function SettingsScreen() {
         </View>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={locale === 'zh' ? '账户管理' : 'Account management'}
+          accessibilityLabel={sessionExpired ? (zh ? '账户管理，重新登录' : 'Account, sign in again') : zh ? '账户管理' : 'Account management'}
           activeOpacity={0.82}
-          onPress={() => setAccountOpen(true)}
+          onPress={() => { setRenewOpen(sessionExpired); setAccountOpen(true); }}
           style={styles.profileCard}
         >
           <View style={styles.avatar}>
@@ -589,7 +595,7 @@ export default function SettingsScreen() {
           <View style={styles.profileCardAction}>
             {announcementState.unreadCount > 0 && <View style={styles.notificationDot} />}
             <View style={styles.profileManage}>
-              <Text style={styles.profileManageText}>{locale === 'zh' ? '账户管理' : 'Manage'}</Text>
+              <Text style={styles.profileManageText}>{sessionExpired ? (zh ? '重新登录' : 'Sign in') : zh ? '账户管理' : 'Manage'}</Text>
               <ReaderControlIcon kind="forward" size={17} color={colors.primary} />
             </View>
           </View>
@@ -998,12 +1004,29 @@ export default function SettingsScreen() {
       />}
       <AppBottomNav active="settings" />
       <AccountMenu visible={accountOpen} inPage={accountMenuInPage} onClose={closeAccountMenu}>
-        <View style={styles.modalBackdrop}>
+        {accountOpen && sessionExpired && renewOpen ? <KeyboardViewport style={styles.formBackdrop}>
+          <FormScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.renewContent}>
+            <View style={styles.accountDialog}>
+              <Text style={styles.nameDialogTitle}>{zh ? '重新登录' : 'Sign in again'}</Text>
+              <Text style={styles.accountEmail} numberOfLines={1}>{user?.phone || user?.email}</Text>
+              <View style={styles.accountActions}>
+                <SessionRenewal locale={locale} expanded onRenewed={() => { setPreferenceError(null); closeAccountMenu(); }} />
+              </View>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setRenewOpen(false)} style={styles.accountCloseButton}>
+                <Text style={styles.nameCancelText}>{zh ? '其他账户操作' : 'Other account options'}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={closeAccountMenu} style={styles.accountCloseButton}>
+                <Text style={styles.nameCancelText}>{zh ? '取消' : 'Cancel'}</Text>
+              </TouchableOpacity>
+            </View>
+          </FormScrollView>
+        </KeyboardViewport> : <View style={styles.modalBackdrop}>
           <View style={styles.accountDialog}>
             <Text style={styles.nameDialogTitle}>{locale === 'zh' ? '账户管理' : 'Account'}</Text>
             <Text numberOfLines={1} style={styles.accountEmail}>{user?.phone || user?.email || ''}</Text>
             <View style={styles.accountActions}>
               <View style={styles.group}>
+                {sessionExpired && <SettingRow title={zh ? '重新登录' : 'Sign in again'} onPress={() => setRenewOpen(true)} />}
                 <SettingRow title={locale === 'zh' ? '修改昵称' : 'Edit nickname'} onPress={openNameEditor} />
                 {!isLocalWebDemo && <SettingRow title={locale === 'zh' ? '修改密码' : 'Change password'} onPress={beginPasswordChange} />}
                 {!isLocalWebDemo && <SettingRow
@@ -1024,7 +1047,7 @@ export default function SettingsScreen() {
               <Text style={styles.nameCancelText}>{locale === 'zh' ? '取消' : 'Cancel'}</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </View>}
       </AccountMenu>
       <Modal visible={editingName} transparent animationType="fade" onRequestClose={() => setEditingName(false)}>
         <KeyboardViewport style={styles.formBackdrop}>
@@ -1260,6 +1283,7 @@ const createStyles = (colors: ThemePalette) => StyleSheet.create({
   accountDialog: { width: '100%', maxWidth: 420, padding: spacing.xl, borderRadius: borderRadius.xl, backgroundColor: colors.background, ...shadows.lg },
   accountEmail: { marginTop: spacing.xs, color: colors.mutedForeground, fontSize: typography.sizes.sm },
   accountActions: { marginTop: spacing.lg, gap: spacing.md },
+  renewContent: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.md },
   accountCloseButton: { marginTop: spacing.md, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   nameDialogTitle: { color: colors.foreground, fontSize: typography.sizes.xl, fontWeight: typography.weights.bold },
   nameInput: { marginTop: spacing.lg, minHeight: 48, paddingHorizontal: spacing.md, borderWidth: 1, borderColor: colors.border, borderRadius: borderRadius.md, color: colors.foreground, fontSize: typography.sizes.base },

@@ -4,7 +4,10 @@ import { Platform } from 'react-native';
 import { recordAppLog } from '../../lib/app-logger';
 import { AppPreferenceProvider, PreferenceGate } from '../PreferenceGate';
 import { AppBottomNav } from '../AppBottomNav';
-import { ApiResponseError, fetchStudyPreferences, saveStudyPreferences, type StudyPreferences } from '../../lib/api';
+import { ApiResponseError, fetchStudyPreferences, flushFavoriteMutations, saveStudyPreferences, type StudyPreferences } from '../../lib/api';
+import { updateNativeSession } from '../../lib/native-session';
+import { flushStudySyncQueue } from '../../lib/study-sync-queue';
+import { flushStudyActivityQueue } from '../../lib/study-activity-queue';
 import { readStudyPreferencesCache } from '../../lib/study-preferences-cache';
 import { STUDY_LEVELS, STUDY_LEVEL_LABELS } from '../../../shared/preferences';
 import { loadStudyLevelCounts } from '../../lib/study-level-counts';
@@ -40,12 +43,13 @@ jest.mock('../../lib/public-client-config', () => ({ publicClientConfig: { local
 jest.mock('../../lib/app-logger', () => ({ recordAppLog: jest.fn() }));
 jest.mock('../../lib/study-level-counts', () => ({ loadStudyLevelCounts: jest.fn() }));
 jest.mock('../../lib/study-widget-native', () => ({ clearStudyWidgetCard: async () => {} }));
-jest.mock('../../lib/study-sync-queue', () => ({ flushStudySyncQueue: async () => {} }));
+jest.mock('../../lib/study-sync-queue', () => ({ flushStudySyncQueue: jest.fn() }));
+jest.mock('../../lib/study-activity-queue', () => ({ flushStudyActivityQueue: jest.fn() }));
 jest.mock('../../lib/api', () => ({
   ApiResponseError: class extends Error { constructor(message: string, public status: number) { super(message); } },
   getStoredUser: async () => ({ id: 'a' }), subscribeToAuthState: (listener: typeof mockAuth) => { mockAuth = listener; return () => {}; },
   invalidateStudyPreferencesCache: jest.fn(),
-  fetchStudyPreferences: jest.fn(), saveStudyPreferences: jest.fn(),
+  fetchStudyPreferences: jest.fn(), saveStudyPreferences: jest.fn(), flushFavoriteMutations: jest.fn(),
 }));
 jest.mock('../../lib/study-preferences-cache', () => ({
   getStudyPreferencesCacheRevision: () => 0, readStudyPreferencesCache: jest.fn(), subscribeStudyPreferencesCache: () => () => {},
@@ -75,6 +79,10 @@ const levels = () => view.root.findAllByProps({ accessibilityRole: 'checkbox' })
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   jest.resetAllMocks();
+  updateNativeSession('reset');
+  jest.mocked(flushStudySyncQueue).mockResolvedValue({ pendingCount: 0, failedCount: 0, authRequired: false, lastSuccessfulSyncAt: null });
+  jest.mocked(flushFavoriteMutations).mockResolvedValue(undefined);
+  jest.mocked(flushStudyActivityQueue).mockResolvedValue(undefined);
   mockChoices.clear();
   mockPath = '/main';
   jest.mocked(loadStudyLevelCounts).mockResolvedValue(Object.fromEntries(
@@ -109,6 +117,25 @@ test.each(['ios', 'android', 'harmony'])('%s keeps the entire screen unchanged o
   expect(tabs()).toEqual(['Game', 'Me']);
   await act(async () => { jest.advanceTimersByTime(600_000); });
   expect(fetchStudyPreferences).toHaveBeenCalledTimes(2);
+});
+
+test('a confirmed same-account renewal refreshes preferences and pending work without remounting the screen', async () => {
+  jest.mocked(readStudyPreferencesCache).mockResolvedValue({ value: configured, cachedAt: Date.now() });
+  jest.mocked(fetchStudyPreferences).mockResolvedValue({ ...configured, locale: 'zh' });
+  await mount();
+  const original = view.root.findByType(Screen);
+  const before = view.toJSON();
+  await act(async () => updateNativeSession('expired'));
+  expect(view.toJSON()).toEqual(before);
+  expect(fetchStudyPreferences).not.toHaveBeenCalled();
+  await act(async () => updateNativeSession('renewed'));
+  expect(view.root.findByType(Screen)).toBe(original);
+  expect(fetchStudyPreferences).toHaveBeenCalledWith({ forceRefresh: true });
+  expect(preferences.current?.locale).toBe('zh');
+  for (const flush of [flushStudySyncQueue, flushFavoriteMutations, flushStudyActivityQueue]) {
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(flush).toHaveBeenCalledWith(true);
+  }
 });
 
 test('an older saved plan opens immediately, pauses retries in background and cancels them at logout', async () => {
